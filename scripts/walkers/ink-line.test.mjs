@@ -1,4 +1,5 @@
 // Run via: node scripts/walkers/ink-line.test.mjs
+import { readFileSync } from 'node:fs';
 import { inkPath } from './ink-line.mjs';
 let passed = 0, failed = 0; const failures = [];
 const ok = (c, l) => { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; failures.push(l); console.log('  ✗ ' + l); } };
@@ -14,11 +15,20 @@ ok(Math.min(...ys) >= 8 - 1e-9 && Math.max(...ys) <= 92 + 1e-9, 'stays inside th
 ok(!/\.\d\d/.test(d), 'numbers rounded to one decimal');
 ok(inkPath(square, { width: 200, height: 100 }) === d, 'deterministic');
 const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
-ok(w < 100, 'a square at 45°N is drawn narrower than the box: aspect kept, cos(lat) applied');
+ok(w > 0 && h > 0, 'closed square draws with nonzero width and height');
+ok((d.match(/C/g) || []).length > 1, 'closed square has more than one curve segment');
+ok(w < 100,'a square at 45°N is drawn narrower than the box: aspect kept, cos(lat) applied');
 ok(Math.abs(nums[1] - nums[nums.length - 1]) < 2 && Math.abs(nums[0] - nums[nums.length - 2]) < 2, 'a loop closes where it began');
 const north = inkPath([{lat:45,lon:-92,alt:0},{lat:45.01,lon:-92,alt:0},{lat:45.02,lon:-92,alt:0},{lat:45.03,lon:-92,alt:0}], { width: 100, height: 100 });
 const ny = north.match(/-?\d+(\.\d+)?/g).map(Number);
 ok(ny[1] > ny[ny.length - 1], 'north is up: walking north draws upward');
+
+const sarah = JSON.parse(readFileSync(new URL('../../walkers/_src/sarah/walk.json', import.meta.url), 'utf8')).route;
+const sarahD = inkPath(sarah, { width: 600, height: 160 });
+const sarahNums = sarahD.match(/-?\d+(\.\d+)?/g).map(Number);
+const sarahXs = sarahNums.filter((_, i) => i % 2 === 0), sarahYs = sarahNums.filter((_, i) => i % 2 === 1);
+ok((sarahD.match(/C/g) || []).length > 5, 'Sarah closed walk draws more than five curve segments');
+ok(sarahXs.every((x) => x >= 0 && x <= 600) && sarahYs.every((y) => y >= 0 && y <= 160), 'Sarah walk stays inside 600x160');
 
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
