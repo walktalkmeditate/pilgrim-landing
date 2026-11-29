@@ -303,6 +303,92 @@ which becomes **10**.
   read state, draw on scroll) is in `js/walkers-scene.js`, which is deferred and
   loaded on `index.html` only.
 
+## Android readers
+
+Margin notes quote the app's own wording.
+
+- **Recording the source.** `docs/walkers/feature-inventory.md` records the
+  iOS and Android commits it was checked against.
+- **Where the platforms differ, a note carries a short Android variant.** For
+  example: *"on Android: the walk stays in your notifications"* (Live Activity),
+  or *"on Android, the widget shows your latest walk or a mantra"*.
+- **Where the wording differs**, it is checked against `pilgrim-android`
+  strings. The claims test reads platform variants from the chapter data.
+
+## Places
+
+Seals, moons, weather and crossings depend on real coordinates and dates.
+
+- Every chapter is set in a real place.
+- Priya, Daniel, Rosa and Ben share one real, ordinary town with a river. It is
+  chosen when the plan is written, and is not a famous city.
+- Grace, Elijah, Maya, Sarah, Amara, Walter and John each get a real place.
+- Tomás walks a real Camino Francés stage from open-pilgrimages.
+- Routes are believable but deliberately generic. A route never traces a
+  specific residential address, and walks start from parks, river paths or
+  street corners rather than doorsteps.
+
+## Care on the heavy chapters
+
+Two chapters close, after the composite line, with one quiet line and a
+resource. It is styled as body text, with no banner and no call to action.
+
+- **Ben** (sobriety): *"If you're carrying something like Ben, you don't have
+  to walk it alone,"* followed by a helpline.
+- **John** (grief): a grief-support line.
+
+The resources are chosen to be international or US plus a note, and are
+checked when written. No other chapter carries one.
+
+## Writing: the Compound Writing pipeline
+
+The prose is the product, so every chapter goes through the Compound Writing
+skills, as a writer would.
+
+1. **Writing home, set up once.** Run `cw-setup-project` and `cw-onboarding` to
+   create `docs/walkers/writing/` with three files:
+   - `VOICE.md`, drawn from the site's existing copy (walk-story scenes,
+     `/guide`, `/seek`) and the brand-voice rules
+   - `STYLE.md`, covering margin-note conventions, app strings verbatim, the
+     composite line, and no em-dash habits or other tells
+   - `AUDIENCE.md`, describing a first-time visitor who may never have heard of
+     Pilgrim and may be carrying something themselves
+2. **For each chapter:**
+   1. A character sheet, then `cw-outline` (portrait beats, the walk's clock,
+      where each feature enters and why).
+   2. `cw-draft`.
+   3. `cw-panel`, a review panel drawing on these reviewers:
+      - `vonnegut` for structure
+      - `hemingway` for cuts
+      - `reader` for a cold read as the audience
+      - `mom` for whether the app moments are clear to a non-user
+      - `sedaris` for specificity and warmth
+      - `hitchcock` for the walk's tension
+   4. `cw-voice-check` against `VOICE.md`.
+   5. `cw-ai-check` for AI-sounding phrasing.
+   6. `cw-final-pass`.
+3. **Order and sign-off.**
+   - John's chapter is written first, as the test of tone. Its outline and
+     draft are signed off by the user before any other chapter starts.
+   - `cw-nemesis` runs on John, Ben and Walter specifically, looking for any
+     line that exploits the pain it describes.
+   - Every chapter ships only after the user signs it off.
+4. **Claims stay mechanical.** Writing passes may change the prose, never the
+   facts. Claims, coverage and crossing tests run after every chapter's final
+   pass.
+
+## Accessibility
+
+- Margin notes are `<aside>` elements placed right after the paragraph they
+  annotate, so screen-reader order matches reading order.
+- Audio buttons name what they play (*"Play the whisper Daniel heard"*). Each
+  shows a visible playing state and can be stopped.
+- Ink lines, the fan and the footsteps are `aria-hidden`. Every link is real
+  text.
+- Each moon carries its phase in text (*"waxing gibbous"*) for screen readers.
+- Chapter palettes pass the contrast tests in both themes. Under reduced
+  motion, every animation shows its finished state.
+
 ## Build
 
 This follows the `/sunpath` permalink pattern (`scripts/sunpath/build-permalinks.mjs`
@@ -414,15 +500,18 @@ For each chapter:
 
 1. **Store-link placements.** Add placement properties site-wide and the
    placement test. This can be shipped alone, ahead of the rest.
-2. **The pipeline, end to end with one chapter (Sarah).** Includes:
-   - the feature inventory doc
+2. **The pipeline, end to end with one chapter (Sarah).** Sarah's text can be
+   placeholder prose until the writing stage. Includes:
+   - the writing home
+   - choosing the places
+   - the feature inventory doc, including Android
    - `seal-core`, the prompt port and the build script
    - the chapter template and CSS/JS
    - SEO, and the share image
    - claims and coverage tests (coverage runs in report mode until all
      chapters exist)
-3. **The other eleven chapters.** Drafted in a careful order: the grief chapter
-   (John) first as the test of tone, then the rest. Crossings, the calendar and
+3. **All twelve chapters through the writing pipeline.** John first, signed off
+   by the user, then the rest, each signed off. Crossings, the calendar and
    the crossing tests are fixed here. Each chapter's AI reply is generated from
    its real prompt.
 4. **The contents page.** Spine, this month, read seals, earned crossings, first
