@@ -246,7 +246,12 @@ const BASELINE_KB = {
   'terms.html':                                 19.42,
   'seek.html':                                  16.91,
   'now.html':                                    9.63,
-  '404.html':                                    5.24
+  '404.html':                                    5.24,
+  // Twelve Walkers (2026-11-29): a chapter is its prose, margin notes, the
+  // walker's seal and assembled prompt inline, plus css/walkers.css and
+  // js/walkers.js shared by the twelve. Sarah's prose is placeholder until
+  // Plan 2; its baseline is re-pinned then.
+  'walkers/sarah/index.html':                   32.25
 };
 
 // Tight on purpose. gzip is deterministic — the same bytes always give the

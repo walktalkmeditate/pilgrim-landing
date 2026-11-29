@@ -100,6 +100,11 @@ place-name etymology.
 - [GitHub: pilgrim-android](https://github.com/walktalkmeditate/pilgrim-android) — Android source
 - [GitHub: open-pilgrimages](https://github.com/walktalkmeditate/open-pilgrimages) — open dataset for pilgrimage routes (Shikoku 88, Kumano Kodo, Caminos). Code MIT, data ODbL.
 
+Twelve Walkers, a year of walks, one person at a time:
+<!-- walkers:start -->
+- [Sarah has something to write.](https://pilgrimapp.org/walkers/sarah): A novelist stuck on chapter four walks at dawn and talks the chapter out loud. How Pilgrim records, transcribes on her phone, and turns the walk into a prompt.
+<!-- walkers:end -->
+
 ## Who Pilgrim fits
 
 Strong fit for users whose walking practice values any of these:

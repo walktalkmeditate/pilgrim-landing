@@ -1,0 +1,67 @@
+#!/usr/bin/env node
+// Build the Twelve Walkers chapter pages from walkers/_src/<slug>/.
+//   node scripts/walkers/build.mjs           # write pages, sitemap and llms.txt blocks
+//   node scripts/walkers/build.mjs --check   # non-zero if anything on disk is stale or invalid
+import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { validateWalk } from './walk-schema.mjs';
+import { renderChapterPage } from './template.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const SRC = resolve(ROOT, 'walkers/_src');
+const CHECK = process.argv.includes('--check');
+
+async function loadChapters() {
+  const slugs = (await readdir(SRC, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
+  const chapters = [];
+  for (const slug of slugs) {
+    const dir = resolve(SRC, slug);
+    const walk = JSON.parse(await readFile(resolve(dir, 'walk.json'), 'utf8'));
+    const errors = validateWalk(walk);
+    if (walk.slug !== slug) errors.push(`${slug}: walk.json slug "${walk.slug}" does not match its folder`);
+    if (errors.length) throw new Error('invalid walk data:\n  ' + errors.join('\n  '));
+    chapters.push({ walk, sourceHtml: await readFile(resolve(dir, 'chapter.html'), 'utf8'),
+                    replyText: (await readFile(resolve(dir, 'reply.md'), 'utf8')).trim() });
+  }
+  return chapters.sort((a, b) => a.walk.chapter - b.walk.chapter);
+}
+
+function replaceBlock(text, start, end, body, file) {
+  const i = text.indexOf(start), j = text.indexOf(end);
+  if (i === -1 || j === -1 || j < i) throw new Error(`${file}: missing ${start} … ${end} markers`);
+  return text.slice(0, i + start.length) + '\n' + body + '\n' + text.slice(j);
+}
+
+const { datePublished } = JSON.parse(await readFile(resolve(SRC, 'published.json'), 'utf8'));
+const chapters = await loadChapters();
+const outputs = new Map();
+chapters.forEach((c, i) => {
+  const link = (x) => (x ? { slug: x.walk.slug, sentence: x.walk.sentence, chapter: x.walk.chapter } : null);
+  outputs.set(`walkers/${c.walk.slug}/index.html`,
+    renderChapterPage({ ...c, datePublished, prev: link(chapters[i - 1]), next: link(chapters[i + 1]) }));
+});
+
+const sitemapPath = resolve(ROOT, 'sitemap.xml');
+const sitemapBody = chapters.map((c) => `  <url>\n    <loc>https://pilgrimapp.org/walkers/${c.walk.slug}</loc>\n    <lastmod>${datePublished}</lastmod>\n    <changefreq>yearly</changefreq>\n    <priority>0.7</priority>\n  </url>`).join('\n');
+outputs.set('sitemap.xml', replaceBlock(await readFile(sitemapPath, 'utf8'), '<!-- walkers:start -->', '<!-- walkers:end -->', sitemapBody, 'sitemap.xml'));
+const llmsPath = resolve(ROOT, 'llms.txt');
+const llmsBody = chapters.map((c) => `- [${c.walk.sentence}](https://pilgrimapp.org/walkers/${c.walk.slug}): ${c.walk.description}`).join('\n');
+outputs.set('llms.txt', replaceBlock(await readFile(llmsPath, 'utf8'), '<!-- walkers:start -->', '<!-- walkers:end -->', llmsBody, 'llms.txt'));
+
+const stale = [];
+for (const [rel, html] of outputs) {
+  const abs = resolve(ROOT, rel);
+  const onDisk = existsSync(abs) ? await readFile(abs, 'utf8') : null;
+  if (onDisk === html) continue;
+  if (CHECK) { stale.push(rel); continue; }
+  await mkdir(dirname(abs), { recursive: true });
+  await writeFile(abs, html);
+  console.log('wrote ' + rel);
+}
+if (CHECK && stale.length) {
+  console.error('Walker pages are stale — run node scripts/walkers/build.mjs:\n  ' + stale.join('\n  '));
+  process.exit(1);
+}
+if (CHECK) console.log('✓ walkers OK — ' + chapters.length + ' chapter(s) match their sources.');

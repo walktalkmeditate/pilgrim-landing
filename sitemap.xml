@@ -144,4 +144,12 @@
     <changefreq>yearly</changefreq>
     <priority>0.8</priority>
   </url>
+  <!-- walkers:start -->
+  <url>
+    <loc>https://pilgrimapp.org/walkers/sarah</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<!-- walkers:end -->
 </urlset>
