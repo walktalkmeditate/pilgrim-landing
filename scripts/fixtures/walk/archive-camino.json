@@ -1,0 +1,53 @@
+{
+  "route": "camino-frances",
+  "pilgrimage": "camino-de-santiago",
+  "name": "Camino de Santiago",
+  "startedAt": "2027-02-06",
+  "restedAt": "2027-03-14",
+  "lastDate": "2027-05-05",
+  "km": 764,
+  "path": [
+    [
+      -1.236,
+      43.163
+    ],
+    [
+      -8.544,
+      42.88
+    ]
+  ],
+  "entries": [
+    {
+      "date": "2027-03-14",
+      "route": "camino-frances",
+      "stage": 34,
+      "stageName": "Santiago de Compostela",
+      "coords": [
+        -8.544,
+        42.88
+      ],
+      "kind": "threshold",
+      "glyph": "🔔",
+      "paragraphs": [
+        "(fixture) Bells. A square full of shoes."
+      ],
+      "ageDays": 0
+    },
+    {
+      "date": "2027-02-06",
+      "route": "camino-frances",
+      "stage": 1,
+      "stageName": "Saint-Jean-Pied-de-Port",
+      "coords": [
+        -1.236,
+        43.163
+      ],
+      "kind": "threshold",
+      "glyph": "🪨",
+      "paragraphs": [
+        "(fixture) A shell on a pack. The road goes up."
+      ],
+      "ageDays": 0
+    }
+  ]
+}
