@@ -143,7 +143,8 @@ most a month and is heard within 42 m, and cairns are permanent.
 
 ## Positive examples
 
-None yet. Add the first signed-off chapter (John) here once approved.
+### Chapter Four, John (signed off 2026-11-29)
+`walkers/_src/john/chapter.html` and `walk.json`; process record in `drafts/john/` (outline, draft-v1, panel-v1, draft-v2). It demonstrates: portrait without the app; the walk carrying a cost (he nearly turns back, a banal recording, the last of her voice); credit to the person not the app; one margin note per feature at the moment of need; the prompt ritual earned through a person in the life (Kate) and landing on one real line of Claude's reply that he half disagrees with; ending on a small physical act.
 
 ## Negative examples
 
