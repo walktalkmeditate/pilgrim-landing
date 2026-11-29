@@ -43,6 +43,8 @@ export function renderChapterBody(sourceHtml, walk) {
   const inMargin = () => stack.some((f) => MARGINS.has(f.tag));
   const addText = (text, index) => {
     if (!text) return;
+    const stray = text.search(/<\/?[a-zA-Z]/);
+    if (stray !== -1) fail(`unparseable tag near: ${near(src, index + stray)}`, index + stray);
     const frame = top();
     if (frame === root) {
       if (text.trim()) fail(`text outside a <portrait> or <moment> near: ${near(src, index)}`, index);

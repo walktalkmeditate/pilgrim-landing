@@ -40,6 +40,8 @@ const gt = renderChapterBody('<moment at="0:01"><note path="A" android="B > C">t
 ok(/On Android: B &gt; C/.test(gt.html) && gt.notes[0].android === 'B > C', 'a > inside an attribute value is kept');
 threw = ''; try { snd("<note path='A'>t</note>"); } catch (e) { threw = e.message; }
 ok(/<note>.*not name="value"/.test(threw), 'a single-quoted attribute is a build error');
+threw = ''; try { renderChapterBody('<moment at="0:01"><p>a <b x="y>c</p></moment>', walk); } catch (e) { threw = e.message; }
+ok(/unparseable tag/.test(threw), 'a tag with an unbalanced quote is a build error, not raw text');
 
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
