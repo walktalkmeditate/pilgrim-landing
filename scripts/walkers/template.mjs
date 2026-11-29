@@ -21,17 +21,18 @@ const spelled = (n) => NUMBERS[n][0].toUpperCase() + NUMBERS[n].slice(1);
 
 function sealSvg(walk) {
   const { route, distance, start, durations, slug, place } = walk;
-  const hashHex = createHash('sha256').update(SealCore.hashInput({
+  const sealWalk = {
     route,
     distance,
     activeDuration: durations.walk + durations.talk + durations.meditate,
     meditateDuration: durations.meditate,
     talkDuration: durations.talk,
     startDate: start
-  })).digest('hex');
+  };
+  const hashHex = createHash('sha256').update(SealCore.hashInput(sealWalk)).digest('hex');
   const { top, bottom } = SealCore.labels(start, place.timeZone);
   const phase = getMoonPhase(new Date(start));
-  const svg = SealCore.svg(walk, hashHex, {
+  const svg = SealCore.svg(sealWalk, hashHex, {
     idPrefix: 'seal-' + slug,
     moon: { phase, shadow: '#EDE6D8' },
     top,

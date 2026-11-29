@@ -27,6 +27,9 @@ ok(/What Claude returned/.test(page), 'the reply is labelled for what it is');
 ok(/href="\/walkers\/john"[^>]*data-umami-event="walker-next"/.test(page), 'the page turns to the next chapter');
 ok(/class="w-ink-path" d="M/.test(page), 'the ink line is drawn in the markup (visible with JS off)');
 
+ok(!page.includes('NaN'), 'no NaN anywhere in the page');
+ok(/0 min of stillness/.test(page), 'the seal tooltip reads real meditation minutes');
+
 console.log('\n=== hostile strings stay inert ===\n');
 const bad = JSON.parse(JSON.stringify(walk));
 bad.sentence = 'Sarah\'s "draft" & <notes>.'; bad.description = 'a </script><script>alert(1)</script> b';
