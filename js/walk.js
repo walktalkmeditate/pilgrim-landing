@@ -1030,6 +1030,10 @@
     } else {
       text.setAttribute("class", "walk-goshuin-name");
       text.setAttribute("font-size", "8");
+      if ([...seal.text].length > 10) {
+        text.setAttribute("textLength", "56");
+        text.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      }
     }
     text.textContent = seal.text;
     svg.append(text);
@@ -1037,8 +1041,10 @@
   }
 
   const archiveCache = new Map();
+  let unfoldToken = 0;
 
   async function unfoldPilgrimage(p, button, chapter) {
+    const mine = ++unfoldToken;
     const open = button.getAttribute("aria-expanded") === "true";
     for (const b of document.querySelectorAll(".walk-goshuin-item[aria-expanded]")) {
       b.setAttribute("aria-expanded", "false");
@@ -1051,6 +1057,7 @@
     chapter.hidden = false;
     const note = document.createElement("p");
     note.className = "walk-chapter-note";
+    note.setAttribute("role", "status");
     note.textContent = "unfolding…";
     chapter.append(note);
 
@@ -1061,12 +1068,14 @@
         archiveCache.set(p.archive, await res.json());
       }
     } catch (err) {
+      if (mine !== unfoldToken) return;
       console.error(err);
       note.textContent = "the walk could not be unfolded just now";
       button.setAttribute("aria-expanded", "false");
       return;
     }
 
+    if (mine !== unfoldToken) return;
     const archive = archiveCache.get(p.archive);
     note.remove();
     const title = document.createElement("h2");
@@ -1078,6 +1087,7 @@
     await renderJourney(journey, Core.groupRest(archive.entries || []), {
       pulsing: false, withDuck: false, ageless: true, ongoingRest: false,
     });
+    if (mine !== unfoldToken) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     title.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
   }
@@ -1090,7 +1100,6 @@
     const chapter = document.createElement("section");
     chapter.id = "walk-chapter";
     chapter.className = "walk-chapter";
-    chapter.setAttribute("aria-live", "polite");
     chapter.hidden = true;
     row.after(chapter);
 
