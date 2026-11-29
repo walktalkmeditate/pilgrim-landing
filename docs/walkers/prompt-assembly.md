@@ -1,5 +1,7 @@
 # How the app assembles an AI prompt (port reference)
 
+Unverified against a device copy: the en-US short-time separator (U+202F before AM/PM) and the ' at ' date/time joiner.
+
 Source: `pilgrim-ios` at `b76e640`. Paths below are relative to that repo.
 Strings are quoted verbatim from the source. `\n` means a real newline.
 Character codes: `—` is U+2014, `–` is U+2013, `→` is U+2192, `°` is U+00B0.
