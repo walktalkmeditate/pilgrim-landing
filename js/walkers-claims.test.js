@@ -28,12 +28,19 @@ const FORBIDDEN = [
   [/whisper[^.]{0,60}\b(her|his|their|your|my) own (voice|words)\b|\brecord(s|ed)? (a|her|his|their) whisper\b/i, 'a whisper as the walker\'s own voice'],
 ];
 
+const SEO_META = /\b(?:name|property)="(?:description|og:title|og:description|twitter:title|twitter:description)"/i;
+
 function claimText(html) {
-  return html
+  const seo = (html.match(/<meta\b[^>]*>/gi) || [])
+    .filter((tag) => SEO_META.test(tag))
+    .map((tag) => (tag.match(/\bcontent="([^"]*)"/i) || [])[1] || '');
+  const alts = [...html.matchAll(/\balt="([^"]*)"/gi)].map((m) => m[1]);
+  const body = html
     .replace(/<script[\s\S]*?<\/script>/g, ' ')
     .replace(/<details class="w-prompt-full">[\s\S]*?<\/details>/g, ' ')
     .replace(/<figure class="w-reply">[\s\S]*?<\/figure>/g, ' ')
     .replace(/<[^>]+>/g, ' ');
+  return [...seo, ...alts].map((s) => s + '. ').join('') + body;
 }
 
 const dir = path.join(ROOT, 'walkers');
