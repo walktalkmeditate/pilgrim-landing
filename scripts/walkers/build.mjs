@@ -8,6 +8,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateWalk } from './walk-schema.mjs';
 import { renderChapterPage } from './template.mjs';
+import { inkPath } from './ink-line.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = resolve(ROOT, 'walkers/_src');
@@ -41,6 +42,8 @@ chapters.forEach((c, i) => {
   const link = (x) => (x ? { slug: x.walk.slug, sentence: x.walk.sentence, chapter: x.walk.chapter } : null);
   outputs.set(`walkers/${c.walk.slug}/index.html`,
     renderChapterPage({ ...c, datePublished, prev: link(chapters[i - 1]), next: link(chapters[i + 1]) }));
+  const card = { sentence: c.walk.sentence, d: inkPath(c.walk.route, { width: 640, height: 420 }), light: c.walk.light };
+  outputs.set(`walkers/_src/${c.walk.slug}/card.json`, JSON.stringify(card, null, 2) + '\n');
 });
 
 const sitemapPath = resolve(ROOT, 'sitemap.xml');
