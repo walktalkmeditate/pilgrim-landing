@@ -923,6 +923,28 @@ body.constellation .walk-breathe {
   .walk-splatter { display: none; }
 }
 
+/* Stillness — a whole rest as one place on the path. */
+.walk-entry--stillness { padding: 0.4rem 0 0.2rem; }
+.walk-still-span { text-transform: none; letter-spacing: 0.04em; font-style: italic;
+  font-family: var(--font-display, "Cormorant Garamond"), Georgia, serif; font-size: 0.9rem; }
+.walk-still-glyph,
+.walk-still-line { transition: opacity 420ms cubic-bezier(.22,.61,.36,1); }
+.walk-entry--stillness.is-turning .walk-still-glyph,
+.walk-entry--stillness.is-turning .walk-still-line { opacity: 0; }
+.walk-still-line { min-height: 3.2em; margin: 0; }
+.walk-still-steps { display: flex; gap: 0.4rem; margin-top: 0.2rem; }
+.walk-still-step {
+  appearance: none; background: none; border: 0; padding: 0.2rem 0.55rem;
+  font: 400 1.1rem/1 var(--font-display, "Cormorant Garamond"), Georgia, serif;
+  color: var(--walk-ink-softer); cursor: pointer; border-radius: 999px;
+}
+.walk-still-step:hover { color: var(--walk-ink); }
+.walk-still-step:focus-visible { outline: 1px solid var(--walk-ink-soft); outline-offset: 2px; }
+.walk-still-ring { fill: none; stroke-width: 2.2; opacity: 0.85; }
+@media (prefers-reduced-motion: reduce) {
+  .walk-still-glyph, .walk-still-line { transition: none; }
+}
+
 /* Constellation-mode alternate for long-press — 3-5 glowing dots scatter
    around the pointer instead of an ink stroke. */
 .walk-star-puff {

@@ -522,6 +522,29 @@
       const baseR = DOT_RADIUS[entry.kind] ?? 8;
       const color = seasonColor(seasonForDate(entry.date));
 
+      if (entry.kind === "stillness") {
+        const g = document.createElementNS(SVG_NS, "g");
+        g.setAttribute("class", "walk-dot-group walk-dot-group--still");
+        g.setAttribute("transform", `translate(${cx} ${cy})`);
+        g.style.setProperty("--dot-i", String(index));
+        const bleed = document.createElementNS(SVG_NS, "circle");
+        bleed.setAttribute("class", "walk-dot-bleed");
+        bleed.setAttribute("r", "24");
+        bleed.setAttribute("fill", color);
+        const ring = document.createElementNS(SVG_NS, "circle");
+        ring.setAttribute("class", "walk-still-ring");
+        ring.setAttribute("r", "15");
+        ring.setAttribute("stroke", color);
+        ring.setAttribute("filter", "url(#sumi-dot-3)");
+        const pool = document.createElementNS(SVG_NS, "circle");
+        pool.setAttribute("class", "walk-dot-pool");
+        pool.setAttribute("r", "3.5");
+        pool.setAttribute("fill", cssVar("--walk-ink"));
+        g.append(bleed, ring, pool);
+        svg.append(g);
+        continue;
+      }
+
       const group = document.createElementNS(SVG_NS, "g");
       group.setAttribute("class", "walk-dot-group");
       group.setAttribute("transform", `translate(${cx} ${cy})`);
@@ -890,7 +913,86 @@
   }
 
   // Temporary until the stillness card and seal book land.
-  function buildStillnessCard(item) { return buildEntryCard(Object.assign({}, item, { kind: "meditation", paragraphs: [item.lines[0].text] })); }
+  const STILL_ADVANCE_MS = 9000;
+  const STILL_FADE_MS = 420;
+
+  function buildStillnessCard(item, ongoing) {
+    const el = document.createElement("article");
+    el.className = "walk-entry walk-entry--stillness";
+    el.style.setProperty("--dot-i", String(item._index));
+
+    const meta = document.createElement("div");
+    meta.className = "walk-entry-meta";
+    const span = document.createElement("span");
+    span.className = "walk-entry-date walk-still-span";
+    span.textContent = Core.stillnessSpan(item, ongoing);
+    const stage = document.createElement("span");
+    stage.className = "walk-entry-stage";
+    stage.textContent = item.stageName;
+    const kanji = Core.kanjiFor(item);
+    if (kanji) {
+      const ja = document.createElement("span");
+      ja.className = "walk-entry-stage-ja";
+      ja.textContent = kanji;
+      stage.append(ja);
+    }
+    meta.append(span, stage);
+
+    const glyph = document.createElement("div");
+    glyph.className = "walk-entry-glyph walk-still-glyph";
+    const line = document.createElement("p");
+    line.className = "walk-entry-body walk-still-line";
+    line.setAttribute("aria-live", "polite");
+    el.append(meta, glyph, line);
+
+    let idx = 0;
+    const paint = () => {
+      glyph.textContent = item.lines[idx].glyph;
+      line.textContent = item.lines[idx].text;
+    };
+    paint();
+
+    if (item.lines.length < 2) return el;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const show = (next) => {
+      idx = (next + item.lines.length) % item.lines.length;
+      if (reduced) { paint(); return; }
+      el.classList.add("is-turning");
+      setTimeout(() => { paint(); el.classList.remove("is-turning"); }, STILL_FADE_MS);
+    };
+
+    const steps = document.createElement("div");
+    steps.className = "walk-still-steps";
+    const earlier = document.createElement("button");
+    earlier.type = "button";
+    earlier.className = "walk-still-step";
+    earlier.setAttribute("aria-label", "an earlier line");
+    earlier.textContent = "‹";
+    const later = document.createElement("button");
+    later.type = "button";
+    later.className = "walk-still-step";
+    later.setAttribute("aria-label", "a later line");
+    later.textContent = "›";
+    earlier.addEventListener("click", () => show(idx + 1));
+    later.addEventListener("click", () => show(idx - 1));
+    steps.append(earlier, later);
+    el.append(steps);
+
+    if (!reduced) {
+      let visible = false;
+      let held = false;
+      el.addEventListener("pointerenter", () => { held = true; });
+      el.addEventListener("pointerleave", () => { held = false; });
+      el.addEventListener("focusin", () => { held = true; });
+      el.addEventListener("focusout", () => { held = false; });
+      new IntersectionObserver((records) => { visible = records[0].isIntersecting; }).observe(el);
+      setInterval(() => {
+        if (visible && !held && !document.hidden) show(idx + 1);
+      }, STILL_ADVANCE_MS);
+    }
+    return el;
+  }
   function renderSealBook() {}
 
   // ---- Main ----
