@@ -103,6 +103,7 @@ place-name etymology.
 Twelve Walkers, a year of walks, one person at a time:
 <!-- walkers:start -->
 - [Sarah has something to write.](https://pilgrimapp.org/walkers/sarah): A novelist stuck on chapter four walks at dawn and talks the chapter out loud. How Pilgrim records, transcribes on her phone, and turns the walk into a prompt.
+- [John lost his wife.](https://pilgrimapp.org/walkers/john): A retired machinist walks the bluebell route his late wife shared with him a year before, her voice playing where she spoke. A composite story of grief and a shared walk, with Pilgrim's Honor mode.
 <!-- walkers:end -->
 
 ## Who Pilgrim fits

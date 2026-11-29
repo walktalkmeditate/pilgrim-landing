@@ -133,7 +133,12 @@ export function validateWalk(w) {
   if (w.honor !== null) {
     if (!isObj(w.honor)) err('honor', 'must be null or an object');
     else {
-      for (const k of ['wayTitle', 'routeName', 'stageLabel']) if (typeof w.honor[k] !== 'string') err(`honor.${k}`, 'must be a string');
+      // A shared walk has no route or stage (routeName null); a pilgrimage stage
+      // has both; either may be untitled.
+      for (const k of ['wayTitle', 'routeName', 'stageLabel']) {
+        if (w.honor[k] !== null && typeof w.honor[k] !== 'string') err(`honor.${k}`, 'must be a string or null');
+      }
+      if (w.honor.stageLabel !== null && w.honor.routeName === null) err('honor.stageLabel', 'needs a routeName (stages belong to a pilgrimage route)');
       if (typeof w.honor.arrived !== 'boolean') err('honor.arrived', 'must be a boolean');
     }
   }

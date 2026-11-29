@@ -1,0 +1,250 @@
+{
+  "slug": "john",
+  "name": "John",
+  "pronoun": "he",
+  "chapter": 4,
+  "sentence": "John lost his wife.",
+  "seoTitle": "Walking after losing your wife: John walks in her steps",
+  "description": "A retired machinist walks the bluebell route his late wife shared with him a year before, her voice playing where she spoke. A composite story of grief and a shared walk, with Pilgrim's Honor mode.",
+  "firstLine": "John Mrozek kept his wife's walking boots by the back door, where she had left them.",
+  "place": {
+    "name": "Pittsburgh, Pennsylvania",
+    "landmark": "Frick Park, Pittsburgh",
+    "lat": 40.4372,
+    "lon": -79.916,
+    "timeZone": "America/New_York"
+  },
+  "locale": "en-US",
+  "start": "2026-04-19T10:00:00-04:00",
+  "light": "day",
+  "mode": "honor",
+  "intention": "next year",
+  "distance": 4052,
+  "ascent": 28,
+  "steps": 5476,
+  "durations": {
+    "walk": 2615,
+    "talk": 25,
+    "meditate": 0
+  },
+  "weather": {
+    "condition": "partlyCloudy",
+    "tempC": 11,
+    "humidity": 0.62,
+    "windMps": 3.1
+  },
+  "celestial": null,
+  "seek": null,
+  "honor": {
+    "wayTitle": "Bluebells",
+    "arrived": true,
+    "routeName": null,
+    "stageLabel": null
+  },
+  "photos": [],
+  "narrativeArc": null,
+  "recentWalks": [],
+  "threadsDossier": null,
+  "directives": null,
+  "route": [
+    {
+      "lat": 40.4419,
+      "lon": -79.9105,
+      "alt": 300
+    },
+    {
+      "lat": 40.442,
+      "lon": -79.9094,
+      "alt": 300
+    },
+    {
+      "lat": 40.441,
+      "lon": -79.9083,
+      "alt": 299
+    },
+    {
+      "lat": 40.4395,
+      "lon": -79.9074,
+      "alt": 297
+    },
+    {
+      "lat": 40.4377,
+      "lon": -79.9067,
+      "alt": 295
+    },
+    {
+      "lat": 40.4358,
+      "lon": -79.9062,
+      "alt": 293
+    },
+    {
+      "lat": 40.4339,
+      "lon": -79.9061,
+      "alt": 290
+    },
+    {
+      "lat": 40.4323,
+      "lon": -79.9064,
+      "alt": 287
+    },
+    {
+      "lat": 40.4312,
+      "lon": -79.9067,
+      "alt": 285
+    },
+    {
+      "lat": 40.4305,
+      "lon": -79.9068,
+      "alt": 282
+    },
+    {
+      "lat": 40.4296,
+      "lon": -79.9065,
+      "alt": 279
+    },
+    {
+      "lat": 40.4285,
+      "lon": -79.9064,
+      "alt": 277
+    },
+    {
+      "lat": 40.4277,
+      "lon": -79.907,
+      "alt": 275
+    },
+    {
+      "lat": 40.4278,
+      "lon": -79.9081,
+      "alt": 273
+    },
+    {
+      "lat": 40.4286,
+      "lon": -79.9094,
+      "alt": 272
+    },
+    {
+      "lat": 40.4295,
+      "lon": -79.9105,
+      "alt": 272
+    },
+    {
+      "lat": 40.4299,
+      "lon": -79.9114,
+      "alt": 272
+    },
+    {
+      "lat": 40.4297,
+      "lon": -79.9122,
+      "alt": 273
+    },
+    {
+      "lat": 40.4294,
+      "lon": -79.9131,
+      "alt": 275
+    },
+    {
+      "lat": 40.4294,
+      "lon": -79.9138,
+      "alt": 277
+    },
+    {
+      "lat": 40.4296,
+      "lon": -79.9145,
+      "alt": 279
+    },
+    {
+      "lat": 40.4301,
+      "lon": -79.9152,
+      "alt": 282
+    },
+    {
+      "lat": 40.431,
+      "lon": -79.9159,
+      "alt": 285
+    },
+    {
+      "lat": 40.4325,
+      "lon": -79.9163,
+      "alt": 287
+    },
+    {
+      "lat": 40.4343,
+      "lon": -79.9159,
+      "alt": 290
+    },
+    {
+      "lat": 40.4358,
+      "lon": -79.9148,
+      "alt": 293
+    },
+    {
+      "lat": 40.4368,
+      "lon": -79.9135,
+      "alt": 295
+    },
+    {
+      "lat": 40.4377,
+      "lon": -79.9126,
+      "alt": 297
+    },
+    {
+      "lat": 40.4391,
+      "lon": -79.912,
+      "alt": 299
+    },
+    {
+      "lat": 40.4407,
+      "lon": -79.9114,
+      "alt": 300
+    },
+    {
+      "lat": 40.4419,
+      "lon": -79.9105,
+      "alt": 300
+    }
+  ],
+  "recordings": [
+    {
+      "at": 1500,
+      "seconds": 12,
+      "text": "I came. Knees are fine. You were right about the blue."
+    }
+  ],
+  "meditations": [],
+  "waypoints": [],
+  "whispers": [],
+  "cairn": {
+    "at": 1985,
+    "action": "started"
+  },
+  "mark": null,
+  "sounds": [],
+  "prompt": {
+    "style": "contemplative"
+  },
+  "tomorrow": [
+    "If someone shared a walk with you, open it from the link.",
+    "Choose Honor, and walk at their pace for a while.",
+    "Where their voice plays, stop.",
+    "If there's something to say, say it there."
+  ],
+  "features": [
+    "mode-honor-shared",
+    "honor-ghost",
+    "honor-reply",
+    "share-interactive",
+    "intention",
+    "cairn-start",
+    "ai-prompt-style",
+    "weather"
+  ],
+  "crossings": [],
+  "care": {
+    "line": "If you're carrying something like John, you don't have to carry it alone.",
+    "resource": {
+      "name": "988 Suicide & Crisis Lifeline",
+      "url": "https://988lifeline.org",
+      "text": "in the US, call or text 988 at any hour."
+    }
+  }
+}

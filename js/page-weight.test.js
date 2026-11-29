@@ -250,7 +250,9 @@ const BASELINE_KB = {
   // Twelve Walkers (2026-11-29): a chapter is its prose, margin notes, the
   // walker's seal and assembled prompt inline, plus css/walkers.css and
   // js/walkers.js shared by the twelve. Sarah's prose is placeholder until
-  // Plan 2; its baseline is re-pinned then.
+  // Plan 2; its baseline is re-pinned then. John (Plan 2) is the first real
+  // chapter: ~1,400 words of prose and notes, +2.8 KB over the placeholder.
+  'walkers/john/index.html':                    35.05,
   'walkers/sarah/index.html':                   32.25
 };
 
