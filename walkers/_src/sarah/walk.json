@@ -1,0 +1,220 @@
+{
+  "slug": "sarah",
+  "name": "Sarah",
+  "pronoun": "she",
+  "chapter": 3,
+  "sentence": "Sarah has something to write.",
+  "seoTitle": "Walking through writer's block: Sarah's morning walk",
+  "description": "A novelist stuck on chapter four walks at dawn and talks the chapter out loud. How Pilgrim records, transcribes on her phone, and turns the walk into a prompt.",
+  "firstLine": "[placeholder] First line.",
+  "place": {
+    "name": "Stillwater, Minnesota",
+    "landmark": "Lowell Park, Stillwater",
+    "lat": 45.0566,
+    "lon": -92.8063,
+    "timeZone": "America/Chicago"
+  },
+  "locale": "en-US",
+  "start": "2027-03-14T06:40:00-05:00",
+  "light": "dawn",
+  "mode": "wander",
+  "intention": "Let the chapter speak.",
+  "distance": 4180,
+  "ascent": 31,
+  "steps": 5720,
+  "durations": {
+    "walk": 2460,
+    "talk": 410,
+    "meditate": 0
+  },
+  "weather": {
+    "condition": "fog",
+    "tempC": 3,
+    "humidity": 0.9,
+    "windMps": 1.2
+  },
+  "celestial": null,
+  "seek": null,
+  "honor": null,
+  "photos": [],
+  "narrativeArc": null,
+  "recentWalks": [],
+  "threadsDossier": null,
+  "directives": null,
+  "route": [
+    {
+      "lat": 45.0566,
+      "lon": -92.8063,
+      "alt": 210
+    },
+    {
+      "lat": 45.0572,
+      "lon": -92.8058,
+      "alt": 210
+    },
+    {
+      "lat": 45.0584,
+      "lon": -92.8054,
+      "alt": 210
+    },
+    {
+      "lat": 45.0597,
+      "lon": -92.8049,
+      "alt": 211
+    },
+    {
+      "lat": 45.061,
+      "lon": -92.8045,
+      "alt": 211
+    },
+    {
+      "lat": 45.0624,
+      "lon": -92.8043,
+      "alt": 212
+    },
+    {
+      "lat": 45.0637,
+      "lon": -92.8048,
+      "alt": 214
+    },
+    {
+      "lat": 45.0649,
+      "lon": -92.8062,
+      "alt": 220
+    },
+    {
+      "lat": 45.0655,
+      "lon": -92.8082,
+      "alt": 226
+    },
+    {
+      "lat": 45.0652,
+      "lon": -92.8105,
+      "alt": 232
+    },
+    {
+      "lat": 45.0642,
+      "lon": -92.8125,
+      "alt": 236
+    },
+    {
+      "lat": 45.0627,
+      "lon": -92.8137,
+      "alt": 238
+    },
+    {
+      "lat": 45.0609,
+      "lon": -92.8143,
+      "alt": 240
+    },
+    {
+      "lat": 45.0591,
+      "lon": -92.8148,
+      "alt": 240
+    },
+    {
+      "lat": 45.0574,
+      "lon": -92.8152,
+      "alt": 239
+    },
+    {
+      "lat": 45.0556,
+      "lon": -92.8156,
+      "alt": 238
+    },
+    {
+      "lat": 45.0539,
+      "lon": -92.8146,
+      "alt": 234
+    },
+    {
+      "lat": 45.0528,
+      "lon": -92.8128,
+      "alt": 230
+    },
+    {
+      "lat": 45.052,
+      "lon": -92.8106,
+      "alt": 224
+    },
+    {
+      "lat": 45.0516,
+      "lon": -92.8085,
+      "alt": 218
+    },
+    {
+      "lat": 45.0513,
+      "lon": -92.8064,
+      "alt": 213
+    },
+    {
+      "lat": 45.0518,
+      "lon": -92.8049,
+      "alt": 210
+    },
+    {
+      "lat": 45.0528,
+      "lon": -92.8041,
+      "alt": 209
+    },
+    {
+      "lat": 45.0539,
+      "lon": -92.8044,
+      "alt": 209
+    },
+    {
+      "lat": 45.0549,
+      "lon": -92.8052,
+      "alt": 209
+    },
+    {
+      "lat": 45.0558,
+      "lon": -92.8058,
+      "alt": 210
+    },
+    {
+      "lat": 45.0566,
+      "lon": -92.8063,
+      "alt": 210
+    }
+  ],
+  "recordings": [
+    {
+      "at": 1140,
+      "seconds": 38,
+      "text": "[placeholder] Transcript line."
+    }
+  ],
+  "meditations": [],
+  "waypoints": [
+    {
+      "at": 1500,
+      "label": "Inspired"
+    }
+  ],
+  "whispers": [],
+  "cairn": null,
+  "mark": "extraordinary",
+  "sounds": [],
+  "prompt": {
+    "style": "creative"
+  },
+  "tomorrow": [
+    "Choose Wander.",
+    "Set one line: what you're stuck on.",
+    "When a sentence arrives, tap Record and say it."
+  ],
+  "features": [
+    "mode-wander",
+    "intention",
+    "voice-record",
+    "transcription-on-device",
+    "dynamic-voice",
+    "thought-threads",
+    "recordings-search",
+    "ai-prompt-style",
+    "seal-reveal"
+  ],
+  "crossings": [],
+  "care": null
+}
