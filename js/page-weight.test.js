@@ -402,7 +402,8 @@ lazyPages.forEach(function (p) {
 function discoverPages(dir, acc) {
   fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
     if (e.name.startsWith('.')) return;
-    if (['node_modules', 'assets', 'js', 'css', 'scripts', 'docs'].indexOf(e.name) !== -1) return;
+    // _src holds chapter sources: fragments the build turns into pages, never served.
+    if (['node_modules', 'assets', 'js', 'css', 'scripts', 'docs', '_src'].indexOf(e.name) !== -1) return;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) discoverPages(p, acc);
     else if (/\.html$/.test(e.name)) acc.push(path.relative(ROOT, p));

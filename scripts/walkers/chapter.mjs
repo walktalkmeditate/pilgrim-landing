@@ -15,10 +15,15 @@ const SOUND_URL = {
 const lineAt = (src, index) => src.slice(0, index).split('\n').length;
 const near = (src, index) => JSON.stringify(src.slice(index, index + 40));
 
+const ATTR = /\s*(\w+)="([^"]*)"/y;
+
 function parseAttrs(raw) {
   const attrs = {};
-  for (const m of raw.matchAll(/(\w+)="([^"]*)"/g)) attrs[m[1]] = m[2];
-  return attrs;
+  let pos = 0;
+  ATTR.lastIndex = 0;
+  for (let m; (m = ATTR.exec(raw)); pos = ATTR.lastIndex) attrs[m[1]] = m[2];
+  const rest = raw.slice(pos).trim();
+  return { attrs, rest };
 }
 
 export function renderChapterBody(sourceHtml, walk) {
@@ -87,7 +92,7 @@ export function renderChapterBody(sourceHtml, walk) {
     parent.html += out;
   };
 
-  const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)([^>]*)>/g;
+  const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
   let last = 0;
   for (const m of src.matchAll(tagRe)) {
     addText(src.slice(last, m.index), last);
@@ -96,7 +101,11 @@ export function renderChapterBody(sourceHtml, walk) {
     const name = rawName.toLowerCase();
     if (!ALLOWED.has(name)) fail(`unknown tag <${rawName}> near: ${near(src, m.index)}`, m.index);
     if (closing) close(name, m.index);
-    else open(name, parseAttrs(rawAttrs), m.index);
+    else {
+      const { attrs, rest } = parseAttrs(rawAttrs);
+      if (rest) fail(`<${name}> has attributes that are not name="value": ${JSON.stringify(rest.slice(0, 40))}`, m.index);
+      open(name, attrs, m.index);
+    }
   }
   addText(src.slice(last), last);
 
