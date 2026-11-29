@@ -8,6 +8,9 @@
 (function () {
   "use strict";
 
+  const Core = window.WalkCore;
+  const formatDate = Core.formatDate;
+
   const FEED_URL =
     "https://cdn.jsdelivr.net/gh/walktalkmeditate/rubberduck-walk@main/feed.json";
   const DUCK_GIF = "assets/duck/duck.gif";
@@ -16,7 +19,7 @@
 
   // kind priority: threshold > letter > meditation > offering. Used to pick the
   // "latest" entry when two entries share a date (e.g., a recovery + meditation).
-  const KIND_PRIORITY = { threshold: 4, letter: 3, meditation: 2, offering: 1 };
+  const KIND_PRIORITY = { threshold: 4, letter: 3, meditation: 2, stillness: 2, offering: 1 };
 
   function latestEntry(entries) {
     if (!entries || entries.length === 0) return null;
@@ -30,7 +33,7 @@
 
   function duckMarkerSrc(entries) {
     const top = latestEntry(entries);
-    if (top && top.kind === "meditation") return DUCK_STILL_PNG;
+    if (top && (top.kind === "meditation" || top.kind === "stillness")) return DUCK_STILL_PNG;
     return DUCK_GIF;
   }
   const SVG_NS = "http://www.w3.org/2000/svg";
@@ -73,39 +76,6 @@
     meditation: 9,
   };
 
-  // Temple-number → nameLocalized.ja for Shikoku 88. Sourced from
-  // open-pilgrimages waypoints.geojson (walktalkmeditate/open-pilgrimages).
-  // We keep just the subset needed for ruby rendering; a full static table
-  // ships in the client so we don't have to round-trip for kanji.
-  const SHIKOKU_KANJI = {
-    "Ryozen-ji": "霊山寺",
-    "Gokuraku-ji": "極楽寺",
-    "Konsen-ji": "金泉寺",
-    "Dainichi-ji": "大日寺",
-    "Jizo-ji": "地蔵寺",
-    "Anraku-ji": "安楽寺",
-    "Juraku-ji": "十楽寺",
-    "Kumadani-ji": "熊谷寺",
-    "Horin-ji": "法輪寺",
-    "Kirihata-ji": "切幡寺",
-    "Fujii-dera": "藤井寺",
-    "Shozan-ji": "焼山寺",
-    // Closure / orei-mairi
-    "Koya-san Okunoin": "高野山奥之院",
-    "Kōya-san Okunoin": "高野山奥之院",
-    "Wakayama": "和歌山",
-    "Hashimoto": "橋本",
-    "Tokushima port": "徳島港",
-  };
-
-  function kanjiFor(name) {
-    if (!name) return null;
-    if (SHIKOKU_KANJI[name]) return SHIKOKU_KANJI[name];
-    // Attempt "Name-ji" → "Name ji" fallback lookup
-    const alt = name.replace("-ji", "ji");
-    return SHIKOKU_KANJI[alt] ?? null;
-  }
-
   // Deterministic x-meander per entry — stable hash so a given entry
   // always sits at the same horizontal position across reloads.
   function meanderHash(entry) {
@@ -127,15 +97,6 @@
     return "walk-entry--age-distant";
   }
 
-  function formatDate(iso) {
-    const d = new Date(iso + "T00:00:00Z");
-    return d.toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      timeZone: "UTC",
-    });
-  }
-
   // Absolute days between two ISO date strings (date-only, UTC-normalized).
   function daysBetween(isoA, isoB) {
     if (!isoA || !isoB) return 0;
@@ -143,17 +104,6 @@
     const b = new Date(isoB + "T00:00:00Z").getTime();
     if (Number.isNaN(a) || Number.isNaN(b)) return 0;
     return Math.abs((b - a) / 86_400_000);
-  }
-
-  // Long-form origin date: "April 22, 2026"
-  function formatOriginDate(iso) {
-    const d = new Date(iso + "T00:00:00Z");
-    return d.toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC",
-    });
   }
 
   function feedAgeDays(feed) {
@@ -165,21 +115,7 @@
 
   function renderStateLine(feed) {
     const el = document.getElementById("walk-state-line");
-    if (!el) return;
-
-    if (feedAgeDays(feed) >= STALE_FEED_DAYS) {
-      el.textContent = "the duck is resting elsewhere";
-      return;
-    }
-
-    const d = feed.duck;
-    if (d.mode === "resting") {
-      el.textContent = `the duck is resting at ${d.stageName}`;
-    } else if (d.mode === "completing") {
-      el.textContent = `walking toward closure, near ${d.stageName}`;
-    } else {
-      el.textContent = `at ${d.stageName} · stage ${d.stage} of the ${d.routeName}`;
-    }
+    if (el) el.textContent = Core.stateLine(feed, STALE_FEED_DAYS, Date.now());
   }
 
   function renderStatsLine(feed) {
@@ -224,7 +160,7 @@
   function renderStageSeal(feed) {
     const el = document.getElementById("walk-stage-seal");
     if (!el) return;
-    const kanji = kanjiFor(feed.duck.stageName);
+    const kanji = Core.kanjiFor(feed.duck);
     if (!kanji) {
       el.hidden = true;
       return;
@@ -376,9 +312,9 @@
 
   // ---- Entry card ----
 
-  function buildEntryCard(entry) {
+  function buildEntryCard(entry, opts) {
     const el = document.createElement("article");
-    el.className = `walk-entry walk-entry--${entry.kind} ${ageClass(entry.ageDays)}`.trim();
+    el.className = `walk-entry walk-entry--${entry.kind} ${opts && opts.ageless ? "" : ageClass(entry.ageDays)}`.trim();
     el.style.setProperty("--dot-i", String(entry._index));
 
     const meta = document.createElement("div");
@@ -389,7 +325,7 @@
     const stage = document.createElement("span");
     stage.className = "walk-entry-stage";
     stage.textContent = entry.stageName;
-    const kanji = kanjiFor(entry.stageName);
+    const kanji = Core.kanjiFor(entry);
     if (kanji) {
       const ja = document.createElement("span");
       ja.className = "walk-entry-stage-ja";
@@ -465,7 +401,7 @@
   // Origin note — a quiet serif line beneath the oldest entry, marking where
   // the duck began. Leading kanji 鴨 ("duck") in vermilion so the origin
   // carries the same ink color as the goshuin at the bottom-left corner.
-  function buildOriginNote(oldest) {
+  function buildOriginNote(oldest, ctx) {
     if (!oldest) return null;
     const div = document.createElement("div");
     div.className = "walk-origin";
@@ -475,7 +411,7 @@
     duck.textContent = "鴨";
     const text = document.createElement("span");
     text.className = "walk-origin-text";
-    text.textContent = `the duck began on ${formatOriginDate(oldest.date)} · ${oldest.stageName}.`;
+    text.textContent = Core.originLine(oldest, ctx);
     div.append(duck, text);
     return div;
   }
@@ -519,7 +455,7 @@
     return seg;
   }
 
-  function buildPathSvg(entries, totalHeight, pathWidth, isNewestPulsing, centers) {
+  function buildPathSvg(entries, totalHeight, pathWidth, isNewestPulsing, centers, withDuck) {
     const svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("class", "walk-path");
     svg.setAttribute("viewBox", `0 0 ${pathWidth} ${totalHeight}`);
@@ -574,6 +510,29 @@
       const { entry, cx, cy, index } = pos;
       const baseR = DOT_RADIUS[entry.kind] ?? 8;
       const color = seasonColor(seasonForDate(entry.date));
+
+      if (entry.kind === "stillness") {
+        const g = document.createElementNS(SVG_NS, "g");
+        g.setAttribute("class", "walk-dot-group walk-dot-group--still");
+        g.setAttribute("transform", `translate(${cx} ${cy})`);
+        g.style.setProperty("--dot-i", String(index));
+        const bleed = document.createElementNS(SVG_NS, "circle");
+        bleed.setAttribute("class", "walk-dot-bleed");
+        bleed.setAttribute("r", "24");
+        bleed.setAttribute("fill", color);
+        const ring = document.createElementNS(SVG_NS, "circle");
+        ring.setAttribute("class", "walk-still-ring");
+        ring.setAttribute("r", "15");
+        ring.setAttribute("stroke", color);
+        ring.setAttribute("filter", "url(#sumi-dot-3)");
+        const pool = document.createElementNS(SVG_NS, "circle");
+        pool.setAttribute("class", "walk-dot-pool");
+        pool.setAttribute("r", "3.5");
+        pool.setAttribute("fill", cssVar("--walk-ink"));
+        g.append(bleed, ring, pool);
+        svg.append(g);
+        continue;
+      }
 
       const group = document.createElementNS(SVG_NS, "g");
       group.setAttribute("class", "walk-dot-group");
@@ -641,7 +600,7 @@
 
     // Duck marker — wrapped in an <a> that links to chiefrubberduck.org.
     // The duck's center sits on the dot's center so it reads as perched on it.
-    if (positions.length > 0) {
+    if (withDuck && positions.length > 0) {
       const top = positions[0];
       const duckSize = 36;
 
@@ -871,6 +830,292 @@
     }
   }
 
+  // Lets a local server preview fixture feeds; production always reads the CDN.
+  function feedUrl() {
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const override = new URLSearchParams(location.search).get("feed");
+    return local && override ? override : FEED_URL;
+  }
+
+  async function renderJourney(container, items, opts) {
+    const pathWidth = window.matchMedia("(max-width: 640px)").matches ? PATH_WIDTH_MOBILE : PATH_WIDTH;
+    items = items.map((item, i) => Object.assign({}, item, { _index: i }));
+
+    // Pre-compute day-gap between each item and its neighbor above. Feed is
+    // newest-first, so items[i-1] is later in time than items[i]. A 0-day
+    // gap means same-day entries (tight continuous walking); bigger gaps are
+    // rest/silent days and will draw as wider arcs AND leave more vertical
+    // space between cards, so the path geometry reads as walking cadence.
+    for (let i = 1; i < items.length; i++) {
+      items[i]._dayGap = daysBetween(items[i - 1].date, items[i].date);
+    }
+
+    // Render the cards in natural flex-column flow so each one is exactly as
+    // tall as its content needs, regardless of how the body copy wraps at the
+    // current viewport. The old approach placed cards at fixed
+    // VERTICAL_SPACING intervals with position: absolute, which overlapped on
+    // narrow screens where poems wrapped to 3-4 lines.
+    const col = document.createElement("div");
+    col.className = "walk-entries";
+    const cards = items.map((item, i) => {
+      const card = item.kind === "stillness"
+        ? buildStillnessCard(item, opts.ongoingRest && i === 0)
+        : buildEntryCard(item, opts);
+      // Top margin scales with dayGap so rest days breathe visually. Caps at
+      // 3 days; anything longer is still just a long sweeping arc.
+      if (item._dayGap && item._dayGap > 0) {
+        card.style.marginTop = Math.min(3, item._dayGap) * 0.7 + "rem";
+      }
+      col.append(card);
+      return card;
+    });
+
+    // Origin note — rendered as the last flex item in the column so it sits
+    // below the oldest entry. It has no dot (the SVG path ends at the last
+    // dot), it's purely a small serif inscription marking where the duck
+    // began. Vermilion 鴨 (the duck kanji) as a colored leading mark.
+    const origin = buildOriginNote(items[items.length - 1], opts.origin);
+    if (origin) col.append(origin);
+    container.append(col);
+
+    // Wait for fonts to load before measuring — text rendered in the fallback
+    // font has different line-height and glyph widths than Cormorant Garamond,
+    // so measuring pre-font-ready gives us card heights that become wrong the
+    // moment the real font paints, and dots end up misaligned from entries.
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch { /* no-op */ }
+    }
+
+    // Measure each card's meta-row center. Anchoring to the meta
+    // row (the date/stage line) reads better than the geometric center: the
+    // dot sits at the entry's "header" line no matter how long the body is.
+    const colRect = col.getBoundingClientRect();
+    const centers = cards.map((card) => {
+      const anchor = card.querySelector(".walk-entry-meta") || card;
+      const r = anchor.getBoundingClientRect();
+      return r.top - colRect.top + r.height / 2;
+    });
+    const totalHeight = col.offsetHeight + BOTTOM_INSET;
+
+    const { svg } = buildPathSvg(items, totalHeight, pathWidth, opts.pulsing, centers, opts.withDuck);
+    container.insertBefore(svg, col);
+  }
+
+  // Temporary until the stillness card and seal book land.
+  const STILL_ADVANCE_MS = 9000;
+  const STILL_FADE_MS = 420;
+
+  function buildStillnessCard(item, ongoing) {
+    const el = document.createElement("article");
+    el.className = "walk-entry walk-entry--stillness";
+    el.style.setProperty("--dot-i", String(item._index));
+
+    const meta = document.createElement("div");
+    meta.className = "walk-entry-meta";
+    const span = document.createElement("span");
+    span.className = "walk-entry-date walk-still-span";
+    span.textContent = Core.stillnessSpan(item, ongoing);
+    const stage = document.createElement("span");
+    stage.className = "walk-entry-stage";
+    stage.textContent = item.stageName;
+    const kanji = Core.kanjiFor(item);
+    if (kanji) {
+      const ja = document.createElement("span");
+      ja.className = "walk-entry-stage-ja";
+      ja.textContent = kanji;
+      stage.append(ja);
+    }
+    meta.append(span, stage);
+
+    const glyph = document.createElement("div");
+    glyph.className = "walk-entry-glyph walk-still-glyph";
+    const line = document.createElement("p");
+    line.className = "walk-entry-body walk-still-line";
+    line.setAttribute("aria-live", "off");
+    el.append(meta, glyph, line);
+
+    let idx = 0;
+    const paint = () => {
+      glyph.textContent = item.lines[idx].glyph;
+      line.textContent = item.lines[idx].text;
+    };
+    paint();
+
+    if (item.lines.length < 2) return el;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Without auto-advance there is nothing to silence, and a region that
+    // turns polite in the same task as the paint is not announced.
+    if (reduced) line.setAttribute("aria-live", "polite");
+    let turning;
+    const show = (next) => {
+      idx = (next + item.lines.length) % item.lines.length;
+      if (reduced) { paint(); return; }
+      el.classList.add("is-turning");
+      clearTimeout(turning);
+      turning = setTimeout(() => { paint(); el.classList.remove("is-turning"); }, STILL_FADE_MS);
+    };
+
+    const steps = document.createElement("div");
+    steps.className = "walk-still-steps";
+    const earlier = document.createElement("button");
+    earlier.type = "button";
+    earlier.className = "walk-still-step";
+    earlier.setAttribute("aria-label", "an earlier line");
+    earlier.textContent = "‹";
+    const later = document.createElement("button");
+    later.type = "button";
+    later.className = "walk-still-step";
+    later.setAttribute("aria-label", "a later line");
+    later.textContent = "›";
+    let restartAdvance = () => {};
+    const step = (next) => {
+      if (!reduced) line.setAttribute("aria-live", "polite");
+      show(next);
+      restartAdvance();
+    };
+    earlier.addEventListener("click", () => step(idx + 1));
+    later.addEventListener("click", () => step(idx - 1));
+    steps.append(earlier, later);
+    el.append(steps);
+
+    if (!reduced) {
+      let visible = false;
+      let held = false;
+      el.addEventListener("pointerenter", () => { held = true; });
+      el.addEventListener("pointerleave", () => { held = false; });
+      el.addEventListener("focusin", () => { held = true; });
+      el.addEventListener("focusout", () => { held = false; });
+      new IntersectionObserver((records) => { visible = records[0].isIntersecting; }).observe(el);
+      let timer;
+      restartAdvance = () => {
+        clearInterval(timer);
+        timer = setInterval(() => {
+          if (visible && !held && !document.hidden) {
+            line.setAttribute("aria-live", "off");
+            show(idx + 1);
+          }
+        }, STILL_ADVANCE_MS);
+      };
+      restartAdvance();
+    }
+    return el;
+  }
+  function buildSealSvg(seal) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 80 80");
+    svg.setAttribute("class", "walk-goshuin");
+    svg.setAttribute("aria-hidden", "true");
+    for (const r of [36, 32]) {
+      const c = document.createElementNS(SVG_NS, "circle");
+      c.setAttribute("class", r === 36 ? "walk-stage-seal-frame" : "walk-stage-seal-frame-inner");
+      c.setAttribute("cx", "40");
+      c.setAttribute("cy", "40");
+      c.setAttribute("r", String(r));
+      svg.append(c);
+    }
+    const text = document.createElementNS(SVG_NS, "text");
+    text.setAttribute("x", "40");
+    text.setAttribute("y", seal.kind === "kanji" ? "47" : "44");
+    if (seal.kind === "kanji") {
+      const n = [...seal.text].length;
+      text.setAttribute("class", "walk-stage-seal-kanji");
+      text.setAttribute("font-size", String(n <= 2 ? 24 : n === 3 ? 19 : 15));
+    } else {
+      text.setAttribute("class", "walk-goshuin-name");
+      text.setAttribute("font-size", "13");
+      if ([...seal.text].length > 7) {
+        text.setAttribute("textLength", "56");
+        text.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      }
+    }
+    text.textContent = seal.text;
+    svg.append(text);
+    return svg;
+  }
+
+  const archiveCache = new Map();
+  let unfoldToken = 0;
+
+  async function unfoldPilgrimage(p, first, button, chapter) {
+    const mine = ++unfoldToken;
+    const open = button.getAttribute("aria-expanded") === "true";
+    for (const b of document.querySelectorAll(".walk-goshuin-item[aria-expanded]")) {
+      b.setAttribute("aria-expanded", "false");
+    }
+    chapter.replaceChildren();
+    chapter.hidden = true;
+    if (open) return;
+
+    button.setAttribute("aria-expanded", "true");
+    chapter.hidden = false;
+    const note = document.createElement("p");
+    note.className = "walk-chapter-note";
+    note.setAttribute("role", "status");
+    note.textContent = "unfolding…";
+    chapter.append(note);
+
+    try {
+      if (!archiveCache.has(p.archive)) {
+        const res = await fetch(p.archive);
+        if (!res.ok) throw new Error(`archive ${res.status}`);
+        archiveCache.set(p.archive, await res.json());
+      }
+    } catch (err) {
+      if (mine !== unfoldToken) return;
+      console.error(err);
+      note.textContent = "the walk could not be unfolded just now";
+      button.setAttribute("aria-expanded", "false");
+      return;
+    }
+
+    if (mine !== unfoldToken) return;
+    const archive = archiveCache.get(p.archive);
+    note.remove();
+    const title = document.createElement("h2");
+    title.className = "walk-chapter-title";
+    title.textContent = Core.sealCaption(p);
+    const journey = document.createElement("div");
+    journey.className = "walk-journey walk-journey--chapter";
+    chapter.append(title, journey);
+    await renderJourney(journey, Core.groupRest(archive.entries || []), {
+      pulsing: false, withDuck: false, ageless: true, ongoingRest: false,
+      origin: { first, routeName: p.name },
+    });
+    if (mine !== unfoldToken) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    title.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+  }
+
+  function renderSealBook(feed) {
+    const row = document.getElementById("walk-goshuin-row");
+    const list = Array.isArray(feed.pilgrimages) ? feed.pilgrimages : [];
+    if (!row || list.length === 0) return;
+
+    const chapter = document.createElement("section");
+    chapter.id = "walk-chapter";
+    chapter.className = "walk-chapter";
+    chapter.hidden = true;
+    row.after(chapter);
+
+    list.forEach((p, i) => {
+      const resting = p.route === feed.duck.route;
+      const item = document.createElement(resting ? "div" : "button");
+      item.className = "walk-goshuin-item";
+      const caption = document.createElement("span");
+      caption.className = "walk-goshuin-caption";
+      caption.textContent = Core.sealCaption(p);
+      item.append(buildSealSvg(Core.sealFor(p)), caption);
+      if (!resting) {
+        item.type = "button";
+        item.setAttribute("aria-expanded", "false");
+        item.setAttribute("aria-controls", "walk-chapter");
+        item.addEventListener("click", () => unfoldPilgrimage(p, i === 0, item, chapter));
+      }
+      row.append(item);
+    });
+  }
+
   // ---- Main ----
 
   async function main() {
@@ -883,7 +1128,7 @@
 
     let feed;
     try {
-      const res = await fetch(FEED_URL, { cache: "no-store" });
+      const res = await fetch(feedUrl(), { cache: "no-store" });
       if (!res.ok) throw new Error(`Feed fetch failed: ${res.status}`);
       feed = await res.json();
     } catch (err) {
@@ -897,80 +1142,27 @@
     renderStatsLine(feed);
     renderBgMap(feed);
     renderStageSeal(feed);
+    try {
+      renderSealBook(feed);
+    } catch (err) {
+      console.error(err);
+    }
 
-    const entries = (feed.entries ?? [])
-      .filter((e) => e.route === feed.duck.route)
-      .map((e, i) => Object.assign({}, e, { _index: i }));
-
+    const entries = (feed.entries ?? []).filter((e) => e.route === feed.duck.route);
     if (entries.length === 0) {
       if (empty) empty.hidden = false;
       return;
     }
-
-    const pathWidth = window.matchMedia("(max-width: 640px)").matches
-      ? PATH_WIDTH_MOBILE
-      : PATH_WIDTH;
-    const isRecent = feedAgeDays(feed) < STALE_FEED_DAYS;
-
-    // Pre-compute day-gap between each entry and its neighbor above. Feed is
-    // newest-first, so entries[i-1] is later in time than entries[i]. A 0-day
-    // gap means same-day entries (tight continuous walking); bigger gaps are
-    // rest/silent days and will draw as wider arcs AND leave more vertical
-    // space between cards, so the path geometry reads as walking cadence.
-    for (let i = 1; i < entries.length; i++) {
-      entries[i]._dayGap = daysBetween(entries[i - 1].date, entries[i].date);
-    }
-
-    // Phase 1 — render the entry cards in natural flex-column flow so each one
-    // is exactly as tall as its content needs, regardless of how the body copy
-    // wraps at the current viewport. The old approach placed cards at fixed
-    // VERTICAL_SPACING intervals with position: absolute, which overlapped on
-    // narrow screens where poems wrapped to 3-4 lines.
-    const entriesCol = document.createElement("div");
-    entriesCol.className = "walk-entries";
-    const cards = entries.map((entry) => {
-      const card = buildEntryCard(entry);
-      // Top margin scales with dayGap so rest days breathe visually. Caps at
-      // 3 days; anything longer is still just a long sweeping arc.
-      if (entry._dayGap && entry._dayGap > 0) {
-        const extra = Math.min(3, entry._dayGap) * 0.7;
-        card.style.marginTop = extra + "rem";
-      }
-      entriesCol.append(card);
-      return card;
+    await renderJourney(journey, Core.groupRest(entries), {
+      pulsing: feedAgeDays(feed) < STALE_FEED_DAYS,
+      withDuck: true,
+      ageless: false,
+      ongoingRest: feed.duck.mode === "resting",
+      origin: {
+        first: !(feed.pilgrimages || []).some((p) => p.route !== feed.duck.route),
+        routeName: feed.duck.routeName,
+      },
     });
-
-    // Origin note — rendered as the last flex item in the column so it sits
-    // below the oldest entry. It has no dot (the SVG path ends at the last
-    // dot), it's purely a small serif inscription marking where the duck
-    // began. Vermilion 鴨 (the duck kanji) as a colored leading mark.
-    const origin = buildOriginNote(entries[entries.length - 1]);
-    if (origin) entriesCol.append(origin);
-
-    journey.append(entriesCol);
-
-    // Wait for fonts to load before measuring — text rendered in the fallback
-    // font has different line-height and glyph widths than Cormorant Garamond,
-    // so measuring pre-font-ready gives us card heights that become wrong the
-    // moment the real font paints, and dots end up misaligned from entries.
-    if (document.fonts && document.fonts.ready) {
-      try { await document.fonts.ready; } catch { /* no-op */ }
-    }
-
-    // Phase 2 — measure each card's meta-row center. Anchoring to the meta
-    // row (the date/stage line) reads better than the geometric center: the
-    // dot sits at the entry's "header" line no matter how long the body is.
-    const colRect = entriesCol.getBoundingClientRect();
-    const centers = cards.map((card) => {
-      const anchor = card.querySelector(".walk-entry-meta") || card;
-      const r = anchor.getBoundingClientRect();
-      return r.top - colRect.top + r.height / 2;
-    });
-    const totalHeight = entriesCol.offsetHeight + BOTTOM_INSET;
-
-    // Phase 3 — build the SVG path with measured dot positions.
-    const { svg } = buildPathSvg(entries, totalHeight, pathWidth, isRecent, centers);
-    journey.insertBefore(svg, entriesCol);
   }
 
   if (document.readyState === "loading") {

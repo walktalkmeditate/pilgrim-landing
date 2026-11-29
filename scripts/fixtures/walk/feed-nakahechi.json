@@ -1,0 +1,92 @@
+{
+  "generatedAt": "2026-11-29T19:42:36.379Z",
+  "duck": {
+    "route": "kumano-kodo-nakahechi",
+    "routeName": "Kumano Kodo (Nakahechi)",
+    "stage": 2,
+    "stageName": "Takahara",
+    "stageNameJa": "高原",
+    "coords": [
+      135.5293252,
+      33.7942677
+    ],
+    "mode": "walking",
+    "progress": 0.4,
+    "kmFromStart": 3.6,
+    "totalKm": 36,
+    "daysOnRoute": 1
+  },
+  "entries": [
+    {
+      "date": "2026-12-10",
+      "route": "kumano-kodo-nakahechi",
+      "stage": 2,
+      "stageName": "Takahara",
+      "stageNameJa": "高原",
+      "coords": [
+        135.5293252,
+        33.7942677
+      ],
+      "kind": "offering",
+      "glyph": "🌿",
+      "paragraphs": [
+        "(fixture) Moss on the steps. The steps keep going."
+      ],
+      "ageDays": 0
+    },
+    {
+      "date": "2026-12-09",
+      "route": "kumano-kodo-nakahechi",
+      "stage": 1,
+      "stageName": "Takijiri-oji",
+      "stageNameJa": "滝尻王子",
+      "coords": [
+        135.504,
+        33.776
+      ],
+      "kind": "threshold",
+      "glyph": "⛩️",
+      "paragraphs": [
+        "(fixture) A small gate under cedars. No door in it."
+      ],
+      "ageDays": 0
+    }
+  ],
+  "routePath": {
+    "kumano-kodo-nakahechi": [
+      [
+        135.504,
+        33.776
+      ],
+      [
+        135.5293252,
+        33.7942677
+      ],
+      [
+        135.606,
+        33.814
+      ],
+      [
+        135.721,
+        33.862
+      ],
+      [
+        135.774,
+        33.84
+      ]
+    ]
+  },
+  "pilgrimages": [
+    {
+      "route": "shikoku-88",
+      "name": "Shikoku Henro",
+      "nameJa": "四国八十八箇所",
+      "sealJa": "高野山",
+      "startedAt": "2026-04-22",
+      "restedAt": "2026-07-29",
+      "lastDate": "2026-12-08",
+      "km": 1200,
+      "archive": "/scripts/fixtures/walk/archive-shikoku.json"
+    }
+  ]
+}
