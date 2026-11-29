@@ -227,7 +227,8 @@ const BASELINE_KB = {
   'index.html':                                 149.47,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
-  'walk.html':                                  50.11,
+  // +1.09 (51.20): finished pilgrimages close into seals that unfold their path (js/walk.js +0.86, css/walk.css +0.23).
+  'walk.html':                                  51.20,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,

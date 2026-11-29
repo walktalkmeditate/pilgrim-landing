@@ -749,24 +749,50 @@ body.constellation .walk-stage-seal-frame,
 body.constellation .walk-stage-seal-frame-inner { stroke-opacity: 0.75; }
 body.constellation .walk-stage-seal-kanji { fill-opacity: 0.85; }
 
-/* Goshuin accumulator — one red ink seal per completed route */
+/* Seal book — one vermilion seal per finished pilgrimage; tap to unfold. */
 .walk-goshuin-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 0.8rem;
+  gap: 1.2rem 1.6rem;
   margin: 0 0 2rem;
-  min-height: 0;
 }
 .walk-goshuin-row:empty { display: none; }
+.walk-goshuin-item {
+  appearance: none; background: none; border: 0; padding: 0.3rem;
+  display: flex; flex-direction: column; align-items: center; gap: 0.45rem;
+  max-width: 11rem; color: inherit; font: inherit;
+}
+button.walk-goshuin-item { cursor: pointer; border-radius: 8px; }
+button.walk-goshuin-item:focus-visible { outline: 1px solid var(--walk-ink-soft); outline-offset: 3px; }
 .walk-goshuin {
-  width: 42px;
-  height: 42px;
-  opacity: 0.78;
+  width: 52px; height: 52px; opacity: 0.8;
   transform: rotate(-3deg);
   filter: url(#sumi-dot-3);
+  transition: transform 300ms cubic-bezier(.22,.61,.36,1), opacity 300ms ease;
 }
-.walk-goshuin + .walk-goshuin { transform: rotate(2deg); }
-.walk-goshuin + .walk-goshuin + .walk-goshuin { transform: rotate(-4deg); }
+.walk-goshuin-item:nth-child(2n) .walk-goshuin { transform: rotate(2deg); }
+button.walk-goshuin-item:hover .walk-goshuin,
+button.walk-goshuin-item[aria-expanded="true"] .walk-goshuin { opacity: 1; transform: rotate(0deg) scale(1.06); }
+.walk-goshuin-name {
+  fill: var(--walk-red-seal); text-anchor: middle; letter-spacing: 0.12em;
+  font-family: var(--font-ui, "Lato"), sans-serif; text-transform: uppercase;
+}
+.walk-goshuin-caption {
+  font-family: var(--font-display, "Cormorant Garamond"), Georgia, serif;
+  font-style: italic; font-size: 0.85rem; line-height: 1.3;
+  color: var(--walk-ink-softer); text-align: center;
+}
+.walk-chapter { margin: 0 0 3rem; }
+.walk-chapter-title {
+  font-family: var(--font-display, "Cormorant Garamond"), Georgia, serif;
+  font-weight: 400; font-style: italic; font-size: 1.25rem;
+  color: var(--walk-ink-soft); text-align: center; margin: 0 0 1rem;
+}
+.walk-chapter-note { text-align: center; font-style: italic; color: var(--walk-ink-softer); }
+@media (prefers-reduced-motion: reduce) {
+  .walk-goshuin { transition: none; }
+}
 
 /* ---- Star mode — walk-specific palette + overlays.
        Stars themselves come from shared universe.js canvas. ---- */

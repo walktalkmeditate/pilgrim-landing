@@ -1007,7 +1007,110 @@
     }
     return el;
   }
-  function renderSealBook() {}
+  function buildSealSvg(seal) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 80 80");
+    svg.setAttribute("class", "walk-goshuin");
+    svg.setAttribute("aria-hidden", "true");
+    for (const r of [36, 32]) {
+      const c = document.createElementNS(SVG_NS, "circle");
+      c.setAttribute("class", r === 36 ? "walk-stage-seal-frame" : "walk-stage-seal-frame-inner");
+      c.setAttribute("cx", "40");
+      c.setAttribute("cy", "40");
+      c.setAttribute("r", String(r));
+      svg.append(c);
+    }
+    const text = document.createElementNS(SVG_NS, "text");
+    text.setAttribute("x", "40");
+    text.setAttribute("y", seal.kind === "kanji" ? "47" : "44");
+    if (seal.kind === "kanji") {
+      const n = [...seal.text].length;
+      text.setAttribute("class", "walk-stage-seal-kanji");
+      text.setAttribute("font-size", String(n <= 2 ? 24 : n === 3 ? 19 : 15));
+    } else {
+      text.setAttribute("class", "walk-goshuin-name");
+      text.setAttribute("font-size", "8");
+    }
+    text.textContent = seal.text;
+    svg.append(text);
+    return svg;
+  }
+
+  const archiveCache = new Map();
+
+  async function unfoldPilgrimage(p, button, chapter) {
+    const open = button.getAttribute("aria-expanded") === "true";
+    for (const b of document.querySelectorAll(".walk-goshuin-item[aria-expanded]")) {
+      b.setAttribute("aria-expanded", "false");
+    }
+    chapter.replaceChildren();
+    chapter.hidden = true;
+    if (open) return;
+
+    button.setAttribute("aria-expanded", "true");
+    chapter.hidden = false;
+    const note = document.createElement("p");
+    note.className = "walk-chapter-note";
+    note.textContent = "unfolding…";
+    chapter.append(note);
+
+    try {
+      if (!archiveCache.has(p.archive)) {
+        const res = await fetch(p.archive);
+        if (!res.ok) throw new Error(`archive ${res.status}`);
+        archiveCache.set(p.archive, await res.json());
+      }
+    } catch (err) {
+      console.error(err);
+      note.textContent = "the walk could not be unfolded just now";
+      button.setAttribute("aria-expanded", "false");
+      return;
+    }
+
+    const archive = archiveCache.get(p.archive);
+    note.remove();
+    const title = document.createElement("h2");
+    title.className = "walk-chapter-title";
+    title.textContent = Core.sealCaption(p);
+    const journey = document.createElement("div");
+    journey.className = "walk-journey walk-journey--chapter";
+    chapter.append(title, journey);
+    await renderJourney(journey, Core.groupRest(archive.entries || []), {
+      pulsing: false, withDuck: false, ageless: true, ongoingRest: false,
+    });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    title.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+  }
+
+  function renderSealBook(feed) {
+    const row = document.getElementById("walk-goshuin-row");
+    const list = Array.isArray(feed.pilgrimages) ? feed.pilgrimages : [];
+    if (!row || list.length === 0) return;
+
+    const chapter = document.createElement("section");
+    chapter.id = "walk-chapter";
+    chapter.className = "walk-chapter";
+    chapter.setAttribute("aria-live", "polite");
+    chapter.hidden = true;
+    row.after(chapter);
+
+    for (const p of list) {
+      const resting = p.route === feed.duck.route;
+      const item = document.createElement(resting ? "div" : "button");
+      item.className = "walk-goshuin-item";
+      const caption = document.createElement("span");
+      caption.className = "walk-goshuin-caption";
+      caption.textContent = Core.sealCaption(p);
+      item.append(buildSealSvg(Core.sealFor(p)), caption);
+      if (!resting) {
+        item.type = "button";
+        item.setAttribute("aria-expanded", "false");
+        item.setAttribute("aria-controls", "walk-chapter");
+        item.addEventListener("click", () => unfoldPilgrimage(p, item, chapter));
+      }
+      row.append(item);
+    }
+  }
 
   // ---- Main ----
 
