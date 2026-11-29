@@ -106,17 +106,6 @@
     return Math.abs((b - a) / 86_400_000);
   }
 
-  // Long-form origin date: "April 22, 2026"
-  function formatOriginDate(iso) {
-    const d = new Date(iso + "T00:00:00Z");
-    return d.toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC",
-    });
-  }
-
   function feedAgeDays(feed) {
     if (!feed.generatedAt) return 0;
     const generated = new Date(feed.generatedAt).getTime();
@@ -412,7 +401,7 @@
   // Origin note — a quiet serif line beneath the oldest entry, marking where
   // the duck began. Leading kanji 鴨 ("duck") in vermilion so the origin
   // carries the same ink color as the goshuin at the bottom-left corner.
-  function buildOriginNote(oldest) {
+  function buildOriginNote(oldest, ctx) {
     if (!oldest) return null;
     const div = document.createElement("div");
     div.className = "walk-origin";
@@ -422,7 +411,7 @@
     duck.textContent = "鴨";
     const text = document.createElement("span");
     text.className = "walk-origin-text";
-    text.textContent = `the duck began on ${formatOriginDate(oldest.date)} · ${oldest.stageName}.`;
+    text.textContent = Core.originLine(oldest, ctx);
     div.append(duck, text);
     return div;
   }
@@ -885,7 +874,7 @@
     // below the oldest entry. It has no dot (the SVG path ends at the last
     // dot), it's purely a small serif inscription marking where the duck
     // began. Vermilion 鴨 (the duck kanji) as a colored leading mark.
-    const origin = buildOriginNote(items[items.length - 1]);
+    const origin = buildOriginNote(items[items.length - 1], opts.origin);
     if (origin) col.append(origin);
     container.append(col);
 
@@ -1029,8 +1018,8 @@
       text.setAttribute("font-size", String(n <= 2 ? 24 : n === 3 ? 19 : 15));
     } else {
       text.setAttribute("class", "walk-goshuin-name");
-      text.setAttribute("font-size", "8");
-      if ([...seal.text].length > 10) {
+      text.setAttribute("font-size", "13");
+      if ([...seal.text].length > 7) {
         text.setAttribute("textLength", "56");
         text.setAttribute("lengthAdjust", "spacingAndGlyphs");
       }
@@ -1043,7 +1032,7 @@
   const archiveCache = new Map();
   let unfoldToken = 0;
 
-  async function unfoldPilgrimage(p, button, chapter) {
+  async function unfoldPilgrimage(p, first, button, chapter) {
     const mine = ++unfoldToken;
     const open = button.getAttribute("aria-expanded") === "true";
     for (const b of document.querySelectorAll(".walk-goshuin-item[aria-expanded]")) {
@@ -1086,6 +1075,7 @@
     chapter.append(title, journey);
     await renderJourney(journey, Core.groupRest(archive.entries || []), {
       pulsing: false, withDuck: false, ageless: true, ongoingRest: false,
+      origin: { first, routeName: p.name },
     });
     if (mine !== unfoldToken) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1103,7 +1093,7 @@
     chapter.hidden = true;
     row.after(chapter);
 
-    for (const p of list) {
+    list.forEach((p, i) => {
       const resting = p.route === feed.duck.route;
       const item = document.createElement(resting ? "div" : "button");
       item.className = "walk-goshuin-item";
@@ -1115,10 +1105,10 @@
         item.type = "button";
         item.setAttribute("aria-expanded", "false");
         item.setAttribute("aria-controls", "walk-chapter");
-        item.addEventListener("click", () => unfoldPilgrimage(p, item, chapter));
+        item.addEventListener("click", () => unfoldPilgrimage(p, i === 0, item, chapter));
       }
       row.append(item);
-    }
+    });
   }
 
   // ---- Main ----
@@ -1159,6 +1149,10 @@
       withDuck: true,
       ageless: false,
       ongoingRest: feed.duck.mode === "resting",
+      origin: {
+        first: !(feed.pilgrimages || []).some((p) => p.route !== feed.duck.route),
+        routeName: feed.duck.routeName,
+      },
     });
   }
 

@@ -86,10 +86,19 @@ const shikoku = { route: 'shikoku-88', name: 'Shikoku Henro', sealJa: '高野山
 const camino = { route: 'camino-frances', name: 'Camino de Santiago', startedAt: '2027-02-06', lastDate: '2027-05-05' };
 const crossYear = { route: 'kumano-kodo-nakahechi', name: 'Kumano Kodō', sealJa: '那智', startedAt: '2026-12-09', lastDate: '2027-02-05' };
 eq(C.sealFor(shikoku), { kind: 'kanji', text: '高野山' }, 'kanji seal');
-eq(C.sealFor(camino), { kind: 'name', text: 'Camino de Santiago' }, 'name seal without kanji');
+eq(C.sealFor(camino), { kind: 'name', text: 'Camino' }, 'name seal is the first word of four letters or more');
+eq(C.sealFor({ name: 'St Olav Ways' }), { kind: 'name', text: 'Olav' }, 'short leading words are skipped');
+eq(C.sealFor({ name: 'Via' }), { kind: 'name', text: 'Via' }, 'falls back to the first word');
 eq(C.sealCaption(shikoku), 'Shikoku Henro · April – December 2026', 'same-year caption');
 eq(C.sealCaption(crossYear), 'Kumano Kodō · December 2026 – February 2027', 'cross-year caption');
 eq(C.sealCaption(Object.assign({}, shikoku, { lastDate: '2026-04-30' })), 'Shikoku Henro · April 2026', 'one-month caption');
+
+console.log('\n=== originLine ===\n');
+
+eq(C.originLine({ date: '2026-04-22', stageName: 'Ryozen-ji' }, { first: true, routeName: 'Shikoku Henro' }),
+  'the duck began on April 22, 2026 · Ryozen-ji.', 'first walk');
+eq(C.originLine({ date: '2026-12-09', stageName: 'Takijiri-oji' }, { first: false, routeName: 'Kumano Kodo (Nakahechi)' }),
+  'set out on the Kumano Kodo (Nakahechi) on December 9, 2026 · Takijiri-oji.', 'later walk');
 
 console.log('\n=== kanjiFor ===\n');
 

@@ -84,7 +84,20 @@
   }
 
   function sealFor(p) {
-    return p.sealJa ? { kind: 'kanji', text: p.sealJa } : { kind: 'name', text: p.name };
+    if (p.sealJa) return { kind: 'kanji', text: p.sealJa };
+    var words = p.name.split(/\s+/);
+    var word = words.find(function (w) { return w.replace(/[^A-Za-z\u00C0-\u024F]/g, '').length >= 4; });
+    return { kind: 'name', text: word || words[0] };
+  }
+
+  function longDate(iso) {
+    return MONTHS[Number(iso.slice(5, 7)) - 1] + ' ' + Number(iso.slice(8, 10)) + ', ' + iso.slice(0, 4);
+  }
+
+  function originLine(oldest, ctx) {
+    var where = longDate(oldest.date) + ' · ' + oldest.stageName + '.';
+    if (ctx.first) return 'the duck began on ' + where;
+    return 'set out on the ' + ctx.routeName + ' on ' + where;
   }
 
   function sealCaption(p) {
@@ -107,6 +120,7 @@
     stillnessSpan: stillnessSpan,
     stateLine: stateLine,
     sealFor: sealFor,
+    originLine: originLine,
     sealCaption: sealCaption,
     kanjiFor: kanjiFor,
     formatDate: formatDate
