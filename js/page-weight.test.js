@@ -226,8 +226,8 @@ const BASELINE_KB = {
   // gust in its hue (js/hero-field.js +0.25).
   'index.html':                                 149.47,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
-  // +0.93 (50.01): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.67, css/walk.css +0.26).
-  'walk.html':                                  50.01,
+  // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
+  'walk.html':                                  50.11,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,

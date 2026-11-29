@@ -942,7 +942,7 @@
     glyph.className = "walk-entry-glyph walk-still-glyph";
     const line = document.createElement("p");
     line.className = "walk-entry-body walk-still-line";
-    line.setAttribute("aria-live", "polite");
+    line.setAttribute("aria-live", "off");
     el.append(meta, glyph, line);
 
     let idx = 0;
@@ -974,8 +974,14 @@
     later.className = "walk-still-step";
     later.setAttribute("aria-label", "a later line");
     later.textContent = "›";
-    earlier.addEventListener("click", () => show(idx + 1));
-    later.addEventListener("click", () => show(idx - 1));
+    let restartAdvance = () => {};
+    const step = (next) => {
+      line.setAttribute("aria-live", "polite");
+      show(next);
+      restartAdvance();
+    };
+    earlier.addEventListener("click", () => step(idx + 1));
+    later.addEventListener("click", () => step(idx - 1));
     steps.append(earlier, later);
     el.append(steps);
 
@@ -987,9 +993,17 @@
       el.addEventListener("focusin", () => { held = true; });
       el.addEventListener("focusout", () => { held = false; });
       new IntersectionObserver((records) => { visible = records[0].isIntersecting; }).observe(el);
-      setInterval(() => {
-        if (visible && !held && !document.hidden) show(idx + 1);
-      }, STILL_ADVANCE_MS);
+      let timer;
+      restartAdvance = () => {
+        clearInterval(timer);
+        timer = setInterval(() => {
+          if (visible && !held && !document.hidden) {
+            line.setAttribute("aria-live", "off");
+            show(idx + 1);
+          }
+        }, STILL_ADVANCE_MS);
+      };
+      restartAdvance();
     }
     return el;
   }
