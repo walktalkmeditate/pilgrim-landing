@@ -103,8 +103,7 @@ eq(C.originLine({ date: '2026-12-09', stageName: 'Takijiri-oji' }, { first: fals
 console.log('\n=== kanjiFor ===\n');
 
 eq(C.kanjiFor({ stageName: 'Takijiri-oji', stageNameJa: '滝尻王子' }), '滝尻王子', 'feed name wins');
-eq(C.kanjiFor({ stageName: 'Ryozen-ji' }), '霊山寺', 'legacy table for old feeds');
-eq(C.kanjiFor({ stageName: 'Kōya-san Okunoin' }), '高野山奥之院', 'legacy closure name');
+eq(C.kanjiFor({ stageName: 'Ryozen-ji' }), null, 'no table: names without stageNameJa get none');
 eq(C.kanjiFor({ stageName: 'Santiago' }), null, 'nothing for unknown names');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

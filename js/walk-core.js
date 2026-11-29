@@ -6,16 +6,6 @@
 (function (root) {
   'use strict';
 
-  // Old feeds carry no stageNameJa; these cover the names they show.
-  var LEGACY_KANJI = {
-    'Ryozen-ji': '霊山寺', 'Gokuraku-ji': '極楽寺', 'Konsen-ji': '金泉寺',
-    'Dainichi-ji': '大日寺', 'Jizo-ji': '地蔵寺', 'Anraku-ji': '安楽寺',
-    'Juraku-ji': '十楽寺', 'Kumadani-ji': '熊谷寺', 'Horin-ji': '法輪寺',
-    'Kirihata-ji': '切幡寺', 'Fujii-dera': '藤井寺', 'Shozan-ji': '焼山寺',
-    'Koya-san Okunoin': '高野山奥之院', 'Kōya-san Okunoin': '高野山奥之院',
-    'Wakayama': '和歌山', 'Hashimoto': '橋本', 'Tokushima port': '徳島港'
-  };
-
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
   var DAY_MS = 86400000;
@@ -111,8 +101,7 @@
   }
 
   function kanjiFor(entry) {
-    if (entry.stageNameJa) return entry.stageNameJa;
-    return LEGACY_KANJI[entry.stageName] || null;
+    return entry.stageNameJa || null;
   }
 
   var api = {
