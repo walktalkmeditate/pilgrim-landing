@@ -1,0 +1,42 @@
+// Run via: node scripts/walkers/chapter.test.mjs
+import { renderChapterBody } from './chapter.mjs';
+let passed = 0, failed = 0; const failures = [];
+const ok = (c, l) => { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; failures.push(l); console.log('  ✗ ' + l); } };
+const walk = { slug: 'daniel', start: '2027-08-12T07:10:00Z', place: { timeZone: 'America/Chicago' } };
+
+const src = `<portrait><p>He counts the streetlights.</p></portrait>
+<moment at="Before"><p>Two in the morning.</p></moment>
+<moment at="0:19"><p>A voice, from nowhere.</p>
+<note path="Settings → Practice → Auto-play nearby whispers" android="Settings → Practice">Whispers within 42 m play on their own.</note>
+<sound id="stillness-3" kind="whisper">Play the whisper Daniel heard</sound>
+<cross to="priya">Left at dawn, in Chapter Ten.</cross></moment>`;
+const out = renderChapterBody(src, walk);
+
+ok(/<h2 class="w-clock">0:19<\/h2>/.test(out.html), 'a moment is headed by its clock');
+ok(/<h2 class="w-clock">Before<\/h2>/.test(out.html), 'Before stays a word');
+ok(/<aside class="w-note" aria-label="In the app"><p class="w-note-path">Settings → Practice → Auto-play nearby whispers<\/p>/.test(out.html), 'a note becomes an aside that leads with its app path');
+ok(/On Android: Settings → Practice/.test(out.html), 'the Android variant is printed');
+ok(/data-src="https:\/\/cdn\.pilgrimapp\.org\/audio\/whisper\/whisper-stillness-3\.aac"/.test(out.html), 'a whisper sound points at the real clip');
+ok(/<button[^>]*hidden>Play the whisper Daniel heard<\/button>/.test(out.html), 'sound buttons start hidden (no-JS readers never see a dead button)');
+ok(/href="\/walkers\/priya"/.test(out.html), 'a crossing links to the other chapter');
+ok(out.words === 12, 'words count prose only, not notes (' + out.words + ')');
+ok(out.notes.length === 1 && out.notes[0].android === 'Settings → Practice', 'notes are returned for the claims test');
+let threw = ''; try { renderChapterBody('<moment at="0:01"><div>x</div></moment>', walk); } catch (e) { threw = e.message; }
+ok(/unknown tag <div>/.test(threw), 'an unknown tag fails the build with its name');
+threw = ''; try { renderChapterBody('<moment at="later"><p>x</p></moment>', walk); } catch (e) { threw = e.message; }
+ok(/at="later"/.test(threw), 'a malformed clock fails the build');
+
+const snd = (tag) => renderChapterBody(`<moment at="0:01">${tag}</moment>`, walk).html;
+ok(/audio\/bell\/temple-bell\.aac/.test(snd('<sound id="temple-bell" kind="bell">Hear it</sound>')), 'a bell points at the bell path');
+ok(/audio\/soundscape\/ocean-waves\.aac/.test(snd('<sound id="ocean-waves" kind="soundscape">Hear it</sound>')), 'a soundscape points at the soundscape path');
+threw = ''; try { snd('<sound id="x" kind="song">Hear</sound>'); } catch (e) { threw = e.message; }
+ok(/kind="song"/.test(threw), 'an unknown sound kind fails the build');
+threw = ''; try { snd('<p>open'); } catch (e) { threw = e.message; }
+ok(/closes <p>/.test(threw), 'an unclosed tag fails the build');
+ok(/w-note-path">A &amp; B</.test(snd('<note path="A & B">x</note>')), 'note paths are escaped');
+threw = ''; try { renderChapterBody('<portrait><p>a</p></portrait>\n<moment at="0:01"><div>x</div></moment>', walk); } catch (e) { threw = e.message; }
+ok(/line 2/.test(threw), 'errors name the line');
+
+console.log(`\npassed: ${passed}\nfailed: ${failed}`);
+if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
+process.exit(failed ? 1 : 0);
