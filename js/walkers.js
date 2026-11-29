@@ -28,7 +28,8 @@
       button.textContent = current.label; button.setAttribute('data-state', 'stopped');
       return Promise.resolve('stopped');
     }
-    var label = button.textContent;
+    if (!button.dataset.label) button.dataset.label = button.textContent;
+    var label = button.dataset.label;
     var fail = function () { playing.delete(button); button.textContent = 'Couldn’t play this clip'; button.setAttribute('data-state', 'failed'); return 'failed'; };
     try {
       var audio = new AudioCtor(button.dataset.src);

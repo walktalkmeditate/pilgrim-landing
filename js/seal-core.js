@@ -19,7 +19,7 @@
     return bytes;
   }
 
-  function moonMark(mx, my, mr, phase, sealColor, shadow) {
+  function moonMark(mx, my, mr, phase, sealColor, shadow, shadowClass) {
     var path;
     if (phase < 0.5) {
       var s1 = 1 - phase * 4;
@@ -31,7 +31,7 @@
              ' C ' + (mx - mr * s2) + ',' + (my - mr * 0.55) + ' ' + (mx - mr * s2) + ',' + (my + mr * 0.55) + ' ' + mx + ',' + (my + mr) + ' Z';
     }
     return '<circle cx="' + mx + '" cy="' + my + '" r="' + mr + '" fill="' + sealColor + '" opacity="0.55"/>' +
-           '<path d="' + path + '" fill="' + shadow + '" opacity="0.95"/>';
+           '<path ' + (shadowClass ? 'class="' + shadowClass + '" ' : '') + 'd="' + path + '" fill="' + shadow + '" opacity="0.95"/>';
   }
 
   function svg(walk, hashHex, opts) {
@@ -126,7 +126,7 @@
     svg += '<text font-family="Lato, sans-serif" font-size="'+size*0.048+'" fill="'+sealColor+'" letter-spacing="3" opacity="0.7">';
     svg += '<textPath href="#'+idp+'-bottom" startOffset="50%" text-anchor="middle" style="text-transform:uppercase">'+bottom+'</textPath></text>';
     svg += '</g>';
-    svg += (opts.moon ? moonMark(cx, cy, size*0.045, opts.moon.phase, sealColor, opts.moon.shadow) : '');
+    svg += (opts.moon ? moonMark(cx, cy, size*0.045, opts.moon.phase, sealColor, opts.moon.shadow, opts.moon.shadowClass) : '');
     svg += '<text x="'+cx+'" y="'+(cy-size*0.02)+'" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="'+size*0.17+'" font-weight="300" fill="'+sealColor+'" opacity="0.7">'+distKm+'</text>';
     svg += '<text x="'+cx+'" y="'+(cy+size*0.1)+'" text-anchor="middle" font-family="Lato, sans-serif" font-size="'+size*0.05+'" fill="#B8AFA2" letter-spacing="2">KM</text>';
     svg += '</svg>';

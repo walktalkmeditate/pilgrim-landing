@@ -38,6 +38,12 @@ function BadAudio() { this.play = () => Promise.reject(new Error('NotSupportedEr
   ok(await W.playSound(b1, GoodAudio) === 'stopped' && b1.textContent === 'Play the whisper', 'stops, and restores its label');
   const b2 = button();
   ok(await W.playSound(b2, BadAudio) === 'failed' && /Couldn.t play/.test(b2.textContent), 'a clip that will not play says so');
+  const b3 = button();
+  await W.playSound(b3, BadAudio);
+  await W.playSound(b3, GoodAudio);
+  ok(b3.textContent === 'Stop', 'a retry after a failure plays');
+  await W.playSound(b3, GoodAudio);
+  ok(b3.textContent === 'Play the whisper', 'stopping after a failed attempt restores the original label, not the failure text');
   console.log(`\npassed: ${passed}\nfailed: ${failed}`);
   if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
   process.exit(failed ? 1 : 0);
