@@ -2,20 +2,20 @@ import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { renderChapterBody } from './chapter.mjs';
 import { inkPath } from './ink-line.mjs';
-import { assemblePrompt, STYLE_META, promptIngredients } from './prompt.mjs';
+import { assemblePrompt, STYLE_META, promptIngredients, lunarPhase } from './prompt.mjs';
 import { promptInputFromWalk } from './prompt-input.mjs';
 import { NUMBERS, localDate, walkMinutesSpelled } from './walk-schema.mjs';
 import { htmlText, htmlAttr, jsonStr } from '../sunpath/escape.mjs';
 
 const require = createRequire(import.meta.url);
 const SealCore = require('../../js/seal-core.js');
-const { getMoonPhase, getMoonPhaseName } = require('../../js/moon.js');
 
 const SITE = 'https://pilgrimapp.org';
 const APP_STORE = 'https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056';
 const GOOGLE_PLAY = 'https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim';
 const DEFAULT_PUBLISHED = '2026-12-01';
 const PRONOUN_POSSESSIVE = { she: 'Her', he: 'His', they: 'Their' };
+const MOON_SHADOW_CLASS = 'w-moon-shadow';
 
 const spelled = (n) => NUMBERS[n][0].toUpperCase() + NUMBERS[n].slice(1);
 
@@ -31,22 +31,22 @@ function sealSvg(walk) {
   };
   const hashHex = createHash('sha256').update(SealCore.hashInput(sealWalk)).digest('hex');
   const { top, bottom } = SealCore.labels(start, place.timeZone);
-  const phase = getMoonPhase(new Date(start));
+  const moon = lunarPhase(new Date(start));
   const svg = SealCore.svg(sealWalk, hashHex, {
     idPrefix: 'seal-' + slug,
-    moon: { phase, shadow: '#EDE6D8' },
+    moon: { phase: moon.fraction, shadow: '#EDE6D8', shadowClass: MOON_SHADOW_CLASS },
     top,
     bottom
   });
-  return { svg, moonName: getMoonPhaseName(phase) };
+  return { svg, moonName: moon.name };
 }
 
 function styleLine(walk) {
   const { style, custom } = walk.prompt;
   if (custom) {
-    const who = PRONOUN_POSSESSIVE[walk.pronoun] || 'Their';
-    const own = who === 'Their' ? 'Their own' : `${who} own`;
-    return `${htmlText(own)}: ${htmlText(custom.title)}`;
+    const who = PRONOUN_POSSESSIVE[walk.pronoun];
+    if (!who) throw new Error(`${walk.slug}: pronoun must be she | he | they (got ${JSON.stringify(walk.pronoun)})`);
+    return `${htmlText(`${who} own`)}: ${htmlText(custom.title)}`;
   }
   const meta = STYLE_META[style];
   return `<strong>${htmlText(meta.title)}</strong> — ${htmlText(meta.description)}`;
@@ -112,6 +112,9 @@ export function renderChapterPage({ walk, sourceHtml, replyText, prev = null, ne
 
   const nextLink = next
     ? `<a href="/walkers/${htmlAttr(next.slug)}" data-umami-event="walker-next" data-umami-event-walker="${htmlAttr(slug)}">Chapter ${htmlText(spelled(next.chapter))}: ${htmlText(next.sentence)} →</a>`
+    : '';
+  const prevLink = prev
+    ? `<a href="/walkers/${htmlAttr(prev.slug)}" data-umami-event="walker-prev" data-umami-event-walker="${htmlAttr(slug)}">← Chapter ${htmlText(spelled(prev.chapter))}: ${htmlText(prev.sentence)}</a>`
     : '';
   const careBlock = care
     ? `<p class="w-care">${htmlText(care.line)} <a href="${htmlAttr(care.resource.url)}" rel="noopener">${htmlText(care.resource.name)}</a>: ${htmlText(care.resource.text)}</p>`
@@ -205,6 +208,7 @@ ${ld}
   </section>
 
   <nav class="w-turn" aria-label="Twelve Walkers">
+    ${prevLink}
     ${nextLink}
     <a href="/walkers">All twelve walkers</a>
     <p class="w-composite">${htmlText(name)} is a composite, written from the ways people walk with Pilgrim.</p>

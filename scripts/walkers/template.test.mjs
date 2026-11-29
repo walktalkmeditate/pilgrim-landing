@@ -30,6 +30,20 @@ ok(/class="w-ink-path" d="M/.test(page), 'the ink line is drawn in the markup (v
 ok(!page.includes('NaN'), 'no NaN anywhere in the page');
 ok(/0 min of stillness/.test(page), 'the seal tooltip reads real meditation minutes');
 
+console.log('\n=== moon, previous chapter, pronoun ===\n');
+const promptMoon = page.match(/Moon: ([A-Za-z ]+)/);
+const captionMoon = page.match(/<p class="w-seal-moon">([^·<]+?) ·/);
+ok(promptMoon && captionMoon && promptMoon[1].trim() === captionMoon[1].trim(), 'the caption names the moon the prompt names (' + (captionMoon && captionMoon[1]) + ' / ' + (promptMoon && promptMoon[1]) + ')');
+ok(/<path class="w-moon-shadow" d="[^"]+" fill="#EDE6D8"/.test(page), 'the seal moon shadow carries its theme class');
+const cssText = readFileSync(new URL('../../css/walkers.css', import.meta.url), 'utf8');
+ok(/\.w-moon-shadow\s*\{\s*fill:\s*var\(--w-bg\)/.test(cssText), 'walkers.css fills the moon shadow from --w-bg');
+const withPrev = renderChapterPage({ walk, sourceHtml, replyText: 'r', prev: { slug: 'anna', sentence: 'Anna carries a stone.', chapter: 2 }, next: null });
+ok(/<a href="\/walkers\/anna" data-umami-event="walker-prev" data-umami-event-walker="sarah">← Chapter Two: Anna carries a stone\.<\/a>/.test(withPrev), 'a previous chapter is linked from the turn');
+ok(!/walker-prev/.test(page), 'no previous link on the first chapter');
+const odd = JSON.parse(JSON.stringify(walk)); odd.pronoun = 'xe'; odd.prompt = { custom: { title: 'T', instruction: 'I' } };
+let threwP = ''; try { renderChapterPage({ walk: odd, sourceHtml, replyText: 'r' }); } catch (e) { threwP = e.message; }
+ok(/pronoun must be she \| he \| they/.test(threwP), 'an unknown pronoun throws instead of falling back (' + threwP.slice(0, 60) + ')');
+
 console.log('\n=== hostile strings stay inert ===\n');
 const bad = JSON.parse(JSON.stringify(walk));
 bad.sentence = 'Sarah\'s "draft" & <notes>.'; bad.description = 'a </script><script>alert(1)</script> b';

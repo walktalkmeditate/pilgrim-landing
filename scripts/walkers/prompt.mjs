@@ -150,7 +150,7 @@ export function lunarPhase(date) {
   if (age < 0) age += SYNODIC;
   const illumination = 0.5 * (1 - Math.cos(2 * Math.PI * age / SYNODIC));
   const octant = Math.min(7, Math.floor(age / (SYNODIC / 8)));
-  return { name: PHASE_NAMES[octant], illumination, age };
+  return { name: PHASE_NAMES[octant], illumination, age, fraction: age / SYNODIC };
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -581,14 +581,16 @@ export function assemblePrompt(input, style) {
 }
 
 export function promptIngredients(input) {
-  const her = { she: 'Her', he: 'His', they: 'Their' }[input.pronoun] || 'Their';
-  const she = { she: 'she', he: 'he', they: 'they' }[input.pronoun] || 'they';
+  const her = { she: 'Her', he: 'His', they: 'Their' }[input.pronoun];
+  const she = { she: 'she', he: 'he', they: 'they' }[input.pronoun];
+  if (!her) throw new Error(`pronoun must be she | he | they (got ${JSON.stringify(input.pronoun)})`);
+  const were = she === 'they' ? 'were' : 'was';
   const labels = ['Weather and moon'];
   const add = (cond, label) => { if (cond) labels.push(label); };
   add(input.celestial, 'Celestial positions');
   labels.push(`The way ${she} walked`);
   add(input.intention, `${her} intention`);
-  add(locationSection(input), `Where ${she} was`);
+  add(locationSection(input), `Where ${she} ${were}`);
   add(paceSection(input), `${her} pace`);
   add(pausesSection(input), `${her} pauses`);
   add(elevationSection(input), 'Elevation');
