@@ -303,6 +303,40 @@ which becomes **10**.
   read state, draw on scroll) is in `js/walkers-scene.js`, which is deferred and
   loaded on `index.html` only.
 
+## The book through the year
+
+All twelve chapters go live at once. The current month's walker is what both
+the homepage fan and `/walkers` emphasise, as described above. Both read the
+date on the client, so the emphasis moves on the 1st of each month with no
+rebuild. On top of that:
+
+1. **The day itself.**
+   - On the exact date of a walker's walk, taken from `walk.json`, the caption
+     on both pages reads *"Today, [Name] walks."* rather than *this month*.
+     Dates are compared in the reader's local time.
+   - The chapter page carries a matching quiet line under its masthead on that
+     day.
+2. **A share card that follows the month.**
+   - A monthly GitHub Action, modelled on the daily sky-strip action (#36),
+     re-renders `assets/og/walkers/index.png` to show the current month's
+     walker (ink line plus sentence) and commits it.
+   - The `og:image` URL for `/walkers` stays fixed, so links shared anywhere
+     pick up the current walker.
+   - The action is idempotent and does nothing if the card already matches.
+3. **Linking the book to the almanac.**
+   - A chapter whose date falls on a turning (an equinox or solstice) links to
+     that year's `/sunpath` turning page, and the turning page links back
+     (*"Walked this day: Walter is forgetting →"*).
+   - The links come from the chapter data, so the sunpath permalink build picks
+     them up.
+   - Walter's December-solstice chapter is the first such link.
+4. **A share kit.**
+   - `build.mjs` writes `docs/walkers/share/<MM>-<slug>.md` for each chapter.
+     Each file holds the chapter URL, the share-image path, and one quiet line
+     for social posts and the mailing list.
+   - The line goes through the same voice check and AI-phrasing check as the
+     chapters.
+
 ## Android readers
 
 Margin notes quote the app's own wording.
@@ -514,8 +548,10 @@ For each chapter:
    by the user, then the rest, each signed off. Crossings, the calendar and
    the crossing tests are fixed here. Each chapter's AI reply is generated from
    its real prompt.
-4. **The contents page.** Spine, this month, read seals, earned crossings, first
-   lines, moons.
+4. **The contents page.** Spine, this month and "Today, [Name] walks", read
+   seals, earned crossings, first lines, moons. Also the monthly share-card
+   action, the links between chapters and sunpath turning pages, and the share
+   kit.
 5. **The homepage scene.** Fan, halo, inked branches for read chapters, whisper
    mote, the *and yours* footsteps, renumbered rail, reduced motion, page-weight
    baseline.
