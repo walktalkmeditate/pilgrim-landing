@@ -225,7 +225,8 @@ const BASELINE_KB = {
   // the whisper's own words (js/hero-field-core.js +0.38) and carried by the
   // gust in its hue (js/hero-field.js +0.25).
   'index.html':                                 149.47,
-  'walk.html':                                  47.73,
+  // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
+  'walk.html':                                  49.08,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,

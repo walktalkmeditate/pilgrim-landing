@@ -8,6 +8,9 @@
 (function () {
   "use strict";
 
+  const Core = window.WalkCore;
+  const formatDate = Core.formatDate;
+
   const FEED_URL =
     "https://cdn.jsdelivr.net/gh/walktalkmeditate/rubberduck-walk@main/feed.json";
   const DUCK_GIF = "assets/duck/duck.gif";
@@ -16,7 +19,7 @@
 
   // kind priority: threshold > letter > meditation > offering. Used to pick the
   // "latest" entry when two entries share a date (e.g., a recovery + meditation).
-  const KIND_PRIORITY = { threshold: 4, letter: 3, meditation: 2, offering: 1 };
+  const KIND_PRIORITY = { threshold: 4, letter: 3, meditation: 2, stillness: 2, offering: 1 };
 
   function latestEntry(entries) {
     if (!entries || entries.length === 0) return null;
@@ -30,7 +33,7 @@
 
   function duckMarkerSrc(entries) {
     const top = latestEntry(entries);
-    if (top && top.kind === "meditation") return DUCK_STILL_PNG;
+    if (top && (top.kind === "meditation" || top.kind === "stillness")) return DUCK_STILL_PNG;
     return DUCK_GIF;
   }
   const SVG_NS = "http://www.w3.org/2000/svg";
@@ -73,39 +76,6 @@
     meditation: 9,
   };
 
-  // Temple-number → nameLocalized.ja for Shikoku 88. Sourced from
-  // open-pilgrimages waypoints.geojson (walktalkmeditate/open-pilgrimages).
-  // We keep just the subset needed for ruby rendering; a full static table
-  // ships in the client so we don't have to round-trip for kanji.
-  const SHIKOKU_KANJI = {
-    "Ryozen-ji": "霊山寺",
-    "Gokuraku-ji": "極楽寺",
-    "Konsen-ji": "金泉寺",
-    "Dainichi-ji": "大日寺",
-    "Jizo-ji": "地蔵寺",
-    "Anraku-ji": "安楽寺",
-    "Juraku-ji": "十楽寺",
-    "Kumadani-ji": "熊谷寺",
-    "Horin-ji": "法輪寺",
-    "Kirihata-ji": "切幡寺",
-    "Fujii-dera": "藤井寺",
-    "Shozan-ji": "焼山寺",
-    // Closure / orei-mairi
-    "Koya-san Okunoin": "高野山奥之院",
-    "Kōya-san Okunoin": "高野山奥之院",
-    "Wakayama": "和歌山",
-    "Hashimoto": "橋本",
-    "Tokushima port": "徳島港",
-  };
-
-  function kanjiFor(name) {
-    if (!name) return null;
-    if (SHIKOKU_KANJI[name]) return SHIKOKU_KANJI[name];
-    // Attempt "Name-ji" → "Name ji" fallback lookup
-    const alt = name.replace("-ji", "ji");
-    return SHIKOKU_KANJI[alt] ?? null;
-  }
-
   // Deterministic x-meander per entry — stable hash so a given entry
   // always sits at the same horizontal position across reloads.
   function meanderHash(entry) {
@@ -125,15 +95,6 @@
     if (ageDays <= 30) return "";
     if (ageDays <= 90) return "walk-entry--age-soft";
     return "walk-entry--age-distant";
-  }
-
-  function formatDate(iso) {
-    const d = new Date(iso + "T00:00:00Z");
-    return d.toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      timeZone: "UTC",
-    });
   }
 
   // Absolute days between two ISO date strings (date-only, UTC-normalized).
@@ -165,21 +126,7 @@
 
   function renderStateLine(feed) {
     const el = document.getElementById("walk-state-line");
-    if (!el) return;
-
-    if (feedAgeDays(feed) >= STALE_FEED_DAYS) {
-      el.textContent = "the duck is resting elsewhere";
-      return;
-    }
-
-    const d = feed.duck;
-    if (d.mode === "resting") {
-      el.textContent = `the duck is resting at ${d.stageName}`;
-    } else if (d.mode === "completing") {
-      el.textContent = `walking toward closure, near ${d.stageName}`;
-    } else {
-      el.textContent = `at ${d.stageName} · stage ${d.stage} of the ${d.routeName}`;
-    }
+    if (el) el.textContent = Core.stateLine(feed, STALE_FEED_DAYS, Date.now());
   }
 
   function renderStatsLine(feed) {
@@ -224,7 +171,7 @@
   function renderStageSeal(feed) {
     const el = document.getElementById("walk-stage-seal");
     if (!el) return;
-    const kanji = kanjiFor(feed.duck.stageName);
+    const kanji = Core.kanjiFor(feed.duck);
     if (!kanji) {
       el.hidden = true;
       return;
@@ -376,9 +323,9 @@
 
   // ---- Entry card ----
 
-  function buildEntryCard(entry) {
+  function buildEntryCard(entry, opts) {
     const el = document.createElement("article");
-    el.className = `walk-entry walk-entry--${entry.kind} ${ageClass(entry.ageDays)}`.trim();
+    el.className = `walk-entry walk-entry--${entry.kind} ${opts && opts.ageless ? "" : ageClass(entry.ageDays)}`.trim();
     el.style.setProperty("--dot-i", String(entry._index));
 
     const meta = document.createElement("div");
@@ -389,7 +336,7 @@
     const stage = document.createElement("span");
     stage.className = "walk-entry-stage";
     stage.textContent = entry.stageName;
-    const kanji = kanjiFor(entry.stageName);
+    const kanji = Core.kanjiFor(entry);
     if (kanji) {
       const ja = document.createElement("span");
       ja.className = "walk-entry-stage-ja";
@@ -519,7 +466,7 @@
     return seg;
   }
 
-  function buildPathSvg(entries, totalHeight, pathWidth, isNewestPulsing, centers) {
+  function buildPathSvg(entries, totalHeight, pathWidth, isNewestPulsing, centers, withDuck) {
     const svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("class", "walk-path");
     svg.setAttribute("viewBox", `0 0 ${pathWidth} ${totalHeight}`);
@@ -641,7 +588,7 @@
 
     // Duck marker — wrapped in an <a> that links to chiefrubberduck.org.
     // The duck's center sits on the dot's center so it reads as perched on it.
-    if (positions.length > 0) {
+    if (withDuck && positions.length > 0) {
       const top = positions[0];
       const duckSize = 36;
 
@@ -871,6 +818,81 @@
     }
   }
 
+  // Lets a local server preview fixture feeds; production always reads the CDN.
+  function feedUrl() {
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const override = new URLSearchParams(location.search).get("feed");
+    return local && override ? override : FEED_URL;
+  }
+
+  async function renderJourney(container, items, opts) {
+    const pathWidth = window.matchMedia("(max-width: 640px)").matches ? PATH_WIDTH_MOBILE : PATH_WIDTH;
+    items = items.map((item, i) => Object.assign({}, item, { _index: i }));
+
+    // Pre-compute day-gap between each item and its neighbor above. Feed is
+    // newest-first, so items[i-1] is later in time than items[i]. A 0-day
+    // gap means same-day entries (tight continuous walking); bigger gaps are
+    // rest/silent days and will draw as wider arcs AND leave more vertical
+    // space between cards, so the path geometry reads as walking cadence.
+    for (let i = 1; i < items.length; i++) {
+      items[i]._dayGap = daysBetween(items[i - 1].date, items[i].date);
+    }
+
+    // Render the cards in natural flex-column flow so each one is exactly as
+    // tall as its content needs, regardless of how the body copy wraps at the
+    // current viewport. The old approach placed cards at fixed
+    // VERTICAL_SPACING intervals with position: absolute, which overlapped on
+    // narrow screens where poems wrapped to 3-4 lines.
+    const col = document.createElement("div");
+    col.className = "walk-entries";
+    const cards = items.map((item, i) => {
+      const card = item.kind === "stillness"
+        ? buildStillnessCard(item, opts.ongoingRest && i === 0)
+        : buildEntryCard(item, opts);
+      // Top margin scales with dayGap so rest days breathe visually. Caps at
+      // 3 days; anything longer is still just a long sweeping arc.
+      if (item._dayGap && item._dayGap > 0) {
+        card.style.marginTop = Math.min(3, item._dayGap) * 0.7 + "rem";
+      }
+      col.append(card);
+      return card;
+    });
+
+    // Origin note — rendered as the last flex item in the column so it sits
+    // below the oldest entry. It has no dot (the SVG path ends at the last
+    // dot), it's purely a small serif inscription marking where the duck
+    // began. Vermilion 鴨 (the duck kanji) as a colored leading mark.
+    const origin = buildOriginNote(items[items.length - 1]);
+    if (origin) col.append(origin);
+    container.append(col);
+
+    // Wait for fonts to load before measuring — text rendered in the fallback
+    // font has different line-height and glyph widths than Cormorant Garamond,
+    // so measuring pre-font-ready gives us card heights that become wrong the
+    // moment the real font paints, and dots end up misaligned from entries.
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch { /* no-op */ }
+    }
+
+    // Measure each card's meta-row center. Anchoring to the meta
+    // row (the date/stage line) reads better than the geometric center: the
+    // dot sits at the entry's "header" line no matter how long the body is.
+    const colRect = col.getBoundingClientRect();
+    const centers = cards.map((card) => {
+      const anchor = card.querySelector(".walk-entry-meta") || card;
+      const r = anchor.getBoundingClientRect();
+      return r.top - colRect.top + r.height / 2;
+    });
+    const totalHeight = col.offsetHeight + BOTTOM_INSET;
+
+    const { svg } = buildPathSvg(items, totalHeight, pathWidth, opts.pulsing, centers, opts.withDuck);
+    container.insertBefore(svg, col);
+  }
+
+  // Temporary until the stillness card and seal book land.
+  function buildStillnessCard(item) { return buildEntryCard(Object.assign({}, item, { kind: "meditation", paragraphs: [item.lines[0].text] })); }
+  function renderSealBook() {}
+
   // ---- Main ----
 
   async function main() {
@@ -883,7 +905,7 @@
 
     let feed;
     try {
-      const res = await fetch(FEED_URL, { cache: "no-store" });
+      const res = await fetch(feedUrl(), { cache: "no-store" });
       if (!res.ok) throw new Error(`Feed fetch failed: ${res.status}`);
       feed = await res.json();
     } catch (err) {
@@ -897,80 +919,19 @@
     renderStatsLine(feed);
     renderBgMap(feed);
     renderStageSeal(feed);
+    renderSealBook(feed);
 
-    const entries = (feed.entries ?? [])
-      .filter((e) => e.route === feed.duck.route)
-      .map((e, i) => Object.assign({}, e, { _index: i }));
-
+    const entries = (feed.entries ?? []).filter((e) => e.route === feed.duck.route);
     if (entries.length === 0) {
       if (empty) empty.hidden = false;
       return;
     }
-
-    const pathWidth = window.matchMedia("(max-width: 640px)").matches
-      ? PATH_WIDTH_MOBILE
-      : PATH_WIDTH;
-    const isRecent = feedAgeDays(feed) < STALE_FEED_DAYS;
-
-    // Pre-compute day-gap between each entry and its neighbor above. Feed is
-    // newest-first, so entries[i-1] is later in time than entries[i]. A 0-day
-    // gap means same-day entries (tight continuous walking); bigger gaps are
-    // rest/silent days and will draw as wider arcs AND leave more vertical
-    // space between cards, so the path geometry reads as walking cadence.
-    for (let i = 1; i < entries.length; i++) {
-      entries[i]._dayGap = daysBetween(entries[i - 1].date, entries[i].date);
-    }
-
-    // Phase 1 — render the entry cards in natural flex-column flow so each one
-    // is exactly as tall as its content needs, regardless of how the body copy
-    // wraps at the current viewport. The old approach placed cards at fixed
-    // VERTICAL_SPACING intervals with position: absolute, which overlapped on
-    // narrow screens where poems wrapped to 3-4 lines.
-    const entriesCol = document.createElement("div");
-    entriesCol.className = "walk-entries";
-    const cards = entries.map((entry) => {
-      const card = buildEntryCard(entry);
-      // Top margin scales with dayGap so rest days breathe visually. Caps at
-      // 3 days; anything longer is still just a long sweeping arc.
-      if (entry._dayGap && entry._dayGap > 0) {
-        const extra = Math.min(3, entry._dayGap) * 0.7;
-        card.style.marginTop = extra + "rem";
-      }
-      entriesCol.append(card);
-      return card;
+    await renderJourney(journey, Core.groupRest(entries), {
+      pulsing: feedAgeDays(feed) < STALE_FEED_DAYS,
+      withDuck: true,
+      ageless: false,
+      ongoingRest: feed.duck.mode === "resting",
     });
-
-    // Origin note — rendered as the last flex item in the column so it sits
-    // below the oldest entry. It has no dot (the SVG path ends at the last
-    // dot), it's purely a small serif inscription marking where the duck
-    // began. Vermilion 鴨 (the duck kanji) as a colored leading mark.
-    const origin = buildOriginNote(entries[entries.length - 1]);
-    if (origin) entriesCol.append(origin);
-
-    journey.append(entriesCol);
-
-    // Wait for fonts to load before measuring — text rendered in the fallback
-    // font has different line-height and glyph widths than Cormorant Garamond,
-    // so measuring pre-font-ready gives us card heights that become wrong the
-    // moment the real font paints, and dots end up misaligned from entries.
-    if (document.fonts && document.fonts.ready) {
-      try { await document.fonts.ready; } catch { /* no-op */ }
-    }
-
-    // Phase 2 — measure each card's meta-row center. Anchoring to the meta
-    // row (the date/stage line) reads better than the geometric center: the
-    // dot sits at the entry's "header" line no matter how long the body is.
-    const colRect = entriesCol.getBoundingClientRect();
-    const centers = cards.map((card) => {
-      const anchor = card.querySelector(".walk-entry-meta") || card;
-      const r = anchor.getBoundingClientRect();
-      return r.top - colRect.top + r.height / 2;
-    });
-    const totalHeight = entriesCol.offsetHeight + BOTTOM_INSET;
-
-    // Phase 3 — build the SVG path with measured dot positions.
-    const { svg } = buildPathSvg(entries, totalHeight, pathWidth, isRecent, centers);
-    journey.insertBefore(svg, entriesCol);
   }
 
   if (document.readyState === "loading") {
