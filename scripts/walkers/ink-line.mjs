@@ -25,6 +25,9 @@ function rdp(pts, eps) {
 }
 
 export function inkPath(route, { width, height, pad = 8, tolerance = 1.2 }) {
+  if (!Array.isArray(route) || route.length < 2) {
+    throw new Error(`inkPath needs at least 2 route points (got ${Array.isArray(route) ? route.length : typeof route})`);
+  }
   const p = project(route);
   const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
   const minX = Math.min(...xs), minY = Math.min(...ys);

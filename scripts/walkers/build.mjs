@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { validateWalk } from './walk-schema.mjs';
 import { renderChapterPage } from './template.mjs';
 import { inkPath } from './ink-line.mjs';
+import { validateChapters } from './validate-chapters.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = resolve(ROOT, 'walkers/_src');
@@ -26,6 +27,8 @@ async function loadChapters() {
     chapters.push({ walk, sourceHtml: await readFile(resolve(dir, 'chapter.html'), 'utf8'),
                     replyText: (await readFile(resolve(dir, 'reply.md'), 'utf8')).trim() });
   }
+  const errors = validateChapters(chapters);
+  if (errors.length) throw new Error('invalid chapters:\n  ' + errors.join('\n  '));
   return chapters.sort((a, b) => a.walk.chapter - b.walk.chapter);
 }
 

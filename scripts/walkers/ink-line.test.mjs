@@ -30,6 +30,9 @@ const sarahXs = sarahNums.filter((_, i) => i % 2 === 0), sarahYs = sarahNums.fil
 ok((sarahD.match(/C/g) || []).length > 5, 'Sarah closed walk draws more than five curve segments');
 ok(sarahXs.every((x) => x >= 0 && x <= 600) && sarahYs.every((y) => y >= 0 && y <= 160), 'Sarah walk stays inside 600x160');
 
+let threwInk = ''; try { inkPath([{ lat: 1, lon: 1, alt: 0 }], { width: 10, height: 10 }); } catch (e) { threwInk = e.message; }
+ok(/at least 2 route points/.test(threwInk), 'a one-point route throws a clear error');
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);

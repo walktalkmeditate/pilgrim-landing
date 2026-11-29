@@ -43,6 +43,13 @@ ok(/<note>.*not name="value"/.test(threw), 'a single-quoted attribute is a build
 threw = ''; try { renderChapterBody('<moment at="0:01"><p>a <b x="y>c</p></moment>', walk); } catch (e) { threw = e.message; }
 ok(/unparseable tag/.test(threw), 'a tag with an unbalanced quote is a build error, not raw text');
 
+threw = ''; try { snd('<note path="A" andriod="B">t</note>'); } catch (e) { threw = e.message; }
+ok(/<note>.*andriod.*line 1/.test(threw), 'a misspelt attribute fails the build, naming tag, attribute and line');
+threw = ''; try { snd('<p class="x">t</p>'); } catch (e) { threw = e.message; }
+ok(/<p>.*class/.test(threw), 'an attribute on a bare tag fails the build');
+const tags = renderChapterBody('<moment at="0:01"><sound id="temple-bell" kind="bell">h</sound><cross to="priya">c</cross></moment>', walk);
+ok(tags.crosses[0] === 'priya' && tags.sounds[0].id === 'temple-bell' && tags.sounds[0].kind === 'bell', 'crosses and sounds are returned for validation');
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);

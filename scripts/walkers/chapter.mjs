@@ -3,6 +3,10 @@ import { htmlAttr, htmlText } from '../sunpath/escape.mjs';
 const ALLOWED = new Set(['portrait', 'moment', 'note', 'cross', 'sound', 'p', 'em', 'q']);
 const SECTIONS = new Set(['portrait', 'moment']);
 const MARGINS = new Set(['note', 'cross', 'sound']);
+const TAG_ATTRS = {
+  moment: ['at'], note: ['path', 'android'], cross: ['to'], sound: ['id', 'kind'],
+  portrait: [], p: [], em: [], q: [],
+};
 const AT = /^(Before|Home|\d{1,2}:\d{2}(:\d{2})?)$/;
 const SLUG = /^[a-z0-9-]+$/;
 const CDN = 'https://cdn.pilgrimapp.org/audio';
@@ -37,6 +41,8 @@ export function renderChapterBody(sourceHtml, walk) {
   const root = { tag: null, html: '' };
   const stack = [root];
   const notes = [];
+  const crosses = [];
+  const sounds = [];
   let words = 0;
 
   const top = () => stack[stack.length - 1];
@@ -87,8 +93,10 @@ export function renderChapterBody(sourceHtml, walk) {
         + (android ? `<p class="w-note-android">On Android: ${htmlText(android)}</p>` : '')
         + '</aside>';
     } else if (tag === 'cross') {
+      crosses.push(attrs.to);
       out = `<aside class="w-note w-note--cross"><p><a href="/walkers/${htmlAttr(attrs.to)}">${html}</a></p></aside>`;
     } else if (tag === 'sound') {
+      sounds.push({ kind: attrs.kind, id: attrs.id });
       out = `<button type="button" class="w-sound" data-src="${htmlAttr(SOUND_URL[attrs.kind](attrs.id))}" data-walker="${htmlAttr(walk.slug)}" hidden>${html}</button>`;
     } else out = `<${tag}>${html}</${tag}>`;
     parent.html += out;
@@ -105,6 +113,9 @@ export function renderChapterBody(sourceHtml, walk) {
     if (closing) close(name, m.index);
     else {
       const { attrs, rest } = parseAttrs(rawAttrs);
+      for (const a of Object.keys(attrs)) {
+        if (!TAG_ATTRS[name].includes(a)) fail(`<${name}> has unknown attribute ${a}="" (allowed: ${TAG_ATTRS[name].join(', ') || 'none'})`, m.index);
+      }
       if (rest) fail(`<${name}> has attributes that are not name="value": ${JSON.stringify(rest.slice(0, 40))}`, m.index);
       open(name, attrs, m.index);
     }
@@ -115,5 +126,5 @@ export function renderChapterBody(sourceHtml, walk) {
     const frame = top();
     fail(`unclosed <${frame.tag}>`, frame.index);
   }
-  return { html: root.html, words, notes };
+  return { html: root.html, words, notes, crosses, sounds };
 }

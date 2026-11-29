@@ -10,6 +10,7 @@ const GUIDES = [null,'Breeze','Drift','Dusk','Ember','River','Sage','Stone'];
 const STYLES = ['contemplative','reflective','creative','gratitude','philosophical','journaling'];
 const LIGHTS = ['dawn','day','golden','dusk','night'];
 const MODES = ['wander','honor','seek'];
+const PRONOUNS = ['she','he','they'];
 const LOCALES = ['en-US','en-GB'];
 const CONDITIONS = ['clear','partlyCloudy','overcast','lightRain','heavyRain','thunderstorm','snow','fog','wind','haze'];
 const MARKS = ['transformative','peaceful','extraordinary'];
@@ -36,6 +37,20 @@ function validZone(timeZone) {
   try { new Intl.DateTimeFormat('en-US', { timeZone }); return true; } catch { return false; }
 }
 
+function wallClock(iso, timeZone) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`;
+}
+
+function offsetAt(iso, timeZone) {
+  const asUtc = Date.parse(wallClock(iso, timeZone) + 'Z');
+  const minutes = Math.round((asUtc - Math.floor(new Date(iso).getTime() / 1000) * 1000) / 60000);
+  if (minutes === 0) return 'Z';
+  const abs = Math.abs(minutes);
+  return `${minutes < 0 ? '-' : '+'}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;
+}
+
 export function validateWalk(w) {
   const e = [];
   if (!isObj(w)) return ['?: walk must be an object'];
@@ -46,7 +61,8 @@ export function validateWalk(w) {
 
   if (!(typeof w.slug === 'string' && /^[a-z]+$/.test(w.slug))) err('slug', 'must match /^[a-z]+$/');
   if (!(isInt(w.chapter) && w.chapter >= 1 && w.chapter <= 12)) err('chapter', 'must be an integer 1-12');
-  for (const k of ['name', 'pronoun', 'sentence', 'seoTitle', 'description', 'firstLine']) {
+  if (!PRONOUNS.includes(w.pronoun)) err('pronoun', `must be one of ${PRONOUNS.join(' | ')}`);
+  for (const k of ['name', 'sentence', 'seoTitle', 'description', 'firstLine']) {
     if (!isStr(w[k])) err(k, 'must be a non-empty string');
   }
 
@@ -54,6 +70,13 @@ export function validateWalk(w) {
     && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(w.start)
     && !Number.isNaN(new Date(w.start).getTime());
   if (!startOk) err('start', 'must be ISO 8601 with an offset');
+  else if (isStr(w.place && w.place.timeZone) && validZone(w.place.timeZone)) {
+    const authored = w.start.slice(0, 19);
+    const actual = wallClock(w.start, w.place.timeZone);
+    if (actual !== authored) {
+      err('start', `says ${authored} but that instant is ${actual} in ${w.place.timeZone}; the offset there is ${offsetAt(w.start, w.place.timeZone)}`);
+    }
+  }
 
   const route = Array.isArray(w.route) ? w.route : [];
   if (!isObj(w.place)) err('place', 'must be an object');

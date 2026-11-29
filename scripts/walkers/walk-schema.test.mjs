@@ -59,6 +59,16 @@ w = clone(); w.photos = [{}]; w.narrativeArc = null;
 ok(validateWalk(w).some((e) => /narrativeArc/.test(e)), 'photos without a narrative arc are refused');
 ok(Array.isArray(NUMBERS) && NUMBERS[14] === 'fourteen', 'NUMBERS is exported');
 
+console.log('\n=== start agrees with the place ===\n');
+w = clone(); w.start = '2027-03-14T06:40:00-06:00';
+ok(validateWalk(w).some((e) => /start.*2027-03-14T06:40:00.*offset there is -05:00/.test(e)), 'a Chicago March 14 start at -06:00 is refused, naming -05:00');
+w = clone(); w.start = '2027-02-30T06:40:00-06:00';
+ok(validateWalk(w).some((e) => /start/.test(e)), 'an impossible date is refused');
+w = clone(); w.pronoun = 'xe';
+ok(validateWalk(w).some((e) => /pronoun.*she \| he \| they/.test(e)), 'a pronoun outside she | he | they is refused');
+w = clone(); w.route = w.route.slice(0, 1);
+ok(validateWalk(w).some((e) => /route.*at least 8/.test(e)), 'a one-point route is refused');
+
 console.log('\n=== time is the walk\'s own, not the build machine\'s ===\n');
 eq(localTime('2027-08-12T07:10:00Z', 'America/Chicago'), '2:10', '07:10Z is 2:10 in Stillwater in August');
 eq(localDate('2027-08-12T03:10:00Z', 'America/Chicago'), '2027-08-11', 'the local date, not the UTC date');
