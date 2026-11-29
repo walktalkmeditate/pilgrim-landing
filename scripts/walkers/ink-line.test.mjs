@@ -1,0 +1,25 @@
+// Run via: node scripts/walkers/ink-line.test.mjs
+import { inkPath } from './ink-line.mjs';
+let passed = 0, failed = 0; const failures = [];
+const ok = (c, l) => { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; failures.push(l); console.log('  ✗ ' + l); } };
+
+const square = [[0,0],[0,0.01],[0.01,0.01],[0.01,0],[0,0]].map(([a,b]) => ({ lat: 45 + a, lon: -92 + b, alt: 0 }));
+const d = inkPath(square, { width: 200, height: 100 });
+const nums = d.match(/-?\d+(\.\d+)?/g).map(Number);
+const xs = nums.filter((_, i) => i % 2 === 0), ys = nums.filter((_, i) => i % 2 === 1);
+
+ok(d.startsWith('M') && /C/.test(d), 'starts with M and is drawn in cubic curves');
+ok(Math.min(...xs) >= 8 - 1e-9 && Math.max(...xs) <= 192 + 1e-9, 'stays inside the box horizontally, honouring pad');
+ok(Math.min(...ys) >= 8 - 1e-9 && Math.max(...ys) <= 92 + 1e-9, 'stays inside the box vertically');
+ok(!/\.\d\d/.test(d), 'numbers rounded to one decimal');
+ok(inkPath(square, { width: 200, height: 100 }) === d, 'deterministic');
+const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+ok(w < 100, 'a square at 45°N is drawn narrower than the box: aspect kept, cos(lat) applied');
+ok(Math.abs(nums[1] - nums[nums.length - 1]) < 2 && Math.abs(nums[0] - nums[nums.length - 2]) < 2, 'a loop closes where it began');
+const north = inkPath([{lat:45,lon:-92,alt:0},{lat:45.01,lon:-92,alt:0},{lat:45.02,lon:-92,alt:0},{lat:45.03,lon:-92,alt:0}], { width: 100, height: 100 });
+const ny = north.match(/-?\d+(\.\d+)?/g).map(Number);
+ok(ny[1] > ny[ny.length - 1], 'north is up: walking north draws upward');
+
+console.log(`\npassed: ${passed}\nfailed: ${failed}`);
+if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
+process.exit(failed ? 1 : 0);

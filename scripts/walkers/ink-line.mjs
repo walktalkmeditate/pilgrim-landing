@@ -1,0 +1,41 @@
+// A walk's route as one line of ink, fitted to a box. Used for the chapter
+// masthead and (Plan 4) each branch tip of the homepage fan.
+const r1 = (n) => Math.round(n * 10) / 10;
+
+function project(route) {
+  const lat0 = route.reduce((s, p) => s + p.lat, 0) / route.length;
+  const k = Math.cos((lat0 * Math.PI) / 180);
+  return route.map((p) => [p.lon * k, -p.lat]);
+}
+
+function rdp(pts, eps) {
+  if (pts.length < 3) return pts;
+  const [ax, ay] = pts[0], [bx, by] = pts[pts.length - 1];
+  const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1;
+  let max = -1, idx = 0;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const d = Math.abs(dy * pts[i][0] - dx * pts[i][1] + bx * ay - by * ax) / len;
+    if (d > max) { max = d; idx = i; }
+  }
+  if (max <= eps) return [pts[0], pts[pts.length - 1]];
+  return rdp(pts.slice(0, idx + 1), eps).slice(0, -1).concat(rdp(pts.slice(idx), eps));
+}
+
+export function inkPath(route, { width, height, pad = 8, tolerance = 1.2 }) {
+  const p = project(route);
+  const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+  const minX = Math.min(...xs), minY = Math.min(...ys);
+  const spanX = Math.max(...xs) - minX || 1e-9, spanY = Math.max(...ys) - minY || 1e-9;
+  const s = Math.min((width - 2 * pad) / spanX, (height - 2 * pad) / spanY);
+  const ox = pad + ((width - 2 * pad) - spanX * s) / 2, oy = pad + ((height - 2 * pad) - spanY * s) / 2;
+  const fitted = rdp(p.map(([x, y]) => [ox + (x - minX) * s, oy + (y - minY) * s]), tolerance);
+  if (fitted.length < 2) return `M${r1(fitted[0][0])} ${r1(fitted[0][1])}`;
+  let d = `M${r1(fitted[0][0])} ${r1(fitted[0][1])}`;
+  for (let i = 0; i < fitted.length - 1; i++) {
+    const p0 = fitted[i - 1] || fitted[i], p1 = fitted[i], p2 = fitted[i + 1], p3 = fitted[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${r1(c1[0])} ${r1(c1[1])} ${r1(c2[0])} ${r1(c2[1])} ${r1(p2[0])} ${r1(p2[1])}`;
+  }
+  return d;
+}
