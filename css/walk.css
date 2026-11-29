@@ -783,11 +783,12 @@ button.walk-goshuin-item[aria-expanded="true"] .walk-goshuin { opacity: 1; trans
   font-style: italic; font-size: 0.85rem; line-height: 1.3;
   color: var(--walk-ink-softer); text-align: center;
 }
-.walk-chapter { margin: 0 0 3rem; }
+.walk-chapter { margin: 0 0 3rem; text-align: left; }
 .walk-chapter-title {
   font-family: var(--font-display, "Cormorant Garamond"), Georgia, serif;
   font-weight: 400; font-style: italic; font-size: 1.25rem;
   color: var(--walk-ink-soft); text-align: center; margin: 0 0 1rem;
+  scroll-margin-top: 3rem;
 }
 .walk-chapter-note { text-align: center; font-style: italic; color: var(--walk-ink-softer); }
 @media (prefers-reduced-motion: reduce) {

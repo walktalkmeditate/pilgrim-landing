@@ -944,11 +944,16 @@
     if (item.lines.length < 2) return el;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Without auto-advance there is nothing to silence, and a region that
+    // turns polite in the same task as the paint is not announced.
+    if (reduced) line.setAttribute("aria-live", "polite");
+    let turning;
     const show = (next) => {
       idx = (next + item.lines.length) % item.lines.length;
       if (reduced) { paint(); return; }
       el.classList.add("is-turning");
-      setTimeout(() => { paint(); el.classList.remove("is-turning"); }, STILL_FADE_MS);
+      clearTimeout(turning);
+      turning = setTimeout(() => { paint(); el.classList.remove("is-turning"); }, STILL_FADE_MS);
     };
 
     const steps = document.createElement("div");
@@ -965,7 +970,7 @@
     later.textContent = "›";
     let restartAdvance = () => {};
     const step = (next) => {
-      line.setAttribute("aria-live", "polite");
+      if (!reduced) line.setAttribute("aria-live", "polite");
       show(next);
       restartAdvance();
     };
@@ -1137,7 +1142,11 @@
     renderStatsLine(feed);
     renderBgMap(feed);
     renderStageSeal(feed);
-    renderSealBook(feed);
+    try {
+      renderSealBook(feed);
+    } catch (err) {
+      console.error(err);
+    }
 
     const entries = (feed.entries ?? []).filter((e) => e.route === feed.duck.route);
     if (entries.length === 0) {

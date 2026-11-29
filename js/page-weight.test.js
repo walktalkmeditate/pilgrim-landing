@@ -229,7 +229,8 @@ const BASELINE_KB = {
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).
   // +0.14 (51.43): an origin line true for any path, and a one-word name seal (js/walk-core.js +0.5, js/walk.js -0.3).
-  'walk.html':                                  51.43,
+  // +0.11 (51.54): the review's pass — the unfolded chapter reads left-aligned, a bad seal row can't blank the page, reduced-motion steps are announced (js/walk.js +0.1, css/walk.css +0.0, walk.html +0.0).
+  'walk.html':                                  51.54,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,
