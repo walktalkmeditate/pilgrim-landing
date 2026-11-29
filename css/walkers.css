@@ -1,0 +1,163 @@
+/* Twelve Walkers chapter page. Every rule hangs off body.walker. */
+
+body.walker {
+  --w-bg: #F5F0E8;
+  --w-ink: #2C241E;
+  --w-muted: #4F4943;
+  --w-accent: #7A8B6F;
+  background-color: var(--w-bg);
+  color: var(--w-ink);
+  padding: 0 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+body.walker--dawn   { --w-bg: #F2E4D3; --w-ink: #2C241E; --w-muted: #4F4943; --w-accent: #A9604F; }
+body.walker--day    { --w-bg: #F5F0E8; --w-ink: #2C241E; --w-muted: #4F4943; --w-accent: #7A8B6F; }
+body.walker--golden { --w-bg: #EEDAB8; --w-ink: #2C241E; --w-muted: #4F4943; --w-accent: #8A5A2B; }
+body.walker--dusk   { --w-bg: #3B2F40; --w-ink: #F0EBE1; --w-muted: #C9C1B6; --w-accent: #E8A87C; }
+body.walker--night  { --w-bg: #121521; --w-ink: #F0EBE1; --w-muted: #C9C1B6; --w-accent: #E8A87C; }
+
+[data-theme="dark"] body.walker--dawn   { --w-bg: #2A2020; --w-ink: #F0EBE1; --w-muted: #C9C1B6; --w-accent: #D98E7C; }
+[data-theme="dark"] body.walker--day    { --w-bg: #1E221C; --w-ink: #F0EBE1; --w-muted: #C9C1B6; --w-accent: #A3B596; }
+[data-theme="dark"] body.walker--golden { --w-bg: #2B2418; --w-ink: #F0EBE1; --w-muted: #C9C1B6; --w-accent: #D4A261; }
+[data-theme="dark"] body.walker--dusk   { --w-bg: #3B2F40; --w-ink: #F0EBE1; --w-muted: #C9C1B6; --w-accent: #E8A87C; }
+[data-theme="dark"] body.walker--night  { --w-bg: #121521; --w-ink: #F0EBE1; --w-muted: #C9C1B6; --w-accent: #E8A87C; }
+
+body.walker .w-masthead,
+body.walker .w-body,
+body.walker .w-ritual,
+body.walker .w-left,
+body.walker .w-tomorrow,
+body.walker .w-turn {
+  max-width: 38rem;
+  margin-inline: auto;
+}
+
+body.walker .w-masthead { padding-block: 5rem 2rem; }
+body.walker .w-ritual,
+body.walker .w-left,
+body.walker .w-tomorrow,
+body.walker .w-turn { padding-block: 2.5rem 0; }
+body.walker .w-turn { padding-bottom: 3rem; }
+
+body.walker h1,
+body.walker h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--w-ink);
+  line-height: 1.2;
+}
+body.walker h1 { font-size: clamp(2rem, 6vw, 3rem); margin-block: 0.5rem 1.5rem; }
+body.walker h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+
+body.walker .w-chapter,
+body.walker .w-walk-time,
+body.walker .w-walk-day,
+body.walker .w-seal-moon,
+body.walker .w-composite,
+body.walker figcaption {
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  color: var(--w-muted);
+}
+body.walker .w-chapter { text-transform: uppercase; letter-spacing: 0.18em; }
+
+body.walker .w-clock {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-variant: small-caps;
+  letter-spacing: 0.18em;
+  color: var(--w-muted);
+  margin-bottom: 0.5rem;
+}
+
+body.walker .w-ink { display: block; width: 100%; height: auto; margin-block: 1rem; }
+body.walker .w-ink-path {
+  fill: none;
+  stroke: var(--w-ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+body.walker .w-ink--animate .w-ink-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--w-ink-progress, 0);
+}
+
+body.walker .w-body p { margin-bottom: 1.1rem; }
+body.walker .w-moment,
+body.walker .w-portrait { margin-bottom: 2.5rem; }
+
+body.walker .w-note {
+  border-left: 2px solid var(--w-accent);
+  padding-left: 1rem;
+  margin-bottom: 1.1rem;
+  font-size: 0.9375rem;
+  color: var(--w-muted);
+}
+body.walker .w-note a { color: var(--w-ink); }
+body.walker .w-note-path { font-family: var(--font-ui); font-size: 0.8125rem; }
+
+@media (min-width: 62rem) {
+  body.walker .w-body {
+    max-width: 56rem;
+  }
+  body.walker .w-masthead { max-width: 56rem; }
+  body.walker .w-moment,
+  body.walker .w-portrait {
+    display: grid;
+    grid-template-columns: minmax(0, 38rem) 15rem;
+    column-gap: 3rem;
+    align-items: start;
+  }
+  body.walker .w-moment > *,
+  body.walker .w-portrait > * { grid-column: 1; }
+  body.walker .w-moment > .w-note,
+  body.walker .w-portrait > .w-note { grid-column: 2; }
+}
+
+body.walker .w-sound {
+  font: inherit;
+  color: var(--w-ink);
+  background: none;
+  border: 1px solid var(--w-accent);
+  border-radius: 1rem;
+  padding: 0.15rem 0.75rem;
+  cursor: pointer;
+}
+
+body.walker .w-ingredients { padding-left: 1.25rem; margin-block: 1rem; color: var(--w-muted); }
+body.walker .w-prompt-full { margin-block: 1rem; }
+body.walker .w-prompt-full summary { cursor: pointer; color: var(--w-muted); }
+body.walker pre {
+  overflow-x: auto;
+  white-space: pre-wrap;
+  max-width: 100%;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  margin-top: 0.75rem;
+}
+body.walker .w-reply { margin: 1.5rem 0 0; }
+body.walker .w-reply blockquote {
+  border-left: 2px solid var(--w-accent);
+  padding-left: 1rem;
+  font-style: italic;
+}
+body.walker .w-reply blockquote p { margin-bottom: 0.8rem; }
+
+body.walker .w-left svg.seal-svg { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+body.walker .w-seal-moon { text-align: center; margin-top: 0.75rem; }
+
+body.walker .w-tomorrow ol { padding-left: 1.25rem; margin-bottom: 1.5rem; }
+body.walker .w-stores { font-family: var(--font-ui); font-size: 0.8125rem; color: var(--w-muted); }
+body.walker .w-stores a,
+body.walker .w-turn a,
+body.walker .guide-back { color: var(--w-ink); }
+body.walker .w-turn a { display: block; margin-bottom: 0.75rem; }
+body.walker .w-composite { margin-top: 1.5rem; }
+body.walker .w-care { margin-top: 1rem; color: var(--w-muted); }
+body.walker .w-care a { display: inline; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.walker .w-ink--animate .w-ink-path { stroke-dashoffset: 0 !important; }
+}
