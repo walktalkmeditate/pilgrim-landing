@@ -276,6 +276,7 @@ chapters supply them as data.
   - Fires when the change is ≥ 20%.
   - Text: `The walker's pace {slowed|quickened} by {p}% in the final third — something {slowed|carried} them; notice what.`
 - **speakingRateShift**
+  - Words are counted by `TranscriptNLP.wordCount` (`Pilgrim/Models/Threads/TranscriptNLP.swift:96-104`): lowercase the text and split on every non-letter, so `don't` is 2 words and `3` or `—` is 0.
   - Compares the first and last recording. Needs at least 2 recordings, each
     with at least 25 words.
   - Fires at ±15%.

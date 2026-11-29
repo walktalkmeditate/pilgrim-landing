@@ -88,6 +88,53 @@ const ing = promptIngredients(durham);
 ok(ing[0] === 'Weather and moon' && ing.includes('What she said, transcribed') && ing.includes('Her intention'), 'ingredients name what is present: ' + ing.join(' · '));
 ok(!ing.includes('Her pace'), 'and not what is absent');
 
+
+console.log('\n=== portable directives and pace ===\n');
+const speedsOf = (...runs) => runs.flatMap(([n, v]) => Array(n).fill(v));
+const words = (n, w) => Array(n).fill(w).join(' ');
+const attend = (i) => assemblePrompt(i, 'creative');
+const long = { ...durham, durationSec: 3600, meditations: [] };
+
+const still = attend({ ...long, directives: null, routeSpeeds: speedsOf([20, 0.1], [20, 1.2]) });
+ok(still.includes('- The route shows about 30 minutes of stillness in one place — ask what held the walker there.'), 'stillness: 3600s x 20/40 = 30 minutes');
+const explained = attend({ ...long, directives: null, routeSpeeds: speedsOf([20, 0.1], [20, 1.2]), meditations: [{ startDate: '2027-03-14T07:10:00Z', endDate: '2027-03-14T07:42:00Z', durationSec: 1920 }] });
+ok(!explained.includes('minutes of stillness'), 'stillness is suppressed when a 32 min meditation explains it');
+ok(!attend({ ...long, directives: null, routeSpeeds: speedsOf([29, 0.1]) }).includes('stillness'), 'stillness needs 30 speeds');
+
+const quick = attend({ ...long, directives: null, routeSpeeds: speedsOf([20, 1.0], [10, 1.5]) });
+ok(quick.includes("- The walker's pace quickened by 50% in the final third — something carried them; notice what."), 'paceShift quickened by 50%');
+const slow = attend({ ...long, directives: null, routeSpeeds: speedsOf([20, 1.0], [10, 0.6]) });
+ok(slow.includes("- The walker's pace slowed by 40% in the final third — something slowed them; notice what."), 'paceShift slowed by 40%');
+ok(!attend({ ...long, directives: null, routeSpeeds: speedsOf([20, 1.0], [10, 1.1]) }).includes('final third'), 'paceShift stays quiet under 20%');
+
+const talk = (text, wpm, t) => ({ text, timestamp: t, startCoordinate: { lat: 54.77, lon: -1.58 }, wordsPerMinute: wpm });
+const pair = (a, b, wa, wb) => ({ ...long, directives: null, recordings: [talk(a, wa, '2027-03-14T06:50:00Z'), talk(b, wb, '2027-03-14T07:20:00Z')] });
+const full = words(26, 'walking');
+ok(attend(pair(full, full, 100, 120)).includes('- The walker spoke faster by the last recording than the first — attend to what moved between them.'), 'speaking faster at +20%');
+ok(attend(pair(full, full, 100, 80)).includes('- The walker spoke more slowly by the last recording than the first — attend to what moved between them.'), 'speaking more slowly at -20%');
+ok(!attend(pair(full, full, 100, 110)).includes('by the last recording than the first'), 'speaking rate stays quiet at +10%');
+const contractions13 = words(13, "don't");
+const contractions12 = words(12, "don't");
+ok(attend(pair(contractions13, full, 100, 120)).includes('spoke faster'), "13 x don't is 26 letter-words, enough to judge");
+ok(!attend(pair(contractions12, full, 100, 120)).includes('by the last recording than the first'), "12 x don't is 24 letter-words, too few to judge");
+
+const everything = attend({ ...long, directives: null, routeSpeeds: speedsOf([10, 0.1], [20, 1.0], [10, 1.5]),
+  recordings: [talk(full, 100, '2027-03-14T06:50:00Z'), talk(full, 130, '2027-03-14T07:20:00Z')] });
+const at = (t) => everything.indexOf(t);
+ok(at('about 15 minutes of stillness') > 0 && at('quickened by 50%') > at('about 15 minutes of stillness') && at('spoke faster') > at('quickened by 50%'), 'directives come in order: stillness, paceShift, speaking rate');
+ok((everything.match(/\n- (The route shows|The walker's pace|The walker spoke)/g) || []).length === 3, 'all three portable directives, none beyond');
+
+const speedsForStill = speedsOf([20, 0.1], [20, 1.2]);
+ok(!attend({ ...long, directives: [], routeSpeeds: speedsForStill }).includes('**Attend to:**'), 'directives: [] means none, even when the route would give one');
+ok(attend({ ...long, directives: null, routeSpeeds: speedsForStill }).includes('\n\n**Attend to:**\n- The route shows'), 'directives: null means computed');
+ok(attend({ ...long, directives: ['Look at the river.'] }).includes('\n\n**Attend to:**\n- Look at the river.'), 'supplied directives pass through');
+
+const steady = [...speedsOf([5, 1], [5, 2]), 0.1];
+const paced = { ...durham, directives: [], routeSpeeds: steady };
+ok(attend(paced).includes('\n\n**Pace:** Average 11:06 min/km (range: 8:20 min/km–16:40 min/km)'), 'pace in min/km, fastest first');
+ok(attend({ ...paced, locale: 'en-US' }).includes('\n\n**Pace:** Average 17:52 min/mi (range: 13:24 min/mi–26:49 min/mi)'), 'pace in min/mi for en-US');
+ok(!attend({ ...paced, routeSpeeds: speedsOf([9, 1], [5, 0.1]) }).includes('**Pace:**'), 'no pace under 10 moving speeds');
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);

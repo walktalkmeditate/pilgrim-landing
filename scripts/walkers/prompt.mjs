@@ -459,7 +459,7 @@ function threadsSection(input) {
   return input.threadsDossier ? `\n\n${input.threadsDossier}` : '';
 }
 
-const wordCount = (text) => (text.match(/\S+/g) || []).length;
+const wordCount = (text) => text.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean).length;
 
 function stillnessDirective(input) {
   const speeds = input.routeSpeeds || [];
