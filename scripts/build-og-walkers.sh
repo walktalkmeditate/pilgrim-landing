@@ -48,16 +48,27 @@ fi
 SANDBOX=()
 if [ "$(uname)" = "Linux" ]; then SANDBOX=(--no-sandbox); fi
 
-mkdir -p "$ROOT/assets/og/walkers"
 RAW="$(mktemp).png"
 trap 'rm -f "$RAW"' EXIT
 
 echo "rendering walker link cards…"
-for card in "$ROOT"/walkers/_src/*/card.json; do
+SRC="${WALKERS_SRC:-$ROOT/walkers/_src}"
+OUT="${WALKERS_OUT:-$ROOT/assets/og/walkers}"
+mkdir -p "$OUT"
+for card in "$SRC"/*/card.json; do
   slug="$(basename "$(dirname "$card")")"
-  out="$ROOT/assets/og/walkers/$slug.png"
+  out="$OUT/$slug.png"
   if [ "$FORCE" = 0 ] && [ -e "$out" ] && [ ! "$card" -nt "$out" ]; then continue; fi
-  echo "  → assets/og/walkers/$slug.png"
+  echo "  → $out"
+  url="file://$ROOT/scripts/render-og-walker.html?card=file://$card"
+  title="$("$CHROME" ${SANDBOX[@]+"${SANDBOX[@]}"} \
+    --headless --disable-gpu --allow-file-access-from-files \
+    --virtual-time-budget=5000 --dump-dom "$url" 2>/dev/null \
+    | grep -o '<title>[^<]*</title>' | head -1 | sed 's/<[^>]*>//g' || true)"
+  if [ "$title" != "ok" ]; then
+    echo "error: $card did not render: ${title:-no title}" >&2
+    exit 1
+  fi
   "$CHROME" ${SANDBOX[@]+"${SANDBOX[@]}"} \
     --headless --disable-gpu --hide-scrollbars \
     --force-device-scale-factor=1 \
@@ -65,7 +76,7 @@ for card in "$ROOT"/walkers/_src/*/card.json; do
     --allow-file-access-from-files \
     --virtual-time-budget=5000 \
     --screenshot="$RAW" \
-    "file://$ROOT/scripts/render-og-walker.html?card=../walkers/_src/$slug/card.json" >/dev/null 2>&1
+    "$url" >/dev/null 2>&1
   "${CROP[@]}" "$RAW" -crop 1200x630+0+0 +repage "$out"
 done
 echo "done."

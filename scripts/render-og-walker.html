@@ -87,7 +87,10 @@
         text.appendChild(tspan);
       });
     }
-    draw();
+    draw().then(
+      () => { document.title = 'ok'; },
+      (err) => { document.title = 'error: ' + (err && err.message ? err.message : err); }
+    );
   </script>
 </body>
 </html>
