@@ -1,6 +1,7 @@
 // Run via: node scripts/walkers/contents.test.mjs
 import { readFileSync, readdirSync } from 'node:fs';
-import { renderContentsPage } from './contents.mjs';
+import { renderContentsPage, weighPage, PAGE_CAP } from './contents.mjs';
+import { monthName } from './shared.mjs';
 import { htmlText } from '../sunpath/escape.mjs';
 let passed = 0, failed = 0; const failures = [];
 const ok = (c, l) => { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; failures.push(l); console.log('  ✗ ' + l); } };
@@ -23,7 +24,11 @@ ok(/<main>\s*<ol class="yr">/.test(page), 'a main holding an ordered list');
 ok(plates.every((p, i) => attr(p, 'data-slug') === chapters[i].walk.slug), 'plates follow chapter order');
 ok(plates.every((p, i) => Number(attr(p, 'data-month')) === i + 1), 'chapter order is month order, January to December');
 ok(plates.every((p, i) => attr(p, 'href') === `/walkers/${chapters[i].walk.slug}`), 'each plate links to its chapter');
-ok(plates.every((p, i) => unesc(attr(p, 'aria-label')) === chapters[i].walk.sentence), 'each plate\'s accessible name is its sentence');
+const linkText = (p) => unesc(p[2].replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+ok(plates.every((p) => attr(p, 'aria-label') === undefined), 'no aria-label replaces the link content');
+ok(plates.every((p, i) => linkText(p).includes(chapters[i].walk.sentence) && linkText(p).includes(monthName(chapters[i].walk).toUpperCase()) && linkText(p).includes(chapters[i].walk.place.name)),
+  'each link reads its month, sentence and detail');
+ok(plates.every((p) => /<span class="seal" hidden><svg aria-hidden="true"[\s\S]*<span class="vh">read<\/span><\/span>/.test(p[2])), 'each seal carries a visually hidden "read", its svg aria-hidden');
 ok(plates.every((p, i) => attr(p, 'data-umami-event') === 'walkers-index-open' && attr(p, 'data-umami-event-walker') === chapters[i].walk.slug), 'each link names its event and walker');
 ok(plates.every((p) => /^\s*<svg viewBox="0 0 400 300"[^>]*aria-hidden="true"/.test(p[2])), 'each plate leads with its aria-hidden 4:3 svg');
 ok(plates.every((p) => /<path class="rt"/.test(p[2]) && /<circle[^>]*class="st"/.test(p[2])), 'each plate draws its route and start dot');
@@ -37,9 +42,9 @@ const detail = (slug) => unesc(plates.find((p) => attr(p, 'data-slug') === slug)
 ok(plates.every((p, i) => detail(chapters[i].walk.slug).startsWith(chapters[i].walk.place.name + ' · ')), 'each detail starts with its place');
 ok(/ · 2:10am · /.test(detail('daniel')), 'Daniel reads 2:10am (' + detail('daniel') + ')');
 ok(/ · 2:30pm · /.test(detail('walter')), 'Walter reads 2:30pm (' + detail('walter') + ')');
-ok(/ · 7:50am · 1\.6 mi$/.test(detail('rosa')), 'Rosa: place, time, miles (' + detail('rosa') + ')');
+ok(/ · 7:50am · 1\.6\u00A0mi$/.test(detail('rosa')), 'Rosa: place, time, miles (' + detail('rosa') + ')');
 const km = chapters.find((c) => c.walk.locale === 'en-GB');
-ok(!km || / km$/.test(detail(km.walk.slug)), 'en-GB walks read in km');
+ok(!km || /\u00A0km$/.test(detail(km.walk.slug)), 'en-GB walks read in km');
 
 console.log('\n=== head ===\n');
 ok(/<title>Twelve Walkers: a year of walks, one person at a time · Pilgrim<\/title>/.test(page), 'title');
@@ -60,15 +65,23 @@ ok(/<a [^>]*class="app-store-badge"/.test(page) && /<a [^>]*class="google-play-b
 ok(page.includes('Map data © OpenStreetMap contributors'), 'the OSM line');
 const seals = [...page.matchAll(/<span class="seal"([^>]*)>([\s\S]*?)<\/span>/g)];
 ok(seals.length === 12 && seals.every((s) => /\bhidden\b/.test(s[1])), 'twelve seals, all hidden until JS reveals them');
+ok(!/class="seal-el |data-seal-tip/.test(page), 'the index seals are bare: no tooltip strings, no seal-el classes');
+ok(plates.every((p) => /class="ft"/.test(p[2]) || !/class="rs"/.test(p[2])), 'every plate that draws residential streets also draws footpaths (only a long route has neither)');
+ok(plates.filter((p) => /class="ft"/.test(p[2])).length >= 11, 'at least eleven plates carry footpaths');
 const ids = [...page.matchAll(/ id="(wi-seal-[a-z]+-[^"]+)"/g)].map((m) => m[1]);
 ok(ids.length > 12 && new Set(ids).size === ids.length, 'seal ids are prefixed and unique (' + ids.length + ')');
 ok(seals.every((s) => /width="40"/.test(s[2])), 'seals are 40 px');
 ok(!/wi-thread|wi-spine|moon-toggle|moon-phase/.test(page), 'no threads, spine or moon toggle');
 ok(!/styles\.css|walkers\.css|main\.js|moon\.js/.test(page.replace(/walkers-base\.css|walkers-index\.css/g, '')), 'loads none of the site styles or scripts');
-ok(Buffer.byteLength(page) <= 160 * 1024, 'the page is at most 160 KB raw (' + (Buffer.byteLength(page) / 1024).toFixed(1) + ' KB)');
-const indexCss = readFileSync(new URL('../../css/walkers-index.css', import.meta.url), 'utf8');
-const footerLinkRule = (indexCss.match(/\.almanac-index a \{[^}]*\}/) || [''])[0];
+const weight = weighPage(page);
+ok(PAGE_CAP === 160 * 1024 && weight.total <= PAGE_CAP, 'the page is at most 160 KB raw (' + (weight.total / 1024).toFixed(1) + ' KB: plates ' + weight.plates + ', seals ' + weight.seals + ', markup ' + weight.markup + ')');
+ok(weight.plates > 0 && weight.seals > 0 && weight.plates + weight.seals + weight.markup === weight.total, 'the weight splits into plates, seals and markup that add up');
+const linkedCss = [...page.matchAll(/<link rel="stylesheet" href="(\/css\/[^"]+)">/g)].map((m) => readFileSync(new URL('../..' + m[1], import.meta.url), 'utf8')).join('\n');
+const footerLinkRule = (linkedCss.match(/\.almanac-index a \{[^}]*\}/g) || []).join(' ');
 ok(/text-decoration: none/.test(footerLinkRule), 'the almanac footer links are not underlined (the site stylesheet is not loaded)');
+ok(!/border-bottom:\s*1px/.test(footerLinkRule), 'the footer links declare no border that walkers-base would override');
+const focusRule = (linkedCss.match(/\.plate:focus-visible \{[^}]*\}/g) || []).find((r) => /outline:/.test(r)) || '';
+ok(/outline:\s*([2-9]|\d\d+)px solid var\(--t\)/.test(focusRule), 'the shipped focus ring is a 2 px or thicker outline in the plate tint');
 ok(page.includes('These walkers are composites, written from the ways people walk with Pilgrim.'), 'the composite note');
 ok(page.includes('A year of walks,<br>one person at a time.') && page.includes('Every line below is a real route, on its real streets.'), 'the cover');
 ok(!page.includes('NaN'), 'no NaN');

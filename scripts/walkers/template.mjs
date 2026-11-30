@@ -27,7 +27,7 @@ function turningLine({ start, place }) {
 
 const spelled = (n) => NUMBERS[n][0].toUpperCase() + NUMBERS[n].slice(1);
 
-export function sealSvg(walk, { idPrefix, size } = {}) {
+export function sealSvg(walk, { idPrefix, size, bare = false } = {}) {
   const { route, distance, start, durations, slug, place } = walk;
   const sealWalk = {
     route,
@@ -47,7 +47,7 @@ export function sealSvg(walk, { idPrefix, size } = {}) {
     top,
     bottom
   });
-  return { svg, moonName: moon.name };
+  return { svg: bare ? svg.replace(/ data-seal-tip="[^"]*"/g, '').replace(/class="seal-el /g, 'class="') : svg, moonName: moon.name };
 }
 
 export function styleLine(walk) {

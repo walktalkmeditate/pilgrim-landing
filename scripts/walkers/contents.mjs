@@ -9,17 +9,19 @@ const APP_STORE = 'https://apps.apple.com/app/pilgrim-mindful-walking/id67609210
 const GOOGLE_PLAY = 'https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim';
 const STORE_ATTRS = 'data-umami-event-placement="walkers-index"';
 
-const PLATE_BUDGET = 7000;
+export const PAGE_CAP = 163840;
+const PLATE_CEILING = 7000;
+const PLATE_FLOOR = 4096;
 
 const tenth = (n) => String(Math.round(n * 10) / 10);
 
 function distanceText(walk) {
   return walk.locale === 'en-US'
-    ? `${tenth(walk.distance / 1609.344)} mi`
-    : `${tenth(walk.distance / 1000)} km`;
+    ? `${tenth(walk.distance / 1609.344)}\u00A0mi`
+    : `${tenth(walk.distance / 1000)}\u00A0km`;
 }
 
-function plateHtml({ walk, basemap }) {
+function plateHtml({ walk, basemap }, budget) {
   const { slug, sentence, firstLine, start, place } = walk;
   if (!basemap) throw new Error(`contents: ${slug} has no basemap.json, so its plate cannot be cut`);
   const date = localDate(start, place.timeZone);
@@ -27,10 +29,10 @@ function plateHtml({ walk, basemap }) {
   const tint = PLATE_TINTS[month - 1];
   const ground = PLATE_GROUNDS[walk.light] || PLATE_GROUNDS.day;
   const detail = `${place.name} · ${localClock(start, place.timeZone)} · ${distanceText(walk)}`;
-  const { svg } = renderPlateSvg(walk, basemap, { budget: PLATE_BUDGET });
-  const seal = sealSvg(walk, { idPrefix: 'wi-seal-' + slug, size: 40 }).svg;
-  return `<li><a class="plate" href="/walkers/${htmlAttr(slug)}" aria-label="${htmlAttr(sentence)}" style="--t:${tint};--bg:${ground}" data-slug="${htmlAttr(slug)}" data-walk-date="${date}" data-month="${month}" data-umami-event="walkers-index-open" data-umami-event-walker="${htmlAttr(slug)}">
-${svg}<span class="seal" hidden>${seal}</span><span class="txt"><span class="pm">${htmlText(monthName(walk).toUpperCase())}</span><span class="ps">${htmlText(sentence)}</span><span class="pf">${htmlText(firstLine)}</span><span class="pd">${htmlText(detail)}</span></span></a></li>`;
+  const { svg } = renderPlateSvg(walk, basemap, { budget });
+  const seal = sealSvg(walk, { idPrefix: 'wi-seal-' + slug, size: 40, bare: true }).svg.replace('<svg ', '<svg aria-hidden="true" ');
+  return `<li><a class="plate" href="/walkers/${htmlAttr(slug)}" style="--t:${tint};--bg:${ground}" data-slug="${htmlAttr(slug)}" data-walk-date="${date}" data-month="${month}" data-umami-event="walkers-index-open" data-umami-event-walker="${htmlAttr(slug)}">
+${svg}<span class="seal" hidden>${seal}<span class="vh">read</span></span><span class="txt"><span class="pm">${htmlText(monthName(walk).toUpperCase())}</span><span class="ps">${htmlText(sentence)}</span><span class="pf">${htmlText(firstLine)}</span><span class="pd">${htmlText(detail)}</span></span></a></li>`;
 }
 
 function jsonLd(chapters, datePublished) {
@@ -72,7 +74,22 @@ function jsonLd(chapters, datePublished) {
 const TITLE = 'Twelve Walkers: a year of walks, one person at a time';
 const DESCRIPTION = 'Twelve composite walkers, one walk each, through a year. Each chapter shows the walk, the prompt Pilgrim wrote for it, and what Claude returned.';
 
+export function weighPage(html) {
+  const bytes = (parts) => parts.reduce((n, t) => n + Buffer.byteLength(t), 0);
+  const plates = bytes(html.match(/<svg viewBox="0 0 400 300"[\s\S]*?<\/svg>/g) || []);
+  const seals = bytes(html.match(/<span class="seal"[\s\S]*?<\/svg>/g) || []);
+  const total = Buffer.byteLength(html);
+  return { total, plates, seals, markup: total - plates - seals };
+}
+
 export function renderContentsPage({ chapters, datePublished }) {
+  const bare = pageHtml({ chapters, datePublished }, 0);
+  const { markup, seals } = weighPage(bare);
+  const budget = Math.min(PLATE_CEILING, Math.floor((PAGE_CAP - PLATE_FLOOR - markup - seals) / chapters.length));
+  return pageHtml({ chapters, datePublished }, budget);
+}
+
+function pageHtml({ chapters, datePublished }, budget) {
   const url = `${SITE}/walkers`;
   const image = `${SITE}/assets/og/walkers/index.png`;
   const imageAlt = 'Twelve Walkers: a year of walks, one person at a time.';
@@ -143,7 +160,7 @@ ${ld}
 
     <main>
       <ol class="yr">
-${chapters.map(plateHtml).join('\n')}
+${chapters.map((c) => plateHtml(c, budget)).join('\n')}
       </ol>
     </main>
 

@@ -34,6 +34,37 @@ storyBlocks.forEach(([, name, body]) => {
   ok(new RegExp('body\\.walker-story--' + l + '\\s*\\{[^}]*--w-tint:').test(storyCss), 'story ' + l + ': tints the map');
 });
 ok(/\.s-vignette\s*\{[^}]*var\(--w-tint/.test(storyCss), 'the tint is laid over the map');
+
+const indexCss = fs.readFileSync(require('path').join(__dirname, '../css/walkers-index.css'), 'utf8');
+const plateSrc = fs.readFileSync(require('path').join(__dirname, '../scripts/walkers/plates.mjs'), 'utf8');
+const PLATE_GROUNDS = Object.fromEntries([...plateSrc.match(/PLATE_GROUNDS = \{([^}]*)\}/)[1].matchAll(/(\w+): '(#[0-9A-Fa-f]{6})'/g)].map((m) => [m[1], m[2]]));
+const pageBg = (indexCss.match(/^\s*background: (#[0-9A-Fa-f]{6});/m) || [])[1];
+ok(Object.keys(PLATE_GROUNDS).length === 5 && !!pageBg, 'index: five plate grounds and the page background found');
+const grounds = Object.assign({ page: pageBg }, PLATE_GROUNDS);
+const BODY_VARS = { '--ink': '#F0EBE1', '--fog': '#948E88', '--dawn': '#D4A87A' };
+(indexCss.match(/--(ink|fog|stone|dawn):\s*#[0-9A-Fa-f]{6}/g) || []).forEach((d) => { BODY_VARS[d.split(':')[0].trim()] = d.split(':')[1].trim(); });
+const rules = [...indexCss.matchAll(/(^|\n)([^{}\n@][^{}]*)\{([^}]*)\}/g)].map((m) => ({ sel: m[2].trim(), body: m[3] }));
+const textRules = rules.filter((r) => /(^|[;\s])color:\s*(#[0-9A-Fa-f]{6}|var\(--\w+\))/.test(r.body) && /font(-size)?:[^;]*\b(\d+(\.\d+)?)px/.test(r.body));
+ok(textRules.length >= 7, 'index: text rules with a px size found (' + textRules.length + ')');
+textRules.forEach(({ sel, body }) => {
+  const c = body.match(/(?:^|[;\s])color:\s*(#[0-9A-Fa-f]{6}|var\((--\w+)\))/);
+  const colour = c[1][0] === '#' ? c[1] : BODY_VARS[c[2]];
+  const px = Number(body.match(/font(?:-size)?:[^;]*?\b(\d+(?:\.\d+)?)px/)[1]);
+  if (!colour || px >= 18) return;
+  const onPlate = /^\.(pd|pf|pm|ps)\b/.test(sel);
+  const targets = onPlate ? PLATE_GROUNDS : { page: pageBg };
+  Object.entries(targets).forEach(([name, bg]) => {
+    ok(ratio(colour, bg) >= 4.5, 'index ' + sel + ' (' + px + 'px ' + colour + ') on ' + name + ' ' + ratio(colour, bg).toFixed(2) + ' ≥ 4.5');
+  });
+});
+const TINTS = plateSrc.match(/PLATE_TINTS = \[([^\]]*)\]/)[1].match(/#[0-9A-Fa-f]{6}/g);
+const mix = (a, b, pa) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.substr(1 + i, 2), 16) * pa + parseInt(b.substr(1 + i, 2), 16) * (1 - pa)).toString(16).padStart(2, '0')).join('');
+ok(TINTS.length === 12 && /\.pm \{[^}]*color-mix\(in srgb, var\(--t\) 70%, #948E88\)/.test(indexCss), 'index: the month label is 70% tint over #948E88');
+TINTS.forEach((t) => Object.entries(PLATE_GROUNDS).forEach(([name, bg]) => {
+  const c = mix(t, '#948E88', 0.7);
+  ok(ratio(c, bg) >= 4.5, 'index .pm (10px ' + c + ') on ' + name + ' ' + ratio(c, bg).toFixed(2) + ' ≥ 4.5');
+}));
+Object.entries(grounds).forEach(([name, bg]) => ok(ratio(BODY_VARS['--fog'], bg) >= 4.5, 'index footer links (11px fog) on ' + name + ' ' + ratio(BODY_VARS['--fog'], bg).toFixed(2) + ' ≥ 4.5'));
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);
