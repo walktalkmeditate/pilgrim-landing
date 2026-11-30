@@ -47,7 +47,9 @@ Every screen is checked against the iOS source (`screen-check.md`) and every str
 | `options.waypoint` | string | a chip name (Peaceful, Beautiful, Grateful, Resting, Inspired, Arrived) or a note of 50 characters or fewer |
 | `custom` | `{title, instruction, icon?}` | title and instruction non-empty; `icon` is one of the app's icon names |
 | `settings.<toggle>` | boolean | `voice-guide`, `dynamic-voice`, `auto-transcribe`, `thought-threads`, `begin-with-intention`, `celestial-awareness`, `collective`, `auto-play-whispers`, `gather-photos`, `sounds`, `haptic`, `seek-sonar` (the app's defaults when absent) |
-| `settings.<sound>` | string id | `walkStartBell`, `walkEndBell`, `meditationStartBell`, `meditationEndBell` (bell ids, e.g. `temple-bell`) and `soundscape` (e.g. `evening-crickets`) |
+| `settings.<sound>` | string id | `walkStartBell`, `walkEndBell`, `meditationStartBell`, `meditationEndBell` (bell ids, e.g. `temple-bell`) and `soundscape` (e.g. `evening-crickets`). A `soundscape` given here is also named under the meditation circle (`♪ Evening Crickets`); without it the circle reads `♪ Silence` |
+| `settings.appearance` | string | `auto` (the app default), `light`, `dark` or `constellation`: the mode the Appearance page checks and the Atmosphere card names |
+| `settings.breathRhythm` | string | a rhythm slug (`calm` default, `equal`, `relaxing`, `box`, `coherent`, `deep-calm`, `none`): the row Settings → Sounds shows. The app keeps one preference for it, set from Meditation Options too |
 | `settings.recordings` | integer, 0 or more | given with `recordingsMB` |
 | `settings.recordingsMB` | number, above 0 | given with `recordings` |
 

@@ -1,5 +1,6 @@
 import { htmlText } from '../../sunpath/escape.mjs';
 import { tabBar } from './start.mjs';
+import { RHYTHMS, RHYTHM_SLUGS } from './rhythms.mjs';
 
 // PracticeSummaryHeader (season, "N walks · N mi") is deliberately absent from the top of Settings: its counts are archive-wide.
 export const STRINGS = ['Settings', 'Voice', 'Speaking and listening', 'Voice Guide', 'Spoken prompts during walks and meditation', 'Guide Packs',
@@ -19,7 +20,7 @@ export const STRINGS = ['Settings', 'Voice', 'Speaking and listening', 'Voice Gu
   'A steady narrator who reminds you that everything is moving, including you', 'A wise companion who walks with you in silence and speaks with care',
   'A grounded voice that speaks rarely and means every word',
   'Haptic with bells', 'Walk', 'Start bell', 'End bell', 'Seek', 'Sonar', 'Sonar Volume', 'A quiet ping that guides seek walks, tightening as a clearing nears.',
-  'Meditation', 'Soundscape', 'Breath rhythm', 'Calm', 'Bells', 'Echo Chime', 'Gentle Harp', 'Clear Ring', 'Temple Bell', 'Warm Guitar', 'Burma Bell', 'Yoga Chime',
+  'Meditation', 'Soundscape', 'Breath rhythm', ...RHYTHMS.map(([name]) => name), 'Bells', 'Echo Chime', 'Gentle Harp', 'Clear Ring', 'Temple Bell', 'Warm Guitar', 'Burma Bell', 'Yoga Chime',
   'Ocean Waves', 'Morning Birds', 'Crackling Fire', 'Evening Crickets', 'Deep Forest', 'Rain Forest', 'Gentle Stream', 'Recordings', 'recording', 'recordings', ' • ', ' MB',
   'Data', 'Walks', 'Export My Data', 'Import Data',
   'Export creates a .pilgrim archive with all your walks, transcriptions, and settings. Import restores walks from a .pilgrim file.',
@@ -67,6 +68,8 @@ const PACKS = [
   ['Stone', 'A grounded voice that speaks rarely and means every word', 'mountain']
 ];
 
+// UserPreferences.appearanceMode: "system" by default; the row with the check is the chosen mode.
+export const APPEARANCE_MODES = ['auto', 'light', 'dark', 'constellation'];
 const APPEARANCE = [
   ['Auto', 'Match the system setting', 'half'],
   ['Light', 'Parchment background, ink text', 'sun'],
@@ -110,7 +113,7 @@ function parseToggles(walk, screens) {
   if (given === undefined) return { ...TOGGLE_DEFAULTS };
   if (!given || typeof given !== 'object' || Array.isArray(given)) fail(walk, 'settings in screens.json must be an object: {"settings": {"<row>": true}}');
   for (const [key, value] of Object.entries(given)) {
-    if (key in SOUND_DEFAULTS || key === 'recordings' || key === 'recordingsMB') continue;
+    if (key in SOUND_DEFAULTS || key === 'recordings' || key === 'recordingsMB' || key === 'appearance' || key === 'breathRhythm') continue;
     if (!(key in TOGGLE_DEFAULTS)) fail(walk, `unknown toggle "${key}" in screens.json "settings" (allowed: ${[...Object.keys(TOGGLE_DEFAULTS), ...Object.keys(SOUND_DEFAULTS), 'recordings', 'recordingsMB'].join(', ')})`);
     if (typeof value !== 'boolean') fail(walk, `settings toggle "${key}" in screens.json must be true or false`);
   }
@@ -168,7 +171,8 @@ function practiceCard(state) {
 }
 
 function atmosphereCard(state) {
-  const appearance = `<div class="ph-str"><div><b>Appearance</b></div><span class="ph-stv">${glyph('half')}Auto</span><i>›</i></div>`;
+  const [name, , icon] = APPEARANCE[APPEARANCE_MODES.indexOf(state.appearance)];
+  const appearance = `<div class="ph-str"><div><b>Appearance</b></div><span class="ph-stv">${glyph(icon)}${name}</span><i>›</i></div>`;
   return card('Atmosphere', 'Look and feel',
     appearance + divider + toggle(state, 'sounds', 'Sounds', 'Bells, haptics, and ambient soundscapes')
     + (state.on.sounds ? navRow(state, 'bells', 'Bells & Soundscapes') : ''));
@@ -193,7 +197,7 @@ function voiceGuidePage(state) {
 }
 
 function appearancePage(state) {
-  const rows = APPEARANCE.map(([name, description, icon]) => row(state, name === 'Constellation' ? 'constellation' : '', `${glyph(icon)}${label(name, description)}${name === 'Auto' ? check : ''}`, ' ph-str--p ph-str--a')).join('');
+  const rows = APPEARANCE.map(([name, description, icon]) => row(state, name === 'Constellation' ? 'constellation' : '', `${glyph(icon)}${label(name, description)}${name.toLowerCase() === state.appearance ? check : ''}`, ' ph-str--p ph-str--a')).join('');
   return page('Appearance', group('', rows));
 }
 
@@ -205,7 +209,7 @@ function soundsPage(state) {
     + group('Walk', valueRow(state, '', 'Start bell', state.names.walkStartBell) + valueRow(state, '', 'End bell', state.names.walkEndBell))
     + group('Seek', sonar, 'A quiet ping that guides seek walks, tightening as a clearing nears.')
     + group('Meditation', valueRow(state, 'meditation', 'Start bell', state.names.meditationStartBell) + valueRow(state, 'meditation', 'End bell', state.names.meditationEndBell)
-      + valueRow(state, 'soundscape', 'Soundscape', state.names.soundscape) + valueRow(state, '', 'Breath rhythm', 'Calm'))
+      + valueRow(state, 'soundscape', 'Soundscape', state.names.soundscape) + valueRow(state, '', 'Breath rhythm', state.rhythm))
     + group('Volume', slider('Bells', 70) + slider('Soundscape', 40)), true);
 }
 
@@ -219,7 +223,11 @@ function dataPage(state) {
 
 export function render({ walk, screens, imperial }, params = []) {
   const target = parseRow(walk, params);
-  const state = { sel: target ? TARGETS[target] : '', on: parseToggles(walk, screens), names: parseSounds(walk, screens), recordings: parseRecordings(walk, screens), imperial };
+  const appearance = screens?.settings?.appearance ?? 'auto';
+  if (!APPEARANCE_MODES.includes(appearance)) fail(walk, `settings "appearance" in screens.json must be one of ${APPEARANCE_MODES.join(', ')} (got ${JSON.stringify(appearance)})`);
+  const rhythmSlug = screens?.settings?.breathRhythm ?? 'calm';
+  if (!RHYTHM_SLUGS.includes(rhythmSlug)) fail(walk, `settings "breathRhythm" in screens.json must be one of ${RHYTHM_SLUGS.join(', ')} (got ${JSON.stringify(rhythmSlug)})`);
+  const state = { sel: target ? TARGETS[target] : '', appearance, rhythm: RHYTHMS[RHYTHM_SLUGS.indexOf(rhythmSlug)][0], on: parseToggles(walk, screens), names: parseSounds(walk, screens), recordings: parseRecordings(walk, screens), imperial };
   const section = target.split(':')[0];
   if (section === 'voice-guide') return voiceGuidePage({ ...state, on: { ...state.on, 'voice-guide': true } });
   if (section === 'appearance') return appearancePage(state);

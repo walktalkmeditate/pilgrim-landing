@@ -1,6 +1,7 @@
 import { WAYPOINT_MAX } from './options.mjs';
 import { ICONS } from './custom.mjs';
-import { TOGGLE_DEFAULTS, SOUND_DEFAULTS, SOUND_TABLES } from './settings.mjs';
+import { TOGGLE_DEFAULTS, SOUND_DEFAULTS, SOUND_TABLES, APPEARANCE_MODES } from './settings.mjs';
+import { RHYTHM_SLUGS } from './rhythms.mjs';
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isText = (v) => typeof v === 'string' && v.trim() !== '';
@@ -43,7 +44,9 @@ function validateCustom(slug, custom) {
 }
 
 function validateSettings(slug, settings) {
-  object(slug, 'settings', settings, [...Object.keys(TOGGLE_DEFAULTS), ...Object.keys(SOUND_DEFAULTS), 'recordings', 'recordingsMB']);
+  object(slug, 'settings', settings, [...Object.keys(TOGGLE_DEFAULTS), ...Object.keys(SOUND_DEFAULTS), 'recordings', 'recordingsMB', 'appearance', 'breathRhythm']);
+  if ('breathRhythm' in settings && !RHYTHM_SLUGS.includes(settings.breathRhythm)) throw new Error(`${slug}: screens.json settings.breathRhythm "${settings.breathRhythm}" is not a rhythm (allowed: ${RHYTHM_SLUGS.join(', ')})`);
+  if ('appearance' in settings && !APPEARANCE_MODES.includes(settings.appearance)) throw new Error(`${slug}: screens.json settings.appearance "${settings.appearance}" is not a mode (allowed: ${APPEARANCE_MODES.join(', ')})`);
   for (const [key, value] of Object.entries(settings)) {
     const path = `settings.${key}`;
     if (key in TOGGLE_DEFAULTS && typeof value !== 'boolean') throw new Error(`${slug}: screens.json ${path} must be true or false`);

@@ -287,7 +287,7 @@ const BASELINE_KB = {
   'walkers/tomas/index.html':                   77.52,
   'walkers/amara/index.html':                   74.41, // +37.19 as a story page (Plan 3 Task 5): the OSM basemap is ~23 KB gz, plus the phone screens, the event pins and the story markup; was 37.22
   'walkers/ben/index.html':                     35.88,
-  'walkers/daniel/index.html':                  36.03,
+  'walkers/daniel/index.html':                  67.92, // +31.89 as a story page (Plan 3 Task 5): the OSM basemap is ~18 KB gz, plus the phone screens (five Settings pages), the whisper wisp and pins, the night layers and the story markup; was 36.03
   'walkers/elijah/index.html':                  35.93,
   'walkers/grace/index.html':                   36.15,
   'walkers/priya/index.html':                   35.65,

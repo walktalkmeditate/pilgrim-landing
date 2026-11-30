@@ -126,6 +126,7 @@
   {"text":"Custom note","file":"Scenes/ActiveWalk/WaypointMarkingSheet.swift","match":"TextField(\"Custom note\""},
   {"text":"Mark","file":"Scenes/ActiveWalk/WaypointMarkingSheet.swift","match":"Text(\"Mark\")"},
   {"text":"♪ Silence","file":"Scenes/ActiveWalk/MeditationView.swift"},
+  {"text":"♪ %@","file":"Scenes/ActiveWalk/MeditationView.swift","match":"Text(\"♪ \\(name)\")"},
   {"text":"Meditation Options","file":"Scenes/ActiveWalk/MeditationView.swift"},
   {"text":"VOICE GUIDE","file":"Scenes/ActiveWalk/MeditationView.swift"},
   {"text":"BREATH RHYTHM","file":"Scenes/ActiveWalk/MeditationView.swift"},
