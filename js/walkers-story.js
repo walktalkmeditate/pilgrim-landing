@@ -61,7 +61,7 @@
   var cam = null, target = null, lastProbe = null, dirty = true;
   var running = false, visible = true, curRec = -1, curScreen = null;
   var SETTLED = 0.5, BUBBLE_HALF = 150, GUTTER = 16, TIP = 34, LABEL_ROOM = 56;
-  var bubbleW = [], bubbleH = [];
+  var bubbleW = [], bubbleH = [], bubbleMeasuredAt = -1;
 
   function cardsOn(prefix) {
     return D.cards.reduce(function (acc, c, i) { if (c.screen && c.screen.indexOf(prefix) === 0) acc.push(i); return acc; }, []);
@@ -81,11 +81,15 @@
     view.stageW = stage.clientWidth || view.w; view.stageH = stage.clientHeight || view.h;
     view.boxes = cards.map(function (c) { var b = c.querySelector('.s-c'); var r = b ? b.getBoundingClientRect() : { right: 0, height: 0, bottom: 0 }; return { right: r.right, height: r.height, bottom: r.bottom + y }; });
     /* At left 0, so the stage edge never narrows the box while it is measured. */
-    written.delete(bubble); bubble.style.left = '0px';
-    D.recordings.forEach(function (r, i) { fillWords(r.words); bubbleW[i] = bubble.offsetWidth; bubbleH[i] = bubble.offsetHeight; });
-    curRec = -1;
+    /* Bubble sizes depend only on width; iOS fires resize as its toolbar moves. */
+    if (view.w !== bubbleMeasuredAt) {
+      bubbleMeasuredAt = view.w;
+      written.delete(bubble); bubble.style.left = '0px';
+      D.recordings.forEach(function (r, i) { fillWords(r.words); bubbleW[i] = bubble.offsetWidth; bubbleH[i] = bubble.offsetHeight; });
+      curRec = -1;
+    }
     var pr = phone.getBoundingClientRect();
-    view.phoneLeft = pr.left; view.phoneTop = view.h - 56 - pr.height;
+    view.phoneLeft = pr.left; view.phoneTop = view.stageH - 56 - pr.height;
     var box = cards.length > 1 ? cards[1].querySelector('.s-c') : null;
     view.cardsRight = box ? box.getBoundingClientRect().right : 0;
     view.promptTravel = prompt ? Math.max(0, prompt.scrollHeight - 380) : 0;

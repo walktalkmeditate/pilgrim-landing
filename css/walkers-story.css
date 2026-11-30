@@ -357,7 +357,7 @@ body.walker .s-all:hover { color: var(--stone); }
   .s-phone.is-off { transform: translateX(50%) translateY(30px) scale(.5); }
   /* Text passes, then the picture rests: at least 55svh of map and phone
      between one card's text and the next. */
-  .s-card { min-height: 100svh; padding: 12svh 16px 55svh; align-items: flex-start; }
+  .s-card { min-height: 100vh; min-height: 100svh; padding: 12vh 16px 55vh; padding: 12svh 16px 55svh; align-items: flex-start; }
   .s-c { max-width: none; }
   .s-hud { left: 16px; right: 16px; bottom: 12px; }
   .s-hud .s-hmeta { display: none; }
