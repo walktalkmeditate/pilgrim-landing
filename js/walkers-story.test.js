@@ -8,7 +8,7 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
 const pinCount = (html) => (html.match(/<g class="s-pin[ "]/g) || []).length;
-const expectedPins = (w) => w.recordings.length + (w.meditations || []).length + (w.whispers || []).length + (w.cairn ? 1 : 0) + (w.waypoints || []).length + (w.photos || []).length + (w.seek ? w.seek.arrivals.length : 0);
+const expectedPins = (w) => w.recordings.length + (w.meditations || []).length + (w.whispers || []).length + (w.cairn ? 1 : 0) + (w.waypoints || []).length + (w.photos || []).length + (w.seek ? w.seek.arrivals.length : 0) - (w.seek ? w.waypoints.filter((p) => w.seek.arrivals.includes(p.at)).length : 0);
 
 const slugs = fs.readdirSync(path.join(ROOT, 'walkers/_src')).filter((s) => fs.existsSync(path.join(ROOT, 'walkers/_src', s, 'basemap.json')));
 ok(slugs.includes('sarah'), 'Sarah is a story page');
@@ -59,7 +59,7 @@ ok(/<main class="w-body">/.test(john) && !/walker-story/.test(john), 'John still
     const w = JSON.parse(read(`walkers/_src/${slug}/walk.json`));
     const html = renderStoryPage({ walk: w, sourceHtml: read(`walkers/_src/${slug}/chapter.html`), replyText: read(`walkers/_src/${slug}/reply.md`).trim(), prev: null, next: null, datePublished: '2026-11-30', basemap, screens: fs.existsSync(path.join(ROOT, 'walkers/_src', slug, 'screens.json')) ? JSON.parse(read(`walkers/_src/${slug}/screens.json`)) : {} });
     const d = JSON.parse(html.match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
-    ok(pinCount(html) === expectedPins(w), slug + ': pins = recordings + meditations + whispers + cairn + waypoints + photos + seek clearings (' + expectedPins(w) + ')');
+    ok(pinCount(html) === expectedPins(w), slug + ': pins = recordings + meditations + whispers + cairn + waypoints + photos + seek clearings, minus waypoints that are an arrival (' + expectedPins(w) + ')');
     ok(d.events.length === expectedPins(w) && d.events.every((e, i) => i === 0 || d.events[i - 1].at <= e.at), slug + ': events are in time order');
     ok(d.events.every((e) => Number.isFinite(e.x) && Number.isFinite(e.y) && Number.isFinite(e.at)), slug + ': every event has a position and a time');
     ok((html.match(/class="s-med"/g) || []).length === (w.meditations || []).length, slug + ': a dawn route segment per meditation');
@@ -112,6 +112,14 @@ ok(/<main class="w-body">/.test(john) && !/walker-story/.test(john), 'John still
   const clearings = ad.events.filter((e) => e.kind === 'seek');
   ok(clearings.length === amara.seek.arrivals.length, 'Amara: one clearing per arrival');
   ok(clearings.every((e, i) => e.at === amara.seek.arrivals[i]), 'each clearing sits at its arrival time');
+  const amaraHtml = render(amara, 'amara');
+  ok(amara.waypoints.every((p) => amara.seek.arrivals.includes(p.at)) && !/s-pin--wp/.test(amaraHtml) && !/class="s-wp-dot"/.test(amaraHtml), 'Amara: a waypoint at an arrival is not a second mark');
+  ok(amara.waypoints.every((p) => new RegExp('s-pin--seek[^]*?<text class="s-wp-label" x="38"[^>]*>' + p.label).test(amaraHtml)), 'Amara: each clearing carries its waypoint label, clear of the 34px icon');
+  ok(ad.events.length === amara.recordings.length + amara.meditations.length + amara.whispers.length + (amara.cairn ? 1 : 0) + amara.photos.length + amara.seek.arrivals.length, 'Amara: events = the other kinds + one per arrival');
+  const { honorAfter } = await import('../scripts/walkers/story-page.mjs');
+  const sc = (id, ...params) => ({ screen: { id, params } });
+  ok(honorAfter([sc('summary', 'honor', 'after:9')]) === 9 && honorAfter([sc('summary', 'honor', 'after:-4')]) === -4, 'summary honor after:N is read, signed');
+  ok(honorAfter([sc('honor', 'after:30'), sc('summary', 'after:30'), sc('active', 'after:30'), { screen: null }]) === 0, 'an after: on any other screen is ignored');
   ok(/<g class="s-pin s-pin--seek"[^>]*><circle[^>]*><image href="\/assets\/walkers\/seek-clearing\.svg"/.test(render(amara, 'amara')), 'a clearing is drawn with the seek-clearing glyph');
   ok(ad.events.every((e, i) => i === 0 || ad.events[i - 1].at <= e.at), 'clearings sit in time order among the other events');
 

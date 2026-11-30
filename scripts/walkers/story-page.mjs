@@ -36,7 +36,10 @@ function pinMarkup(e) {
   if (e.kind === 'whisper') return `<g class="s-pin s-pin--whisper" style="--en:${htmlAttr(e.color)}" ${at}><circle class="s-pin-r" r="18"/><use class="s-wisp" href="#s-wisp" x="-14" y="-14" width="28" height="28"/></g>`;
   if (e.kind === 'cairn') return `<g class="s-pin s-pin--cairn" ${at}><circle class="s-pin-r" r="21"/><image href="/assets/traces/cairn-${e.tier}.svg" x="-17" y="-17" width="34" height="34"/></g>`;
   if (e.kind === 'wp') return `<g class="s-pin s-pin--wp" ${at}><circle class="s-wp-dot" r="6"/><rect class="s-wp-tag" x="12" y="-13" width="${Math.round(e.label.length * 8.4 + 20)}" height="26" rx="9"/><text class="s-wp-label" x="22" y="5">${htmlText(e.label)}</text></g>`;
-  if (e.kind === 'seek') return `<g class="s-pin s-pin--seek" ${at}><circle class="s-pin-r" r="21"/><image href="/assets/walkers/seek-clearing.svg" x="-17" y="-17" width="34" height="34"/></g>`;
+  if (e.kind === 'seek') {
+    const tag = e.label ? `<rect class="s-wp-tag" x="28" y="-13" width="${Math.round(e.label.length * 8.4 + 20)}" height="26" rx="9"/><text class="s-wp-label" x="38" y="5">${htmlText(e.label)}</text>` : '';
+    return `<g class="s-pin s-pin--seek" ${at}><circle class="s-pin-r" r="21"/><image href="/assets/walkers/seek-clearing.svg" x="-17" y="-17" width="34" height="34"/>${tag}</g>`;
+  }
   return `<g class="s-pin s-pin--photo" ${at}><rect class="s-photo-frame" x="-15" y="-12" width="30" height="24" rx="3" style="fill:${htmlAttr(e.color)}"/><path class="s-photo-hill" d="M-15 8l8-9 6 6 5-6 11 9"/></g>`;
 }
 
@@ -44,6 +47,11 @@ function baseSvg(bm, P) {
   const g = (cls, list) => list.map((d) => `<path class="${cls}" d="${htmlAttr(d)}"/>`).join('');
   const labels = bm.labels.map((l) => { const [x, y] = P(l.lat, l.lon); return `<text class="bm-lb bm-lb--${l.kind}" x="${Math.round(x)}" y="${Math.round(y)}">${htmlText(l.text)}</text>`; }).join('');
   return g('bm-water', bm.water) + g('bm-river', bm.river) + g('bm-res', bm.res) + g('bm-major', bm.major) + g('bm-foot', bm.foot) + labels;
+}
+
+export function honorAfter(cards) {
+  const found = cards.map((c) => c.screen && c.screen.id === 'summary' && c.screen.params.includes('honor') && c.screen.params.find((p) => /^after:-?\d+$/.test(p))).find(Boolean);
+  return found ? Number(found.slice(6)) : 0;
 }
 
 export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, datePublished, basemap, screens = {} }) {
@@ -68,20 +76,20 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
   const talks = segments(walk.recordings, 's-talk');
   const meds = segments(walk.meditations, 's-med');
   const photoAt = (p) => { const [h, m] = p.time.split(':').map(Number); const sec = (h * 60 + m - startMinutes) * 60; return Math.min(total, Math.max(0, sec < -43200 ? sec + 86400 : sec)); };
+  const seekArrivals = walk.seek ? walk.seek.arrivals : [];
   const raw = [
     ...walk.recordings.map((r, i) => ({ kind: 'rec', at: r.at, i })),
     ...walk.meditations.map((m, i) => ({ kind: 'med', at: m.at, i })),
     ...walk.whispers.map((w, i) => ({ kind: 'whisper', at: w.at, i, color: energyColor(slug, w.energy) })),
     ...(walk.cairn ? [{ kind: 'cairn', at: walk.cairn.at, i: 0, tier: walk.cairn.action === 'added' ? 'medium' : 'small' }] : []),
-    ...(walk.seek ? walk.seek.arrivals.map((arrival, i) => ({ kind: 'seek', at: arrival, i })) : []),
-    ...walk.waypoints.map((w, i) => ({ kind: 'wp', at: w.at, i, label: w.label })),
+    ...seekArrivals.map((arrival, i) => ({ kind: 'seek', at: arrival, i, label: (walk.waypoints.find((w) => w.at === arrival) || {}).label })),
+    ...walk.waypoints.map((w, i) => ({ kind: 'wp', at: w.at, i, label: w.label })).filter((w) => !seekArrivals.includes(w.at)),
     ...walk.photos.map((p, i) => ({ kind: 'photo', at: photoAt(p), i, color: HEX.test(p.dominantColor) ? p.dominantColor : '#8A8175' }))
   ];
   const events = raw.sort((a, b) => a.at - b.at || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.i - b.i)
     .map((e) => { const [x, y] = at(e.at).map(r1); return { ...e, x, y }; });
   const pins = events.map(pinMarkup).join('');
-  const afterParam = cards.map((c) => c.screen && c.screen.params.find((p) => /^after:-?\d+$/.test(p))).find(Boolean);
-  const honorLight = walk.honor ? { pace: Core.lightPace(total, afterParam ? Number(afterParam.slice(6)) : 0) } : null;
+  const honorLight = walk.honor ? { pace: Core.lightPace(total, honorAfter(cards)) } : null;
 
   const range = replyLineRange(replyText, sourceHtml);
   const letter = String(replyText).trim().split('\n').map((l, i) => (range && i >= range.first && i <= range.last ? `<mark>${htmlText(l)}</mark>` : htmlText(l))).join('<br>');

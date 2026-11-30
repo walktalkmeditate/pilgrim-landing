@@ -85,6 +85,7 @@
    * walker's total over the total plus the sharer's delay, so it arrives
    * `afterMinutes` later. No delay, or one that would never end, keeps the
    * walker's pace. */
+  /* Deliberate: a negative delay lets the light lead, and at Home it stays short of the end by the delay. */
   function lightPace(total, afterMinutes) {
     var span = finite(total, 0) + finite(afterMinutes, 0) * 60;
     return total > 0 && span > 0 ? total / span : 1;
