@@ -31,6 +31,11 @@ export function projector(origin) {
 export function rdp(pts, eps) {
   if (pts.length < 3) return pts;
   const a = pts[0], b = pts[pts.length - 1];
+  if (pts.length > 3 && Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5) {
+    let far = 1;
+    for (let i = 2; i < pts.length - 1; i++) if (Math.hypot(pts[i][0] - a[0], pts[i][1] - a[1]) > Math.hypot(pts[far][0] - a[0], pts[far][1] - a[1])) far = i;
+    return [...rdp(pts.slice(0, far + 1), eps).slice(0, -1), ...rdp(pts.slice(far), eps)];
+  }
   const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
   let dmax = 0, idx = 0;
   for (let i = 1; i < pts.length - 1; i++) {
@@ -84,12 +89,12 @@ export function basemapFromOsm(osm, { origin, radius }) {
       if (near(pts)) out.river.push(pathD(pts));
     } else if (e.type === 'way' && t.natural === 'water' && e.geometry) {
       const pts = rdp(proj(e.geometry), 3);
-      if (near(pts)) out.water.push(pathD(pts, true));
+      if (pts.length >= 3 && near(pts)) out.water.push(pathD(pts, true));
     } else if (e.type === 'relation' && t.natural === 'water' && e.members) {
       const outer = e.members.filter((m) => m.role === 'outer' && m.geometry).map((m) => proj(m.geometry));
       for (const ring of assembleRings(outer)) {
         const pts = rdp(ring, 3);
-        if (near(pts)) out.water.push(pathD(pts, true));
+        if (pts.length >= 3 && near(pts)) out.water.push(pathD(pts, true));
       }
     }
   }

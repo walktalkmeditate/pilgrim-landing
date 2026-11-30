@@ -57,6 +57,8 @@ body.walker-story a { color: inherit; }
 .s-photo-hill { fill: none; stroke: rgba(26,24,21,.45); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .s-pin.is-live .s-pin-pulse { animation: s-pulse 1.8s ease-out infinite; }
 @keyframes s-pulse { 0% { r: 16; opacity: .8; } 100% { r: 60; opacity: 0; } }
+.s-pin--seek .s-pin-r { stroke: var(--moss); }
+.s-light { fill: none; stroke: var(--stone); stroke-width: 3; opacity: 0; filter: drop-shadow(0 0 5px rgba(184,151,110,.4)); }
 .s-puck { fill: var(--dawn); }
 .s-puck-h { fill: var(--dawn); opacity: .22; }
 
@@ -266,6 +268,10 @@ body.walker-story a { color: inherit; }
 .s-c .w-note p { font: inherit; color: inherit; margin: 0; }
 .s-c .w-note .w-note-path { color: var(--stone); }
 .s-c .w-note .w-note-android { margin-top: 6px; font-style: italic; }
+.s-c .w-sound { font: 400 15px var(--ui); color: var(--ink); background: none; border: 1px solid rgba(184,151,110,.5); border-radius: 16px; padding: 3px 12px; cursor: pointer; }
+.s-c .w-sound:hover, .s-c .w-sound:focus-visible { color: var(--dawn); border-color: var(--dawn); }
+.s-c .w-note--cross a { color: var(--dawn); text-decoration: underline; text-decoration-color: rgba(212,168,122,.4); text-underline-offset: 3px; }
+.s-c .w-note--cross a:hover, .s-c .w-note--cross a:focus-visible { text-decoration-color: var(--dawn); }
 .s-card--hero .s-c { background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; max-width: 560px; }
 .s-card--hero h1 { font: 300 clamp(40px, 5.6vw, 72px)/1.02 var(--serif); margin: 12px 0 18px; }
 .s-card--hero .s-meta { font: 400 13px/1.9 var(--ui); color: var(--fog); letter-spacing: .03em; }
@@ -325,6 +331,7 @@ body.walker .s-all:hover { color: var(--stone); }
 .s-stage:not(.is-live) .s-letter,
 .s-stage:not(.is-live) .s-hud,
 .s-stage:not(.is-live) .s-puck,
+.s-stage:not(.is-live) .s-light,
 .s-stage:not(.is-live) .s-puck-h { display: none; }
 
 .ph-sc { position: absolute; inset: 0; opacity: 0; transition: opacity .45s; pointer-events: none; }

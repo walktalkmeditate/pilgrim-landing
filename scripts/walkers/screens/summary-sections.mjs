@@ -59,7 +59,7 @@ const fail = (walk, message) => { throw new Error(`${walk.slug}: ${message}`); }
 const activeSeconds = ({ durations }) => durations.walk + durations.talk + durations.meditate;
 
 export function dateTitle(walk) {
-  const base = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: walk.place.timeZone }).format(new Date(walk.start));
+  const base = new Intl.DateTimeFormat(walk.locale, { dateStyle: 'long', timeZone: walk.place.timeZone }).format(new Date(walk.start));
   const turning = turningForDate(localDate(walk.start, walk.place.timeZone), walk.place.timeZone);
   return turning ? `${base} · ${KANJI[turning.name]}` : base;
 }
@@ -182,7 +182,7 @@ export const shareRow = () => `<div class="ph-shrow">${shareButton(ICONS.seal, '
 function shared(walk, opts) {
   const [label, days, kanji] = EXPIRY[opts.expires];
   const returns = opts.on
-    ? `<em>Returns to the trail on ${new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(Date.parse(opts.on) + days * 86400000))}</em>`
+    ? `<em>Returns to the trail on ${new Intl.DateTimeFormat(walk.locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(Date.parse(opts.on) + days * 86400000))}</em>`
     : '';
   return readingFor(walk) + `<div class="ph-card ph-shc">${shareRow()}<hr>`
     + `<div class="ph-shared"><div class="ph-kanji-wm">${kanji}</div><small>${label.toUpperCase()}</small>`

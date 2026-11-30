@@ -8,7 +8,7 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
 const pinCount = (html) => (html.match(/<g class="s-pin[ "]/g) || []).length;
-const expectedPins = (w) => w.recordings.length + (w.meditations || []).length + (w.whispers || []).length + (w.cairn ? 1 : 0) + (w.waypoints || []).length + (w.photos || []).length;
+const expectedPins = (w) => w.recordings.length + (w.meditations || []).length + (w.whispers || []).length + (w.cairn ? 1 : 0) + (w.waypoints || []).length + (w.photos || []).length + (w.seek ? w.seek.arrivals.length : 0);
 
 const slugs = fs.readdirSync(path.join(ROOT, 'walkers/_src')).filter((s) => fs.existsSync(path.join(ROOT, 'walkers/_src', s, 'basemap.json')));
 ok(slugs.includes('sarah'), 'Sarah is a story page');
@@ -59,7 +59,7 @@ ok(/<main class="w-body">/.test(john) && !/walker-story/.test(john), 'John still
     const w = JSON.parse(read(`walkers/_src/${slug}/walk.json`));
     const html = renderStoryPage({ walk: w, sourceHtml: read(`walkers/_src/${slug}/chapter.html`), replyText: read(`walkers/_src/${slug}/reply.md`).trim(), prev: null, next: null, datePublished: '2026-11-30', basemap, screens: fs.existsSync(path.join(ROOT, 'walkers/_src', slug, 'screens.json')) ? JSON.parse(read(`walkers/_src/${slug}/screens.json`)) : {} });
     const d = JSON.parse(html.match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
-    ok(pinCount(html) === expectedPins(w), slug + ': pins = recordings + meditations + whispers + cairn + waypoints + photos (' + expectedPins(w) + ')');
+    ok(pinCount(html) === expectedPins(w), slug + ': pins = recordings + meditations + whispers + cairn + waypoints + photos + seek clearings (' + expectedPins(w) + ')');
     ok(d.events.length === expectedPins(w) && d.events.every((e, i) => i === 0 || d.events[i - 1].at <= e.at), slug + ': events are in time order');
     ok(d.events.every((e) => Number.isFinite(e.x) && Number.isFinite(e.y) && Number.isFinite(e.at)), slug + ': every event has a position and a time');
     ok((html.match(/class="s-med"/g) || []).length === (w.meditations || []).length, slug + ': a dawn route segment per meditation');
@@ -85,6 +85,44 @@ ok(/<main class="w-body">/.test(john) && !/walker-story/.test(john), 'John still
     ok(html.includes('<svg class="s-moon"') === (slug === 'daniel'), slug + ': the moon is drawn for the clear night walk only');
     ok(html === render(w, slug), slug + ': the layers are deterministic');
   });
+  console.log('\n=== Honor, Seek, the hero meta, dates ===\n');
+  const dataOf = (html) => JSON.parse(html.match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
+  const withScreen = (slug, after, screen) => read(`walkers/_src/${slug}/chapter.html`).replace(`<note path="${after}"`, `<note screen="${screen}" path="${after}"`);
+  const renderWith = (w, slug, sourceHtml) => renderStoryPage({ walk: w, sourceHtml, replyText: read(`walkers/_src/${slug}/reply.md`).trim(), prev: null, next: null, datePublished: '2026-11-30', basemap, screens: fs.existsSync(path.join(ROOT, 'walkers/_src', slug, 'screens.json')) ? JSON.parse(read(`walkers/_src/${slug}/screens.json`)) : {} });
+  const john = JSON.parse(read('walkers/_src/john/walk.json'));
+  const lagged = renderWith(john, 'john', withScreen('john', 'Walk summary → Generate AI Prompts', 'summary honor after:9'));
+  const ld = dataOf(lagged);
+  const johnTotal = john.durations.walk + john.durations.talk + john.durations.meditate;
+  ok(ld.light && Math.abs(ld.light.pace - johnTotal / (johnTotal + 540)) < 1e-9, 'John: a screen with after:9 sets the light to arrive nine minutes late');
+  ok((lagged.match(/class="s-light"/g) || []).length === 1, 'John: the sharer is one light on the map');
+  const together = dataOf(render(john, 'john'));
+  ok(together.light && together.light.pace === 1, 'an Honor walk with no after: keeps the walker\'s pace');
+  const rosa = JSON.parse(read('walkers/_src/rosa/walk.json'));
+  ok(dataOf(render(rosa, 'rosa')).light.pace === 1, 'Rosa walks her own earlier walk at her own pace');
+  ok(!/class="s-light"/.test(render(JSON.parse(read('walkers/_src/amara/walk.json')), 'amara')) && !('light' in dataOf(render(JSON.parse(read('walkers/_src/amara/walk.json')), 'amara'))), 'a walk with no Honor has no light');
+  ok(/\.s-light\s*\{[^}]*stone/.test(read('css/walkers-story.css')), 'the light is stone-coloured');
+
+  const tomas = JSON.parse(read('walkers/_src/tomas/walk.json'));
+  const tomasHtml = render(tomas, 'tomas');
+  ok(new RegExp('<p class="s-meta">[^]*?' + tomas.honor.stageLabel + '[^]*?</p>').test(tomasHtml), 'Tomas: the stage label is in the hero meta');
+  ok(!/stage \d+ of/.test(render(john, 'john').match(/<p class="s-meta">[^]*?<\/p>/)[0]), 'a walk with no stage label adds nothing');
+
+  const amara = JSON.parse(read('walkers/_src/amara/walk.json'));
+  const ad = dataOf(render(amara, 'amara'));
+  const clearings = ad.events.filter((e) => e.kind === 'seek');
+  ok(clearings.length === amara.seek.arrivals.length, 'Amara: one clearing per arrival');
+  ok(clearings.every((e, i) => e.at === amara.seek.arrivals[i]), 'each clearing sits at its arrival time');
+  ok(/<g class="s-pin s-pin--seek"[^>]*><circle[^>]*><image href="\/assets\/walkers\/seek-clearing\.svg"/.test(render(amara, 'amara')), 'a clearing is drawn with the seek-clearing glyph');
+  ok(ad.events.every((e, i) => i === 0 || ad.events[i - 1].at <= e.at), 'clearings sit in time order among the other events');
+
+  const grace = JSON.parse(read('walkers/_src/grace/walk.json'));
+  const graceMeta = render(grace, 'grace').match(/<p class="s-meta">([^]*?)<\/p>/)[1];
+  ok(/\d{1,2} \w+ \d{4}/.test(graceMeta) && !/\w+ \d{1,2}, \d{4}/.test(graceMeta), 'Grace: the hero date reads day month year (en-GB): ' + graceMeta.replace(/<[^>]+>/g, ''));
+  const sarahMeta = read('walkers/sarah/index.html').match(/<p class="s-meta">([^]*?)<\/p>/)[1];
+  ok(/\w+day, \d{1,2} \w+ \d{4}|\w+day, \w+ \d{1,2}, \d{4}/.test(sarahMeta), 'Sarah: her date stays in her own (en-US) form');
+  const summaryOf = (w, slug) => render(w, slug).match(/data-screen="summary"[^>]*><div class="ph-hdr">([^<]*)</)[1];
+  ok(/^\d{1,2} \w+ \d{4}$/.test(summaryOf(grace, 'grace')), 'Grace: the summary screen date is en-GB: ' + summaryOf(grace, 'grace'));
+  ok(/^\w+ \d{1,2}, \d{4}$/.test(summaryOf(john, 'john')), 'John: the summary date is en-US');
   const { weatherLayers } = await import('../scripts/walkers/weather.mjs');
   const conditions = read('scripts/walkers/walk-schema.mjs').match(/const CONDITIONS = \[([^\]]*)\]/)[1].match(/\w+/g);
   const known = ['fog', 'snow', 'overcast', 'clouds', 'stars'];

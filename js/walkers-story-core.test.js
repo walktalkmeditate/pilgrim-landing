@@ -59,6 +59,30 @@ ok(C.fmtDistance(2400, true) === '1.49 mi' && C.fmtDistance(2400, false) === '2.
 ok(C.fmtElevation(46, true) === '151 ft' && C.fmtElevation(46, false) === '46 m', 'elevation like iOS');
 ok(C.revealCount(10, 0) === 0 && C.revealCount(10, 0.4) === 6 && C.revealCount(10, 1) === 10, 'words reveal by two thirds of the card');
 
+console.log('\n=== the HUD clock: m:ss under an hour, H:MM:SS past it ===\n');
+ok(C.fmtClock(3599) === '59:59', 'the HUD reads 59:59 a second before the hour');
+ok(C.fmtClock(3600) === '1:00:00', 'the HUD reads 1:00:00 on the hour');
+ok(C.fmtClock(5 * 3600 + 24 * 60 + 30) === '5:24:30', "Tomas's long walk reads 5:24:30");
+
+console.log('\n=== non-finite input never reaches the page ===\n');
+ok(C.talkSeconds([{ at: 10, seconds: 20 }], NaN) === 0, 'talk time at NaN is 0');
+ok(C.fmtDistance(NaN, true) === '0.00 mi' && C.fmtDistance(NaN, false) === '0.00 km', 'distance at NaN is zero');
+ok(C.fmtElevation(NaN, true) === '0 ft' && C.fmtElevation(undefined, false) === '0 m', 'elevation at NaN is zero');
+ok(C.fmtWall(400, NaN) === '6:40' && C.fmtWall(NaN, 60) === '12:01', 'wall clock at NaN keeps the last good value');
+ok(C.timeFromScroll([100, 200], [0, 60], NaN).t === 0, 'a NaN scroll probe rests at the first card');
+ok(C.revealCount(10, NaN) === 0, 'revealing words at NaN shows none');
+const bad = C.positionAt(C.prepare([[0, 0, 0], [10, 0, 0]]), NaN);
+ok(bad.x === 0 && bad.y === 0, 'a NaN fraction rests at the start');
+
+console.log('\n=== the Honor light ===\n');
+ok(C.lightFraction(0.5, 1) === 0.5, 'with no lag the light walks at the walker\'s pace');
+ok(C.lightFraction(0.5, 0.8) === 0.4, 'a light that lags covers less of the route');
+ok(C.lightFraction(1, 2) === 1 && C.lightFraction(0.9, 2) === 1, 'a light ahead of the walker stops at the end');
+ok(C.lightFraction(0.5, NaN) === 0.5 && C.lightFraction(NaN, 0.8) === 0, 'a bad pace falls back to the walker, a bad fraction to the start');
+ok(C.lightPace(3600, 9) === 3600 / (3600 + 540) && C.lightPace(3600, 0) === 1, 'pace is total over total plus the delay');
+ok(C.lightPace(3600, -10) === 3600 / 3000, 'a sharer who arrived earlier walks faster');
+ok(C.lightPace(3600, -60) === 1 && C.lightPace(3600, NaN) === 1, 'a delay that would never end, or a bad one, keeps the walker\'s pace');
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);

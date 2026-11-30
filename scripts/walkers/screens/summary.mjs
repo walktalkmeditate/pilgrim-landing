@@ -12,7 +12,7 @@ export function render(ctx, params = []) {
 }
 function renderBase(ctx, afterMap = '') {
   const { walk, imperial, journeyQuote } = ctx;
-  const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: walk.place.timeZone }).format(new Date(walk.start));
+  const date = new Intl.DateTimeFormat(walk.locale, { dateStyle: 'long', timeZone: walk.place.timeZone }).format(new Date(walk.start));
   const total = walk.durations.walk + walk.durations.talk + walk.durations.meditate;
   const wx = walk.weather ? `<div class="ph-wx">${htmlText(WEATHER[walk.weather.condition] || '')}, ${imperial ? Math.round(walk.weather.tempC * 9 / 5 + 32) + '°F' : Math.round(walk.weather.tempC) + '°C'}</div>` : '';
   return `<div class="ph-hdr">${htmlText(date)}</div><div class="ph-done">Done</div><div class="ph-sum">`

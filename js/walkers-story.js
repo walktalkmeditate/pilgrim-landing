@@ -9,7 +9,8 @@
   var dataEl = doc.getElementById('s-data');
   if (!C || !stage || !dataEl) return;
   var D = JSON.parse(dataEl.textContent);
-  var reduce = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var motion = root.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduce = motion.matches;
   var prep = C.prepare(D.route);
   var startPt = { x: D.start[0], y: D.start[1] };
   var $ = function (s) { return stage.querySelector(s); };
@@ -26,7 +27,7 @@
     if (prop.indexOf('--') === 0) el.style.setProperty(prop, value); else el.style[prop] = value;
   };
 
-  var map = $('.s-map'), walkPath = $('.s-walk'), ghost = $('.s-ghost'), puck = $('.s-puck'), puckH = $('.s-puck-h');
+  var map = $('.s-map'), walkPath = $('.s-walk'), ghost = $('.s-ghost'), puck = $('.s-puck'), puckH = $('.s-puck-h'), sharer = $('.s-light');
   var phone = $('.s-phone'), bubble = $('.s-bubble'), btext = $('.s-btext'), letter = $('.s-letter'), hud = $('.s-hud');
   var talks = all('.s-talk'), meds = all('.s-med'), pins = all('.s-pin');
   var recPins = {};
@@ -127,6 +128,10 @@
     setStyle(walkPath, 'strokeDasharray', (frac * 1000) + ' 1000');
     setStyle(ghost, 'opacity', card.ghost ? '0.55' : '0');
     [puck, puckH].forEach(function (c) { setAttr(c, 'cx', pos.x); setAttr(c, 'cy', pos.y); setStyle(c, 'opacity', t > 0 || card.camera === 'follow' ? '1' : '0'); });
+    if (sharer && D.light) {
+      var lp = C.positionAt(prep, C.lightFraction(frac, D.light.pace));
+      setAttr(sharer, 'cx', lp.x); setAttr(sharer, 'cy', lp.y); setStyle(sharer, 'opacity', t > 0 || card.camera === 'follow' ? '.55' : '0');
+    }
     var arrived = C.eventsBy(t, D.events);
     pins.forEach(function (p, k) { p.classList.toggle('is-on', k < arrived); });
     var recs = card.recs, slot = recs.length ? Math.min(recs.length - 1, Math.floor(local * recs.length)) : -1;
@@ -212,6 +217,8 @@
   function start() { if (!running && visible && !doc.hidden) { running = true; dirty = true; root.requestAnimationFrame(frame); } }
   function stop() { running = false; }
 
+  function onMotionChange() { reduce = motion.matches; cam = null; dirty = true; }
+  if (motion.addEventListener) motion.addEventListener('change', onMotionChange); else if (motion.addListener) motion.addListener(onMotionChange);
   stage.classList.add('is-live');
   measure();
   root.addEventListener('resize', measure);

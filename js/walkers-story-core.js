@@ -34,6 +34,7 @@
 
   function timeFromScroll(centers, times, probe) {
     var index = 0;
+    probe = finite(probe, -Infinity);
     for (var i = 0; i < centers.length; i++) if (centers[i] <= probe) index = i;
     var next = Math.min(index + 1, centers.length - 1);
     if (next === index || probe <= centers[index]) return { index: index, t: times[index] };
@@ -47,6 +48,7 @@
 
   function talkSeconds(recordings, t) {
     var sum = 0;
+    t = finite(t, 0);
     for (var i = 0; i < recordings.length; i++) sum += clamp(t - recordings[i].at, 0, recordings[i].seconds);
     return sum;
   }
@@ -79,6 +81,21 @@
     return cam;
   }
 
+  /* The Honor light is the sharer, walking the same route. Its pace is the
+   * walker's total over the total plus the sharer's delay, so it arrives
+   * `afterMinutes` later. No delay, or one that would never end, keeps the
+   * walker's pace. */
+  function lightPace(total, afterMinutes) {
+    var span = finite(total, 0) + finite(afterMinutes, 0) * 60;
+    return total > 0 && span > 0 ? total / span : 1;
+  }
+  function lightFraction(frac, pace) {
+    return clamp(finite(frac, 0) * finite(pace, 1), 0, 1);
+  }
+
+  /* The HUD clock keeps m:ss under an hour and moves to H:MM:SS past it, as
+   * the app's timer does. The story cards' labels are written H:MM in the
+   * chapter and are not formatted here. */
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
   function fmtClock(s) {
     s = Math.max(0, Math.floor(finite(s, 0)));
@@ -86,23 +103,25 @@
     return h > 0 ? h + ':' + pad(m) + ':' + pad(sec) : m + ':' + pad(sec);
   }
   function fmtWall(startMinutes, t) {
-    var total = (startMinutes + Math.floor(Math.max(0, finite(t, 0)) / 60)) % 1440;
+    var total = (finite(startMinutes, 0) + Math.floor(Math.max(0, finite(t, 0)) / 60)) % 1440;
     var h = Math.floor(total / 60) % 12;
     return (h === 0 ? 12 : h) + ':' + pad(total % 60);
   }
   function fmtDistance(m, imperial) {
+    m = finite(m, 0);
     return imperial ? (m / 1609.344).toFixed(2) + ' mi' : (m / 1000).toFixed(2) + ' km';
   }
   function fmtElevation(m, imperial) {
+    m = finite(m, 0);
     return imperial ? Math.round(m * 3.28084) + ' ft' : Math.round(m) + ' m';
   }
   function revealCount(n, local) {
-    return Math.ceil(+(Math.min(1, Math.max(0, local) * 1.5) * n).toFixed(9));
+    return Math.ceil(+(Math.min(1, Math.max(0, finite(local, 0)) * 1.5) * n).toFixed(9));
   }
 
   var api = {
     prepare: prepare, positionAt: positionAt, timeFromScroll: timeFromScroll, localProgress: localProgress,
-    talkSeconds: talkSeconds, meditateSeconds: meditateSeconds, eventsBy: eventsBy, cameraTarget: cameraTarget, ease: ease, fmtClock: fmtClock, fmtWall: fmtWall,
+    talkSeconds: talkSeconds, meditateSeconds: meditateSeconds, eventsBy: eventsBy, lightPace: lightPace, lightFraction: lightFraction, cameraTarget: cameraTarget, ease: ease, fmtClock: fmtClock, fmtWall: fmtWall,
     fmtDistance: fmtDistance, fmtElevation: fmtElevation, revealCount: revealCount
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

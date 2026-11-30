@@ -16,6 +16,7 @@ ok(routeOrigin(route).lat === 45.001 && routeOrigin(route).lon === -93.001, 'ori
 console.log('\n=== simplification and rings ===\n');
 ok(rdp([[0, 0], [5, 0.2], [10, 0]], 1).length === 2, 'a near-straight line drops its middle');
 ok(rdp([[0, 0], [5, 4], [10, 0]], 1).length === 3, 'a real bend is kept');
+ok(rdp([[0, 0], [10, 0], [10, 10], [0, 0]], 1).length === 4, 'a closed ring keeps its corners instead of collapsing to a line');
 const rings = assembleRings([[[0, 0], [10, 0]], [[10, 10], [10, 0]], [[10, 10], [0, 0]]]);
 ok(rings.length === 1 && rings[0].length === 4, 'three outer segments, one reversed, join into one ring');
 ok(pathD([[0.4, 1.6], [10, 0]], true) === 'M0 2L10 0Z', 'path data in whole metres, closed with Z');
@@ -40,6 +41,13 @@ ok(bm.major.length === 1, 'primary is a major road; a motorway 111 km away is ou
 ok(bm.res.length === 1 && bm.foot.length === 1, 'residential and footway sorted');
 ok(bm.river.length === 1, 'a river line is kept');
 ok(bm.water.length === 1 && bm.water[0].endsWith('Z'), 'the water relation becomes one closed ring; inner members are skipped');
+
+const slivers = basemapFromOsm({ elements: [
+  { type: 'way', tags: { natural: 'water' }, geometry: g([[45, -93], [45.0001, -93]]) },
+  { type: 'way', tags: { natural: 'water' }, geometry: g([[45, -93], [45.0004, -93], [45.0004, -92.9996]]) },
+  { type: 'relation', tags: { natural: 'water' }, members: [{ role: 'outer', geometry: g([[45, -93], [45.0001, -93]]) }] }
+] }, { origin: o, radius: 2000 });
+ok(slivers.water.length === 1, 'a water ring with fewer than 3 points is dropped, a triangle kept (' + slivers.water.length + ')');
 
 console.log('\n=== frame ===\n');
 const f = frameFor([{ lat: 45, lon: -93 }, { lat: 45.01, lon: -93 }]);

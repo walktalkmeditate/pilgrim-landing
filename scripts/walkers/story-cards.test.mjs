@@ -55,6 +55,10 @@ const range = replyLineRange(reply, sarahSrc);
 const lines = reply.trim().split('\n');
 ok(range && lines[range.first] === 'Just the cold room, the empty hook,' && lines[range.last] === 'and the long walk toward it.', 'Sarah quotes two lines of the poem');
 ok(replyLineRange('Nothing here.', sarahSrc) === null, 'no quoted line: null');
+const entityLine = replyLineRange("You said it was \u201cquiet\u201d & slow, and that is enough.", '<p>You said it was &ldquo;quiet&rdquo; &amp; slow, and that is enough.</p><p>It&#39;s kept &lt;here&gt;.</p>');
+ok(entityLine && entityLine.first === 0, 'an entity in the chapter (&amp; &ldquo;) still matches the plain reply');
+const apos = replyLineRange("It's kept & safe.", '<p>It&#39;s kept &#x26; safe.</p>');
+ok(apos && apos.first === 0, 'numeric and hex entities decode too');
 
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((x) => console.log('  - ' + x)); }

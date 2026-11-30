@@ -110,17 +110,17 @@ function interactiveBody(walk, on) {
 
 const journal = () => label('Reflection') + '<div class="ph-jr"><span>“A few words about this walk...</span></div><div class="ph-notecount">0 / 140</div>';
 
-function expiryPicker(opts) {
+function expiryPicker(walk, opts) {
   const chips = Object.entries(EXPIRY).map(([key, [text, , kanji]]) => `<span${key === opts.expires ? ' class="is-sel"' : ''}><i>${kanji}</i>${text}</span>`).join('');
   const days = EXPIRY[opts.expires][1];
-  const date = opts.on ? new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(Date.parse(opts.on) + days * 86400000)) : '';
+  const date = opts.on ? new Intl.DateTimeFormat(walk.locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(Date.parse(opts.on) + days * 86400000)) : '';
   return label('This walk lives for') + `<div class="ph-expiry">${chips}</div>` + (date ? `<div class="ph-exl">Expires ${date}</div>` : '');
 }
 
 export function render({ walk, imperial }, params = []) {
   const opts = parseParams(walk, params);
   const interactive = opts.variant !== '';
-  const tail = journal() + expiryPicker(opts) + '<div class="ph-obtn">Share Walk</div>';
+  const tail = journal() + expiryPicker(walk, opts) + '<div class="ph-obtn">Share Walk</div>';
   const body = {
     '': thumbnail(walk) + details(walk, imperial, false) + interactiveHead(false) + tail,
     interactive: interactiveHead(true) + interactiveBody(walk, true) + tail,

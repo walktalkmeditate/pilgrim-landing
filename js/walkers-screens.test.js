@@ -214,7 +214,8 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok((SHR('grace', ['interactive', 'expires:moon']).match(/class="is-sel"/g) || []).length === 1, 'only one expiry is chosen');
   ok(/This walk lives for/.test(SHR('grace', ['interactive'])), 'interactive: how long it lasts');
   ok(!/Expires /.test(SHR('grace', ['interactive', 'expires:moon'])), 'no Expires date without the day it was shared');
-  ok(/Expires December 8, 2026/.test(SHR('grace', ['interactive', 'expires:moon', 'on:2026-11-08'])), 'Expires is the share day plus the choice');
+  ok(/Expires 8 December 2026/.test(SHR('grace', ['interactive', 'expires:moon', 'on:2026-11-08'])), 'Expires is the share day plus the choice, in Grace\'s en-GB');
+  ok(/Expires December 8, 2026/.test(SHR('john', ['interactive', 'expires:moon', 'on:2026-11-08'])), 'and in en-US for a US walker');
   ok(/Reliquary Photos/.test(SHR('grace', [])) && /3 photos/.test(SHR('grace', [])) && !/Reliquary Photos/.test(SHR('sarah', [])), 'reliquary row only for a walk with pinned photos');
   ok(/1 place/.test(SHR('rosa', [])) && /2 places/.test(SHR('amara', [])) && !/Waypoints/.test(SHR('sarah', [])), 'waypoints row only for a walk with waypoints');
   ok(/No recordings on this walk/.test(SHR('rosa', ['interactive'])), 'a walk with no recordings says so');
