@@ -13,7 +13,7 @@ The spec requires a Simulator check before merge for every entry without a scree
 | 0 | Start: Wander | `sarah · start` | Screenshot (`01_walk_start.png`) + Swift | None needed | — |
 | 1 | Search transcriptions | `sarah · search hands` | Swift | None needed | Simulator check: pending |
 | 2 | Set Your Intention | `sarah · intent` | Swift | Restored the intention field: Task 6 redefined `.ph-field` for the prompt-style editor, which silently restyled this sheet; the editor now uses `.ph-cfield` | Simulator check: pending |
-| 3 | Active walk | `sarah · active` | Screenshot (`02_active_walk.png`) + Swift | None. Type is set at 1:1 pt, not the 0.82 scale (see "Needs a decision") | — |
+| 3 | Active walk | `sarah · active` | Screenshot (`02_active_walk.png`) + Swift | Type rescaled to the 0.82 scale (Ruling J, below) | — |
 | 4 | Active walk, meditating | `maya · active meditating` | Swift | None needed | Simulator check: pending |
 | 5 | Active walk, Honor | `john · active honor` | Swift | None needed | Simulator check: pending |
 | 6 | Active walk, Honor on a pilgrimage stage | `tomas · active honor` | Swift | None needed | Simulator check: pending |
@@ -95,15 +95,6 @@ Also, `.ph-stk .ph-card { margin-top: 0 }` (specificity 0,2,0) beat `.ph-stk > *
 
 No base `.ph-*` class is defined twice now. Check with `grep -o '^\.ph-[a-z0-9-]* {' css/walkers-story.css | sort | uniq -d`, which should print nothing.
 
-## Needs a decision (not changed)
+## Decided: Sarah-era type is at the 0.82 scale (Ruling J)
 
-**Sarah-era screens are set at 1:1 pt, not × 0.82.** The first screens are `start`, `active`, `summary` (base), `intent`, `voice`, `prompts`, `detail` and `search`. They use the app's point sizes as CSS pixels:
-
-- timer 48 px (app 48 pt → 39 px)
-- stat values 20 px (→ 16)
-- summary timer 44 px
-- the Wander button, the quote and the card titles
-
-Every screen from Task 2 on uses the 0.82 scale, so Sarah's phone reads about 20% larger than the rest. Each screen is self-consistent and nothing clips, and the user approved Sarah's look, so this was left alone.
-
-Rescaling would mean restyling an approved page. That needs the user's call.
+The first eight screens (`start`, `search`, `intent`, `active`, `summary` base, `voice`, `prompts`, `detail`) had set the app's point sizes as CSS px, so they read about 22% larger than every later screen. Their font sizes are now the app's size × 0.82 (timer 39, stat values 16, summary timer 36, intent sheet title 14, and so on); positions and icon sizes are unchanged. `.ph-hdr`, `.ph-done` and the status bar were already at 0.82 and were not touched.

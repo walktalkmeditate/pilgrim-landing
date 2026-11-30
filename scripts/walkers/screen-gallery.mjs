@@ -62,6 +62,7 @@ export const GALLERY = [
   { label: 'Share Journey', slug: 'grace', screen: 'share' },
   { label: 'Share Journey, a walk with waypoints', slug: 'rosa', screen: 'share' },
   { label: 'Share Journey, Walk with me, Interactive', slug: 'grace', screen: 'share interactive expires:cycle' },
+  { label: 'Share Journey, Interactive, with the day it expires', slug: 'grace', screen: 'share interactive expires:cycle on:2026-04-12' },
   { label: 'Share Journey: trim (same form as Interactive, cropped to the trim toggle)', slug: 'grace', screen: 'share trim' },
   { label: 'Create Your Own, empty', slug: 'ben', screen: 'custom' },
   { label: 'Create Your Own, filled', slug: 'grace', screen: 'custom filled', screens: { custom: { title: 'Letter home', instruction: 'Write this walk as a Sunday letter to my mother in Lagos, in my voice. Start with Dear Mummy, like I did at school. Use what I said and what I photographed.' } } },
