@@ -1,5 +1,6 @@
 /* Twelve Walkers, the story page. Scroll moves time; time moves the walker,
- * the phone and the map. Positions come from WalkersStoryCore. */
+ * the phone and the map. Positions come from WalkersStoryCore.
+ * Layout is read only in measure(); each frame writes, never reads back. */
 (function (root) {
   'use strict';
   var C = root.WalkersStoryCore;
@@ -13,17 +14,36 @@
   var startPt = { x: D.start[0], y: D.start[1] };
   var $ = function (s) { return stage.querySelector(s); };
   var all = function (s) { return Array.prototype.slice.call(doc.querySelectorAll(s)); };
-  var live = function (name) { return all('[data-live="' + name + '"]'); };
+  var liveCache = {};
+  var live = function (name) { return liveCache[name] || (liveCache[name] = all('[data-live="' + name + '"]')); };
   var setText = function (name, text) { live(name).forEach(function (el) { if (el.textContent !== text) el.textContent = text; }); };
+  var setAttr = function (el, name, value) { value = String(value); if (el.getAttribute(name) !== value) el.setAttribute(name, value); };
+  var written = new Map();
+  var setStyle = function (el, prop, value) {
+    var last = written.get(el) || {};
+    if (last[prop] === value) return;
+    last[prop] = value; written.set(el, last);
+    if (prop.indexOf('--') === 0) el.style.setProperty(prop, value); else el.style[prop] = value;
+  };
 
   var map = $('.s-map'), walkPath = $('.s-walk'), ghost = $('.s-ghost'), puck = $('.s-puck'), puckH = $('.s-puck-h');
   var phone = $('.s-phone'), bubble = $('.s-bubble'), btext = $('.s-btext'), letter = $('.s-letter'), hud = $('.s-hud');
   var talks = all('.s-talk'), pins = all('.s-pin');
   var cards = all('.s-card');
   var screens = all('.ph-sc');
+  var recButtons = all('.ph-rec'), walkCols = all('.ph-walkcol'), talkCols = all('.ph-talkcol'), endButtons = all('.ph-end');
+  var field = doc.querySelector('[data-intent]');
+  var intention = field ? field.getAttribute('data-intent') : '';
+  var prompt = doc.querySelector('.ph-prompt');
+  var txEls = D.recordings.map(function (r, i) { return doc.querySelector('[data-tx="' + i + '"]'); });
+  var tbEls = D.recordings.map(function (r, i) { return doc.querySelector('[data-tb="' + i + '"]'); });
   var times = D.cards.map(function (c) { return c.time; });
+
   var centers = [], tops = [], heights = [];
-  var cam = null, running = false, visible = true, curRec = -1, curScreen = null;
+  var view = { w: 1, h: 1, stageW: 1, stageH: 1, cardsRight: 0, promptTravel: 0 };
+  var cam = null, target = null, lastProbe = null, dirty = true;
+  var running = false, visible = true, curRec = -1, curScreen = null;
+  var SETTLED = 0.5, BUBBLE_HALF = 150, GUTTER = 16;
 
   function cardsOn(prefix) {
     return D.cards.reduce(function (acc, c, i) { if (c.screen && c.screen.indexOf(prefix) === 0) acc.push(i); return acc; }, []);
@@ -31,12 +51,30 @@
   var voiceCards = cardsOn('voice'), detailCards = cardsOn('detail');
   var firstVoice = voiceCards.length ? voiceCards[0] : -1;
 
+  var bounds = prep.bounds, side = Math.max(bounds.w, bounds.h) * 1.3;
+  live('vignette').forEach(function (v) { setAttr(v, 'viewBox', (bounds.x + bounds.w / 2 - side / 2) + ' ' + (bounds.y + bounds.h / 2 - side / 2) + ' ' + side + ' ' + side); });
+
   function measure() {
     var y = root.scrollY;
     centers = []; tops = []; heights = [];
     cards.forEach(function (c) { var r = c.getBoundingClientRect(); tops.push(r.top + y); heights.push(r.height); centers.push(r.top + y + r.height / 2); });
-    var s = Math.min(1, (root.innerHeight * 0.84) / 690);
-    doc.documentElement.style.setProperty('--ps', String(s));
+    view.w = root.innerWidth; view.h = root.innerHeight;
+    view.stageW = stage.clientWidth || view.w; view.stageH = stage.clientHeight || view.h;
+    var box = cards.length > 1 ? cards[1].querySelector('.s-c') : null;
+    view.cardsRight = box ? box.getBoundingClientRect().right : 0;
+    view.promptTravel = prompt ? Math.max(0, prompt.scrollHeight - 380) : 0;
+    doc.documentElement.style.setProperty('--ps', String(Math.min(1, (view.h * 0.84) / 690)));
+    dirty = true;
+  }
+
+  /* Where a map point lands on the stage: the viewBox maths of
+   * preserveAspectRatio="xMidYMid slice", so no getScreenCTM read. */
+  function toStage(pt, vb) {
+    var scale = Math.max(view.stageW / vb.w, view.stageH / vb.h);
+    return {
+      x: (pt.x - vb.x) * scale + (view.stageW - vb.w * scale) / 2,
+      y: (pt.y - vb.y) * scale + (view.stageH - vb.h * scale) / 2
+    };
   }
 
   function showScreen(key) {
@@ -62,9 +100,20 @@
     return k < 0 ? 0 : (k + local) / detailCards.length;
   }
 
+  function settled() {
+    return !!target && Math.abs(target.x - cam.x) < SETTLED && Math.abs(target.y - cam.y) < SETTLED && Math.abs(target.w - cam.w) < SETTLED;
+  }
+
   function frame() {
     if (!running) return;
-    var probe = root.scrollY + root.innerHeight * 0.55;
+    root.requestAnimationFrame(frame);
+    var probe = root.scrollY + view.h * 0.55;
+    if (!dirty && probe === lastProbe && settled()) return;
+    dirty = false; lastProbe = probe;
+    render(probe);
+  }
+
+  function render(probe) {
     var st = C.timeFromScroll(centers, times, probe);
     var card = D.cards[st.index];
     var t = st.t;
@@ -72,26 +121,24 @@
     var frac = Math.min(1, t / D.total);
     var pos = C.positionAt(prep, frac);
 
-    walkPath.style.strokeDasharray = (frac * 1000) + ' 1000';
-    ghost.style.opacity = card.ghost ? '0.55' : '0';
-    [puck, puckH].forEach(function (c) { c.setAttribute('cx', pos.x); c.setAttribute('cy', pos.y); c.style.opacity = t > 0 || card.camera === 'follow' ? '1' : '0'; });
+    setStyle(walkPath, 'strokeDasharray', (frac * 1000) + ' 1000');
+    setStyle(ghost, 'opacity', card.ghost ? '0.55' : '0');
+    [puck, puckH].forEach(function (c) { setAttr(c, 'cx', pos.x); setAttr(c, 'cy', pos.y); setStyle(c, 'opacity', t > 0 || card.camera === 'follow' ? '1' : '0'); });
     D.recordings.forEach(function (r, i) {
       pins[i].classList.toggle('is-on', t >= r.at);
       pins[i].classList.toggle('is-live', card.rec === i);
-      talks[i].style.opacity = t >= r.at + r.seconds * 0.5 ? '1' : '0';
+      setStyle(talks[i], 'opacity', t >= r.at + r.seconds * 0.5 ? '1' : '0');
     });
 
-    var narrow = root.innerWidth < 820, aspect = root.innerHeight / root.innerWidth;
-    var target = C.cameraTarget(card.camera, { pos: pos, start: startPt, bounds: prep.bounds, aspect: aspect, narrow: narrow });
+    var narrow = view.w < 820, aspect = view.h / view.w;
+    target = C.cameraTarget(card.camera, { pos: pos, start: startPt, bounds: prep.bounds, aspect: aspect, narrow: narrow });
     if (!cam || reduce) cam = { x: target.x, y: target.y, w: target.w }; else C.ease(cam, target, 0.08);
-    map.setAttribute('viewBox', (cam.x - cam.w / 2) + ' ' + (cam.y - cam.w * aspect / 2) + ' ' + cam.w + ' ' + (cam.w * aspect));
-    live('mini').forEach(function (m) { m.setAttribute('viewBox', (pos.x - 170) + ' ' + (pos.y - 150) + ' 340 340'); });
-    live('mini-puck').forEach(function (p) { p.setAttribute('cx', pos.x); p.setAttribute('cy', pos.y); });
-    var b = prep.bounds, side = Math.max(b.w, b.h) * 1.3;
-    live('vignette').forEach(function (v) { v.setAttribute('viewBox', (b.x + b.w / 2 - side / 2) + ' ' + (b.y + b.h / 2 - side / 2) + ' ' + side + ' ' + side); });
+    var vb = { x: cam.x - cam.w / 2, y: cam.y - cam.w * aspect / 2, w: cam.w, h: cam.w * aspect };
+    setAttr(map, 'viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h);
+    live('mini').forEach(function (m) { setAttr(m, 'viewBox', (pos.x - 170) + ' ' + (pos.y - 150) + ' 340 340'); });
+    live('mini-puck').forEach(function (p) { setAttr(p, 'cx', pos.x); setAttr(p, 'cy', pos.y); });
 
-    var sun = Math.min(1, Math.max(0, (t - D.total * 0.66) / (D.total * 0.34)));
-    stage.style.setProperty('--sun', sun.toFixed(3));
+    setStyle(stage, '--sun', Math.min(1, Math.max(0, (t - D.total * 0.66) / (D.total * 0.34))).toFixed(3));
     stage.classList.toggle('is-home', card.time >= D.total && card.camera === 'overview');
 
     phone.classList.toggle('is-off', !card.phone);
@@ -106,31 +153,28 @@
     setText('walk-time', C.fmtClock(t - talk));
     setText('talk-time', C.fmtClock(talk));
     setText('rec-label', recording ? 'Stop' : 'Record');
-    all('.ph-rec').forEach(function (e) { e.classList.toggle('is-live', recording); });
-    all('.ph-walkcol').forEach(function (e) { e.classList.toggle('is-act', !recording); });
-    all('.ph-talkcol').forEach(function (e) { e.classList.toggle('is-act', recording); });
-    all('.ph-end').forEach(function (e) { e.classList.toggle('is-pressed', !!card.end && local > 0.6); });
+    recButtons.forEach(function (e) { e.classList.toggle('is-live', recording); });
+    walkCols.forEach(function (e) { e.classList.toggle('is-act', !recording); });
+    talkCols.forEach(function (e) { e.classList.toggle('is-act', recording); });
+    endButtons.forEach(function (e) { e.classList.toggle('is-pressed', !!card.end && local > 0.6); });
 
-    var field = doc.querySelector('[data-intent]');
     if (field && card.screen && card.screen.indexOf('intent') === 0) {
-      var it = field.getAttribute('data-intent'), n = reduce ? it.length : Math.round(Math.min(1, local * 1.8) * it.length);
-      setText('intent-text', it.slice(0, n)); setText('intent-count', n + '/140');
+      var n = reduce ? intention.length : Math.round(Math.min(1, local * 1.8) * intention.length);
+      setText('intent-text', intention.slice(0, n)); setText('intent-count', n + '/140');
     }
     if (card.screen && card.screen.indexOf('voice') === 0) {
       var shown = 0, pastFirst = st.index > firstVoice;
       D.recordings.forEach(function (r, i) {
         var on = reduce || pastFirst || local > 0.15 + i * 0.18;
-        var tx = doc.querySelector('[data-tx="' + i + '"]'), tb = doc.querySelector('[data-tb="' + i + '"]');
-        if (tx) tx.hidden = !on;
-        if (tb) tb.classList.toggle('is-done', on);
+        if (txEls[i] && txEls[i].hidden === on) txEls[i].hidden = !on;
+        if (tbEls[i]) tbEls[i].classList.toggle('is-done', on);
         if (on) shown++;
       });
       setText('transcriptions', shown ? shown + ' transcription' + (shown === 1 ? '' : 's') + ' available' : 'Reflect on your walk');
     }
     if (card.screen && card.screen.indexOf('detail') === 0) {
       var read = detailProgress(st.index, local);
-      var pre = doc.querySelector('.ph-prompt');
-      if (pre) pre.style.transform = 'translateY(' + (-read * Math.max(0, pre.scrollHeight - 380)) + 'px)';
+      if (prompt) setStyle(prompt, 'transform', 'translateY(' + (-read * view.promptTravel) + 'px)');
       setText('copy-label', read > 0.7 ? 'Copied!' : 'Copy');
     }
 
@@ -139,24 +183,24 @@
       if (curRec !== card.rec) { fillWords(r.words); curRec = card.rec; }
       var shownWords = reduce ? r.words.length : C.revealCount(r.words.length, local);
       Array.prototype.forEach.call(btext.children, function (e, k) { e.classList.toggle('is-said', k < shownWords); });
-      var pin = C.positionAt(prep, Math.min(1, r.at / D.total));
-      var pt = new DOMPoint(pin.x, pin.y).matrixTransform(map.getScreenCTM());
-      bubble.style.left = pt.x + 'px'; bubble.style.top = pt.y + 'px';
+      var pt = toStage(C.positionAt(prep, Math.min(1, r.at / D.total)), vb);
+      var left = narrow ? pt.x : Math.max(pt.x, view.cardsRight + GUTTER + BUBBLE_HALF);
+      var tip = Math.max(-(BUBBLE_HALF - 18), Math.min(BUBBLE_HALF - 18, pt.x - left));
+      setStyle(bubble, 'left', left + 'px'); setStyle(bubble, 'top', pt.y + 'px');
+      setStyle(bubble, '--tip', tip + 'px');
       bubble.classList.add('is-on');
     } else bubble.classList.remove('is-on');
 
     letter.classList.toggle('is-on', !!card.letter);
-    hud.style.opacity = st.index === 0 || card.letter ? '0' : '1';
+    setStyle(hud, 'opacity', st.index === 0 || card.letter ? '0' : '1');
     setText('hud-clock', card.camera === 'follow' ? C.fmtClock(t) : (card.time >= D.total ? 'HOME' : 'BEFORE'));
-    live('hud-bar').forEach(function (e) { e.style.width = (frac * 100) + '%'; });
+    live('hud-bar').forEach(function (e) { setStyle(e, 'width', (frac * 100) + '%'); });
     setText('hud-meta', card.camera === 'follow'
       ? C.fmtDistance(frac * D.distance, D.imperial) + ' · ' + C.fmtElevation(pos.ascent, D.imperial) + ' climbed'
       : card.time >= D.total ? C.fmtDistance(D.distance, D.imperial) + ' · ' + C.fmtClock(D.total) + ' · ' + D.recordings.length + ' voice notes' : '');
-
-    root.requestAnimationFrame(frame);
   }
 
-  function start() { if (!running && visible && !doc.hidden) { running = true; root.requestAnimationFrame(frame); } }
+  function start() { if (!running && visible && !doc.hidden) { running = true; dirty = true; root.requestAnimationFrame(frame); } }
   function stop() { running = false; }
 
   stage.classList.add('is-live');

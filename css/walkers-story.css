@@ -63,7 +63,7 @@ body.walker-story a { color: inherit; }
 .s-bubble small { display: block; font: 700 9px var(--ui); letter-spacing: .2em; color: var(--rust); font-style: normal; margin-bottom: 6px; }
 .s-bubble .s-w { opacity: .12; transition: opacity .25s; }
 .s-bubble .s-w.is-said { opacity: 1; }
-.s-bubble::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; background: inherit; border-right: 1px solid rgba(196,126,99,.5); border-bottom: 1px solid rgba(196,126,99,.5); transform: translateX(-50%) rotate(45deg); }
+.s-bubble::after { content: ''; position: absolute; left: calc(50% + var(--tip, 0px)); bottom: -7px; width: 12px; height: 12px; background: inherit; border-right: 1px solid rgba(196,126,99,.5); border-bottom: 1px solid rgba(196,126,99,.5); transform: translateX(-50%) rotate(45deg); }
 
 /* hud */
 .s-hud { position: absolute; left: 6vw; right: 6vw; bottom: 22px; display: flex; align-items: center; gap: 18px; font: 400 12px var(--ui); color: var(--fog); letter-spacing: .05em; transition: opacity .5s; }
