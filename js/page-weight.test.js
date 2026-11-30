@@ -268,7 +268,13 @@ const BASELINE_KB = {
   // Plan 2 chapters (2026-11-29/30): real prose replaces Sarah's placeholder;
   // each chapter is ~35–36 KB, almost all of it shared css/js.
   'walkers/maya/index.html':                    35.68,
-  'walkers/sarah/index.html':                   36.04,
+  // Sarah is the first story page (2026-11-30): the document (31.36 KB gz)
+  // carries her basemap (Stillwater's streets and the St. Croix, ~17.90 KB gz)
+  // and the phone's 8 screens. css/walkers-story.css (+6.44) and
+  // js/walkers-story.js (+3.92) + js/walkers-story-core.js (+1.60) are her
+  // story's own assets. No longer loaded: css/walkers.css, js/main.js,
+  // js/moon.js and js/store-link.js (−12.54 together).
+  'walkers/sarah/index.html':                   57.46,
   'walkers/tomas/index.html':                   36.52,
   'walkers/amara/index.html':                   37.22,
   'walkers/ben/index.html':                     35.88,
