@@ -206,6 +206,7 @@ ${ld}
   <script src="/js/moon.js"></script>
   <script src="/js/main.js"></script>
   <script src="/js/store-link.js"></script>
+  <script defer src="/js/walkers-index.js"></script>
 </body>
 </html>
 `;

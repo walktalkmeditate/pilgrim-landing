@@ -102,3 +102,12 @@ body.walkers-index {
 @media (hover: none), (prefers-reduced-motion: reduce) {
   .wi-first { opacity: 1; transition: none; }
 }
+
+.wi-row--now .wi-sentence { color: color-mix(in srgb, var(--w-ink) 100%, #000 12%); }
+.wi-now {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--w-accent);
+}
