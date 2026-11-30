@@ -297,10 +297,12 @@ const BASELINE_KB = {
   // +0.73: overview framing in the free region and the long-overview fade (walkers-story.js/css, core).
   'walkers/rosa/index.html':                    71.81, // +0.28 (Plan 3 Task 8: the Home status-bar clock and the fitted no-JS plate in walkers-story.js and the core, ~+0.15; the rest is shared walkers-story.css/js drift from Tasks 6-7 that stayed under the allowance; was 71.53)
   'walkers/walter/index.html':                  65.64, // +0.17 (Plan 3 Task 8: the Home status-bar clock and the fitted no-JS plate in walkers-story.js and the core, ~+0.15; the rest is shared walkers-story.css/js drift from Tasks 6-7 that stayed under the allowance; was 65.47), earlier +29.16 as a story page (Plan 3 Task 6): the OSM basemap is ~16 KB gz, plus the phone screens (search, a saved prompt style, two Data pages), the three voice pins and bubbles, the cloud layer and the story markup; was 36.31
-  // The contents page: twelve rows, each with its moon, detail line and a
-  // hidden 28 px seal (the seals are most of the document), plus
-  // css/walkers-index.css, loaded by this page alone.
-  'walkers/index.html':                         37.69
+  // The contents page as a year of plates (Plan 4 Task 2): twelve 4:3 plates
+  // cut from each walk's own basemap at a 7 KB budget, plus twelve hidden 40 px
+  // seals, plus css/walkers-index.css and js/walkers-index.js. -1.86 against the
+  // moon-row page (was 37.69): the page loads no styles.css, walkers.css,
+  // main.js or moon.js any more, and the threads and spine are gone.
+  'walkers/index.html':                         35.83
 };
 
 // Tight on purpose. gzip is deterministic — the same bytes always give the
