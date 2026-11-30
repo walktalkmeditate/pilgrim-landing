@@ -102,10 +102,18 @@ place-name etymology.
 
 Twelve Walkers, a year of walks, one person at a time:
 <!-- walkers:start -->
+- [Rosa walks the same road every day.](https://pilgrimapp.org/walkers/rosa): A retired teacher of seventy-one walks her late husband's road on the bluff in Stillwater with her old beagle, on ice, beside a walk she took nine months earlier. A composite story of a daily walk in winter, with Pilgrim's Honor mode.
+- [Ben is ninety days sober.](https://pilgrimapp.org/walkers/ben): On his ninetieth sober night, a furnace repairman walks through a Stillwater snowfall at the hour he used to spend at the bar, past its window and up the bluff. A composite story of early sobriety and a winter night walk.
 - [Sarah has something to write.](https://pilgrimapp.org/walkers/sarah): A novelist stuck on chapter four for a year walks the St. Croix riverfront at dawn in fog, while the ice goes out, and says the chapter aloud as it comes loose. A composite story of writer's block and a morning walk, with Pilgrim's voice notes and on-device transcription.
 - [John lost his wife.](https://pilgrimapp.org/walkers/john): A retired machinist walks the bluebell route his late wife shared with him a year before, her voice playing where she spoke. A composite story of grief and a shared walk, with Pilgrim's Honor mode.
 - [Tomás is walking to Santiago.](https://pilgrimapp.org/walkers/tomas): A laid-off pressman from San Antonio walks the last stage of the Camino Francés into Santiago, carrying his mother's name. A composite story, with Pilgrim's Honor mode for pilgrimage stages.
 - [Maya can't sit still.](https://pilgrimapp.org/walkers/maya): An ER nurse who deleted three meditation apps walks Chicago's lakefront after a night shift and breathes in a box rhythm while she walks. A composite story of walking meditation with Pilgrim.
+- [Priya has twenty minutes.](https://pilgrimapp.org/walkers/priya): Six weeks after her daughter was born, a teacher who has kept a journal since she was twelve takes the twenty minutes between feeds to walk the St. Croix at dawn. A composite story of a short walk, with Pilgrim's Wander mode.
+- [Daniel can't sleep.](https://pilgrimapp.org/walkers/daniel): A court reporter who writes down every word said in court all day walks his block and down to the St. Croix at two in the morning, on an August night full of crickets. A composite story of a sleepless night walk, with Pilgrim's Wander mode.
+- [Amara has to decide.](https://pilgrimapp.org/walkers/amara): A stormwater engineer offered a job in Seattle walks Asheville on the autumn equinox in Seek mode, following hidden clearings with one question. A composite story of a decision the walk doesn't make for her.
+- [Grace is far from home.](https://pilgrimapp.org/walkers/grace): Three weeks into her first year at Durham, a student from Lagos walks the River Wear and makes it into a page her mother can walk from home. A composite story of homesickness, with Pilgrim’s Wander mode, walk photos and a shared walk.
+- [Elijah is learning to walk again.](https://pilgrimapp.org/walkers/elijah): Eight months after a stroke, a parts-counter man walks a mile and a quarter along the Deschutes in Bend, Oregon, and sends the walk to his daughter instead of answering how far he got. A composite story, with Pilgrim's Wander mode and a shared Walk with me page.
+- [Walter is forgetting.](https://pilgrimapp.org/walkers/walter): An 81-year-old walks his usual loop on Burlington's lake path on the shortest day, saying into his phone what he wants to keep, with his son a phone call away. A composite story with Pilgrim's Wander mode, a spoken intention and voice notes.
 <!-- walkers:end -->
 
 ## Who Pilgrim fits

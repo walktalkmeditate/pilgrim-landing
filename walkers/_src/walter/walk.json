@@ -1,0 +1,250 @@
+{
+  "slug": "walter",
+  "name": "Walter",
+  "pronoun": "he",
+  "chapter": 12,
+  "sentence": "Walter is forgetting.",
+  "seoTitle": "Walking when you're forgetting: Walter's lake path on the winter solstice",
+  "description": "An 81-year-old walks his usual loop on Burlington's lake path on the shortest day, saying into his phone what he wants to keep, with his son a phone call away. A composite story with Pilgrim's Wander mode, a spoken intention and voice notes.",
+  "firstLine": "Walter Brisson had walked the same two miles of the lake path most afternoons for twenty years, in the same green wool hat.",
+  "place": {
+    "name": "Burlington, Vermont",
+    "landmark": "Waterfront Park, Burlington Greenway",
+    "lat": 44.4759,
+    "lon": -73.2121,
+    "timeZone": "America/New_York"
+  },
+  "locale": "en-US",
+  "start": "2026-12-21T14:30:00-05:00",
+  "light": "dusk",
+  "mode": "wander",
+  "intention": "To see the lake before it's dark. And come back.",
+  "distance": 4161,
+  "ascent": 6,
+  "steps": 6710,
+  "durations": {
+    "walk": 4444,
+    "talk": 36,
+    "meditate": 0
+  },
+  "weather": {
+    "condition": "partlyCloudy",
+    "tempC": -5,
+    "humidity": 0.74,
+    "windMps": 4.5
+  },
+  "celestial": null,
+  "seek": null,
+  "honor": null,
+  "photos": [],
+  "narrativeArc": null,
+  "recentWalks": [],
+  "threadsDossier": null,
+  "directives": null,
+  "route": [
+    {
+      "lat": 44.4791,
+      "lon": -73.2212,
+      "alt": 33
+    },
+    {
+      "lat": 44.4803,
+      "lon": -73.2217,
+      "alt": 33
+    },
+    {
+      "lat": 44.4813,
+      "lon": -73.2227,
+      "alt": 34
+    },
+    {
+      "lat": 44.4825,
+      "lon": -73.2232,
+      "alt": 34
+    },
+    {
+      "lat": 44.4835,
+      "lon": -73.2241,
+      "alt": 35
+    },
+    {
+      "lat": 44.4844,
+      "lon": -73.2253,
+      "alt": 35
+    },
+    {
+      "lat": 44.4851,
+      "lon": -73.2268,
+      "alt": 34
+    },
+    {
+      "lat": 44.4861,
+      "lon": -73.2278,
+      "alt": 34
+    },
+    {
+      "lat": 44.487,
+      "lon": -73.2291,
+      "alt": 33
+    },
+    {
+      "lat": 44.4879,
+      "lon": -73.2303,
+      "alt": 33
+    },
+    {
+      "lat": 44.4889,
+      "lon": -73.2311,
+      "alt": 32
+    },
+    {
+      "lat": 44.4896,
+      "lon": -73.2326,
+      "alt": 32
+    },
+    {
+      "lat": 44.4903,
+      "lon": -73.2341,
+      "alt": 33
+    },
+    {
+      "lat": 44.4909,
+      "lon": -73.2356,
+      "alt": 33
+    },
+    {
+      "lat": 44.4917,
+      "lon": -73.237,
+      "alt": 32
+    },
+    {
+      "lat": 44.4926,
+      "lon": -73.2383,
+      "alt": 31
+    },
+    {
+      "lat": 44.4917,
+      "lon": -73.237,
+      "alt": 32
+    },
+    {
+      "lat": 44.4909,
+      "lon": -73.2356,
+      "alt": 33
+    },
+    {
+      "lat": 44.4903,
+      "lon": -73.2341,
+      "alt": 33
+    },
+    {
+      "lat": 44.4896,
+      "lon": -73.2326,
+      "alt": 32
+    },
+    {
+      "lat": 44.4889,
+      "lon": -73.2311,
+      "alt": 32
+    },
+    {
+      "lat": 44.4879,
+      "lon": -73.2303,
+      "alt": 33
+    },
+    {
+      "lat": 44.487,
+      "lon": -73.2291,
+      "alt": 33
+    },
+    {
+      "lat": 44.4861,
+      "lon": -73.2278,
+      "alt": 34
+    },
+    {
+      "lat": 44.4851,
+      "lon": -73.2268,
+      "alt": 34
+    },
+    {
+      "lat": 44.4844,
+      "lon": -73.2253,
+      "alt": 35
+    },
+    {
+      "lat": 44.4835,
+      "lon": -73.2241,
+      "alt": 35
+    },
+    {
+      "lat": 44.4825,
+      "lon": -73.2232,
+      "alt": 34
+    },
+    {
+      "lat": 44.4813,
+      "lon": -73.2227,
+      "alt": 34
+    },
+    {
+      "lat": 44.4803,
+      "lon": -73.2217,
+      "alt": 33
+    },
+    {
+      "lat": 44.4791,
+      "lon": -73.2212,
+      "alt": 33
+    }
+  ],
+  "recordings": [
+    {
+      "at": 540,
+      "seconds": 14,
+      "text": "Ice is in, by the rocks. Gull standing on it. That's early. It's the twentieth, twenty-first. It's early."
+    },
+    {
+      "at": 2340,
+      "seconds": 11,
+      "text": "Institute Road. The road down to North Beach is Institute Road. Paul says I've driven it a hundred times."
+    },
+    {
+      "at": 3660,
+      "seconds": 11,
+      "text": "Moon's up. Sun's down over New York. Going back now. Lake on the right."
+    }
+  ],
+  "meditations": [],
+  "waypoints": [],
+  "whispers": [],
+  "cairn": null,
+  "mark": null,
+  "sounds": [],
+  "prompt": {
+    "custom": {
+      "title": "What I'd want to remember",
+      "instruction": "Read what I said on this walk. Tell me in a few short lines what I'd want to remember from it. Use the names of places and people if I said them. Don't cheer me up and don't talk down to me. If I got something wrong, say so plainly."
+    }
+  },
+  "tomorrow": [
+    "Before you go, choose Wander, tap Voice, and say out loud why you're going.",
+    "Walk a loop your feet already know.",
+    "If you want to keep something, stop and say it into the phone.",
+    "At home, search your recordings for one word you said."
+  ],
+  "features": [
+    "mode-wander",
+    "intention-voice",
+    "voice-record",
+    "journal-scroll",
+    "recordings-search",
+    "export",
+    "view-journey",
+    "turning-kanji",
+    "privacy",
+    "ai-prompt-custom"
+  ],
+  "crossings": [],
+  "care": null
+}

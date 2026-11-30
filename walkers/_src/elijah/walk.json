@@ -1,0 +1,241 @@
+{
+  "slug": "elijah",
+  "name": "Elijah",
+  "pronoun": "he",
+  "chapter": 11,
+  "sentence": "Elijah is learning to walk again.",
+  "seoTitle": "Walking after a stroke: Elijah walks Mirror Pond in Bend",
+  "description": "Eight months after a stroke, a parts-counter man walks a mile and a quarter along the Deschutes in Bend, Oregon, and sends the walk to his daughter instead of answering how far he got. A composite story, with Pilgrim's Wander mode and a shared Walk with me page.",
+  "firstLine": "Elijah Ward's left shoe wore through at the toe before the right one had a mark on it.",
+  "place": {
+    "name": "Bend, Oregon",
+    "landmark": "Drake Park, Mirror Pond, Bend",
+    "lat": 44.0591,
+    "lon": -121.3149,
+    "timeZone": "America/Los_Angeles"
+  },
+  "locale": "en-US",
+  "start": "2026-11-08T11:00:00-08:00",
+  "light": "day",
+  "mode": "wander",
+  "intention": null,
+  "distance": 2060,
+  "ascent": 8,
+  "steps": 3740,
+  "durations": {
+    "walk": 3256,
+    "talk": 44,
+    "meditate": 0
+  },
+  "weather": {
+    "condition": "clear",
+    "tempC": 7,
+    "humidity": 0.41,
+    "windMps": 1.4
+  },
+  "celestial": null,
+  "seek": null,
+  "honor": null,
+  "photos": [],
+  "narrativeArc": null,
+  "recentWalks": [],
+  "threadsDossier": null,
+  "directives": null,
+  "route": [
+    {
+      "lat": 44.0591,
+      "lon": -121.3149,
+      "alt": 1105
+    },
+    {
+      "lat": 44.0593,
+      "lon": -121.3153,
+      "alt": 1104
+    },
+    {
+      "lat": 44.0593,
+      "lon": -121.3159,
+      "alt": 1102
+    },
+    {
+      "lat": 44.0593,
+      "lon": -121.3168,
+      "alt": 1100
+    },
+    {
+      "lat": 44.0597,
+      "lon": -121.3174,
+      "alt": 1098
+    },
+    {
+      "lat": 44.0599,
+      "lon": -121.3175,
+      "alt": 1098
+    },
+    {
+      "lat": 44.0599,
+      "lon": -121.3176,
+      "alt": 1098
+    },
+    {
+      "lat": 44.0596,
+      "lon": -121.3185,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0597,
+      "lon": -121.3191,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0602,
+      "lon": -121.3199,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0598,
+      "lon": -121.3206,
+      "alt": 1097
+    },
+    {
+      "lat": 44.059,
+      "lon": -121.3212,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0584,
+      "lon": -121.322,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0578,
+      "lon": -121.3226,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0572,
+      "lon": -121.3231,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0567,
+      "lon": -121.3241,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0572,
+      "lon": -121.3231,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0578,
+      "lon": -121.3226,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0584,
+      "lon": -121.322,
+      "alt": 1097
+    },
+    {
+      "lat": 44.059,
+      "lon": -121.3212,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0598,
+      "lon": -121.3206,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0602,
+      "lon": -121.3199,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0597,
+      "lon": -121.3191,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0596,
+      "lon": -121.3185,
+      "alt": 1097
+    },
+    {
+      "lat": 44.0599,
+      "lon": -121.3176,
+      "alt": 1098
+    },
+    {
+      "lat": 44.0599,
+      "lon": -121.3175,
+      "alt": 1098
+    },
+    {
+      "lat": 44.0597,
+      "lon": -121.3174,
+      "alt": 1098
+    },
+    {
+      "lat": 44.0593,
+      "lon": -121.3168,
+      "alt": 1100
+    },
+    {
+      "lat": 44.0593,
+      "lon": -121.3159,
+      "alt": 1102
+    },
+    {
+      "lat": 44.0593,
+      "lon": -121.3153,
+      "alt": 1104
+    },
+    {
+      "lat": 44.0591,
+      "lon": -121.3149,
+      "alt": 1105
+    }
+  ],
+  "recordings": [
+    {
+      "at": 1350,
+      "seconds": 7,
+      "text": "This is the Galveston end, Nay. Far as I go today. Turning round."
+    },
+    {
+      "at": 1980,
+      "seconds": 37,
+      "text": "Okay. I'm on a bench. Not because I wanted one. There's a fella feeding the geese, and he shouldn't be. The water's flat as a plate. You can see the whole sky in it. I'm fine. I'm going to sit here a minute, and then I'm going to walk back up that hill."
+    }
+  ],
+  "meditations": [],
+  "waypoints": [],
+  "whispers": [],
+  "cairn": null,
+  "mark": "peaceful",
+  "sounds": [],
+  "prompt": {
+    "style": "gratitude"
+  },
+  "tomorrow": [
+    "Choose Wander, and pick a path with benches on it.",
+    "Pick a place to turn round before you start, and say its name out loud when you reach it.",
+    "If someone keeps asking how far you got, say a few words out loud on the way.",
+    "Afterwards, send them the walk with Walk with me, and let them hear it where you said it."
+  ],
+  "features": [
+    "mode-wander",
+    "voice-record",
+    "elevation",
+    "milestone",
+    "mark-walk",
+    "share-interactive",
+    "light-reading",
+    "ai-prompt-style",
+    "weather"
+  ],
+  "crossings": [],
+  "care": null
+}

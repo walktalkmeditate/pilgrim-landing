@@ -15,7 +15,7 @@ still a proposal awaiting the user's veto.
 | 7 | July | Priya | 2026-07-24, 6:05am | Stillwater, MN | Leaves a *stillness* whisper by the river path, set to 1 month (until about Aug 23). |
 | 8 | August | Daniel | 2026-08-13, 2:10am | Stillwater, MN | Crickets. He walks within 42 m of Priya's whisper 20 days after she left it and hears a stillness clip. |
 | 9 | September | Amara | 2026-09-22, 5:10pm | Asheville, NC | The autumn equinox (Sep 22 evening, Eastern time): "Today, day equals night" as she weighs two lives. Her chapter links to the 2026 autumn-equinox sunpath page. |
-| 10 | October | Grace | 2026-10-11, 4:30pm | Durham, England | Six weeks into her first term, when homesickness lands. |
+| 10 | October | Grace | 2026-10-11, 4:30pm | Durham, England | About three weeks into her first term, when homesickness lands. |
 | 11 | November | Elijah | 2026-11-08, 11:00am | Bend, OR | Eight months after the stroke, on the dry, bright high desert in late autumn. |
 | 12 | December | Walter | 2026-12-21, 2:30pm | Burlington, VT | The winter solstice; the exact instant is 3:50pm Eastern, as he walks home. The turning-day kanji 冬至 appears on his map, and his chapter links to the 2026 winter-solstice sunpath page. |
 

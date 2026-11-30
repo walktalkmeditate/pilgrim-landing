@@ -1,0 +1,342 @@
+{
+  "slug": "grace",
+  "name": "Grace",
+  "pronoun": "she",
+  "chapter": 10,
+  "sentence": "Grace is far from home.",
+  "seoTitle": "Homesick at university: Grace walks the river for her mother",
+  "description": "Three weeks into her first year at Durham, a student from Lagos walks the River Wear and makes it into a page her mother can walk from home. A composite story of homesickness, with Pilgrim’s Wander mode, walk photos and a shared walk.",
+  "firstLine": "Grace Adeyemi’s mother packed her suitcase to twenty-three kilos exactly.",
+  "place": {
+    "name": "Durham, England",
+    "landmark": "Prebends Bridge, Durham",
+    "lat": 54.771,
+    "lon": -1.5795,
+    "timeZone": "Europe/London"
+  },
+  "locale": "en-GB",
+  "start": "2026-10-11T16:30:00+01:00",
+  "light": "golden",
+  "mode": "wander",
+  "intention": null,
+  "distance": 2742,
+  "ascent": 17,
+  "steps": 4040,
+  "durations": {
+    "walk": 2912,
+    "talk": 88,
+    "meditate": 0
+  },
+  "weather": {
+    "condition": "partlyCloudy",
+    "tempC": 12,
+    "humidity": 0.74,
+    "windMps": 3.6
+  },
+  "celestial": null,
+  "seek": null,
+  "honor": null,
+  "photos": [
+    {
+      "index": 1,
+      "distanceIntoWalk": "640 m in",
+      "time": "16:42",
+      "lat": 54.7761,
+      "lon": -1.578,
+      "tags": [
+        "castle",
+        "river",
+        "sky",
+        "tree",
+        "structure"
+      ],
+      "detectedText": [],
+      "people": 0,
+      "animals": [],
+      "outdoor": true,
+      "salientRegion": "top",
+      "dominantColor": "#B48E5C"
+    },
+    {
+      "index": 2,
+      "distanceIntoWalk": "1.7 km in",
+      "time": "17:00",
+      "lat": 54.7717,
+      "lon": -1.5744,
+      "tags": [
+        "foliage",
+        "leaf",
+        "plant",
+        "ground"
+      ],
+      "detectedText": [],
+      "people": 0,
+      "animals": [],
+      "outdoor": true,
+      "salientRegion": "center",
+      "dominantColor": "#A97A2C"
+    },
+    {
+      "index": 3,
+      "distanceIntoWalk": "2.6 km in",
+      "time": "17:16",
+      "lat": 54.7711,
+      "lon": -1.5786,
+      "tags": [
+        "bench",
+        "tree",
+        "park",
+        "grass"
+      ],
+      "detectedText": [],
+      "people": 0,
+      "animals": [],
+      "outdoor": true,
+      "salientRegion": "center",
+      "dominantColor": "#4C5442"
+    }
+  ],
+  "narrativeArc": {
+    "attentionArc": "wide_to_detail",
+    "solitude": "alone",
+    "recurringTheme": [
+      "tree"
+    ],
+    "dominantColors": [
+      "#B48E5C",
+      "#A97A2C",
+      "#4C5442"
+    ]
+  },
+  "recentWalks": [],
+  "threadsDossier": null,
+  "directives": null,
+  "route": [
+    {
+      "lat": 54.7708,
+      "lon": -1.5803,
+      "alt": 42
+    },
+    {
+      "lat": 54.7715,
+      "lon": -1.5803,
+      "alt": 38
+    },
+    {
+      "lat": 54.7722,
+      "lon": -1.5801,
+      "alt": 35
+    },
+    {
+      "lat": 54.7729,
+      "lon": -1.5798,
+      "alt": 34
+    },
+    {
+      "lat": 54.7735,
+      "lon": -1.5793,
+      "alt": 33
+    },
+    {
+      "lat": 54.7741,
+      "lon": -1.5791,
+      "alt": 34
+    },
+    {
+      "lat": 54.7747,
+      "lon": -1.5788,
+      "alt": 34
+    },
+    {
+      "lat": 54.7754,
+      "lon": -1.5786,
+      "alt": 35
+    },
+    {
+      "lat": 54.776,
+      "lon": -1.5785,
+      "alt": 35
+    },
+    {
+      "lat": 54.7761,
+      "lon": -1.578,
+      "alt": 37
+    },
+    {
+      "lat": 54.7758,
+      "lon": -1.5775,
+      "alt": 34
+    },
+    {
+      "lat": 54.775,
+      "lon": -1.5777,
+      "alt": 33
+    },
+    {
+      "lat": 54.7742,
+      "lon": -1.578,
+      "alt": 33
+    },
+    {
+      "lat": 54.7734,
+      "lon": -1.5782,
+      "alt": 32
+    },
+    {
+      "lat": 54.7727,
+      "lon": -1.5784,
+      "alt": 32
+    },
+    {
+      "lat": 54.7722,
+      "lon": -1.5789,
+      "alt": 33
+    },
+    {
+      "lat": 54.7714,
+      "lon": -1.579,
+      "alt": 34
+    },
+    {
+      "lat": 54.7707,
+      "lon": -1.5788,
+      "alt": 38
+    },
+    {
+      "lat": 54.77,
+      "lon": -1.5781,
+      "alt": 37
+    },
+    {
+      "lat": 54.7702,
+      "lon": -1.5767,
+      "alt": 36
+    },
+    {
+      "lat": 54.7708,
+      "lon": -1.5756,
+      "alt": 36
+    },
+    {
+      "lat": 54.7715,
+      "lon": -1.5747,
+      "alt": 36
+    },
+    {
+      "lat": 54.772,
+      "lon": -1.574,
+      "alt": 35
+    },
+    {
+      "lat": 54.7727,
+      "lon": -1.5732,
+      "alt": 35
+    },
+    {
+      "lat": 54.7734,
+      "lon": -1.573,
+      "alt": 35
+    },
+    {
+      "lat": 54.7732,
+      "lon": -1.573,
+      "alt": 35
+    },
+    {
+      "lat": 54.7724,
+      "lon": -1.5735,
+      "alt": 35
+    },
+    {
+      "lat": 54.7717,
+      "lon": -1.5745,
+      "alt": 35
+    },
+    {
+      "lat": 54.7709,
+      "lon": -1.5754,
+      "alt": 36
+    },
+    {
+      "lat": 54.7703,
+      "lon": -1.5764,
+      "alt": 36
+    },
+    {
+      "lat": 54.77,
+      "lon": -1.5778,
+      "alt": 37
+    },
+    {
+      "lat": 54.7706,
+      "lon": -1.5788,
+      "alt": 38
+    },
+    {
+      "lat": 54.771,
+      "lon": -1.579,
+      "alt": 38
+    },
+    {
+      "lat": 54.771,
+      "lon": -1.579,
+      "alt": 38
+    },
+    {
+      "lat": 54.771,
+      "lon": -1.5789,
+      "alt": 41
+    },
+    {
+      "lat": 54.7708,
+      "lon": -1.5803,
+      "alt": 42
+    }
+  ],
+  "recordings": [
+    {
+      "at": 270,
+      "seconds": 26,
+      "text": "Mummy. This is the river. It’s called the Wear, W-E-A-R, like wearing a coat. I’m on the side opposite the cathedral. It’s twenty-five to five here, so it’s twenty-five to five there, so you’re in traffic. Everybody here has a dog. Okay. I’m walking."
+    },
+    {
+      "at": 1180,
+      "seconds": 40,
+      "text": "Listen."
+    },
+    {
+      "at": 1960,
+      "seconds": 22,
+      "text": "Hannah taught me the oven. I made jollof on Thursday and the smoke alarm went, and the whole corridor stood outside in the rain. Then they ate all of it. Hannah had three plates. So I’m eating, Mummy. I promise I’m eating."
+    }
+  ],
+  "meditations": [],
+  "waypoints": [],
+  "whispers": [],
+  "cairn": null,
+  "mark": null,
+  "sounds": [],
+  "prompt": {
+    "custom": {
+      "title": "Letter home",
+      "instruction": "Write this walk as a Sunday letter to my mother in Lagos, in my voice. Start with Dear Mummy, like I did at school. Use what I said and what I photographed. She teaches chemistry, so be exact and don’t decorate. Don’t tell her I’m sad and don’t explain England to her. Keep it to one page. End by asking her one thing she can answer from there."
+    }
+  },
+  "tomorrow": [
+    "Walk somewhere near you at the hour someone far away finishes their day.",
+    "Choose Wander, and take the pictures you would take anyway.",
+    "Where you stand still, say a few sentences to that one person.",
+    "Afterwards, pin the photos you want and make it a page they can walk."
+  ],
+  "features": [
+    "mode-wander",
+    "voice-record",
+    "reliquary",
+    "share-journey",
+    "share-interactive",
+    "ai-prompt-custom",
+    "weather"
+  ],
+  "crossings": [],
+  "care": null
+}

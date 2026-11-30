@@ -257,7 +257,15 @@ const BASELINE_KB = {
   // each chapter is ~35–36 KB, almost all of it shared css/js.
   'walkers/maya/index.html':                    35.27,
   'walkers/sarah/index.html':                   35.63,
-  'walkers/tomas/index.html':                   36.15
+  'walkers/tomas/index.html':                   36.15,
+  'walkers/amara/index.html':                   36.83,
+  'walkers/ben/index.html':                     35.51,
+  'walkers/daniel/index.html':                  35.66,
+  'walkers/elijah/index.html':                  35.56,
+  'walkers/grace/index.html':                   35.77,
+  'walkers/priya/index.html':                   35.28,
+  'walkers/rosa/index.html':                    35.46,
+  'walkers/walter/index.html':                  35.92
 };
 
 // Tight on purpose. gzip is deterministic — the same bytes always give the

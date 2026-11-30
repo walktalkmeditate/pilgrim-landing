@@ -1,0 +1,542 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-30T01:22:43Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "way",
+  "id": 19689091,
+  "center": {
+    "lat": 44.4941935,
+    "lon": -73.2367190
+  },
+  "tags": {
+    "highway": "service",
+    "name": "Seahorse Street",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 19690133,
+  "center": {
+    "lat": 44.4958079,
+    "lon": -73.2343751
+  },
+  "tags": {
+    "highway": "unclassified",
+    "lanes": "2",
+    "maxspeed": "25 mph",
+    "name": "Seahorse Street",
+    "parking:lane:left": "parallel",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 19698302,
+  "center": {
+    "lat": 44.4959913,
+    "lon": -73.2388289
+  },
+  "tags": {
+    "access": "permissive",
+    "highway": "service",
+    "name": "Rock Point Road",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 24383746,
+  "center": {
+    "lat": 44.4930813,
+    "lon": -73.2379064
+  },
+  "tags": {
+    "highway": "service",
+    "incline": "down",
+    "name": "Seahorse Street",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 25402056,
+  "center": {
+    "lat": 44.4928336,
+    "lon": -73.2409917
+  },
+  "tags": {
+    "highway": "service",
+    "name": "Seahorse Street",
+    "surface": "compacted"
+  }
+},
+{
+  "type": "way",
+  "id": 26122130,
+  "center": {
+    "lat": 44.4917382,
+    "lon": -73.2408315
+  },
+  "tags": {
+    "lifeguard": "no",
+    "name": "North Beach",
+    "natural": "beach",
+    "supervised": "interval",
+    "surface": "sand"
+  }
+},
+{
+  "type": "way",
+  "id": 26122131,
+  "center": {
+    "lat": 44.4896801,
+    "lon": -73.2336081
+  },
+  "tags": {
+    "dog": "yes",
+    "lifeguard": "no",
+    "name": "Texaco Beach",
+    "natural": "beach",
+    "supervised": "no",
+    "surface": "sand"
+  }
+},
+{
+  "type": "way",
+  "id": 26122383,
+  "center": {
+    "lat": 44.4929304,
+    "lon": -73.2402096
+  },
+  "tags": {
+    "bezier": "no",
+    "gnis:feature_id": "1460486",
+    "leisure": "park",
+    "name": "North Beach Park",
+    "wikidata": "Q49532199"
+  }
+},
+{
+  "type": "way",
+  "id": 26810989,
+  "center": {
+    "lat": 44.4925407,
+    "lon": -73.2323066
+  },
+  "tags": {
+    "gnis:feature_id": "1458151",
+    "landuse": "cemetery",
+    "name": "Lakeview Cemetery"
+  }
+},
+{
+  "type": "way",
+  "id": 28153315,
+  "center": {
+    "lat": 44.4934421,
+    "lon": -73.2438481
+  },
+  "tags": {
+    "access": "permissive",
+    "bicycle": "no",
+    "highway": "path",
+    "name": "Marsh Beach Trail",
+    "surface": "dirt"
+  }
+},
+{
+  "type": "way",
+  "id": 47092278,
+  "center": {
+    "lat": 44.4955043,
+    "lon": -73.2376062
+  },
+  "tags": {
+    "addr:city": "Burlington",
+    "addr:housenumber": "1",
+    "addr:postcode": "05408",
+    "addr:state": "VT",
+    "addr:street": "Rock Point Road",
+    "amenity": "school",
+    "building": "yes",
+    "check_date": "2025-10-16",
+    "gnis:feature_id": "1918838",
+    "name": "Rock Point School",
+    "ref:vcgi:esiteid": "46249",
+    "wikidata": "Q7354631"
+  }
+},
+{
+  "type": "way",
+  "id": 201646655,
+  "center": {
+    "lat": 44.4924424,
+    "lon": -73.2291894
+  },
+  "tags": {
+    "addr:city": "Burlington",
+    "addr:housenumber": "435",
+    "addr:state": "VT",
+    "addr:street": "North Avenue",
+    "amenity": "place_of_worship",
+    "architect": "A. B. Fisher",
+    "building": "yes",
+    "height": "8",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/4/43/HowardChapel.jpg",
+    "name": "Howard Mortuary Chapel",
+    "ref:vcgi:esiteid": "613608",
+    "religion": "christian",
+    "wikidata": "Q5920456",
+    "wikipedia": "en:Howard Mortuary Chapel"
+  }
+},
+{
+  "type": "way",
+  "id": 201646761,
+  "center": {
+    "lat": 44.4920751,
+    "lon": -73.2395628
+  },
+  "tags": {
+    "addr:city": "Burlington",
+    "addr:housenumber": "505",
+    "addr:postcode": "05408",
+    "addr:state": "VT",
+    "addr:street": "Seahorse Street",
+    "amenity": "restaurant",
+    "bar": "yes",
+    "building": "retail",
+    "cuisine": "american",
+    "height": "19",
+    "name": "The Beach House",
+    "outdoor_seating": "yes",
+    "ref:vcgi:esiteid": "46261"
+  }
+},
+{
+  "type": "way",
+  "id": 201653106,
+  "center": {
+    "lat": 44.4910609,
+    "lon": -73.2283252
+  },
+  "tags": {
+    "building": "residential",
+    "height": "29",
+    "name": "Cambrian Rise"
+  }
+},
+{
+  "type": "way",
+  "id": 264034788,
+  "center": {
+    "lat": 44.4954068,
+    "lon": -73.2322671
+  },
+  "tags": {
+    "addr:city": "Burlington",
+    "addr:housenumber": "95",
+    "addr:postcode": "05408",
+    "addr:state": "VT",
+    "addr:street": "Seahorse Street",
+    "leisure": "pitch",
+    "name": "Orrie Jay Field",
+    "ref:vcgi:esiteid": "327594",
+    "sport": "baseball"
+  }
+},
+{
+  "type": "way",
+  "id": 264034789,
+  "center": {
+    "lat": 44.4949538,
+    "lon": -73.2338204
+  },
+  "tags": {
+    "addr:city": "Burlington",
+    "addr:housenumber": "145",
+    "addr:street": "Seahorse Street",
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Buck Hard Field",
+    "sport": "american_football",
+    "surface": "artificial_turf"
+  }
+},
+{
+  "type": "way",
+  "id": 370421918,
+  "center": {
+    "lat": 44.4922988,
+    "lon": -73.2285461
+  },
+  "tags": {
+    "cycleway": "lane",
+    "cycleway:buffer": "2'",
+    "cycleway:width": "5'",
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "25 mph",
+    "name": "North Avenue",
+    "parking:lane:both": "no",
+    "sidewalk:both": "separate",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 441359472,
+  "center": {
+    "lat": 44.4819938,
+    "lon": -73.2262556
+  },
+  "tags": {
+    "name": "Waterfront",
+    "place": "neighbourhood",
+    "source": "http://geosprocket.blogspot.com/2012/10/results-of-burlington-neighborhoods.html"
+  }
+},
+{
+  "type": "way",
+  "id": 661830603,
+  "center": {
+    "lat": 44.4871654,
+    "lon": -73.2290747
+  },
+  "tags": {
+    "bicycle": "designated",
+    "foot": "designated",
+    "highway": "cycleway",
+    "motor_vehicle": "no",
+    "name": "Burlington Greenway",
+    "segregated": "no",
+    "surface": "asphalt",
+    "width": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 671000945,
+  "center": {
+    "lat": 44.4943195,
+    "lon": -73.2391143
+  },
+  "tags": {
+    "abandoned:railway": "rail",
+    "bicycle": "designated",
+    "foot": "designated",
+    "highway": "cycleway",
+    "motor_vehicle": "no",
+    "name": "Burlington Greenway",
+    "old_railway_operator": "Rutland",
+    "oneway": "no",
+    "railway": "abandoned",
+    "segregated": "no",
+    "surface": "asphalt",
+    "width": "3.5"
+  }
+},
+{
+  "type": "way",
+  "id": 676495726,
+  "center": {
+    "lat": 44.4947013,
+    "lon": -73.2316666
+  },
+  "tags": {
+    "landuse": "allotments",
+    "name": "Seahorse Community Garden"
+  }
+},
+{
+  "type": "way",
+  "id": 676495727,
+  "center": {
+    "lat": 44.4948992,
+    "lon": -73.2310090
+  },
+  "tags": {
+    "highway": "footway",
+    "name": "Seahorse Community Garden"
+  }
+},
+{
+  "type": "way",
+  "id": 762490680,
+  "center": {
+    "lat": 44.4898677,
+    "lon": -73.2284396
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Cambrian Way"
+  }
+},
+{
+  "type": "way",
+  "id": 884165096,
+  "center": {
+    "lat": 44.4958834,
+    "lon": -73.2340849
+  },
+  "tags": {
+    "amenity": "school",
+    "check_date": "2025-10-16",
+    "gnis:feature_id": "1918575",
+    "name": "Burlington High School",
+    "wikidata": "Q4999245"
+  }
+},
+{
+  "type": "way",
+  "id": 884165097,
+  "center": {
+    "lat": 44.4933660,
+    "lon": -73.2364152
+  },
+  "tags": {
+    "gnis:feature_id": "1460486",
+    "name": "North Beach Campground",
+    "tourism": "camp_site",
+    "wikidata": "Q49532199"
+  }
+},
+{
+  "type": "way",
+  "id": 899679997,
+  "center": {
+    "lat": 44.4962956,
+    "lon": -73.2292950
+  },
+  "tags": {
+    "boundary": "protected_area",
+    "leisure": "nature_reserve",
+    "name": "Arthur Park",
+    "owner": "Burlington Parks, Recreation & Waterfront",
+    "ownership": "municiple",
+    "protected_area": "conservation",
+    "protection_title": "City Park"
+  }
+},
+{
+  "type": "way",
+  "id": 903650566,
+  "center": {
+    "lat": 44.4938948,
+    "lon": -73.2429736
+  },
+  "tags": {
+    "access": "permissive",
+    "boundary": "protected_area",
+    "leisure": "nature_reserve",
+    "name": "Rock Point",
+    "note": "https://www.lclt.org/wp-content/uploads/2018/07/Rock-Point-Press-Conference-Map-FINAL-2.pdf",
+    "operator": "Episcopal Dioces of Vermont",
+    "ownership": "public_nonprofit",
+    "protect_class": "5",
+    "protected_area": "recreation",
+    "website": "https://www.rockpointvt.org/trails"
+  }
+},
+{
+  "type": "way",
+  "id": 904020636,
+  "center": {
+    "lat": 44.4905557,
+    "lon": -73.2463815
+  },
+  "tags": {
+    "access": "permissive",
+    "bicycle": "no",
+    "highway": "path",
+    "name": "Lone Rock Point Trail",
+    "surface": "dirt"
+  }
+},
+{
+  "type": "way",
+  "id": 952800887,
+  "center": {
+    "lat": 44.4924161,
+    "lon": -73.2389162
+  },
+  "tags": {
+    "highway": "service",
+    "name": "Seahorse Street",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1007820346,
+  "center": {
+    "lat": 44.4893649,
+    "lon": -73.2302033
+  },
+  "tags": {
+    "addr:city": "Burlington",
+    "addr:housenumber": "311",
+    "addr:postcode": "05401",
+    "addr:state": "VT",
+    "addr:street": "North Avenue",
+    "description": "Park acquired by the City of Burlington in 2016 and officially named and opened October 2021. Includes the 311 North Avenue Stone Cottage, Lakeview Community Gardens, and Texaco Beach.",
+    "leisure": "park",
+    "name": "Kieslich Park",
+    "opening_hours": "sunrise-sunset",
+    "operator": "City of Burlington Parks, Recreation and Waterfront"
+  }
+},
+{
+  "type": "way",
+  "id": 1180963694,
+  "center": {
+    "lat": 44.4936879,
+    "lon": -73.2350933
+  },
+  "tags": {
+    "highway": "service",
+    "name": "C L",
+    "surface": "unpaved"
+  }
+},
+{
+  "type": "way",
+  "id": 1278880754,
+  "center": {
+    "lat": 44.4886929,
+    "lon": -73.2307780
+  },
+  "tags": {
+    "bicycle": "designated",
+    "foot": "designated",
+    "highway": "cycleway",
+    "motor_vehicle": "no",
+    "name": "Burlington Greenway",
+    "segregated": "no",
+    "surface": "asphalt",
+    "width": "3.5"
+  }
+},
+{
+  "type": "way",
+  "id": 1363364213,
+  "center": {
+    "lat": 44.4973118,
+    "lon": -73.2408493
+  },
+  "tags": {
+    "landuse": "winter_sports",
+    "name": "Rock Point"
+  }
+}
+
+  ]
+}

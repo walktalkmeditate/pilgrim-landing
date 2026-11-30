@@ -1,0 +1,1 @@
+for p in "$@"; do lat=${p%,*}; lon=${p#*,}; v=$(curl -s -m 20 "https://epqs.nationalmap.gov/v1/json?x=$lon&y=$lat&units=Meters&wkid=4326" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(Number(JSON.parse(s).value).toFixed(1))}catch(e){console.log("ERR")}})'); echo "$p $v"; done

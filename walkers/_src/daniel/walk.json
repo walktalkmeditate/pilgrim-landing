@@ -1,0 +1,286 @@
+{
+  "slug": "daniel",
+  "name": "Daniel",
+  "pronoun": "he",
+  "chapter": 8,
+  "sentence": "Daniel can't sleep.",
+  "seoTitle": "Walking when you can't sleep: Daniel's 2am walk by the river",
+  "description": "A court reporter who writes down every word said in court all day walks his block and down to the St. Croix at two in the morning, on an August night full of crickets. A composite story of a sleepless night walk, with Pilgrim's Wander mode.",
+  "firstLine": "At two in the morning Daniel Sorensen's fingers were still taking down the day.",
+  "place": {
+    "name": "Stillwater, Minnesota",
+    "landmark": "Pioneer Park, Stillwater",
+    "lat": 45.0613,
+    "lon": -92.8072,
+    "timeZone": "America/Chicago"
+  },
+  "locale": "en-US",
+  "start": "2026-08-13T02:10:00-05:00",
+  "light": "night",
+  "mode": "wander",
+  "intention": null,
+  "distance": 2553,
+  "ascent": 59,
+  "steps": 3540,
+  "durations": {
+    "walk": 2380,
+    "talk": 0,
+    "meditate": 420
+  },
+  "weather": {
+    "condition": "clear",
+    "tempC": 20,
+    "humidity": 0.84,
+    "windMps": 0.9
+  },
+  "celestial": null,
+  "seek": null,
+  "honor": null,
+  "photos": [],
+  "narrativeArc": null,
+  "recentWalks": [],
+  "threadsDossier": null,
+  "directives": null,
+  "route": [
+    {
+      "lat": 45.0613,
+      "lon": -92.8072,
+      "alt": 262
+    },
+    {
+      "lat": 45.0622,
+      "lon": -92.8072,
+      "alt": 263
+    },
+    {
+      "lat": 45.063,
+      "lon": -92.8072,
+      "alt": 264
+    },
+    {
+      "lat": 45.0639,
+      "lon": -92.8072,
+      "alt": 265
+    },
+    {
+      "lat": 45.064,
+      "lon": -92.8083,
+      "alt": 267
+    },
+    {
+      "lat": 45.0638,
+      "lon": -92.8092,
+      "alt": 268
+    },
+    {
+      "lat": 45.0629,
+      "lon": -92.8092,
+      "alt": 267
+    },
+    {
+      "lat": 45.0621,
+      "lon": -92.8092,
+      "alt": 267
+    },
+    {
+      "lat": 45.0613,
+      "lon": -92.809,
+      "alt": 266
+    },
+    {
+      "lat": 45.0613,
+      "lon": -92.8078,
+      "alt": 263
+    },
+    {
+      "lat": 45.061,
+      "lon": -92.8069,
+      "alt": 256
+    },
+    {
+      "lat": 45.0605,
+      "lon": -92.8062,
+      "alt": 245
+    },
+    {
+      "lat": 45.0599,
+      "lon": -92.8056,
+      "alt": 231
+    },
+    {
+      "lat": 45.0593,
+      "lon": -92.8049,
+      "alt": 219
+    },
+    {
+      "lat": 45.0589,
+      "lon": -92.8042,
+      "alt": 211
+    },
+    {
+      "lat": 45.0582,
+      "lon": -92.804,
+      "alt": 210
+    },
+    {
+      "lat": 45.0573,
+      "lon": -92.804,
+      "alt": 211
+    },
+    {
+      "lat": 45.0565,
+      "lon": -92.8038,
+      "alt": 211
+    },
+    {
+      "lat": 45.0558,
+      "lon": -92.8037,
+      "alt": 211
+    },
+    {
+      "lat": 45.0558,
+      "lon": -92.8037,
+      "alt": 211
+    },
+    {
+      "lat": 45.0558,
+      "lon": -92.8037,
+      "alt": 211
+    },
+    {
+      "lat": 45.0558,
+      "lon": -92.8037,
+      "alt": 211
+    },
+    {
+      "lat": 45.0558,
+      "lon": -92.8037,
+      "alt": 211
+    },
+    {
+      "lat": 45.0558,
+      "lon": -92.8037,
+      "alt": 211
+    },
+    {
+      "lat": 45.0555,
+      "lon": -92.8038,
+      "alt": 211
+    },
+    {
+      "lat": 45.0546,
+      "lon": -92.804,
+      "alt": 210
+    },
+    {
+      "lat": 45.0548,
+      "lon": -92.8051,
+      "alt": 211
+    },
+    {
+      "lat": 45.0556,
+      "lon": -92.8055,
+      "alt": 212
+    },
+    {
+      "lat": 45.0564,
+      "lon": -92.8058,
+      "alt": 212
+    },
+    {
+      "lat": 45.0573,
+      "lon": -92.8058,
+      "alt": 212
+    },
+    {
+      "lat": 45.0581,
+      "lon": -92.8058,
+      "alt": 213
+    },
+    {
+      "lat": 45.059,
+      "lon": -92.8058,
+      "alt": 213
+    },
+    {
+      "lat": 45.0596,
+      "lon": -92.8063,
+      "alt": 226
+    },
+    {
+      "lat": 45.0601,
+      "lon": -92.8068,
+      "alt": 239
+    },
+    {
+      "lat": 45.0607,
+      "lon": -92.8072,
+      "alt": 252
+    },
+    {
+      "lat": 45.0613,
+      "lon": -92.8072,
+      "alt": 262
+    }
+  ],
+  "recordings": [],
+  "meditations": [
+    {
+      "at": 1470,
+      "seconds": 420,
+      "rhythm": "none",
+      "guide": null
+    }
+  ],
+  "waypoints": [],
+  "whispers": [
+    {
+      "at": 1290,
+      "action": "heard",
+      "energy": "stillness",
+      "clipId": "stillness-3"
+    }
+  ],
+  "cairn": null,
+  "mark": null,
+  "sounds": [
+    {
+      "kind": "whisper",
+      "id": "stillness-3",
+      "label": "You are an animal on the earth"
+    },
+    {
+      "kind": "soundscape",
+      "id": "evening-crickets",
+      "label": "Evening Crickets"
+    }
+  ],
+  "prompt": {
+    "style": "philosophical"
+  },
+  "tomorrow": [
+    "If you can't sleep, you can get up. Choose Wander and go once round the block.",
+    "Keep going if your feet want to. Nothing has to come of it.",
+    "Somewhere along the way, sit and meditate with the breath rhythm set to None.",
+    "Look at the walk's clock on your lock screen, not the time."
+  ],
+  "features": [
+    "mode-wander",
+    "whisper-hear",
+    "constellation",
+    "soundscape",
+    "live-activity",
+    "meditate-open",
+    "celestial",
+    "ai-prompt-style",
+    "weather"
+  ],
+  "crossings": [
+    {
+      "with": "priya",
+      "kind": "whisper",
+      "note": "Daniel hears the stillness whisper Priya left (stillness-3, 1 month) at the first bench upriver of the Stillwater lift bridge on 24 July; he passes within 42 m of it at 2:31am on 13 August, 20 days later, and never knows who left it."
+    }
+  ],
+  "care": null
+}

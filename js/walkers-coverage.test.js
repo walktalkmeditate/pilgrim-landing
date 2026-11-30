@@ -8,7 +8,8 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const STRICT = process.argv.includes('--strict');
+// All twelve chapters exist (Plan 2), so gaps fail by default; --report only prints.
+const STRICT = !process.argv.includes('--report');
 (async () => {
   const { FEATURES } = await import(path.join(ROOT, 'scripts/walkers/features.mjs'));
   const src = path.join(ROOT, 'walkers/_src');

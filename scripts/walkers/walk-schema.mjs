@@ -146,9 +146,18 @@ export function validateWalk(w) {
   if (!Array.isArray(w.photos)) err('photos', 'must be an array');
   else if (w.photos.length > 0) {
     if (!w.photos.every(isObj)) err('photos', 'entries must be objects');
-    if (!isStr(w.narrativeArc)) err('narrativeArc', 'is required when photos are present');
+    if (!isObj(w.narrativeArc)) err('narrativeArc', 'is required when photos are present');
   }
-  if (w.narrativeArc !== null && typeof w.narrativeArc !== 'string') err('narrativeArc', 'must be a string or null');
+  if (w.narrativeArc !== null) {
+    const a = w.narrativeArc;
+    if (!isObj(a)) err('narrativeArc', 'must be null or an object (the shape prompt.mjs reads)');
+    else {
+      if (!isStr(a.attentionArc)) err('narrativeArc.attentionArc', 'must be a string');
+      if (!isStr(a.solitude)) err('narrativeArc.solitude', 'must be a string');
+      if (!Array.isArray(a.recurringTheme)) err('narrativeArc.recurringTheme', 'must be an array');
+      if (!Array.isArray(a.dominantColors)) err('narrativeArc.dominantColors', 'must be an array');
+    }
+  }
 
   if (!Array.isArray(w.recentWalks)) err('recentWalks', 'must be an array');
   else {

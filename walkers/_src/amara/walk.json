@@ -1,0 +1,304 @@
+{
+  "slug": "amara",
+  "name": "Amara",
+  "pronoun": "she",
+  "chapter": 9,
+  "sentence": "Amara has to decide.",
+  "seoTitle": "Walking with a decision to make: Amara asks \"Should I go?\" on the autumn equinox",
+  "description": "A stormwater engineer offered a job in Seattle walks Asheville on the autumn equinox in Seek mode, following hidden clearings with one question. A composite story of a decision the walk doesn't make for her.",
+  "firstLine": "Amara Hale had printed the job offer, which nobody does anymore, and put it on the fridge under a magnet shaped like a trout.",
+  "place": {
+    "name": "Asheville, North Carolina",
+    "landmark": "Riverside Cemetery, Birch Street gate, Asheville",
+    "lat": 35.6028,
+    "lon": -82.5682,
+    "timeZone": "America/New_York",
+    "endLandmark": "Weaver Park, Asheville"
+  },
+  "locale": "en-US",
+  "start": "2026-09-22T17:10:00-04:00",
+  "light": "day",
+  "mode": "seek",
+  "intention": "Should I go?",
+  "distance": 4629,
+  "ascent": 92,
+  "steps": 6520,
+  "durations": {
+    "walk": 4081,
+    "talk": 119,
+    "meditate": 0
+  },
+  "weather": {
+    "condition": "partlyCloudy",
+    "tempC": 25,
+    "humidity": 0.55,
+    "windMps": 2.5
+  },
+  "celestial": null,
+  "seek": {
+    "arrivals": [
+      2280,
+      3900
+    ]
+  },
+  "honor": null,
+  "photos": [],
+  "narrativeArc": null,
+  "recentWalks": [],
+  "threadsDossier": null,
+  "directives": null,
+  "route": [
+    {
+      "lat": 35.6028,
+      "lon": -82.5682,
+      "alt": 663
+    },
+    {
+      "lat": 35.6025,
+      "lon": -82.569,
+      "alt": 668
+    },
+    {
+      "lat": 35.6023,
+      "lon": -82.5699,
+      "alt": 663
+    },
+    {
+      "lat": 35.6023,
+      "lon": -82.5708,
+      "alt": 655
+    },
+    {
+      "lat": 35.6017,
+      "lon": -82.5711,
+      "alt": 651
+    },
+    {
+      "lat": 35.6011,
+      "lon": -82.5714,
+      "alt": 643
+    },
+    {
+      "lat": 35.601,
+      "lon": -82.5723,
+      "alt": 641
+    },
+    {
+      "lat": 35.6008,
+      "lon": -82.573,
+      "alt": 625
+    },
+    {
+      "lat": 35.6008,
+      "lon": -82.5729,
+      "alt": 625
+    },
+    {
+      "lat": 35.6011,
+      "lon": -82.5713,
+      "alt": 643
+    },
+    {
+      "lat": 35.6016,
+      "lon": -82.5698,
+      "alt": 662
+    },
+    {
+      "lat": 35.6023,
+      "lon": -82.5687,
+      "alt": 663
+    },
+    {
+      "lat": 35.6028,
+      "lon": -82.5676,
+      "alt": 663
+    },
+    {
+      "lat": 35.6026,
+      "lon": -82.566,
+      "alt": 658
+    },
+    {
+      "lat": 35.6036,
+      "lon": -82.5668,
+      "alt": 658
+    },
+    {
+      "lat": 35.6042,
+      "lon": -82.5663,
+      "alt": 650
+    },
+    {
+      "lat": 35.605,
+      "lon": -82.5665,
+      "alt": 650
+    },
+    {
+      "lat": 35.6061,
+      "lon": -82.5673,
+      "alt": 648
+    },
+    {
+      "lat": 35.6073,
+      "lon": -82.5668,
+      "alt": 650
+    },
+    {
+      "lat": 35.6083,
+      "lon": -82.5658,
+      "alt": 641
+    },
+    {
+      "lat": 35.6083,
+      "lon": -82.5643,
+      "alt": 625
+    },
+    {
+      "lat": 35.6073,
+      "lon": -82.5634,
+      "alt": 645
+    },
+    {
+      "lat": 35.6071,
+      "lon": -82.5634,
+      "alt": 645
+    },
+    {
+      "lat": 35.6073,
+      "lon": -82.5634,
+      "alt": 645
+    },
+    {
+      "lat": 35.6083,
+      "lon": -82.5644,
+      "alt": 625
+    },
+    {
+      "lat": 35.6093,
+      "lon": -82.5655,
+      "alt": 624
+    },
+    {
+      "lat": 35.6105,
+      "lon": -82.5663,
+      "alt": 625
+    },
+    {
+      "lat": 35.6117,
+      "lon": -82.566,
+      "alt": 625
+    },
+    {
+      "lat": 35.6128,
+      "lon": -82.5649,
+      "alt": 624
+    },
+    {
+      "lat": 35.6138,
+      "lon": -82.5638,
+      "alt": 623
+    },
+    {
+      "lat": 35.6145,
+      "lon": -82.5625,
+      "alt": 621
+    },
+    {
+      "lat": 35.6144,
+      "lon": -82.5608,
+      "alt": 629
+    },
+    {
+      "lat": 35.6145,
+      "lon": -82.5591,
+      "alt": 638
+    },
+    {
+      "lat": 35.6149,
+      "lon": -82.5577,
+      "alt": 632
+    },
+    {
+      "lat": 35.6155,
+      "lon": -82.5562,
+      "alt": 640
+    },
+    {
+      "lat": 35.6151,
+      "lon": -82.5548,
+      "alt": 634
+    },
+    {
+      "lat": 35.614,
+      "lon": -82.5539,
+      "alt": 635
+    },
+    {
+      "lat": 35.6138,
+      "lon": -82.5536,
+      "alt": 635
+    },
+    {
+      "lat": 35.6138,
+      "lon": -82.5536,
+      "alt": 635
+    },
+    {
+      "lat": 35.6138,
+      "lon": -82.5536,
+      "alt": 635
+    }
+  ],
+  "recordings": [
+    {
+      "at": 540,
+      "seconds": 48,
+      "text": "Okay. For going. It's the job. It's the exact job, the one I'd have drawn if somebody asked me at twenty-five. A city that actually pays for rain gardens and green streets, and they want me to run it. Salt water at the bottom of the hill. I've never lived anywhere but these mountains, except school. I'm thirty-three. If I don't go now, I think I'm the person who almost went, for the rest of my life. That's it. That's the case."
+    },
+    {
+      "at": 2520,
+      "seconds": 62,
+      "text": "For staying. Jonah. He said he'd come, and he said it too fast. That kiln took him a year. Um. The culverts. I know every culvert in this town, I know which ones go first, and nobody else does yet, not really. That's not nothing. Sunday dinners. Our people. Um. And the ridges go blue this time of year, and that's a stupid reason, I know it's a stupid reason. I don't know if staying is a reason or just the thing that's already happening."
+    },
+    {
+      "at": 4020,
+      "seconds": 9,
+      "text": "It's quarter past six. I still don't know."
+    }
+  ],
+  "meditations": [],
+  "waypoints": [
+    {
+      "at": 2280,
+      "label": "First clearing"
+    },
+    {
+      "at": 3900,
+      "label": "Second clearing"
+    }
+  ],
+  "whispers": [],
+  "cairn": null,
+  "mark": null,
+  "sounds": [],
+  "prompt": {
+    "style": "philosophical"
+  },
+  "tomorrow": [
+    "Choose Seek, and give it the time you really have.",
+    "Type the question you keep not answering. Seek needs one.",
+    "If a clearing lands where you can't go, release it with Seek Anew.",
+    "When you reach one, stand still. It may not tell you anything."
+  ],
+  "features": [
+    "mode-seek",
+    "seek-clearings",
+    "intention",
+    "voice-record",
+    "turning-kanji",
+    "ai-prompt-style",
+    "weather"
+  ],
+  "crossings": [],
+  "care": null
+}
