@@ -7,13 +7,13 @@ const ICON = {
   Journal: '<svg viewBox="0 0 16 16"><path d="M2 3c2-1 4-1 6 1v10c-2-2-4-2-6-1zM14 3c-2-1-4-1-6 1v10c2-2 4-2 6-1z"/></svg>',
   Settings: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4"/><path d="M8 1v2.2M8 12.8V15M1 8h2.2M12.8 8H15M3 3l1.6 1.6M11.4 11.4L13 13M3 13l1.6-1.6M11.4 4.6L13 3" stroke="currentColor" stroke-width="1.6"/></svg>'
 };
+export const tabBar = (active) => `<div class="ph-tabbar">${['Path', 'Journal', 'Settings'].map((t) => `<span${t === active ? ' class="is-on"' : ''}>${ICON[t]}${t}</span>`).join('')}</div>`;
 export function home() {
   return '<div class="ph-logo">p</div><div class="ph-quote">Solvitur ambulando —<br>it is solved by walking</div><div class="ph-moon"></div>';
 }
 export function render({ walk }) {
   const mode = MODES.find((m) => m[0] === walk.mode) || MODES[0];
   const tabs = MODES.map(([key, label]) => `<span${key === mode[0] ? ' class="is-on"' : ''}>${label.toUpperCase()}</span>`).join('');
-  const bar = ['Path', 'Journal', 'Settings'].map((t, i) => `<span${i === 0 ? ' class="is-on"' : ''}>${ICON[t]}${t}</span>`).join('');
   return home() + `<div class="ph-tabs">${tabs}</div><div class="ph-modesub">${htmlText(mode[2])}</div>`
-    + `<div class="ph-go">${mode[1]}</div><div class="ph-tabbar">${bar}</div>`;
+    + `<div class="ph-go">${mode[1]}</div>${tabBar('Path')}`;
 }

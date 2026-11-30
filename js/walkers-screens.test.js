@@ -250,6 +250,37 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(/sarah/.test(throwsWith(() => PR('sarah', ['styles:1', 'styles:2']))), 'prompts: styles given twice throws');
   ok(!/ph-pr--own is-sel/.test(PR('grace', [])), 'Create Your Own is never highlighted: the app\'s row has no selected state');
 
+  console.log('\n=== settings ===\n');
+  const T = (slug, p, scr) => reg.SCREENS.settings.render(ctxFor(slug, scr), p);
+  const ROWS = ['voice:dynamic-voice', 'voice:thought-threads', 'voice:auto-transcribe', 'voice-guide:guide-packs', 'practice:celestial-awareness', 'practice:auto-play-whispers', 'practice:gather-photos', 'practice:begin-with-intention', 'appearance:constellation', 'sounds:soundscape', 'sounds:meditation', 'data:view-journey', 'data:export'];
+  ok(/Dynamic Voice/.test(T('sarah', ['voice:dynamic-voice'])), 'voice: Dynamic Voice');
+  ok(/is-sel/.test(T('sarah', ['voice:dynamic-voice'])), 'the named row is highlighted');
+  ok(/Celestial/.test(T('daniel', ['practice:celestial-awareness'])), 'practice: celestial awareness');
+  ok(T('rosa', []).length > 0, 'the top of Settings renders');
+  ROWS.forEach((p) => { let e = null; try { T('sarah', [p]); } catch (x) { e = x; } ok(!e, 'settings ' + p + ' renders'); });
+  ROWS.forEach((p) => ok((T('sarah', [p]).match(/is-sel/g) || []).length >= 1, 'settings ' + p + ' highlights a row'));
+  ok(!/is-sel/.test(T('rosa', [])), 'the top of Settings highlights nothing');
+  const badRow = throwsWith(() => T('sarah', ['voice:nope']));
+  ok(/voice:nope/.test(badRow) && /sarah/.test(badRow) && /settings/.test(badRow), 'an unknown settings row throws, naming slug, screen and param');
+  ['nope', 'voice', 'voice:', ':dynamic-voice', 'voice:dynamic-voice:x'].forEach((p) => ok(throwsWith(() => T('sarah', [p])).includes(p), 'settings: "' + p + '" throws, naming the param'));
+  ok(/sarah/.test(throwsWith(() => T('sarah', ['voice:dynamic-voice', 'voice:auto-transcribe']))), 'settings: two rows throw');
+  const sw = (html, label) => { const m = html.match(new RegExp('<b>' + label + '</b>[\\s\\S]*?<u class="ph-switch([^"]*)"')); return m ? !/is-off/.test(m[1]) : null; };
+  const V = T('sarah', ['voice:dynamic-voice']);
+  ok(sw(V, 'Dynamic Voice') === true && sw(V, 'Thought Threads') === true && sw(V, 'Auto-transcribe') === false && sw(V, 'Voice Guide') === false, 'voice toggles are the app defaults: Dynamic Voice and Thought Threads on, the rest off');
+  ok(!/Guide Packs/.test(V), 'Guide Packs shows only when Voice Guide is on');
+  const V2 = T('sarah', ['voice:auto-transcribe'], { settings: { 'auto-transcribe': true, 'voice-guide': true } });
+  ok(sw(V2, 'Auto-transcribe') === true && /Guide Packs/.test(V2), 'screens.json turns a toggle on, and Voice Guide reveals Guide Packs');
+  ok(sw(T('sarah', ['practice:auto-play-whispers']), 'Auto-play nearby whispers') === true && sw(T('sarah', ['practice:gather-photos']), 'Gather walk photos') === false, 'practice defaults: whispers on, photos off');
+  ok(!/Zodiac system/.test(T('daniel', ['practice:celestial-awareness'])) && /Zodiac system/.test(T('daniel', ['practice:celestial-awareness'], { settings: { 'celestial-awareness': true } })), 'Zodiac system shows only with Celestial awareness on');
+  ok(/mi · min\/mi · ft · °F/.test(T('sarah', ['practice:gather-photos'])) && /km · min\/km · m · °C/.test(T('grace', ['practice:gather-photos'])), 'units follow the walker\'s locale');
+  ok(/Gentle Stream/.test(T('daniel', ['sounds:soundscape'])) && /Temple Bell/.test(T('maya', ['sounds:meditation'])) && /Yoga Chime/.test(T('maya', ['sounds:meditation'])), 'sounds: the app\'s seeded bells and soundscape');
+  ok(/Packs/.test(T('maya', ['voice-guide:guide-packs'])) && /Breeze/.test(T('maya', ['voice-guide:guide-packs'])), 'voice guide: the packs');
+  ok(/A quiet night sky, with drifting stars/.test(T('daniel', ['appearance:constellation'])), 'appearance: Constellation\'s description');
+  ok(/View My Journey/.test(T('walter', ['data:view-journey'])) && /Export My Data/.test(T('walter', ['data:export'])), 'data: both rows');
+  ['nope', 'x'].forEach((k) => ok(/sarah/.test(throwsWith(() => T('sarah', ['voice:dynamic-voice'], { settings: { [k]: true } }))) && throwsWith(() => T('sarah', ['voice:dynamic-voice'], { settings: { [k]: true } })).includes(k), 'settings: unknown toggle "' + k + '" in screens.json throws'));
+  ok(/dynamic-voice/.test(throwsWith(() => T('sarah', ['voice:dynamic-voice'], { settings: { 'dynamic-voice': 'yes' } }))), 'settings: a toggle must be true or false');
+  ok(sw(T('sarah', ['voice:dynamic-voice'], { settings: { 'dynamic-voice': false } }), 'Dynamic Voice') === false, 'screens.json can turn a default-on toggle off');
+
   console.log('\n=== the gallery shows every screen ===\n');
   const gal = await import(path.join(ROOT, 'scripts/walkers/screen-gallery.mjs'));
   const inGallery = new Set(gal.GALLERY.map((g) => g.screen.split(/\s+/)[0]));

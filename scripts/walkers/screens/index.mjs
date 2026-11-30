@@ -13,7 +13,8 @@ import * as seek from './seek.mjs';
 import * as keepsake from './keepsake.mjs';
 import * as share from './share.mjs';
 import * as custom from './custom.mjs';
-export const SCREENS = { start, search, intent, active, summary, voice, prompts, detail, options, meditate, honor, seek, keepsake, share, custom };
+import * as settings from './settings.mjs';
+export const SCREENS = { start, search, intent, active, summary, voice, prompts, detail, options, meditate, honor, seek, keepsake, share, custom, settings };
 
 export const STRINGS = ['You walked, spoke your mind, and found stillness.', 'A moment of stillness, right where you are.',
   'A journey inward,', 'along the way.', 'You walked and gave voice to your thoughts.', 'A long road, well traveled.',

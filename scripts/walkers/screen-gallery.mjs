@@ -68,6 +68,22 @@ export const GALLERY = [
   { label: 'Voice Recordings', slug: 'sarah', screen: 'voice' },
   { label: 'AI Prompts', slug: 'sarah', screen: 'prompts' },
   { label: 'Prompt detail', slug: 'sarah', screen: 'detail' },
+  { label: 'Settings, the top', slug: 'rosa', screen: 'settings', ref: 'assets/screenshots/09_settings.png' },
+  { label: 'Settings, Voice: Dynamic Voice', slug: 'sarah', screen: 'settings voice:dynamic-voice' },
+  { label: 'Settings, Voice: Thought Threads', slug: 'sarah', screen: 'settings voice:thought-threads' },
+  { label: 'Settings, Voice: Auto-transcribe', slug: 'priya', screen: 'settings voice:auto-transcribe' },
+  { label: 'Settings, Voice: Auto-transcribe on, Voice Guide on (screens.json fixture)', slug: 'priya', screen: 'settings voice:auto-transcribe', screens: { settings: { 'auto-transcribe': true, 'voice-guide': true } } },
+  { label: 'Settings, Voice Guide: Guide Packs', slug: 'maya', screen: 'settings voice-guide:guide-packs' },
+  { label: 'Settings, Practice: Celestial awareness', slug: 'daniel', screen: 'settings practice:celestial-awareness' },
+  { label: 'Settings, Practice: Celestial awareness on (screens.json fixture)', slug: 'daniel', screen: 'settings practice:celestial-awareness', screens: { settings: { 'celestial-awareness': true } } },
+  { label: 'Settings, Practice: Auto-play nearby whispers', slug: 'daniel', screen: 'settings practice:auto-play-whispers' },
+  { label: 'Settings, Practice: Gather walk photos', slug: 'grace', screen: 'settings practice:gather-photos' },
+  { label: 'Settings, Practice: Begin with intention', slug: 'tomas', screen: 'settings practice:begin-with-intention' },
+  { label: 'Settings, Appearance: Constellation', slug: 'daniel', screen: 'settings appearance:constellation' },
+  { label: 'Settings, Sounds: Soundscape', slug: 'daniel', screen: 'settings sounds:soundscape' },
+  { label: 'Settings, Sounds: Meditation bells', slug: 'maya', screen: 'settings sounds:meditation' },
+  { label: 'Settings, Data: View My Journey', slug: 'walter', screen: 'settings data:view-journey' },
+  { label: 'Settings, Data: Export My Data', slug: 'walter', screen: 'settings data:export' },
 ];
 
 function phone(entry, screensFor) {
