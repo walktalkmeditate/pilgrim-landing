@@ -90,7 +90,7 @@ function routeSheet(walk, imperial) {
   return '<div class="ph-dim"></div><div class="ph-osheet ph-osheet--nest">'
     + bar(entry.name, { left: '‹ Pilgrimages', right: '<u class="ph-hmore">···</u>' })
     + `<div class="ph-hlist"><p class="ph-hsum">${htmlText(route.summary)}</p>`
-    + `${entry.sparse ? '<p class="ph-hdim">few places marked yet</p>' : ''}<p class="ph-hcard">${card}</p>`
+    + `${entry.sparse ? '<p class="ph-hdim">few places marked yet</p>' : ''}<p class="ph-hfacts">${card}</p>`
     + '<div class="ph-obtn is-fog">On your phone</div>'
     + `<div class="ph-hmaps">Save maps for the way · ~${MAPS_ESTIMATE_MB[id]} MB</div>`
     + '<div class="ph-orow"><div><b>start with stage 1</b><span>' + `${entry.stageCount} stages</span></div></div>`

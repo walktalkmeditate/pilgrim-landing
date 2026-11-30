@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { htmlText } from '../../sunpath/escape.mjs';
 import { sealSvg } from '../template.mjs';
-import { dateTitle, shareRow } from './summary-sections.mjs';
+import { dateTitle, shareRow, MARK_GLYPHS } from './summary-sections.mjs';
 
 const Core = createRequire(import.meta.url)('../../../js/walkers-story-core.js');
 
@@ -103,9 +103,10 @@ const ordinal = (n) => {
 function goshuin({ walk }, { ringed, nth }) {
   const seal = sealSvg(walk, { idPrefix: `seal-${walk.slug}-book`, size: 128 }).svg;
   const caption = nth ? `<span>${ordinal(nth)} Walk</span>` : '';
-  const chips = ['All', 'Transformative', 'Peaceful', 'Extraordinary'].map((c, i) => `<b${i === 0 ? ' class="is-on"' : ''}>${c}</b>`).join('');
+  const chips = [['All'], ['Transformative', 'flame'], ['Peaceful', 'leaf'], ['Extraordinary', 'star']].map(([label, glyph], i) =>
+    `<b${i === 0 ? ' class="is-on"' : ''}>${glyph ? `<svg viewBox="0 0 16 16">${MARK_GLYPHS[glyph]}</svg>` : ''}${label}</b>`).join('');
   return '<div class="ph-hdr">Goshuin</div><div class="ph-done">Done</div>'
-    + `<div class="ph-sum ph-sum--top"><div class="ph-gchips">${chips}</div>`
+    + `<div class="ph-sum ph-sum--top ph-sum--book"><div class="ph-gchips">${chips}</div>`
     + `<div class="ph-gpage"><div class="ph-gcell"><div class="ph-gdisc${ringed ? ' ph-ringed' : ''}">${seal}</div>${caption}</div></div>`
     + '<div class="ph-gshare">Share Goshuin</div></div>';
 }

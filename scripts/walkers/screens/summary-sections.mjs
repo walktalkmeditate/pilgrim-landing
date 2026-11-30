@@ -40,7 +40,7 @@ const ICONS = {
   ringDash: icon('<circle cx="8" cy="8" r="5.5" stroke-dasharray="2 2"/>'),
   pin: icon('<path d="M8 14s4-4.2 4-7.2A4 4 0 004 6.8C4 9.8 8 14 8 14z"/><circle cx="8" cy="6.8" r="1.4"/>')
 };
-const MARK_GLYPHS = {
+export const MARK_GLYPHS = {
   flame: '<path d="M8 1.5c.5 2.5 3.5 4 3.5 7.2A3.5 3.5 0 014.5 9c0-1.2.6-2 1.2-2.7.2 1 .6 1.4 1 1.5C6.5 5.5 7 3.5 8 1.5z"/>',
   leaf: '<path d="M3 12c0-5.5 3-8.5 9-9 0 5.5-3 8.5-9 9zM3 13.5L8 8"/>',
   star: '<path d="M8 1.8l1.9 3.9 4.2.6-3 3 .7 4.2L8 11.5 4.2 13.5l.7-4.2-3-3 4.2-.6z"/>'
@@ -66,7 +66,7 @@ export function dateTitle(walk) {
 
 const clock = (walk, seconds) => plain(new Intl.DateTimeFormat(walk.locale, { timeStyle: 'short', timeZone: walk.place.timeZone }).format(new Date(Date.parse(walk.start) + seconds * 1000)));
 const heading = (title, glyph = '') => `<div class="ph-sh">${glyph}<b>${title}</b></div>`;
-const line = (text, cls = '') => `<div class="ph-sl${cls}">${htmlText(text)}</div>`;
+const line = (text, cls = '') => `<div class="ph-sline${cls}">${htmlText(text)}</div>`;
 
 function timeCards(walk) {
   const { durations } = walk;
@@ -88,14 +88,14 @@ function insights(walk) {
   if (walk.meditations.length === 1) rows.push(`Meditated once for ${compactDuration(walk.meditations[0].seconds)}`);
   else if (walk.meditations.length > 1) rows.push(`Meditated ${walk.meditations.length} times (longest: ${compactDuration(Math.max(...walk.meditations.map((m) => m.seconds)))})`);
   if (talk > 0) rows.push(`Talked for ${Math.floor(talk / activeSeconds(walk) * 100)}% of the walk`);
-  return timeCards(walk) + `<div class="ph-card">${heading('Insights', ICONS.sparkles)}${rows.map((r) => line(r, ' ph-sl--b')).join('')}</div>`;
+  return timeCards(walk) + `<div class="ph-card">${heading('Insights', ICONS.sparkles)}${rows.map((r) => line(r, ' ph-sline--b')).join('')}</div>`;
 }
 
 function mark(walk) {
   const chosen = walk.mark;
   const buttons = Object.entries(MARKS).map(([key, [label, glyph]]) =>
     `<div class="ph-mk${key === chosen ? ' is-sel' : ''}"><i><svg viewBox="0 0 16 16">${MARK_GLYPHS[glyph]}</svg></i>${label}</div>`).join('');
-  return `<div class="ph-card ph-markcard"><div class="ph-sl">Mark this walk</div><div class="ph-mks">${buttons}</div></div>`;
+  return `<div class="ph-card ph-markcard"><div class="ph-sline">Mark this walk</div><div class="ph-mks">${buttons}</div></div>`;
 }
 
 export function reliquary(walk) {
@@ -103,7 +103,7 @@ export function reliquary(walk) {
   const tiles = walk.photos.map((_, i) => i === 0
     ? `<div class="ph-tile is-act"><u class="ph-pinbtn">${ICONS.pin}</u></div>`
     : '<div class="ph-tile"></div>').join('');
-  return `<div class="ph-rel">${heading('Reliquary')}<div class="ph-trow">${tiles}</div></div>`;
+  return `<div class="ph-rel">${heading('Reliquary')}<div class="ph-relrow">${tiles}</div></div>`;
 }
 
 function stageWay(walk) {
@@ -167,7 +167,7 @@ function seek(walk) {
   const found = arrivals.length <= 3 ? SEEK_FOUND[arrivals.length - 1] : `${arrivals.length} unknowns found`;
   const along = strays.voices + strays.marks ? `<div class="ph-clr"><b>Along the way</b>${signsLine(walk, strays)}</div>` : '';
   const seeded = (walk.intention ? SEEK_SEEDED : SEEK_SEEDED_QUIET).replace('%@', clock(walk, 0));
-  return `<div class="ph-card ph-seekc">${heading('The Seeking', '<img class="ph-clearing-ic" src="/assets/walkers/seek-clearing.svg" alt="">')}${line(found, ' ph-sl--b')}${rows}${along}${line(seeded, ' ph-sl--i ph-sl--gap')}</div>`;
+  return `<div class="ph-card ph-seekc">${heading('The Seeking', '<img class="ph-clearing-ic" src="/assets/walkers/seek-clearing.svg" alt="">')}${line(found, ' ph-sline--b')}${rows}${along}${line(seeded, ' ph-sline--i ph-sline--gap')}</div>`;
 }
 
 function readingFor(walk) {

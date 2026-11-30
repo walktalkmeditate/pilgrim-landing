@@ -69,8 +69,8 @@ export function render({ walk, screens }, params = []) {
   const instruction = style.instruction ? `<span>${htmlText(style.instruction)}</span>` : '<span class="ph-ph">Tell the AI what to do with your walking thoughts...</span>';
   return `<div class="ph-hdr">${opts.filled ? 'Edit' : 'New'} Prompt Style</div><div class="ph-cancel">Cancel</div><div class="ph-save${opts.filled ? '' : ' is-off'}">Save</div>`
     + '<div class="ph-sum ph-sum--top"><div class="ph-sv">'
-    + `<div class="ph-ch">Title</div><div class="ph-field">${title}</div>`
+    + `<div class="ph-ch">Title</div><div class="ph-cfield">${title}</div>`
     + `<div class="ph-ch">Icon</div><div class="ph-igrid">${iconGrid(style.icon)}</div>`
-    + `<div class="ph-ch">Instruction</div><div class="ph-field ph-field--tall">${instruction}</div>`
+    + `<div class="ph-ch">Instruction</div><div class="ph-cfield ph-cfield--tall">${instruction}</div>`
     + `<div class="ph-notecount">${count} of ${MAX_STYLES}</div></div></div>`;
 }
