@@ -115,6 +115,34 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   bad = ''; try { M('maya', ['rhythm:box']); } catch (e) { bad = e.message; }
   ok(/rhythm:box/.test(bad), 'rhythm without options throws');
 
+  console.log('\n=== honor and seek ===\n');
+  const H = (slug, p) => reg.SCREENS.honor.render(ctxFor(slug), p);
+  const S = (slug, p) => reg.SCREENS.seek.render(ctxFor(slug), p);
+  const throwsWith = (fn) => { try { fn(); } catch (e) { return e.message; } return ''; };
+  ok(['Choose a way', 'Shared with you', 'Walk one of yours again', 'Walk a pilgrimage', 'paste a walk link'].every((t) => H('john', []).includes(t)), 'the chooser lists its ways');
+  ok(H('john', ['shared']).includes('Bluebells'), 'shared with you lists her walk');
+  ok(!H('tomas', []).includes('Bluebells') && H('tomas', []).includes('no ways yet'), 'a walker with no shared way sees the empty line');
+  ok(/shared/.test(throwsWith(() => H('tomas', ['shared']))), 'shared needs a walk that chose a shared way');
+  ok(H('rosa', ['mine']).includes('for the dog') && H('rosa', ['mine']).includes('Walk again'), 'walk again lists the walk by its own title');
+  ok(/mode-honor-again/.test(throwsWith(() => H('john', ['mine']))), 'mine needs a walk that chose one of its own');
+  ok(H('tomas', ['pilgrimage']).includes('Camino de Santiago (Frances)'), 'the pilgrimage route by the name the app shows');
+  ok(H('tomas', ['pilgrimage']).includes('Save maps for the way · ~248 MB'), 'the route page offers to save maps');
+  ok(H('tomas', ['pilgrimage']).includes('15.04 mi · 4,655.51 ft up · 7 to 9 hours · hard'), 'a stage line in the walker\'s own units');
+  ok(H('tomas', ['pilgrimage']).includes('few places marked yet') && H('tomas', ['pilgrimage']).includes('start with stage 1'), 'the route page notes sparse coverage and the next stage');
+  ok(H('john', ['pilgrimage']).includes('Gudbrandsdalsleden') && !H('john', ['pilgrimage']).includes('Save maps'), 'without a route the pilgrimage is the catalog');
+  ok(H('tomas', ['morning']).includes('Arrival') && H('tomas', ['morning']).includes('foggy, 52°F') && H('tomas', ['morning']).includes('maps saved for today') && H('tomas', ['morning']).includes('>walk<'), 'the morning card with its weather line');
+  ok(H('tomas', ['morning']).includes('12.05 mi · 1,043.31 ft up · 5 to 6 hours · moderate'), 'the morning card facts line');
+  ok(/morning/.test(throwsWith(() => H('john', ['morning']))), 'morning needs a pilgrimage stage');
+  ok(/How long do you have\?/.test(S('amara', ['duration'])), 'seek asks how long');
+  ok(['30 minutes', '1 hour', '2 hours', '3 hours', 'Begin', 'Cancel', 'Never trespass'].every((t) => S('amara', ['duration']).includes(t)), 'seek lists the four lengths and the first-seek line');
+  ok((S('amara', ['duration']).match(/ph-dur is-sel/g) || []).length === 1, 'one length is chosen');
+  ok(S('amara', ['map']).includes('#s-base'), 'the seek map draws over the real streets');
+  ok((S('amara', ['map']).match(/class="ph-clearing"/g) || []).length === 2, 'one clearing for each arrival');
+  ok(/needs walk\.seek/.test(throwsWith(() => S('john', ['map']))), 'seek needs a Seek walk');
+  bad = throwsWith(() => H('john', ['nope']));
+  ok(/john/.test(bad) && /honor/.test(bad) && /nope/.test(bad), 'an unknown honor variant throws');
+  ok(/amara/.test(throwsWith(() => S('amara', ['nope']))) && /seek/.test(throwsWith(() => S('amara', ['nope']))), 'an unknown seek variant throws');
+
   console.log('\n=== the gallery shows every screen ===\n');
   const gal = await import(path.join(ROOT, 'scripts/walkers/screen-gallery.mjs'));
   const inGallery = new Set(gal.GALLERY.map((g) => g.screen.split(/\s+/)[0]));

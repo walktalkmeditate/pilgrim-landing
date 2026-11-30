@@ -15,9 +15,10 @@ const VARIANTS = ['meditating', 'honor', 'seek', 'kanji'];
 
 function distanceZero({ imperial }) { return imperial ? '0.00 mi' : '0.00 km'; }
 
+export const MAP_BUTTONS = '<div class="ph-mbtn ph-mbtn--l">···</div><div class="ph-mbtn ph-mbtn--r">✕</div>';
+
 function mapSvg(extras, tall) {
-  return `<svg class="ph-mini${tall ? ' ph-mini--full' : ''}" data-live="mini" viewBox="-170 -170 340 340" preserveAspectRatio="xMidYMid slice"><rect x="-50000" y="-50000" width="100000" height="100000" class="ph-mini-bg"/><use href="#s-base"/><use href="#s-walked"/>${extras}<circle data-live="mini-puck" r="7" class="ph-mini-puck"/></svg>`
-    + `<div class="ph-mbtn ph-mbtn--l">···</div><div class="ph-mbtn ph-mbtn--r">✕</div>`;
+  return `<svg class="ph-mini${tall ? ' ph-mini--full' : ''}" data-live="mini" viewBox="-170 -170 340 340" preserveAspectRatio="xMidYMid slice"><rect x="-50000" y="-50000" width="100000" height="100000" class="ph-mini-bg"/><use href="#s-base"/><use href="#s-walked"/>${extras}<circle data-live="mini-puck" r="7" class="ph-mini-puck"/></svg>` + MAP_BUTTONS;
 }
 
 function expandedSheet({ walk, imperial }, meditating) {
