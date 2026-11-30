@@ -65,7 +65,7 @@ body.walkers-index *, body.walkers-index *::before, body.walkers-index *::after 
 .pm em { font-style: normal; color: var(--dawn); letter-spacing: .12em; }
 .ps { font: 400 23px/1.15 var(--serif); margin-top: 8px; }
 .pf { font: italic 400 14.5px/1.45 var(--serif); color: #9D958B; margin-top: 10px; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.pd { margin-top: auto; padding-top: 14px; font: 400 11px var(--ui); color: #776F66; letter-spacing: .04em; }
+.pd { text-wrap: balance; margin-top: auto; padding-top: 14px; font: 400 11px var(--ui); color: #776F66; letter-spacing: .04em; }
 
 .plate.now { box-shadow: 0 0 0 1px rgba(246, 221, 176, .35), 0 0 60px rgba(246, 221, 176, .10); }
 .plate.now:hover, .plate.now:focus-visible { box-shadow: 0 0 0 1px rgba(246, 221, 176, .5), 0 24px 50px rgba(0, 0, 0, .5); }
@@ -88,12 +88,10 @@ body.walkers-index *, body.walkers-index *::before, body.walkers-index *::after 
 .app-store-badge-name, .google-play-badge-name { font-size: 1rem; font-weight: 700; }
 .osm { font: 400 10px var(--ui); color: #5f5850; margin: 0; padding-bottom: 30px; }
 
-.almanac-footer { padding: 2rem 1.25rem 2.5rem; border-top: 1px solid rgba(240, 235, 225, .07); text-align: center; }
-.almanac-index { margin: 0; font: 300 11px var(--ui); letter-spacing: .04em; color: var(--fog); }
-.almanac-index a { color: inherit; border-bottom: 1px solid rgba(240, 235, 225, .18); transition: color .3s ease, border-color .3s ease; }
-.almanac-index a:hover, .almanac-index a:focus-visible { color: var(--ink); border-bottom-color: var(--fog); }
-body.walkers-index .almanac-index a { border-bottom: 1px solid rgba(240, 235, 225, .18); }
-body.walkers-index .almanac-index a:hover, body.walkers-index .almanac-index a:focus-visible { border-bottom-color: var(--fog); }
+.almanac-footer { padding: 2rem 1.25rem 2.5rem; border-top: 1px solid rgba(240, 235, 225, .18); text-align: center; color: var(--w-muted); }
+.almanac-index { margin: 0; font: 300 11px var(--ui); letter-spacing: .06em; }
+.almanac-index a { color: var(--w-muted); text-decoration: none; border-bottom: 1px solid var(--fog); padding-bottom: 1px; transition: color .3s ease, border-color .3s ease; }
+.almanac-index a:hover, .almanac-index a:focus-visible { color: var(--w-ink); border-bottom-color: var(--w-ink); }
 
 @media (max-width: 1080px) { .yr { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 780px) { .yr { grid-template-columns: repeat(2, 1fr); } .cover { grid-template-columns: 1fr; gap: 20px; } }
