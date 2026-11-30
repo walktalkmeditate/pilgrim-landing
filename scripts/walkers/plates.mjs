@@ -8,7 +8,7 @@ const PADDING = 0.22;
 const EDGE = 4;
 const SIMPLIFY = 0.6;
 const LONG_ROUTE_M = 6000;
-const BUDGET_BYTES = 9000;
+const DEFAULT_BUDGET = 9000;
 const MIN_PIECE_PX = 1.5;
 
 const KINDS = [['water', 'wa', true], ['river', 'rv'], ['major', 'mj'], ['res', 'rs'], ['stream', 'rv'], ['foot', 'ft']];
@@ -110,7 +110,7 @@ export function frameFor(routeBounds, coverage, aspect) {
   return { x0: cx - width / 2, y0: cy - height / 2, x1: cx + width / 2, y1: cy + height / 2, width, shrunk: width < wanted - 1e-6 };
 }
 
-export function renderPlateSvg(walk, basemap, { w = 400, h = 300 } = {}) {
+export function renderPlateSvg(walk, basemap, { w = 400, h = 300, budget = DEFAULT_BUDGET } = {}) {
   const P = projector(basemap.origin);
   const route = walk.route.map((p) => P(p.lat, p.lon));
   const rb = boundsOf(route);
@@ -147,7 +147,7 @@ export function renderPlateSvg(walk, basemap, { w = 400, h = 300 } = {}) {
   const tail = `<path class="glow" d="${rd}"/><path class="rt" d="${rd}" pathLength="1"/><circle cx="${r1(st[0])}" cy="${r1(st[1])}" r="4" class="st"/></svg>`;
   const wrapOpen = '<g class="bm">', wrapClose = '</g>';
 
-  let room = BUDGET_BYTES - Buffer.byteLength(head + wrapOpen + wrapClose + tail);
+  let room = budget - Buffer.byteLength(head + wrapOpen + wrapClose + tail);
   const share = room;
   const kept = new Map();
   const thinned = [];

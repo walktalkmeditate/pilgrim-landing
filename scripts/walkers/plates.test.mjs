@@ -64,5 +64,10 @@ console.log('\n=== determinism ===');
   ok(a === b, 'the same input renders the same output');
 }
 
+chapters.forEach((c) => {
+  const r = renderPlateSvg(c.walk, c.basemap, { budget: 7000 });
+  ok(r.bytes <= 7000 && /class="rt"/.test(r.svg), c.walk.slug + ': a 7 KB budget is kept, and the route survives it (' + r.bytes + ' B)');
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
