@@ -50,6 +50,17 @@ ok(/<p>.*class/.test(threw), 'an attribute on a bare tag fails the build');
 const tags = renderChapterBody('<moment at="0:01"><sound id="temple-bell" kind="bell">h</sound><cross to="priya">c</cross></moment>', walk);
 ok(tags.crosses[0] === 'priya' && tags.sounds[0].id === 'temple-bell' && tags.sounds[0].kind === 'bell', 'crosses and sounds are returned for validation');
 
+console.log('\n=== sections for the story page ===\n');
+{
+  const src = '<moment at="0:07"><p>One two three.</p><note path="During a walk → Record" screen="active">Pinned.</note><p>Four.</p></moment>';
+  const r = renderChapterBody(src, { slug: 't' });
+  ok(r.sections.length === 1 && r.sections[0].kind === 'moment' && r.sections[0].at === '0:07', 'one moment section with its clock');
+  ok(r.sections[0].blocks.map((b) => b.kind).join(',') === 'p,note,p', 'blocks in order');
+  ok(r.sections[0].blocks[1].screen === 'active' && r.sections[0].blocks[0].screen === null, 'a note carries its screen');
+  ok(r.sections[0].blocks[0].words === 3 && r.sections[0].blocks[1].words === 0, 'words count prose only');
+  ok(r.html.includes('<aside class="w-note"'), 'the old html output is unchanged');
+}
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);

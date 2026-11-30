@@ -1,0 +1,53 @@
+// Run via: node scripts/walkers/story-cards.test.mjs
+import { readFileSync } from 'node:fs';
+import { renderChapterBody } from './chapter.mjs';
+import { buildCards, parseScreen, replyLineRange } from './story-cards.mjs';
+let passed = 0, failed = 0; const failures = [];
+const ok = (c, l) => { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; failures.push(l); console.log('  ✗ ' + l); } };
+
+const walk = { slug: 't', durations: { walk: 2640, talk: 60, meditate: 0 }, recordings: [{ at: 420, seconds: 14, text: 'x' }, { at: 900, seconds: 21, text: 'y' }] };
+const long = '<p>' + Array(140).fill('word').join(' ') + '.</p>';
+const src = `<portrait><p>Life.</p></portrait>
+<moment at="Before"><p>Car.</p><note path="Settings → Voice → Recordings → “Search transcriptions”" screen="search hands">Search.</note><p>Then.</p><note path="Set Your Intention" screen="intent">Set.</note></moment>
+<moment at="0:00"><p>Walk.</p></moment>
+<moment at="0:07"><p>Rail.</p>${long}<p>After.</p></moment>
+<moment at="0:15"><p>Dog.</p></moment>
+<moment at="Home"><p>Table.</p><note path="Walk summary">S.</note><p>Pressed.</p><note path="Walk summary → Voice Recordings → Transcribe" screen="voice">T.</note><p>More.</p></moment>`;
+const cards = buildCards(renderChapterBody(src, walk).sections, walk);
+
+console.log('\n=== cards ===\n');
+ok(cards[0].kind === 'portrait' && cards[0].screen === null && cards[0].camera === 'overview' && cards[0].time === 0, 'portrait: no phone, overview, t=0');
+const before = cards.filter((c) => c.at === 'Before');
+ok(before.length === 2, 'Before splits after each note (2 cards)');
+ok(before[0].screen.key === 'search-hands' && before[0].screen.params[0] === 'hands', 'a note sets its card\'s screen with params');
+ok(before[1].screen.id === 'intent', 'the second Before card takes the intent note\'s screen');
+const c0 = cards.find((c) => c.at === '0:00');
+ok(c0.screen.id === 'active' && c0.camera === 'follow' && c0.time === 0, '0:00 defaults to the walk screen and follows');
+const c7 = cards.filter((c) => c.at === '0:07');
+ok(c7.length === 2, 'a card over 130 words splits at the next paragraph');
+ok(c7[0].rec === 0 && c7[1].rec === -1 && c7[0].time === 420, 'the recording belongs to the first card of its moment');
+ok(cards.find((c) => c.at === '0:15').rec === 1, '0:15 holds the second recording');
+ok(cards.find((c) => c.at === '0:15').end === true && c7.every((c) => !c.end), 'the last clock card ends the walk');
+const home = cards.filter((c) => c.at === 'Home');
+ok(home[0].time === 2700 && home[0].screen.id === 'summary' && home[0].camera === 'overview', 'Home: total time, summary, overview');
+ok(home[1].screen.id === 'voice' && home[2].screen.id === 'voice', 'the Transcribe note switches to the voice screen, and later cards keep it');
+
+const long2 = buildCards(renderChapterBody('<moment at="2:10"><p>Far.</p></moment><moment at="1:05:30"><p>Odd.</p></moment>', walk).sections, walk);
+ok(long2[0].time === 7800 && long2[1].time === 3930, 'clocks are H:MM and H:MM:SS (2:10 = 7800 s, 1:05:30 = 3930 s)');
+
+console.log('\n=== screen names ===\n');
+let msg = ''; try { parseScreen('serach hands'); } catch (e) { msg = e.message; }
+ok(/unknown screen "serach"/.test(msg), 'a typo fails loudly: ' + msg);
+ok(parseScreen('none').id === 'none', 'none is allowed (the phone steps aside)');
+
+console.log('\n=== the reply line the walker quotes ===\n');
+const reply = readFileSync(new URL('../../walkers/_src/sarah/reply.md', import.meta.url), 'utf8');
+const sarahSrc = readFileSync(new URL('../../walkers/_src/sarah/chapter.html', import.meta.url), 'utf8');
+const range = replyLineRange(reply, sarahSrc);
+const lines = reply.trim().split('\n');
+ok(range && lines[range.first] === 'Just the cold room, the empty hook,' && lines[range.last] === 'and the long walk toward it.', 'Sarah quotes two lines of the poem');
+ok(replyLineRange('Nothing here.', sarahSrc) === null, 'no quoted line: null');
+
+console.log(`\npassed: ${passed}\nfailed: ${failed}`);
+if (failures.length) { console.log('\nfailures:'); failures.forEach((x) => console.log('  - ' + x)); }
+process.exit(failed ? 1 : 0);

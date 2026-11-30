@@ -1,0 +1,64 @@
+// A chapter's sections become the story page's cards: what time it is,
+// where the camera looks, and which screen the phone shows.
+export const SCREEN_IDS = ['start', 'search', 'intent', 'active', 'summary', 'voice', 'prompts', 'detail', 'none'];
+const SPLIT_WORDS = 130;
+
+export function parseScreen(raw) {
+  const [id, ...params] = String(raw).trim().split(/\s+/);
+  if (!SCREEN_IDS.includes(id)) throw new Error(`unknown screen "${id}" (allowed: ${SCREEN_IDS.join(', ')})`);
+  return { id, params, key: params.length ? `${id}-${params.join('-')}` : id };
+}
+
+const clockSeconds = (at) => {
+  const [h, m, sec = 0] = at.split(':').map(Number);
+  return h * 3600 + m * 60 + sec;
+};
+
+export function buildCards(sections, walk) {
+  const total = walk.durations.walk + walk.durations.talk + walk.durations.meditate;
+  const timeOf = (s) => (s.kind === 'portrait' || s.at === 'Before' ? 0 : s.at === 'Home' ? total : clockSeconds(s.at));
+  const cameraOf = (s) => (s.kind === 'portrait' || s.at === 'Home' ? 'overview' : s.at === 'Before' ? 'start' : 'follow');
+  const defaultScreen = (s) => (s.kind === 'portrait' ? null : parseScreen(s.at === 'Before' ? 'start' : s.at === 'Home' ? 'summary' : 'active'));
+  const isClock = (s) => s.kind === 'moment' && s.at !== 'Before' && s.at !== 'Home';
+  const lastClock = sections.reduce((acc, s, i) => (isClock(s) ? i : acc), -1);
+
+  const cards = [];
+  sections.forEach((s, si) => {
+    const time = timeOf(s);
+    const nextClock = sections.slice(si + 1).find(isClock);
+    const until = nextClock ? timeOf(nextClock) : Infinity;
+    const recIndex = isClock(s) ? walk.recordings.findIndex((r) => r.at >= time && r.at < until) : -1;
+    let screen = defaultScreen(s);
+    let card = null;
+    const open = () => {
+      card = { kind: s.kind, at: s.at, time, camera: cameraOf(s), screen, rec: -1, end: false, html: '', words: 0, ps: 0 };
+      cards.push(card);
+    };
+    const firstOfSection = cards.length;
+    for (const b of s.blocks) {
+      if (!card || (b.kind === 'p' && card.words > SPLIT_WORDS && card.ps > 0)) open();
+      if (b.kind === 'note' && b.screen) { screen = parseScreen(b.screen); card.screen = screen; }
+      card.html += b.html; card.words += b.words; if (b.kind === 'p') card.ps++;
+      if (b.kind === 'note') card = null;
+    }
+    if (cards.length > firstOfSection && recIndex >= 0) cards[firstOfSection].rec = recIndex;
+    if (si === lastClock && cards.length > firstOfSection) cards[cards.length - 1].end = true;
+  });
+  return cards.map(({ words, ps, ...c }) => c);
+}
+
+const plain = (s) => String(s).replace(/<[^>]+>/g, ' ').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+
+export function replyLineRange(replyText, sourceHtml) {
+  const text = plain(sourceHtml);
+  const lines = String(replyText).trim().split('\n');
+  let best = null;
+  for (let i = 0; i < lines.length; i++) {
+    if (plain(lines[i]).length < 12) continue;
+    for (let j = i; j < lines.length && plain(lines[j]); j++) {
+      if (!text.includes(plain(lines.slice(i, j + 1).join(' ')))) break;
+      if (!best || j - i > best.last - best.first) best = { first: i, last: j };
+    }
+  }
+  return best;
+}

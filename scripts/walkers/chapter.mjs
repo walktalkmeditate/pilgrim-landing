@@ -4,7 +4,7 @@ const ALLOWED = new Set(['portrait', 'moment', 'note', 'cross', 'sound', 'p', 'e
 const SECTIONS = new Set(['portrait', 'moment']);
 const MARGINS = new Set(['note', 'cross', 'sound']);
 const TAG_ATTRS = {
-  moment: ['at'], note: ['path', 'android'], cross: ['to'], sound: ['id', 'kind'],
+  moment: ['at'], note: ['path', 'android', 'screen'], cross: ['to'], sound: ['id', 'kind'],
   portrait: [], p: [], em: [], q: [],
 };
 const AT = /^(Before|Home|\d{1,2}:\d{2}(:\d{2})?)$/;
@@ -43,6 +43,7 @@ export function renderChapterBody(sourceHtml, walk) {
   const notes = [];
   const crosses = [];
   const sounds = [];
+  const sections = [];
   let words = 0;
 
   const top = () => stack[stack.length - 1];
@@ -74,7 +75,7 @@ export function renderChapterBody(sourceHtml, walk) {
       if (!/^[\w-]+$/.test(attrs.id || '')) fail(`<sound> needs an id (got id="${attrs.id ?? ''}")`, index);
     }
     if (tag === 'note') need(attrs, 'path', 'note', index);
-    stack.push({ tag, attrs, html: '', index });
+    stack.push({ tag, attrs, html: '', index, blocks: SECTIONS.has(tag) ? [] : undefined });
   };
 
   const close = (tag, index) => {
@@ -99,6 +100,15 @@ export function renderChapterBody(sourceHtml, walk) {
       sounds.push({ kind: attrs.kind, id: attrs.id });
       out = `<button type="button" class="w-sound" data-src="${htmlAttr(SOUND_URL[attrs.kind](attrs.id))}" data-walker="${htmlAttr(walk.slug)}" hidden>${html}</button>`;
     } else out = `<${tag}>${html}</${tag}>`;
+    if (SECTIONS.has(parent.tag) && (tag === 'p' || MARGINS.has(tag))) {
+      parent.blocks.push({
+        kind: tag,
+        html: out,
+        words: tag === 'p' ? (html.replace(/<[^>]+>/g, ' ').match(/\S+/g) || []).length : 0,
+        screen: tag === 'note' ? (attrs.screen || null) : null
+      });
+    }
+    if (SECTIONS.has(tag)) sections.push({ kind: tag, at: tag === 'moment' ? attrs.at : null, blocks: frame.blocks });
     parent.html += out;
   };
 
@@ -126,5 +136,5 @@ export function renderChapterBody(sourceHtml, walk) {
     const frame = top();
     fail(`unclosed <${frame.tag}>`, frame.index);
   }
-  return { html: root.html, words, notes, crosses, sounds };
+  return { html: root.html, words, notes, crosses, sounds, sections };
 }
