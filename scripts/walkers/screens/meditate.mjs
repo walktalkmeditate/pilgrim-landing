@@ -18,7 +18,7 @@ function pick(walk, params, kind, list) {
   if (found.length === 0) return 0;
   const value = found[0].slice(kind.length + 1);
   const index = list.findIndex(([name]) => slugOf(name) === value);
-  if (index < 0) throw new Error(`${walk.slug}: unknown meditate ${kind} variant "${found[0]}"`);
+  if (index < 0) throw new Error(`${walk.slug}: unknown meditate ${kind} variant "${found[0]}" (allowed: ${list.map(([name]) => slugOf(name)).join(', ')})`);
   return index;
 }
 

@@ -6,7 +6,7 @@ export const STRINGS = ['New Prompt Style', 'Edit Prompt Style', 'Cancel', 'Save
 const MAX_STYLES = 3;
 const DEFAULT_ICON = 'pencil.line';
 
-const ICONS = {
+export const ICONS = {
   'pencil.line': '<path d="M12.5 3.5l4 4-8 8-4.5.5.5-4.5zM3 17.5h14"/>',
   'text.quote': '<path d="M3 8.5V5.5h3.2v3L4.7 11M8.3 8.5V5.5h3.2v3L10 11M14 6h3M3 14h14M3 17h9"/>',
   'envelope.fill': '<path d="M2.5 5h15v10h-15zM2.5 5l7.5 5.5L17.5 5"/>',

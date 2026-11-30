@@ -75,7 +75,7 @@ export function render(ctx, params = []) {
   const { walk } = ctx;
   const flags = new Set();
   for (const p of params) {
-    if (!VARIANTS.includes(p)) throw new Error(`${walk.slug}: unknown active variant "${p}"`);
+    if (!VARIANTS.includes(p)) throw new Error(`${walk.slug}: unknown active variant "${p}" (allowed: ${VARIANTS.join(', ')})`);
     flags.add(p);
   }
   if (flags.has('meditating') && flags.size > 1) throw new Error(`${walk.slug}: active meditating does not combine with ${[...flags].filter((f) => f !== 'meditating').join(' ')}`);

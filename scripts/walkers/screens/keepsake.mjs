@@ -101,7 +101,8 @@ const ordinal = (n) => {
 };
 
 function goshuin({ walk }, { ringed, nth }) {
-  const seal = sealSvg(walk, { idPrefix: `seal-${walk.slug}-book`, size: 128 }).svg;
+  const variant = [ringed ? 'ringed' : '', nth ? `nth${nth}` : ''].filter(Boolean).join('-');
+  const seal = sealSvg(walk, { idPrefix: `seal-${walk.slug}-book${variant ? '-' + variant : ''}`, size: 128 }).svg;
   const caption = nth ? `<span>${ordinal(nth)} Walk</span>` : '';
   const chips = [['All'], ['Transformative', 'flame'], ['Peaceful', 'leaf'], ['Extraordinary', 'star']].map(([label, glyph], i) =>
     `<b${i === 0 ? ' class="is-on"' : ''}>${glyph ? `<svg viewBox="0 0 16 16">${MARK_GLYPHS[glyph]}</svg>` : ''}${label}</b>`).join('');
@@ -114,8 +115,9 @@ function goshuin({ walk }, { ringed, nth }) {
 function parseParams(walk, params) {
   const [name, ...rest] = params;
   const bad = (why) => { throw new Error(`${walk.slug}: unknown keepsake variant "${params.join(' ')}"${why ? ` (${why})` : ''}`); };
+  if (!name) throw new Error(`${walk.slug}: keepsake needs a variant (allowed: etegami, goshuin, goshuin ringed, goshuin ringed nth:<n>)`);
   if (name === 'etegami' && !rest.length) return { name };
-  if (name !== 'goshuin') bad();
+  if (name !== 'goshuin') bad('allowed: etegami, goshuin, goshuin ringed, goshuin ringed nth:<n>');
   const opts = { name, ringed: false };
   for (const p of rest) {
     if (p === 'ringed' && !opts.ringed) opts.ringed = true;

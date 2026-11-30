@@ -1,6 +1,7 @@
 import { renderChapterBody } from './chapter.mjs';
 import { localDate } from './walk-schema.mjs';
 import { turningForDate } from './turnings.mjs';
+import { validateScreens } from './screens/validate.mjs';
 
 export function validateChapters(chapters) {
   const slugs = new Set(chapters.map((c) => c.walk.slug));
@@ -18,6 +19,9 @@ export function validateChapters(chapters) {
       if (turnings.has(turning.key)) errors.push(`${walk.slug}: shares the turning ${turning.key} with ${turnings.get(turning.key)}`);
       else turnings.set(turning.key, walk.slug);
     }
+  }
+  for (const { walk, screens } of chapters) {
+    try { validateScreens(walk.slug, screens); } catch (e) { errors.push(e.message); }
   }
   for (const { walk, sourceHtml } of chapters) {
     for (const c of walk.crossings) {

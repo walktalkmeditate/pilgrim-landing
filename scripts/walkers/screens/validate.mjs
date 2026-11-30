@@ -1,0 +1,63 @@
+import { WAYPOINT_MAX } from './options.mjs';
+import { ICONS } from './custom.mjs';
+import { TOGGLE_DEFAULTS, SOUND_DEFAULTS, SOUND_TABLES } from './settings.mjs';
+
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isText = (v) => typeof v === 'string' && v.trim() !== '';
+
+function object(slug, path, value, allowed) {
+  if (!isObject(value)) throw new Error(`${slug}: screens.json ${path} must be an object`);
+  const unknown = Object.keys(value).filter((k) => !allowed.includes(k));
+  if (unknown.length) throw new Error(`${slug}: screens.json ${path ? path + '.' : ''}${unknown[0]} is not a key (allowed: ${allowed.join(', ') || 'none'})`);
+}
+
+const SEARCH_RESULT = ['date', 'place', 'length', 'text'];
+
+function validateSearch(slug, search) {
+  if (!isObject(search)) throw new Error(`${slug}: screens.json search must be an object of query: [results]`);
+  for (const [query, results] of Object.entries(search)) {
+    if (!Array.isArray(results)) throw new Error(`${slug}: screens.json search.${query} must be an array of {${SEARCH_RESULT.join(', ')}}`);
+    results.forEach((result, i) => {
+      object(slug, `search.${query}[${i}]`, result, SEARCH_RESULT);
+      for (const key of SEARCH_RESULT) if (!isText(result[key])) throw new Error(`${slug}: screens.json search.${query}[${i}].${key} must be a non-empty string`);
+    });
+  }
+}
+
+function validateOptions(slug, options) {
+  object(slug, 'options', options, ['stones', 'waypoint']);
+  if ('stones' in options && !(Number.isInteger(options.stones) && options.stones > 0)) {
+    throw new Error(`${slug}: screens.json options.stones must be a positive whole number (got ${JSON.stringify(options.stones)})`);
+  }
+  if ('waypoint' in options && !(isText(options.waypoint) && options.waypoint.length <= WAYPOINT_MAX)) {
+    throw new Error(`${slug}: screens.json options.waypoint must be a chip name or a note of ${WAYPOINT_MAX} characters or fewer (got ${JSON.stringify(options.waypoint)})`);
+  }
+}
+
+function validateCustom(slug, custom) {
+  object(slug, 'custom', custom, ['title', 'instruction', 'icon']);
+  for (const key of ['title', 'instruction']) if (!isText(custom[key])) throw new Error(`${slug}: screens.json custom.${key} must be a non-empty string`);
+  if ('icon' in custom && !(typeof custom.icon === 'string' && Object.hasOwn(ICONS, custom.icon))) {
+    throw new Error(`${slug}: screens.json custom.icon "${custom.icon}" is not one of the app's icons (allowed: ${Object.keys(ICONS).join(', ')})`);
+  }
+}
+
+function validateSettings(slug, settings) {
+  object(slug, 'settings', settings, [...Object.keys(TOGGLE_DEFAULTS), ...Object.keys(SOUND_DEFAULTS), 'recordings', 'recordingsMB']);
+  for (const [key, value] of Object.entries(settings)) {
+    const path = `settings.${key}`;
+    if (key in TOGGLE_DEFAULTS && typeof value !== 'boolean') throw new Error(`${slug}: screens.json ${path} must be true or false`);
+    if (key in SOUND_DEFAULTS && !(typeof value === 'string' && Object.hasOwn(SOUND_TABLES[key][1], value))) {
+      throw new Error(`${slug}: screens.json ${path} "${value}" is not a ${SOUND_TABLES[key][0]} (allowed: ${Object.keys(SOUND_TABLES[key][1]).join(', ')})`);
+    }
+    if (key === 'recordings' && !(Number.isInteger(value) && value >= 0)) throw new Error(`${slug}: screens.json ${path} must be a whole number, 0 or more`);
+    if (key === 'recordingsMB' && !(typeof value === 'number' && Number.isFinite(value) && value > 0)) throw new Error(`${slug}: screens.json ${path} must be a positive number`);
+  }
+}
+
+const CHECKS = { search: validateSearch, options: validateOptions, custom: validateCustom, settings: validateSettings };
+
+export function validateScreens(slug, screens) {
+  object(slug, '', screens ?? {}, Object.keys(CHECKS));
+  for (const [id, value] of Object.entries(screens ?? {})) CHECKS[id](slug, value);
+}

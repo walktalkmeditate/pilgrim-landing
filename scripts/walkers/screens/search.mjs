@@ -1,8 +1,11 @@
 import { htmlText } from '../../sunpath/escape.mjs';
+import { fail } from './params.mjs';
 export const STRINGS = ['Recordings'];
-export function render({ screens }, [query]) {
-  const results = ((screens.search || {})[query]);
-  if (!results) throw new Error(`screens.json has no search results for "${query}"`);
+export function render({ walk, screens }, params = []) {
+  if (params.length !== 1) fail(walk, `search needs exactly one param, the query (got ${params.length ? '"' + params.join(' ') + '"' : 'none'})`);
+  const [query] = params;
+  const results = Object.hasOwn(screens.search || {}, query) ? screens.search[query] : null;
+  if (!results) fail(walk, `screens.json has no search results for "${query}" (has: ${Object.keys(screens.search || {}).join(', ') || 'none'})`);
   const escaped = htmlText(query).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const before = /^\w/.test(escaped) ? '(?<!\\w)' : '';
   const after = /\w$/.test(escaped) ? '(?!\\w)' : '';

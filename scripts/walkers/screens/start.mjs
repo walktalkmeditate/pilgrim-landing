@@ -1,4 +1,5 @@
 import { htmlText } from '../../sunpath/escape.mjs';
+import { rejectParams } from './params.mjs';
 export const STRINGS = ['Solvitur ambulando —', 'it is solved by walking', 'Wander', 'Honor', 'Seek',
   'walk · talk · meditate', 'walk in their steps', 'follow the unknown', 'Path', 'Journal', 'Settings'];
 const MODES = [['wander', 'Wander', 'walk · talk · meditate'], ['honor', 'Honor', 'walk in their steps'], ['seek', 'Seek', 'follow the unknown']];
@@ -11,7 +12,8 @@ export const tabBar = (active) => `<div class="ph-tabbar">${['Path', 'Journal', 
 export function home() {
   return '<div class="ph-logo">p</div><div class="ph-quote">Solvitur ambulando —<br>it is solved by walking</div><div class="ph-moon"></div>';
 }
-export function render({ walk }) {
+export function render({ walk }, params = []) {
+  rejectParams(walk, 'start', params);
   const mode = MODES.find((m) => m[0] === walk.mode) || MODES[0];
   const tabs = MODES.map(([key, label]) => `<span${key === mode[0] ? ' class="is-on"' : ''}>${label.toUpperCase()}</span>`).join('');
   return home() + `<div class="ph-tabs">${tabs}</div><div class="ph-modesub">${htmlText(mode[2])}</div>`

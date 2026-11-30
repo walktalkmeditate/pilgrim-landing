@@ -162,6 +162,7 @@ function seek(walk) {
     const p = route[Math.min(last, Math.round(at / total * last))];
     const light = daypart(solarElevation(p.lat, p.lon, Date.parse(walk.start) + at * 1000));
     const label = walk.waypoints.find((w) => w.at === at)?.label;
+    if (!label) fail(walk, `summary seek: the arrival at ${at}s has no waypoint at that second (the app makes each arrival a waypoint)`);
     return `<div class="ph-clr"><div class="ph-clr-r"><b>${htmlText(label)}</b><span>${clock(walk, at)}</span></div>${line(FOUND_UNDER[light])}${signsLine(walk, signs[i])}</div>`;
   }).join('');
   const found = arrivals.length <= 3 ? SEEK_FOUND[arrivals.length - 1] : `${arrivals.length} unknowns found`;
@@ -207,7 +208,7 @@ const BARE = ['insights', 'mark', 'reliquary', 'seek', 'elevation'];
 export function parseVariant(walk, params) {
   const [name, ...rest] = params;
   const rules = KEYED[name];
-  if (!rules && !BARE.includes(name)) fail(walk, `unknown summary variant "${params.join(' ')}"`);
+  if (!rules && !BARE.includes(name)) fail(walk, `unknown summary variant "${params.join(' ')}" (allowed: ${[...BARE, ...Object.keys(KEYED)].join(', ')})`);
   const opts = {};
   for (const p of rest) {
     const [key, ...value] = p.split(':');

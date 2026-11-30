@@ -21,7 +21,7 @@ export const STRINGS = ['Settings', 'Voice', 'Speaking and listening', 'Voice Gu
   'Haptic with bells', 'Walk', 'Start bell', 'End bell', 'Seek', 'Sonar', 'Sonar Volume', 'A quiet ping that guides seek walks, tightening as a clearing nears.',
   'Meditation', 'Soundscape', 'Breath rhythm', 'Calm', 'Bells', 'Echo Chime', 'Gentle Harp', 'Clear Ring', 'Temple Bell', 'Warm Guitar', 'Burma Bell', 'Yoga Chime',
   'Ocean Waves', 'Morning Birds', 'Crackling Fire', 'Evening Crickets', 'Deep Forest', 'Rain Forest', 'Gentle Stream', 'Recordings', 'recording', 'recordings', ' • ', ' MB',
-  'Data', 'Export My Data', 'Import Data',
+  'Data', 'Walks', 'Export My Data', 'Import Data',
   'Export creates a .pilgrim archive with all your walks, transcriptions, and settings. Import restores walks from a .pilgrim file.',
   'View My Journey', 'Edit My Journey',
   'View renders your walks at view.pilgrimapp.org. Edit opens edit.pilgrimapp.org for in-browser editing. Your walk data is not uploaded; the JSON is injected into the browser via the JS bridge.'];
@@ -42,7 +42,7 @@ const TARGETS = {
   'data:export': 'export'
 };
 
-const TOGGLE_DEFAULTS = {
+export const TOGGLE_DEFAULTS = {
   'voice-guide': false,
   'dynamic-voice': true,
   'auto-transcribe': false,
@@ -89,8 +89,8 @@ const GLYPH = {
 
 const BELLS = { 'echo-chime': 'Echo Chime', 'gentle-harp': 'Gentle Harp', 'clear-ring': 'Clear Ring', 'temple-bell': 'Temple Bell', 'warm-guitar': 'Warm Guitar', 'burma-bell': 'Burma Bell', 'yoga-chime': 'Yoga Chime' };
 const SOUNDSCAPES = { 'ocean-waves': 'Ocean Waves', 'morning-birds': 'Morning Birds', 'crackling-fire': 'Crackling Fire', 'evening-crickets': 'Evening Crickets', 'deep-forest': 'Deep Forest', 'rain-forest': 'Rain Forest', 'gentle-stream': 'Gentle Stream' };
-const SOUND_DEFAULTS = { walkStartBell: 'echo-chime', walkEndBell: 'gentle-harp', meditationStartBell: 'temple-bell', meditationEndBell: 'yoga-chime', soundscape: 'gentle-stream' };
-const SOUND_TABLES = { walkStartBell: ['bell', BELLS], walkEndBell: ['bell', BELLS], meditationStartBell: ['bell', BELLS], meditationEndBell: ['bell', BELLS], soundscape: ['soundscape', SOUNDSCAPES] };
+export const SOUND_DEFAULTS = { walkStartBell: 'echo-chime', walkEndBell: 'gentle-harp', meditationStartBell: 'temple-bell', meditationEndBell: 'yoga-chime', soundscape: 'gentle-stream' };
+export const SOUND_TABLES = { walkStartBell: ['bell', BELLS], walkEndBell: ['bell', BELLS], meditationStartBell: ['bell', BELLS], meditationEndBell: ['bell', BELLS], soundscape: ['soundscape', SOUNDSCAPES] };
 
 const fail = (walk, message) => { throw new Error(`${walk.slug}: ${message}`); };
 const text = (value) => htmlText(value);

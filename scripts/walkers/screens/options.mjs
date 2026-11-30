@@ -5,7 +5,7 @@ const ENERGIES = [['Presence', '#1C3B4A'], ['Lightness', '#C2A68C'], ['Wonder', 
   ['Compassion', '#A8D9D1'], ['Courage', '#C7B887'], ['Stillness', '#B8946B']];
 const EXPIRY = [['1 day', '日', false], ['1 week', '週', true], ['1 month', '月', false]];
 const CHIPS = [['Peaceful', 'leaf'], ['Beautiful', 'eye'], ['Grateful', 'heart'], ['Resting', 'seated'], ['Inspired', 'sparkles'], ['Arrived', 'flag']];
-const WAYPOINT_MAX = 50;
+export const WAYPOINT_MAX = 50;
 const CAIRN_TIERS = [[108, 'eternal'], [77, 'sacred'], [42, 'great'], [12, 'large'], [7, 'medium'], [3, 'small'], [0, 'faint']];
 const DEFAULT_STONES = 4;
 
@@ -94,5 +94,5 @@ export function render(ctx, params = []) {
     if (walk.mode !== 'seek') throw new Error(`${walk.slug}: options seek-anew needs a Seek walk`);
     return behind + listSheet(true);
   }
-  throw new Error(`${walk.slug}: unknown options variant "${key}"`);
+  throw new Error(`${walk.slug}: unknown options variant "${key}" (allowed: whisper, stone new, stone add, waypoint, seek-anew, or none)`);
 }

@@ -119,11 +119,12 @@ export function render(ctx, params = []) {
   const { walk, imperial } = ctx;
   const key = params.join(' ');
   const behind = `<div class="ph-dimmed">${renderStart(ctx)}</div><div class="ph-dim"></div>`;
+  if (!walk.honor) throw new Error(`${walk.slug}: honor${key ? ' ' + key : ''} needs walk.honor (an Honor walk)`);
   const isShared = walk.features.includes('mode-honor-shared');
   if (key === '') return behind + chooser(walk, isShared);
   if (key === 'shared') { needs(walk, 'mode-honor-shared', key); return behind + chooser(walk, true); }
   if (key === 'mine') { needs(walk, 'mode-honor-again', key); return behind + chooser(walk, false) + ownWalkPicker(walk.honor.wayTitle); }
   if (key === 'pilgrimage') return behind + chooser(walk, isShared) + (walk.honor.routeName ? routeSheet(walk, imperial) : catalogSheet(imperial));
   if (key === 'morning') return behind + morningCard(walk, imperial);
-  throw new Error(`${walk.slug}: unknown honor variant "${key}"`);
+  throw new Error(`${walk.slug}: unknown honor variant "${key}" (allowed: shared, mine, pilgrimage, morning, or none)`);
 }

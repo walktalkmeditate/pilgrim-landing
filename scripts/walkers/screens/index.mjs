@@ -35,8 +35,18 @@ export function journeyQuote(walk) {
   return 'A quiet walk, a gentle return.';
 }
 
+function renderOne(s, ctx) {
+  const slug = ctx.walk.slug;
+  try {
+    return SCREENS[s.id].render(ctx, s.params);
+  } catch (e) {
+    const message = e instanceof TypeError ? `${e.message} (a screen read data this walk does not have)` : e.message;
+    throw new Error(`${slug} · screen="${[s.id, ...s.params].join(' ')}": ${message.startsWith(slug + ': ') ? message.slice(slug.length + 2) : message}`);
+  }
+}
+
 export function renderScreens(cards, ctx) {
   const seen = new Map();
   for (const c of cards) if (c.screen && c.screen.id !== 'none' && !seen.has(c.screen.key)) seen.set(c.screen.key, c.screen);
-  return [...seen.values()].map((s) => `<div class="ph-sc" data-screen="${s.key}">${SCREENS[s.id].render(ctx, s.params)}</div>`).join('');
+  return [...seen.values()].map((s) => `<div class="ph-sc" data-screen="${s.key}">${renderOne(s, ctx)}</div>`).join('');
 }

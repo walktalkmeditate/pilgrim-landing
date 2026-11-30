@@ -294,6 +294,119 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(/daniel/.test(badSound) && /unknown soundscape "x"/.test(badSound) && /evening-crickets/.test(badSound), 'an unknown soundscape id throws, listing the allowed ids');
   ok(/unknown bell "gentle-stream"/.test(throwsWith(() => T('maya', ['sounds:meditation'], { settings: { walkStartBell: 'gentle-stream' } }))), 'a soundscape id is not a bell');
 
+  console.log('\n=== stray params, uniform errors, screens.json ===\n');
+  const { parseScreen } = await import(path.join(ROOT, 'scripts/walkers/story-cards.mjs'));
+  const { validateScreens } = await import(path.join(ROOT, 'scripts/walkers/screens/validate.mjs'));
+  const { validateChapters } = await import(path.join(ROOT, 'scripts/walkers/validate-chapters.mjs'));
+  ['start', 'intent', 'voice', 'detail'].forEach((id) => {
+    const message = throwsWith(() => reg.SCREENS[id].render(ctx, ['honr']));
+    ok(/^sarah: /.test(message) && message.includes(id) && message.includes('honr'), id + ': a stray param throws, naming the walk and the param');
+    ok(throwsWith(() => reg.SCREENS[id].render(ctx, [])) === '', id + ': no params still renders');
+  });
+  ok(/sarah/.test(throwsWith(() => reg.SCREENS.search.render(ctx, []))) && /exactly one/.test(throwsWith(() => reg.SCREENS.search.render(ctx, []))), 'search: no query throws, naming the walk');
+  ok(/exactly one/.test(throwsWith(() => reg.SCREENS.search.render(ctx, ['hands', 'extra']))), 'search: a second param is rejected, not ignored');
+  ok(/sarah/.test(throwsWith(() => reg.SCREENS.search.render(ctx, ['nope']))) && /has: hands, door/.test(throwsWith(() => reg.SCREENS.search.render(ctx, ['nope']))), 'search: an unknown query names the walk and lists the queries it has');
+  const through = (slug, raw, scr = {}) => reg.renderScreens([{ screen: parseScreen(raw) }], ctxFor(slug, scr));
+  ['honor pilgrimage', 'honor', 'active honor', 'summary honor', 'seek map', 'start honr', 'keepsake', 'seek'].forEach((raw) => {
+    const message = throwsWith(() => through('sarah', raw));
+    ok(message.startsWith(`sarah · screen="${raw}": `) && !/TypeError|undefined|Cannot read/.test(message), `renderScreens: "${raw}" fails as sarah · screen="${raw}": … (${message.slice(0, 90)})`);
+  });
+  ok(/needs a variant \(allowed: etegami, goshuin/.test(throwsWith(() => through('rosa', 'keepsake'))) && !/variant ""/.test(throwsWith(() => through('rosa', 'keepsake'))), 'keepsake with no variant says what is required');
+  ok(/needs a variant \(allowed: duration, map\)/.test(throwsWith(() => through('amara', 'seek'))), 'seek with no variant says what is required');
+  ok(/allowed: .*kanji/.test(throwsWith(() => through('sarah', 'active nope'))) && /allowed: .*whisper/.test(throwsWith(() => through('ben', 'options nope'))), 'unknown variants list the allowed values');
+  ok(/^sarah · screen="nope": unknown screen/.test(throwsWith(() => parseScreen('nope', 'sarah'))) && /unknown screen "nope"/.test(throwsWith(() => parseScreen('nope'))), 'parseScreen carries the slug when the caller knows it');
+  ok(throwsWith(() => through('amara', 'summary seek')) === '', 'a Seek walk with every arrival marked renders its summary');
+  const amara = ctxFor('amara').walk;
+  const unmarked = { ...ctxFor('amara'), walk: { ...amara, waypoints: amara.waypoints.map((w) => ({ ...w, at: w.at + 1 })) } };
+  ok(/arrival at \d+s has no waypoint/.test(throwsWith(() => reg.renderScreens([{ screen: parseScreen('summary seek') }], unmarked))), 'summary seek fails clearly when an arrival has no waypoint, instead of printing "undefined"');
+  const book = reg.SCREENS.keepsake.render(ctxFor('rosa'), ['goshuin']) + reg.SCREENS.keepsake.render(ctxFor('rosa'), ['goshuin', 'ringed']) + reg.SCREENS.keepsake.render(ctxFor('rosa'), ['goshuin', 'ringed', 'nth:270']);
+  const ids = book.match(/\sid="[^"]+"/g) || [];
+  ok(ids.length > 0 && new Set(ids).size === ids.length, 'goshuin, goshuin ringed and goshuin ringed nth:270 on one page share no svg id');
+
+  const badScreens = (screens) => throwsWith(() => validateScreens('sarah', screens));
+  ok(badScreens(screens) === '' && badScreens({}) === '' && badScreens(undefined) === '', 'validateScreens accepts Sarah\'s screens.json and an empty one');
+  ok(/sarah/.test(badScreens({ nope: {} })) && /nope/.test(badScreens({ nope: {} })), 'an unknown screen id throws, naming the walk and the key');
+  ok(/options\.stones/.test(badScreens({ options: { stones: '4' } })) && /options\.stones/.test(badScreens({ options: { stones: -2 } })) && /options\.stones/.test(badScreens({ options: { stones: 1.5 } })) && /options\.stones/.test(badScreens({ options: { stones: 0 } })), 'options.stones must be a positive whole number');
+  ok(badScreens({ options: { stones: 4, waypoint: 'Grateful' } }) === '' && badScreens({ options: { waypoint: 'x'.repeat(50) } }) === '', 'options: a chip name, a note of 50 characters, and stones pass');
+  ok(/options\.waypoint/.test(badScreens({ options: { waypoint: 'x'.repeat(51) } })) && /options\.waypoint/.test(badScreens({ options: { waypoint: 3 } })), 'options.waypoint is a chip name or a note of 50 characters or fewer');
+  ok(/options\.nope/.test(badScreens({ options: { nope: 1 } })), 'an unknown options key throws, with its path');
+  ok(badScreens({ custom: { title: 'T', instruction: 'I', icon: 'leaf.fill' } }) === '' && /custom\.title/.test(badScreens({ custom: { instruction: 'I' } })) && /custom\.icon/.test(badScreens({ custom: { title: 'T', instruction: 'I', icon: 'x' } })) && /custom\.extra/.test(badScreens({ custom: { title: 'T', instruction: 'I', extra: 1 } })), 'custom is {title, instruction, icon?}');
+  ok(badScreens({ settings: { 'dynamic-voice': false, soundscape: 'evening-crickets', recordings: 3, recordingsMB: 1.5 } }) === '', 'settings accepts toggles, sound ids, recordings and recordingsMB');
+  ok(/settings\.dynamic-voice/.test(badScreens({ settings: { 'dynamic-voice': 'yes' } })) && /settings\.soundscape/.test(badScreens({ settings: { soundscape: 'x' } })) && /settings\.recordings/.test(badScreens({ settings: { recordings: 1.5 } })) && /settings\.recordingsMB/.test(badScreens({ settings: { recordingsMB: 0 } })) && /settings\.zzz/.test(badScreens({ settings: { zzz: true } })), 'settings keys and values are checked');
+  ok(/search\.x\[0\]\.text/.test(badScreens({ search: { x: [{ date: 'd', place: 'p', length: '0:01' }] } })) && /search\.x\[0\]\.extra/.test(badScreens({ search: { x: [{ date: 'd', place: 'p', length: '0:01', text: 't', extra: 1 }] } })) && /search\.x must be an array/.test(badScreens({ search: { x: 'no' } })), 'search.<query> is an array of {date, place, length, text}');
+  const chapterErrors = validateChapters([{ walk: ctxFor('sarah').walk, sourceHtml: fs.readFileSync(path.join(ROOT, 'walkers/_src/sarah/chapter.html'), 'utf8'), screens: { options: { stones: '4' } } }]);
+  ok(chapterErrors.some((e) => /sarah: screens\.json options\.stones/.test(e)), 'validateChapters reports a bad screens.json, naming the slug and the key path');
+
+  console.log('\n=== every phone text is the app\'s, or the walk\'s ===\n');
+  {
+    const SealCore = require('./seal-core.js');
+    const { WEATHER_LABELS } = await import(path.join(ROOT, 'scripts/walkers/prompt.mjs'));
+    const pilgrimages = await import(path.join(ROOT, 'scripts/walkers/screens/pilgrimages.mjs'));
+    const gal0 = await import(path.join(ROOT, 'scripts/walkers/screen-gallery.mjs'));
+    const strings = (v, out = []) => { if (typeof v === 'string') out.push(v); else if (v && typeof v === 'object') Object.values(v).forEach((x) => strings(x, out)); return out; };
+    const decode = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+    const appStrings = [...reg.STRINGS, ...Object.values(reg.SCREENS).flatMap((m) => m.STRINGS)]
+      .flatMap((s) => s.split(/%@|%d/)).filter((s) => s.trim());
+    const fromData = [...strings(pilgrimages), ...Object.values(WEATHER_LABELS), ...['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']];
+    const UNITS = /\b(mi|km|ft|m|min|sec|MB|am|pm|AM|PM|KM|MI|st|nd|rd|th)\b/g;
+    // What is left once every known string, digit and unit is taken out. A lone letter (an initial, °F, 5h) is not a word,
+    // but a letter stuck to a known word is ("Walk" + "s" is "Walks", which the app never says).
+    const KNOWN = '\u0001';
+    const leftover = (text, words) => {
+      let rest = text;
+      for (const w of words) rest = rest.split(w).join(KNOWN);
+      return rest.replace(/\d+/g, ' ').replace(UNITS, ' ').split(/[^\p{L}\u0001]+/u)
+        .filter((chunk) => chunk.replace(/\u0001/g, '') && (chunk.replace(/\u0001/g, '').length > 1 || chunk.includes(KNOWN)))
+        .map((chunk) => chunk.replace(/\u0001/g, '')).join(' ');
+    };
+    const unlisted = [];
+    gal0.GALLERY.forEach((entry) => {
+      const w = ctxFor(entry.slug).walk;
+      const sf = path.join(ROOT, 'walkers/_src', entry.slug, 'screens.json');
+      const fixture = entry.screens || (fs.existsSync(sf) ? JSON.parse(fs.readFileSync(sf, 'utf8')) : {});
+      const c = { walk: w, screens: fixture, prompt: 'PROMPT TEXT', imperial: w.locale === 'en-US', journeyQuote: reg.journeyQuote(w) };
+      const s = parseScreen(entry.screen);
+      const { top, bottom } = SealCore.labels(w.start, w.place.timeZone);
+      const known = [...appStrings, ...appStrings.map((a) => a.toUpperCase()), ...strings(w), ...strings(fixture), 'PROMPT TEXT', ...s.params, top, bottom, ...fromData, ...fromData.map((d) => d.toLowerCase())]
+        .filter((x) => x.trim()).sort((a, b) => b.length - a.length);
+      const html = reg.SCREENS[s.id].render(c, s.params).replace(/<\/?mark>/g, '');
+      html.split(/<[^>]*>/).map((t) => decode(t).trim()).filter(Boolean).forEach((t) => {
+        const rest = leftover(t, known);
+        if (rest) unlisted.push(`${entry.slug} · ${entry.screen}: "${t}" (unexplained: ${rest})`);
+      });
+    });
+    ok(unlisted.length === 0, 'every text on every gallery phone is in a STRINGS list or comes from the walk: ' + unlisted.slice(0, 5).join(' | '));
+  }
+
+  console.log('\n=== Sarah\'s phone CSS is frozen ===\n');
+  {
+    const { createHash } = require('crypto');
+    const sarahHtml = fs.readFileSync(path.join(ROOT, 'walkers/sarah/index.html'), 'utf8');
+    const sarahClasses = new Set((sarahHtml.match(/class="[^"]*"/g) || []).flatMap((c) => c.slice(7, -1).split(/\s+/)));
+    const css = fs.readFileSync(path.join(ROOT, 'css/walkers-story.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const normalize = (s) => s.replace(/\s+/g, ' ').replace(/\s*([{};:,])\s*/g, '$1').trim();
+    // Top-level rules, and the rules inside @media; @keyframes name no class, so they are not part of the freeze.
+    const rules = [];
+    (function walk(text, wrap) {
+      let depth = 0, head = '', body = '';
+      for (const ch of text) {
+        if (ch === '{') { depth++; if (depth === 1) continue; }
+        if (ch === '}') { depth--; if (depth === 0) { const h = normalize(head); if (/^@media/.test(h)) walk(body, h + ' '); else if (!h.startsWith('@')) rules.push(wrap + h + '{' + normalize(body) + '}'); head = ''; body = ''; continue; } }
+        if (depth === 0) head += ch; else body += ch;
+      }
+    })(css, '');
+    const phoneClasses = (rule) => (rule.split('{')[0].match(/\.ph-[\w-]+/g) || []).map((c) => c.slice(1));
+    const frozen = rules.filter((r) => { const cls = phoneClasses(r); return cls.length > 0 && cls.every((c) => sarahClasses.has(c)); });
+    const snapshot = frozen.map((r) => createHash('sha256').update(r).digest('hex').slice(0, 10) + ' ' + r.split('{')[0]).join('\n') + '\n';
+    const snapFile = path.join(ROOT, 'js/fixtures/sarah-phone-css.txt');
+    if (process.env.UPDATE_SARAH_CSS) fs.writeFileSync(snapFile, snapshot);
+    const saved = fs.existsSync(snapFile) ? fs.readFileSync(snapFile, 'utf8') : '';
+    const savedLines = new Set(saved.split('\n')), nowLines = new Set(snapshot.split('\n'));
+    const changed = [...nowLines].filter((l) => !savedLines.has(l)).concat([...savedLines].filter((l) => !nowLines.has(l))).map((l) => l.slice(11)).filter(Boolean);
+    ok(frozen.length > 60, 'the freeze covers the rules Sarah\'s phone uses (' + frozen.length + ')');
+    ok(saved === snapshot, 'no CSS rule on Sarah\'s phone changed. If one did on purpose, look at /walkers/sarah/ again, then run UPDATE_SARAH_CSS=1 node js/walkers-screens.test.js. Changed: ' + [...new Set(changed)].join(', '));
+  }
+
   console.log('\n=== the gallery shows every screen ===\n');
   const gal = await import(path.join(ROOT, 'scripts/walkers/screen-gallery.mjs'));
   const inGallery = new Set(gal.GALLERY.map((g) => g.screen.split(/\s+/)[0]));

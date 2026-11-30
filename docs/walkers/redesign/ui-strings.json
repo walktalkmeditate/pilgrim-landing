@@ -407,6 +407,7 @@
   {"text":"Breath rhythm","file":"Scenes/Settings/SoundSettingsView.swift","match":"Text(\"Breath rhythm\")"},
   {"text":"Bells","file":"Scenes/Settings/SoundSettingsView.swift","match":"title: \"Bells\""},
   {"text":"Data","file":"Scenes/Settings/DataSettingsView.swift","match":"Text(\"Data\")"},
+  {"text":"Walks","file":"Scenes/Settings/DataSettingsView.swift","match":"Text(\"Walks\")"},
   {"text":"Export My Data","file":"Scenes/Settings/DataSettingsView.swift"},
   {"text":"Import Data","file":"Scenes/Settings/DataSettingsView.swift"},
   {"text":"Export creates a .pilgrim archive with all your walks, transcriptions, and settings. Import restores walks from a .pilgrim file.","file":"Scenes/Settings/DataSettingsView.swift"},

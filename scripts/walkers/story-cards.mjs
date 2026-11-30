@@ -3,9 +3,9 @@
 export const SCREEN_IDS = ['start', 'search', 'intent', 'active', 'summary', 'voice', 'prompts', 'detail', 'options', 'meditate', 'honor', 'seek', 'keepsake', 'share', 'custom', 'settings', 'none'];
 const SPLIT_WORDS = 130;
 
-export function parseScreen(raw) {
+export function parseScreen(raw, slug) {
   const [id, ...params] = String(raw).trim().split(/\s+/);
-  if (!SCREEN_IDS.includes(id)) throw new Error(`unknown screen "${id}" (allowed: ${SCREEN_IDS.join(', ')})`);
+  if (!SCREEN_IDS.includes(id)) throw new Error(`${slug ? slug + ' · ' : ''}screen="${String(raw).trim()}": unknown screen "${id}" (allowed: ${SCREEN_IDS.join(', ')})`);
   return { id, params, key: params.length ? `${id}-${params.join('-')}` : id };
 }
 
@@ -18,7 +18,7 @@ export function buildCards(sections, walk) {
   const total = walk.durations.walk + walk.durations.talk + walk.durations.meditate;
   const timeOf = (s) => (s.kind === 'portrait' || s.at === 'Before' ? 0 : s.at === 'Home' ? total : clockSeconds(s.at));
   const cameraOf = (s) => (s.kind === 'portrait' || s.at === 'Home' ? 'overview' : s.at === 'Before' ? 'start' : 'follow');
-  const defaultScreen = (s) => (s.kind === 'portrait' ? null : parseScreen(s.at === 'Before' ? 'start' : s.at === 'Home' ? 'summary' : 'active'));
+  const defaultScreen = (s) => (s.kind === 'portrait' ? null : parseScreen(s.at === 'Before' ? 'start' : s.at === 'Home' ? 'summary' : 'active', walk.slug));
   const isClock = (s) => s.kind === 'moment' && s.at !== 'Before' && s.at !== 'Home';
   const lastClock = sections.reduce((acc, s, i) => (isClock(s) ? i : acc), -1);
 
@@ -37,7 +37,7 @@ export function buildCards(sections, walk) {
     const firstOfSection = cards.length;
     for (const b of s.blocks) {
       if (!card || (b.kind === 'p' && card.words > SPLIT_WORDS && card.ps > 0)) open();
-      if (b.kind === 'note' && b.screen) { screen = parseScreen(b.screen); card.screen = screen; }
+      if (b.kind === 'note' && b.screen) { screen = parseScreen(b.screen, walk.slug); card.screen = screen; }
       card.html += b.html; card.words += b.words; if (b.kind === 'p') card.ps++;
       if (b.kind === 'note') card = null;
     }

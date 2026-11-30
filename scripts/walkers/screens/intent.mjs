@@ -1,7 +1,9 @@
 import { htmlAttr } from '../../sunpath/escape.mjs';
 import { home } from './start.mjs';
+import { rejectParams } from './params.mjs';
 export const STRINGS = ['Set Your Intention', 'Voice', 'Cancel', 'Set'];
-export function render({ walk }) {
+export function render({ walk }, params = []) {
+  rejectParams(walk, 'intent', params);
   if (!walk.intention) throw new Error(`${walk.slug}: the intent screen needs walk.intention`);
   return `<div class="ph-dimmed">${home()}</div><div class="ph-dim"></div>`
     + `<div class="ph-sheet"><div class="ph-grab"></div><div class="ph-sheet-t">Set Your Intention</div>`

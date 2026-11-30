@@ -69,7 +69,8 @@ function clearingMap(ctx) {
 export function render(ctx, params = []) {
   const { walk } = ctx;
   const key = params.join(' ');
-  if (key !== 'duration' && key !== 'map') throw new Error(`${walk.slug}: unknown seek variant "${key}"`);
+  if (!key) throw new Error(`${walk.slug}: seek needs a variant (allowed: duration, map)`);
+  if (key !== 'duration' && key !== 'map') throw new Error(`${walk.slug}: unknown seek variant "${key}" (allowed: duration, map)`);
   if (!walk.seek) throw new Error(`${walk.slug}: seek ${key} needs walk.seek`);
   if (key === 'map') return clearingMap(ctx);
   return `<div class="ph-dimmed">${renderActive(ctx, [])}</div><div class="ph-dim"></div>${durationSheet()}`;
