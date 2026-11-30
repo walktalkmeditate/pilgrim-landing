@@ -536,3 +536,40 @@ body.walker-story .walkers-back {
 .ph-gdisc .seal-svg { width: 116px; height: 116px; border-radius: 50%; }
 .ph-ringed::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(212,168,122,.5); }
 .ph-gshare { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; font: 600 14px var(--ui); color: var(--stone); }
+
+/* Share Walk and the prompt-style editor */
+.ph-cancel { position: absolute; top: 50px; left: 14px; padding: 6px 14px; font: 400 15px var(--ui); color: var(--stone); }
+.ph-save { position: absolute; top: 50px; right: 14px; padding: 6px 14px; font: 400 15px var(--ui); color: var(--stone); }
+.ph-save.is-off { opacity: .4; }
+.ph-sv { padding-top: 4px; }
+.ph-sl { margin: 14px 0 6px 2px; font: 400 9px var(--ui); letter-spacing: 1.5px; text-transform: uppercase; color: var(--fog); }
+.ph-sv > .ph-sl:first-child { margin-top: 0; }
+.ph-rthumb { height: 128px; border-radius: 12px; background: var(--parch2); padding: 9px 20px; }
+.ph-rthumb svg { display: block; width: 100%; height: 100%; }
+.ph-rl { fill: none; stroke: var(--stone); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ph-rs { fill: var(--moss); }
+.ph-re { fill: none; stroke: var(--moss); stroke-width: 1.5; }
+.ph-trow, .ph-swr { display: flex; align-items: center; gap: 10px; }
+.ph-trow { margin-bottom: 5px; padding: 8px 12px; border-radius: 8px; background: var(--parch2); }
+.ph-swr { padding: 2px 2px 0; }
+.ph-trow div, .ph-swr div { flex: 1; }
+.ph-trow b, .ph-swr b { display: block; font: 400 14px var(--serif); color: var(--ink); }
+.ph-trow span, .ph-swr span { display: block; margin-top: 1px; font: 400 10px/1.35 var(--ui); color: var(--fog); }
+.ph-swr.is-off { opacity: .4; }
+.ph-switch--moss { flex: none; background: var(--moss); }
+.ph-switch--moss.is-off { background: var(--parch3); }
+.ph-switch--moss.is-off::after { right: auto; left: 2px; }
+.ph-scap { margin: 6px 0 0; font: 400 10px/1.35 var(--ui); color: var(--fog); }
+.ph-swr + .ph-scap, .ph-scap + .ph-swr { margin-top: 8px; }
+.ph-jr { min-height: 62px; padding: 9px 12px; border-radius: 8px; background: var(--parch2); font: 400 13px var(--serif); color: var(--fog); }
+.ph-exl { margin-top: 6px; text-align: center; font: 400 10px var(--ui); color: var(--fog); }
+.ph-sv .ph-obtn { margin-top: 12px; }
+.ph-ch { margin: 14px 0 6px; font: 400 17px var(--serif); color: var(--ink); }
+.ph-sv > .ph-ch:first-child { margin-top: 0; }
+.ph-field { padding: 9px 11px; border-radius: 8px; background: var(--parch2); font: 400 13px/1.4 var(--serif); color: var(--ink); }
+.ph-field .ph-ph { color: var(--fog); }
+.ph-field--tall { min-height: 96px; }
+.ph-igrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.ph-ibtn { display: grid; place-items: center; height: 38px; border-radius: 8px; background: var(--parch2); color: var(--stone); }
+.ph-ibtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.ph-ibtn.is-sel { background: var(--stone); color: var(--parch); }

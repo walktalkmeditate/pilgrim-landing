@@ -197,6 +197,53 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ['after:', 'after:1.5', 'after:x'].forEach((p) => ok(/john/.test(throwsWith(() => U('john', ['honor', p]))) && /summary/.test(throwsWith(() => U('john', ['honor', p]))), 'honor: ' + p + ' throws'));
   ok(/keepsake/.test(throwsWith(() => K('rosa', ['nope']))) && /rosa/.test(throwsWith(() => K('rosa', ['nope']))), 'an unknown keepsake variant throws');
 
+  console.log('\n=== share and custom ===\n');
+  const SHR = (slug, p) => reg.SCREENS.share.render(ctxFor(slug), p);
+  const CUS = (slug, p, scr) => reg.SCREENS.custom.render(ctxFor(slug, scr), p);
+  const selected = (html) => (html.match(/<span class="is-sel"><i>[^<]*<\/i>([^<]*)<\/span>/) || [])[1];
+  ok(/Walk with me/.test(SHR('grace', ['interactive'])), 'share: Walk with me');
+  ok(SHR('grace', ['trim']) !== SHR('grace', ['interactive']), 'trim is its own state');
+  ok(/Share Walk/.test(SHR('grace', [])) && /Share these details/.test(SHR('grace', [])) && />Distance</.test(SHR('grace', [])), 'share: the title, the details to share');
+  ok(/2\.7 km/.test(SHR('grace', [])) && /50m/.test(SHR('grace', [])), 'share: distance and duration as the app writes them');
+  ok(/Interactive/.test(SHR('grace', [])) && !/Trim start/.test(SHR('grace', [])), 'share: Interactive is off, so no trim control');
+  ok(/Trim start &amp; end/.test(SHR('grace', ['interactive'])) && /Keeps the first and last 150 m/.test(SHR('grace', ['interactive'])), 'interactive: the trim control and its promise');
+  ok(/Trim start &amp; end/.test(SHR('grace', ['trim'])) && /Keeps the first and last 150 m/.test(SHR('grace', ['trim'])), 'trim: the trim control and its promise');
+  ok(selected(SHR('grace', ['interactive', 'expires:cycle'])) === '1 cycle', 'interactive: the 365-day choice is chosen');
+  ok(selected(SHR('grace', ['interactive'])) === '1 season', 'interactive: the app defaults to 1 season');
+  ok((SHR('grace', ['interactive', 'expires:moon']).match(/class="is-sel"/g) || []).length === 1, 'only one expiry is chosen');
+  ok(/This walk lives for/.test(SHR('grace', ['interactive'])), 'interactive: how long it lasts');
+  ok(!/Expires /.test(SHR('grace', ['interactive', 'expires:moon'])), 'no Expires date without the day it was shared');
+  ok(/Expires December 8, 2026/.test(SHR('grace', ['interactive', 'expires:moon', 'on:2026-11-08'])), 'Expires is the share day plus the choice');
+  ok(/Reliquary Photos/.test(SHR('grace', [])) && /3 photos/.test(SHR('grace', [])) && !/Reliquary Photos/.test(SHR('sarah', [])), 'reliquary row only for a walk with pinned photos');
+  ok(/1 place/.test(SHR('rosa', [])) && /2 places/.test(SHR('amara', [])) && !/Waypoints/.test(SHR('sarah', [])), 'waypoints row only for a walk with waypoints');
+  ok(/No recordings on this walk/.test(SHR('rosa', ['interactive'])), 'a walk with no recordings says so');
+  const shortCtx = ctxFor('grace'); shortCtx.walk = { ...shortCtx.walk, route: shortCtx.walk.route.slice(0, 3) };
+  ok(/too short to trim/.test(reg.SCREENS.share.render(shortCtx, ['trim'])) && !/Keeps the first and last/.test(reg.SCREENS.share.render(shortCtx, ['trim'])), 'a route too short to trim says so, as the app does');
+  ['grace', 'rosa', 'amara', 'sarah', 'tomas', 'maya'].forEach((slug) => [[], ['interactive'], ['trim'], ['interactive', 'expires:cycle', 'on:2026-11-08']].forEach((p) => {
+    const out = SHR(slug, p);
+    ok(!/undefined|NaN|null|walk\.pilgrimapp\.org\/[a-z0-9]/i.test(out), 'share ' + slug + ' ' + p.join(' ') + ': nothing undefined, no invented link');
+  }));
+  [['nope'], ['interactive', 'bad'], ['interactive', 'expires:year'], ['interactive', 'expires:moon', 'expires:cycle'], ['trim', 'on:soon'], ['trim', 'on:2026-13-40'], ['interactive', 'expires:']].forEach((p) => {
+    const msg = throwsWith(() => SHR('grace', p));
+    ok(/grace/.test(msg) && /share/.test(msg) && msg.includes(p[p.length - 1]), 'share: ' + JSON.stringify(p) + ' throws, naming slug, screen and param');
+  });
+  const filledScr = { custom: { title: 'Step Nine', instruction: 'Ask me who I owe.' } };
+  const C = CUS;
+  ok(C('ben', ['filled'], filledScr).includes('Ask me who I owe.'), 'custom filled shows the instruction');
+  ok(C('ben', ['filled'], filledScr).includes('Step Nine') && /Edit Prompt Style/.test(C('ben', ['filled'], filledScr)), 'custom filled: the title, in the editor for an existing style');
+  ok(!C('ben', []).includes('undefined'), 'custom empty has no undefined');
+  ok(/New Prompt Style/.test(C('ben', [])) && /e\.g\., Letter to Future Self/.test(C('ben', [])) && /Tell the AI what to do with your walking thoughts\.\.\./.test(C('ben', [])), 'custom empty: its placeholders');
+  ok(/>1 of 3</.test(C('ben', [])) && />1 of 3</.test(C('ben', ['filled'], filledScr)) && />3 of 3</.test(C('ben', ['styles:2'])) && />3 of 3</.test(C('ben', ['filled', 'styles:3'], filledScr)), 'custom: the limit of three');
+  ok(/ph-save is-off/.test(C('ben', [])) && !/ph-save is-off/.test(C('ben', ['filled'], filledScr)), 'Save waits for a title and an instruction');
+  ok((C('ben', []).match(/class="ph-ibtn/g) || []).length === 20 && (C('ben', []).match(/ph-ibtn is-sel/g) || []).length === 1, 'twenty icons, one chosen');
+  ok(C('ben', ['filled'], { custom: { title: 'a <b>', instruction: 'x & <i>y</i>' } }).includes('a &lt;b&gt;') && C('ben', ['filled'], { custom: { title: 'a', instruction: 'x & <i>y</i>' } }).includes('x &amp; &lt;i&gt;y'), 'custom filled escapes what the walker wrote');
+  ok(/custom/.test(throwsWith(() => C('ben', ['filled']))), 'custom filled with no screens.json entry throws, naming the screen');
+  [{ custom: { title: '', instruction: 'x' } }, { custom: { title: 'x' } }, { custom: { title: 'x', instruction: 'y', icon: 'nope' } }].forEach((scr) => ok(/ben/.test(throwsWith(() => C('ben', ['filled'], scr))) && /custom/.test(throwsWith(() => C('ben', ['filled'], scr))), 'custom filled: a bad entry throws ' + JSON.stringify(scr)));
+  [['nope'], ['filled', 'styles:0'], ['filled', 'styles:4'], ['styles:3'], ['styles:x'], ['styles:1', 'styles:2']].forEach((p) => {
+    const msg = throwsWith(() => C('ben', p, filledScr));
+    ok(/ben/.test(msg) && /custom/.test(msg) && msg.includes(p[p.length - 1]), 'custom: ' + JSON.stringify(p) + ' throws, naming slug, screen and param');
+  });
+
   console.log('\n=== the gallery shows every screen ===\n');
   const gal = await import(path.join(ROOT, 'scripts/walkers/screen-gallery.mjs'));
   const inGallery = new Set(gal.GALLERY.map((g) => g.screen.split(/\s+/)[0]));

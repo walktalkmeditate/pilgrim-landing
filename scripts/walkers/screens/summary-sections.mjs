@@ -11,7 +11,7 @@ const Core = createRequire(import.meta.url)('../../../js/walkers-story-core.js')
 
 const MARKS = { transformative: ['Transformative', 'flame'], peaceful: ['Peaceful', 'leaf'], extraordinary: ['Extraordinary', 'star'] };
 const FOUND_UNDER = { golden: 'Found in the golden hour', midday: 'Found in broad daylight', night: 'Found under the night sky' };
-const EXPIRY = { moon: ['1 moon', 30, '月'], season: ['1 season', 90, '季'], cycle: ['1 cycle', 365, '巡'] };
+export const EXPIRY = { moon: ['1 moon', 30, '月'], season: ['1 season', 90, '季'], cycle: ['1 cycle', 365, '巡'] };
 const SAMHAIN = 'You walked on Samhain. The midpoint between autumn equinox and winter solstice, the old year\'s end.';
 const SEEK_FOUND = ['One unknown found', 'Two unknowns found', 'Three unknowns found'];
 const SEEK_SEEDED = 'The way was shaped by your intention and the moment you set out — %@.';
@@ -196,7 +196,8 @@ function elevation(walk, imperial) {
   return elevationBlock(walk, imperial) + `<div class="ph-big">${fmtClock(activeSeconds(walk))}</div><div class="ph-stats3">${stats.map((s) => `<div>${s}</div>`).join('')}</div>`;
 }
 
-const INT = /^-?\d+$/, POSITIVE = /^[1-9]\d*$/, ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const INT = /^-?\d+$/, POSITIVE = /^[1-9]\d*$/;
+export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KEYED = {
   honor: { after: (v) => INT.test(v) && Number(v), replies: (v) => POSITIVE.test(v) && Number(v), voices: (v) => POSITIVE.test(v) && Number(v) },
   shared: { expires: (v) => v in EXPIRY && v, on: (v) => ISO_DATE.test(v) && !Number.isNaN(Date.parse(v)) && v }
