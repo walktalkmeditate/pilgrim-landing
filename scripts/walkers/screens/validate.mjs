@@ -59,7 +59,8 @@ function validateSettings(slug, settings) {
 }
 
 function validateHonor(slug, honor) {
-  object(slug, 'honor', honor, ['after', 'replies', 'voices']);
+  object(slug, 'honor', honor, ['after', 'replies', 'voices', 'prose']);
+  if ('after' in honor && !isText(honor.prose)) throw new Error(`${slug}: screens.json honor.prose must quote the chapter line that gives honor.after`);
   if ('after' in honor && !Number.isInteger(honor.after)) throw new Error(`${slug}: screens.json honor.after must be a whole number of minutes, negative when they arrived first (got ${JSON.stringify(honor.after)})`);
   for (const key of ['replies', 'voices']) {
     if (key in honor && !(Number.isInteger(honor[key]) && honor[key] > 0)) throw new Error(`${slug}: screens.json honor.${key} must be a positive whole number (got ${JSON.stringify(honor[key])})`);

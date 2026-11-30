@@ -33,7 +33,13 @@ guards.
 - **Never edit chapter prose.** The only changes to `walkers/_src/*/chapter.html`
   are `screen="…"` attributes on `<note>`. Content a screen needs goes in
   `walkers/_src/<slug>/screens.json`, and it must come from the chapter's prose
-  or `walk.json`. The claims guard (`js/walkers-claims.test.js`) covers it.
+  or `walk.json`. Only two keys are prose-guarded: `home.prose` and `honor.prose`
+  quote the chapter line that gives the number, and `js/walkers-story.test.js`
+  asserts each quote is in `chapter.html` (and that `honor.prose` agrees with
+  `honor.after`). The other keys are checked for shape by
+  `scripts/walkers/screens/validate.mjs`; their content is not matched against
+  the prose by any test, so review it by hand. `custom` falls back to
+  `walk.prompt.custom`, so it is only written when it differs.
 - **Every note resolves to a library screen or `screen="none"`.** A note about
   something the library has no screen for (the lock screen, the home-screen
   widget, the Journal, "everywhere in the app") gets `screen="none"`, and the

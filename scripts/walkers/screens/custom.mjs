@@ -53,8 +53,8 @@ function parseParams(walk, params) {
 }
 
 function savedStyle(walk, screens, variant) {
-  const style = screens?.custom;
-  if (!style) fail(walk, `custom ${variant} needs a "custom" entry in screens.json: {"custom": {"title": "…", "instruction": "…"}}`);
+  const style = screens?.custom ?? walk.prompt.custom;
+  if (!style) fail(walk, `custom ${variant} needs walk.prompt.custom, or a "custom" entry in screens.json: {"custom": {"title": "…", "instruction": "…"}}`);
   for (const key of ['title', 'instruction']) if (typeof style[key] !== 'string' || !style[key].trim()) fail(walk, `custom ${variant} needs a non-empty "${key}" in screens.json "custom"`);
   if (style.icon !== undefined && !(style.icon in ICONS)) fail(walk, `custom ${variant} icon "${style.icon}" is not one of the app's icons`);
   return { title: style.title.trim(), instruction: style.instruction.trim(), icon: style.icon || DEFAULT_ICON };

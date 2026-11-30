@@ -117,6 +117,15 @@ if (plain) {
     ok(d.homeMinutes >= d.startMinutes + Math.floor(d.total / 60), slug + ': Home comes after the walk ends');
   });
 
+  console.log('\n=== the Honor numbers are quoted from the prose ===\n');
+  ['john', 'rosa'].forEach((slug) => {
+    const honor = JSON.parse(read(`walkers/_src/${slug}/screens.json`)).honor;
+    const chapter = read(`walkers/_src/${slug}/chapter.html`).replace(/<note[\s\S]*?<\/note>/g, '').replace(/<[^>]+>/g, '');
+    ok(chapter.includes(honor.prose), slug + ': the chapter says "' + honor.prose + '"');
+    const said = honor.prose.match(/(\d+) minutes (before|after) you/);
+    ok(!!said && (said[2] === 'before' ? -Number(said[1]) : Number(said[1])) === honor.after, slug + ': honor.after ' + honor.after + ' is the number that line gives');
+  });
+
   console.log('\n=== End lands only from an active screen ===\n');
   const elijahData = JSON.parse(read('walkers/elijah/index.html').match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
   const elijahEnd = elijahData.cards.find((c) => c.end);
