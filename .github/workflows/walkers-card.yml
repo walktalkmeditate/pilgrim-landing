@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: walkers-card
@@ -29,7 +30,7 @@ jobs:
       - name: Render this month's card
         id: render
         run: |
-          command -v magick >/dev/null || command -v convert >/dev/null || sudo apt-get install -y imagemagick
+          command -v magick >/dev/null || command -v convert >/dev/null || { sudo apt-get update && sudo apt-get install -y imagemagick; }
           bash scripts/build-og-walkers.sh --index "$(date -u +%Y-%m)"
           if git diff --quiet -- assets/og/walkers/index.png; then
             echo "changed=false" >> "$GITHUB_OUTPUT"

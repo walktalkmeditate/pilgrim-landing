@@ -60,7 +60,7 @@ jobs:
         if: steps.bake.outputs.changed == 'true'
         working-directory: site
         run: |
-          command -v magick >/dev/null || command -v convert >/dev/null || sudo apt-get install -y imagemagick
+          command -v magick >/dev/null || command -v convert >/dev/null || { sudo apt-get update && sudo apt-get install -y imagemagick; }
           node scripts/sunpath/build-permalinks.mjs
           for year in $(node -p "require('./assets/sunpath/years.json').years.join(' ')"); do
             bash scripts/build-og-sunpath.sh "$year"
