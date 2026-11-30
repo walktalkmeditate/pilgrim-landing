@@ -1,6 +1,6 @@
 // Run via: node scripts/walkers/basemap.test.mjs
 import { readFileSync, existsSync } from 'node:fs';
-import { routeOrigin, projector, rdp, assembleRings, pathD, basemapFromOsm, frameFor } from './basemap.mjs';
+import { routeOrigin, projector, rdp, assembleRings, pathD, relPathD, distanceToRoute, basemapFromOsm, fitBasemap, frameFor } from './basemap.mjs';
 let passed = 0, failed = 0; const failures = [];
 const ok = (c, l) => { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; failures.push(l); console.log('  ✗ ' + l); } };
 
@@ -40,6 +40,8 @@ const bm = basemapFromOsm(osm, { origin: o, radius: 2000 });
 ok(bm.major.length === 1, 'primary is a major road; a motorway 111 km away is outside the radius');
 ok(bm.res.length === 1 && bm.foot.length === 1, 'residential and footway sorted');
 ok(bm.river.length === 1, 'a river line is kept');
+const brook = basemapFromOsm({ elements: [{ type: 'way', tags: { waterway: 'stream' }, geometry: g([[45, -92.999], [45.002, -92.999]]) }] }, { origin: o, radius: 2000 });
+ok(brook.stream.length === 1 && brook.river.length === 0, 'a stream is drawn as a stream, narrower than a river');
 ok(bm.water.length === 1 && bm.water[0].endsWith('Z'), 'the water relation becomes one closed ring; inner members are skipped');
 
 const slivers = basemapFromOsm({ elements: [
@@ -48,6 +50,38 @@ const slivers = basemapFromOsm({ elements: [
   { type: 'relation', tags: { natural: 'water' }, members: [{ role: 'outer', geometry: g([[45, -93], [45.0001, -93]]) }] }
 ] }, { origin: o, radius: 2000 });
 ok(slivers.water.length === 1, 'a water ring with fewer than 3 points is dropped, a triangle kept (' + slivers.water.length + ')');
+
+console.log('\n=== fitting a dense or long walk to the budget ===\n');
+const absPoints = (d) => {
+  const nums = d.replace(/[MZ]/g, '').split('l');
+  const [x0, y0] = nums[0].trim().split(' ').map(Number);
+  const pts = [[x0, y0]];
+  const rest = (nums[1] || '').trim().split(' ').filter(Boolean).map(Number);
+  for (let i = 0; i < rest.length; i += 2) pts.push([pts[pts.length - 1][0] + rest[i], pts[pts.length - 1][1] + rest[i + 1]]);
+  return pts;
+};
+const line = [[100.4, -20.6], [130.2, 5.5], [90, 40.49]];
+ok(JSON.stringify(absPoints(relPathD(line))) === JSON.stringify(line.map(([x, y]) => [Math.round(x), Math.round(y)])), 'relative path data lands on the same whole-metre points as absolute');
+ok(relPathD([[0, 0], [10, 0], [10, 10]], true).endsWith('Z'), 'a relative water ring is closed');
+ok(distanceToRoute([[50, 30]], [[0, 0], [100, 0]]) === 30 && distanceToRoute([[-40, 0]], [[0, 0], [100, 0]]) === 40, 'distance to the route is to its nearest segment, clamped at the ends');
+
+const routeLL = [{ lat: 45, lon: -93 }, { lat: 45.002, lon: -93 }];
+const east = (m) => -93 + m / (111320 * Math.cos(Math.PI / 4));
+const street = (hw, m, extra = {}) => ({ type: 'way', tags: { highway: hw, ...extra }, geometry: g([[45, east(m)], [45.002, east(m)]]) });
+const small = { elements: [street('residential', 50), street('footway', 80)] };
+ok(JSON.stringify(fitBasemap(small, { origin: o, radius: 2000, route: routeLL, budget: 60 * 1024 })) === JSON.stringify(basemapFromOsm(small, { origin: o, radius: 2000 })), 'a map within budget is the full map, unchanged (Sarah\'s stays byte-identical)');
+const many = [];
+for (let m = 20; m <= 1900; m += 20) many.push(street('residential', m));
+many.push(street('footway', 30, { footway: 'sidewalk' }), street('service', 50, { service: 'driveway' }), street('primary', 1000));
+const dense = { elements: many };
+const fullSize = JSON.stringify(basemapFromOsm(dense, { origin: o, radius: 2000 })).length;
+const fit = fitBasemap(dense, { origin: o, radius: 2000, route: routeLL, budget: Math.round(fullSize / 3) });
+ok(JSON.stringify(fit).length <= Math.round(fullSize / 3), 'an over-budget map is cut to the budget (' + JSON.stringify(fit).length + ' of ' + Math.round(fullSize / 3) + ')');
+const xsOf = (list) => list.map((d) => absPoints(d)[0][0]);
+ok(xsOf(fit.res).includes(20) && !xsOf(fit.res).includes(1900), 'the streets nearest the route are kept and the farthest dropped');
+ok(fit.foot.length === 0 && fit.res.every((d) => absPoints(d)[0][0] !== 50), 'drawn sidewalks and driveways go first: they double the streets');
+ok(fit.major.length === 1, 'a main road 1 km out outlasts lanes at a few hundred metres');
+ok(Math.max(...xsOf(fit.res)) < 1000, 'and lanes that far are gone');
 
 console.log('\n=== frame ===\n');
 const f = frameFor([{ lat: 45, lon: -93 }, { lat: 45.01, lon: -93 }]);

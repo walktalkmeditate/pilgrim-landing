@@ -8,12 +8,12 @@ const ROOT = path.join(__dirname, '..');
 let passed = 0, failed = 0; const failures = [];
 function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; failures.push(l); console.log('  ✗ ' + l); } }
 const js = fs.readFileSync(path.join(ROOT, 'js/walkers-story.js'), 'utf8');
-const page = fs.readFileSync(path.join(ROOT, 'walkers/sarah/index.html'), 'utf8');
+const page = fs.readdirSync(path.join(ROOT, 'walkers')).map((d) => path.join(ROOT, 'walkers', d, 'index.html')).filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, 'utf8')).filter((h) => /walker-story/.test(h)).join('\n');
 const css = fs.readFileSync(path.join(ROOT, 'css/walkers-story.css'), 'utf8');
 
 const lives = [...js.matchAll(/(?:setText|live)\('([\w-]+)'/g)].map((m) => m[1]);
 ok(lives.length >= 10, 'the driver names its live hooks (' + lives.length + ')');
-lives.forEach((h) => ok(page.includes(`data-live="${h}"`), 'the page emits data-live="' + h + '"'));
+lives.forEach((h) => ok(page.includes(`data-live="${h}"`), 'a story page emits data-live="' + h + '"'));
 const emitters = {};
 const sources = fs.readdirSync(path.join(ROOT, 'scripts/walkers/screens')).filter((f) => f.endsWith('.mjs')).map((f) => 'scripts/walkers/screens/' + f).concat('scripts/walkers/story-page.mjs');
 sources.forEach((f) => [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/data-live="([\w-]+)"/g)].forEach((m) => { (emitters[m[1]] = emitters[m[1]] || []).push(f); }));

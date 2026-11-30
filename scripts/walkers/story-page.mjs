@@ -46,7 +46,7 @@ function pinMarkup(e) {
 function baseSvg(bm, P) {
   const g = (cls, list) => list.map((d) => `<path class="${cls}" d="${htmlAttr(d)}"/>`).join('');
   const labels = bm.labels.map((l) => { const [x, y] = P(l.lat, l.lon); return `<text class="bm-lb bm-lb--${l.kind}" x="${Math.round(x)}" y="${Math.round(y)}">${htmlText(l.text)}</text>`; }).join('');
-  return g('bm-water', bm.water) + g('bm-river', bm.river) + g('bm-res', bm.res) + g('bm-major', bm.major) + g('bm-foot', bm.foot) + labels;
+  return g('bm-water', bm.water) + g('bm-river', bm.river) + g('bm-stream', bm.stream || []) + g('bm-res', bm.res) + g('bm-major', bm.major) + g('bm-foot', bm.foot) + labels;
 }
 
 export function honorAfter(cards) {

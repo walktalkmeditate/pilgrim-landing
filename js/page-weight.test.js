@@ -264,7 +264,10 @@ const BASELINE_KB = {
   // separately below, as a story page. John (Plan 2) is the first real
   // chapter: ~1,400 words of prose and notes, +2.8 KB over the placeholder.
   // +0.4 (2026-11-30): css/walkers-base.css — the shared back link and no block underlines.
-  'walkers/john/index.html':                    35.46,
+  // +35.49 (2026-11-30, Plan 3 Task 4): John becomes a story page. Frick Park's
+  // streets and creeks inline (26.5 KB gz of the 39.6 KB HTML, the basemap
+  // cut to its 60 KB budget nearest-first), plus walkers-story.css/js and the core.
+  'walkers/john/index.html':                    70.95,
   // Plan 2 chapters (2026-11-29/30): real prose replaces Sarah's placeholder;
   // each chapter is ~35–36 KB, almost all of it shared css/js.
   'walkers/maya/index.html':                    35.68,

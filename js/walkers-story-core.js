@@ -7,16 +7,17 @@
   var finite = function (v, d) { return typeof v === 'number' && isFinite(v) ? v : d; };
 
   function prepare(route) {
-    var pts = [], alt = [], ascent = [0];
+    var pts = [], alt = [], ascent = [0], length = [0];
     var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (var i = 0; i < route.length; i++) {
       var r = route[i];
       pts.push([r[0], r[1]]); alt.push(r[2]);
       if (i > 0) ascent.push(ascent[i - 1] + Math.max(0, r[2] - route[i - 1][2]));
+      if (i > 0) length.push(length[i - 1] + Math.hypot(r[0] - route[i - 1][0], r[1] - route[i - 1][1]));
       minX = Math.min(minX, r[0]); maxX = Math.max(maxX, r[0]);
       minY = Math.min(minY, r[1]); maxY = Math.max(maxY, r[1]);
     }
-    return { pts: pts, alt: alt, ascent: ascent, bounds: { x: minX, y: minY, w: maxX - minX, h: maxY - minY } };
+    return { pts: pts, alt: alt, ascent: ascent, length: length, bounds: { x: minX, y: minY, w: maxX - minX, h: maxY - minY } };
   }
 
   function positionAt(prep, frac) {
@@ -30,6 +31,17 @@
       y: a[1] + (b[1] - a[1]) * k,
       ascent: prep.ascent[i] + (prep.ascent[i + 1] - prep.ascent[i]) * k
     };
+  }
+
+  /* The walked line is revealed by length (pathLength), the puck moves by
+   * index. On a route with uneven spacing the two part ways unless the line
+   * is cut at the puck's share of the route's length. */
+  function drawnFraction(prep, frac) {
+    var n = prep.pts.length - 1, total = prep.length[n];
+    if (n === 0 || !(total > 0)) return clamp(finite(frac, 0), 0, 1);
+    var f = clamp(finite(frac, 0), 0, 1) * n;
+    var i = Math.min(n - 1, Math.floor(f)), k = f - i;
+    return (prep.length[i] + (prep.length[i + 1] - prep.length[i]) * k) / total;
   }
 
   function timeFromScroll(centers, times, probe) {
@@ -121,7 +133,7 @@
   }
 
   var api = {
-    prepare: prepare, positionAt: positionAt, timeFromScroll: timeFromScroll, localProgress: localProgress,
+    prepare: prepare, positionAt: positionAt, drawnFraction: drawnFraction, timeFromScroll: timeFromScroll, localProgress: localProgress,
     talkSeconds: talkSeconds, meditateSeconds: meditateSeconds, eventsBy: eventsBy, lightPace: lightPace, lightFraction: lightFraction, cameraTarget: cameraTarget, ease: ease, fmtClock: fmtClock, fmtWall: fmtWall,
     fmtDistance: fmtDistance, fmtElevation: fmtElevation, revealCount: revealCount
   };

@@ -39,7 +39,7 @@ function honorCard(walk, imperial) {
   if (!honor.arrived) return '';
   const stage = !!honor.stageLabel;
   const walked = (walk.distance / (imperial ? 1609.344 : 1000)).toFixed(2) + (imperial ? ' mi' : ' km');
-  return `<div class="ph-hcard"><b>${stage ? 'you walked the stage' : 'you walked their way'}</b>`
+  return `<div class="ph-hcard" data-live="hcard"><b>${stage ? 'you walked the stage' : 'you walked their way'}</b>`
     + `<span>${htmlText(stage ? honor.stageLabel : honor.wayTitle)}</span>`
     + `<small>${stage ? walked : 'the whole way, in their steps'}</small><em>continue</em></div>`;
 }
@@ -47,7 +47,8 @@ function honorCard(walk, imperial) {
 function minimizedSheet(ctx, { honor, kanji }) {
   const { walk } = ctx;
   const zero = distanceZero(ctx);
-  const third = honor ? `<div><b>${zero}</b><span>Remaining</span></div>` : '<div><b data-live="steps">0</b><span>Steps</span></div>';
+  const full = (walk.distance / (ctx.imperial ? 1609.344 : 1000)).toFixed(2) + (ctx.imperial ? ' mi' : ' km');
+  const third = honor ? `<div><b data-live="remaining">${full}</b><span>Remaining</span></div>` : '<div><b data-live="steps">0</b><span>Steps</span></div>';
   return `<div class="ph-walk ph-walk--min">${kanji ? `<div class="ph-kanji">${kanji}</div>` : ''}${honor ? honorCard(walk, ctx.imperial) : ''}<div class="ph-grab"></div>`
     + (walk.intention ? `<div class="ph-under">${htmlText(walk.intention)}</div>` : '')
     + `<div class="ph-row ph-row--min"><div><b data-live="timer">0:00</b><span>Time</span></div><div><b data-live="distance">${zero}</b><span>Distance</span></div>${third}</div></div>`;

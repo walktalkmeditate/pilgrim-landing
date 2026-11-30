@@ -125,7 +125,7 @@
     var frac = Math.min(1, t / D.total);
     var pos = C.positionAt(prep, frac);
 
-    setStyle(walkPath, 'strokeDasharray', (frac * 1000) + ' 1000');
+    setStyle(walkPath, 'strokeDasharray', (C.drawnFraction(prep, frac) * 1000) + ' 1000');
     setStyle(ghost, 'opacity', card.ghost ? '0.55' : '0');
     [puck, puckH].forEach(function (c) { setAttr(c, 'cx', pos.x); setAttr(c, 'cy', pos.y); setStyle(c, 'opacity', t > 0 || card.camera === 'follow' ? '1' : '0'); });
     if (sharer && D.light) {
@@ -161,6 +161,8 @@
     setText('timer', C.fmtClock(t));
     setText('distance', C.fmtDistance(frac * D.distance, D.imperial));
     setText('steps', String(Math.round(frac * D.steps)));
+    setText('remaining', C.fmtDistance((1 - frac) * D.distance, D.imperial));
+    live('hcard').forEach(function (e) { setStyle(e, 'visibility', frac >= 1 ? 'visible' : 'hidden'); });
     setText('ascent', C.fmtElevation(pos.ascent, D.imperial));
     setText('walk-time', C.fmtClock(t - talk - still));
     setText('meditate-time', C.fmtClock(still));

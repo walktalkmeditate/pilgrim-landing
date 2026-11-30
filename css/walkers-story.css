@@ -28,6 +28,7 @@ body.walker-story a { color: inherit; }
 .s-map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #1A1815; }
 .bm-water { fill: #232A2E; }
 .bm-river { fill: none; stroke: #232A2E; stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; }
+.bm-stream { fill: none; stroke: #232A2E; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .bm-major { fill: none; stroke: #3B3833; stroke-width: 14; stroke-linecap: round; }
 .bm-res { fill: none; stroke: #2E2C28; stroke-width: 8; stroke-linecap: round; }
 .bm-foot { fill: none; stroke: #3A3630; stroke-width: 2; stroke-dasharray: 6 6; }

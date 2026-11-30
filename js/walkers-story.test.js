@@ -47,8 +47,11 @@ slugs.forEach((slug) => {
 });
 
 console.log('\n=== chapters without a basemap are untouched ===\n');
-const john = read('walkers/john/index.html');
-ok(/<main class="w-body">/.test(john) && !/walker-story/.test(john), 'John still uses the article template');
+const plain = fs.readdirSync(path.join(ROOT, 'walkers/_src')).find((s) => fs.existsSync(path.join(ROOT, 'walkers/_src', s, 'walk.json')) && !fs.existsSync(path.join(ROOT, 'walkers/_src', s, 'basemap.json')));
+if (plain) {
+  const page = read(`walkers/${plain}/index.html`);
+  ok(/<main class="w-body">/.test(page) && !/walker-story/.test(page), plain + ' (no basemap yet) still uses the article template');
+}
 
 (async () => {
   console.log('\n=== every event kind, rendered on a fixture ===\n');
@@ -87,7 +90,7 @@ ok(/<main class="w-body">/.test(john) && !/walker-story/.test(john), 'John still
   });
   console.log('\n=== Honor, Seek, the hero meta, dates ===\n');
   const dataOf = (html) => JSON.parse(html.match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
-  const withScreen = (slug, after, screen) => read(`walkers/_src/${slug}/chapter.html`).replace(`<note path="${after}"`, `<note screen="${screen}" path="${after}"`);
+  const withScreen = (slug, notePath, screen) => read(`walkers/_src/${slug}/chapter.html`).replace(new RegExp(`<note path="${notePath}"(?: screen="[^"]*")?`), `<note path="${notePath}" screen="${screen}"`);
   const renderWith = (w, slug, sourceHtml) => renderStoryPage({ walk: w, sourceHtml, replyText: read(`walkers/_src/${slug}/reply.md`).trim(), prev: null, next: null, datePublished: '2026-11-30', basemap, screens: fs.existsSync(path.join(ROOT, 'walkers/_src', slug, 'screens.json')) ? JSON.parse(read(`walkers/_src/${slug}/screens.json`)) : {} });
   const john = JSON.parse(read('walkers/_src/john/walk.json'));
   const lagged = renderWith(john, 'john', withScreen('john', 'Walk summary → Generate AI Prompts', 'summary honor after:9'));
@@ -95,7 +98,7 @@ ok(/<main class="w-body">/.test(john) && !/walker-story/.test(john), 'John still
   const johnTotal = john.durations.walk + john.durations.talk + john.durations.meditate;
   ok(ld.light && Math.abs(ld.light.pace - johnTotal / (johnTotal + 540)) < 1e-9, 'John: a screen with after:9 sets the light to arrive nine minutes late');
   ok((lagged.match(/class="s-light"/g) || []).length === 1, 'John: the sharer is one light on the map');
-  const together = dataOf(render(john, 'john'));
+  const together = dataOf(renderWith(john, 'john', withScreen('john', 'Walk summary → Generate AI Prompts', 'summary honor')));
   ok(together.light && together.light.pace === 1, 'an Honor walk with no after: keeps the walker\'s pace');
   const rosa = JSON.parse(read('walkers/_src/rosa/walk.json'));
   ok(dataOf(render(rosa, 'rosa')).light.pace === 1, 'Rosa walks her own earlier walk at her own pace');
