@@ -109,6 +109,7 @@
     }
 
     draw();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
     var timer;
     root.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(draw, 150); });
   });
