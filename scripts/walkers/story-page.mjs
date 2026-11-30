@@ -1,5 +1,5 @@
 import { renderChapterBody } from './chapter.mjs';
-import { buildCards, replyLineRange } from './story-cards.mjs';
+import { buildCards, replyLineRange, parseScreen, defaultSummary } from './story-cards.mjs';
 import { renderScreens, journeyQuote } from './screens/index.mjs';
 import { phoneFrame } from './screens/phone.mjs';
 import { projector } from './basemap.mjs';
@@ -7,7 +7,6 @@ import { inkPath } from './ink-line.mjs';
 import { assemblePrompt, promptIngredients, STYLE_META } from './prompt.mjs';
 import { promptInputFromWalk } from './prompt-input.mjs';
 import { NUMBERS, localTime, localDate, localClock } from './walk-schema.mjs';
-import { parseScreen } from './story-cards.mjs';
 import { sealSvg, headFor, storeUrls, replyParagraphs } from './template.mjs';
 import { htmlText, htmlAttr } from '../sunpath/escape.mjs';
 import { ENERGIES } from './screens/options.mjs';
@@ -49,21 +48,9 @@ function baseSvg(bm, P) {
   return g('bm-water', bm.water) + g('bm-river', bm.river) + g('bm-stream', bm.stream || []) + g('bm-res', bm.res) + g('bm-major', bm.major) + g('bm-foot', bm.foot) + labels;
 }
 
-// The Honor delay comes from screens.json first (Ruling N), then from an
-// explicit summary honor after:N on a note.
-// The summary the phone shows after End is the walk's own: the app's
-// summary carries the Honor section on an Honor walk and the Seek story on
-// a Seek walk that reached a clearing (WalkSummaryView).
-export function defaultSummary(walk) {
-  if (walk.honor) return 'summary honor';
-  if (walk.seek && walk.seek.arrivals && walk.seek.arrivals.length) return 'summary seek';
-  return 'summary';
-}
-
-export function honorAfter(cards, screens = {}) {
-  if (screens.honor && Number.isInteger(screens.honor.after)) return screens.honor.after;
-  const found = cards.map((c) => c.screen && c.screen.id === 'summary' && c.screen.params.includes('honor') && c.screen.params.find((p) => /^after:-?\d+$/.test(p))).find(Boolean);
-  return found ? Number(found.slice(6)) : 0;
+// The Honor delay comes from screens.json (Ruling N).
+export function honorAfter(screens = {}) {
+  return screens.honor && Number.isInteger(screens.honor.after) ? screens.honor.after : 0;
 }
 
 export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, datePublished, basemap, screens = {} }) {
@@ -84,7 +71,8 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
   const seal = sealSvg(walk, { size: 220 });
   const styleTitle = walk.prompt.custom ? walk.prompt.custom.title : STYLE_META[walk.prompt.style].title;
 
-  const at = (sec) => { const f = Math.min(1, sec / total) * (route.length - 1); const i = Math.min(route.length - 2, Math.floor(f)), k = f - i; return [route[i][0] + (route[i + 1][0] - route[i][0]) * k, route[i][1] + (route[i + 1][1] - route[i][1]) * k]; };
+  const prep = Core.prepare(route);
+  const at = (sec) => { const p = Core.positionAt(prep, sec / total); return [p.x, p.y]; };
   const segments = (list, cls) => list.map((m) => { const pts = []; for (let s = 0; s <= 8; s++) pts.push(at(m.at + m.seconds * s / 8).map(r1).join(' ')); return `<path class="${cls}" d="M${pts.join('L')}"/>`; }).join('');
   const talks = segments(walk.recordings, 's-talk');
   const meds = segments(walk.meditations, 's-med');
@@ -103,7 +91,7 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
     .map((e) => { const [x, y] = at(e.at).map(r1); return { ...e, x, y }; });
   const pins = events.map(pinMarkup).join('');
   const endSummary = parseScreen(defaultSummary(walk), slug);
-  const honorLight = walk.honor ? { pace: Core.lightPace(total, honorAfter(cards, screens)) } : null;
+  const honorLight = walk.honor ? { pace: Core.lightPace(total, honorAfter(screens)) } : null;
 
   const range = replyLineRange(replyText, sourceHtml);
   const letter = String(replyText).trim().split('\n').map((l, i) => (range && i >= range.first && i <= range.last ? `<mark>${htmlText(l)}</mark>` : htmlText(l))).join('<br>');
@@ -124,11 +112,11 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
     start: route[0].slice(0, 2),
     ...(honorLight ? { light: honorLight } : {}),
     meditations: walk.meditations.map((m) => ({ at: m.at, seconds: m.seconds })),
-    events: events.map(({ kind, at: t, i, x, y }) => ({ kind, at: t, i, x, y })),
+    events: events.map(({ kind, at: t, i }) => ({ kind, at: t, i })),
     recordings: walk.recordings.map((r) => ({ at: r.at, seconds: r.seconds, words: r.text.split(' ') })),
-    cards: [{ time: 0, camera: 'overview', screen: null, rec: -1, recs: [], end: false, letter: false, ghost: true, phone: false }]
-      .concat(cards.map((c) => ({ time: c.time, camera: c.camera, screen: c.screen && c.screen.id !== 'none' ? c.screen.key : null, rec: c.rec, recs: c.recs, end: c.end, after: c.end ? endSummary.key : null, letter: false, ghost: c.kind === 'portrait', phone: !!(c.screen && c.screen.id !== 'none') })))
-      .concat([{ time: total, camera: 'overview', screen: null, rec: -1, recs: [], end: false, letter: true, ghost: false, phone: false }])
+    cards: [{ time: 0, camera: 'overview', screen: null, recs: [], end: false, letter: false, ghost: true, phone: false }]
+      .concat(cards.map((c) => ({ time: c.time, camera: c.camera, screen: c.screen && c.screen.id !== 'none' ? c.screen.key : null, recs: c.recs, end: c.end, after: c.end && c.screen && c.screen.id === 'active' ? endSummary.key : null, letter: false, ghost: c.kind === 'portrait', phone: !!(c.screen && c.screen.id !== 'none') })))
+      .concat([{ time: total, camera: 'overview', screen: null, recs: [], end: false, letter: true, ghost: false, phone: false }])
   };
   const { appStore, googlePlay } = storeUrls();
   const store = `data-umami-event-placement="walker-${htmlAttr(slug)}"`;

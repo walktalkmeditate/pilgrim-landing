@@ -9,6 +9,12 @@ export function parseScreen(raw, slug) {
   return { id, params, key: params.length ? `${id}-${params.join('-')}` : id };
 }
 
+export function defaultSummary(walk) {
+  if (walk.honor) return 'summary honor';
+  if (walk.seek && walk.seek.arrivals && walk.seek.arrivals.length) return 'summary seek';
+  return 'summary';
+}
+
 const clockSeconds = (at) => {
   const [h, m, sec = 0] = at.split(':').map(Number);
   return h * 3600 + m * 60 + sec;
@@ -19,7 +25,7 @@ export function buildCards(sections, walk) {
   const timeOf = (s) => (s.kind === 'portrait' || s.at === 'Before' ? 0 : s.at === 'Home' ? total : clockSeconds(s.at));
   const cameraOf = (s) => (s.kind === 'portrait' || s.at === 'Home' ? 'overview' : s.at === 'Before' ? 'start' : 'follow');
   const walking = walk.honor ? 'active honor' : walk.seek ? 'active seek' : 'active';
-  const defaultScreen = (s) => (s.kind === 'portrait' ? null : parseScreen(s.at === 'Before' ? 'start' : s.at === 'Home' ? 'summary' : walking, walk.slug));
+  const defaultScreen = (s) => (s.kind === 'portrait' ? null : parseScreen(s.at === 'Before' ? 'start' : s.at === 'Home' ? defaultSummary(walk) : walking, walk.slug));
   const isClock = (s) => s.kind === 'moment' && s.at !== 'Before' && s.at !== 'Home';
   const lastClock = sections.reduce((acc, s, i) => (isClock(s) ? i : acc), -1);
 

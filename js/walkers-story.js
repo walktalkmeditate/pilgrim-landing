@@ -63,6 +63,7 @@
     centers = []; tops = []; heights = [];
     cards.forEach(function (c) { var r = c.getBoundingClientRect(); tops.push(r.top + y); heights.push(r.height); centers.push(r.top + y + r.height / 2); });
     view.w = root.innerWidth; view.h = root.innerHeight;
+    doc.documentElement.style.setProperty('--ps', String(Math.min(1, (view.h * 0.84) / 690)));
     view.stageW = stage.clientWidth || view.w; view.stageH = stage.clientHeight || view.h;
     view.boxes = cards.map(function (c) { var b = c.querySelector('.s-c'); var r = b ? b.getBoundingClientRect() : { right: 0, height: 0 }; return { right: r.right, height: r.height }; });
     var pr = phone.getBoundingClientRect();
@@ -70,7 +71,6 @@
     var box = cards.length > 1 ? cards[1].querySelector('.s-c') : null;
     view.cardsRight = box ? box.getBoundingClientRect().right : 0;
     view.promptTravel = prompt ? Math.max(0, prompt.scrollHeight - 380) : 0;
-    doc.documentElement.style.setProperty('--ps', String(Math.min(1, (view.h * 0.84) / 690)));
     dirty = true;
   }
 

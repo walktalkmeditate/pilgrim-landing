@@ -27,7 +27,9 @@ slugs.forEach((slug) => {
   ok(data.cards[0].ghost && !data.cards[0].phone, 'the hero shows the ghost route, no phone');
   ok(data.cards[data.cards.length - 1].letter, 'the story ends on the letter');
   const endKey = walk.honor ? 'summary-honor' : walk.seek && walk.seek.arrivals.length ? 'summary-seek' : 'summary';
-  ok(data.cards.some((c) => c.end && c.after === endKey) && page.includes(`data-screen="${endKey}"`), 'pressing End brings up the walk\'s own summary (' + endKey + '), as the app does');
+  const endCard = data.cards.find((c) => c.end);
+  ok(endCard.screen.split('-')[0] === 'active' ? endCard.after === endKey && page.includes(`data-screen="${endKey}"`) : endCard.after === null, 'pressing End brings up the walk\'s own summary (' + endKey + ') from an active screen, and only from there: the last clock card shows ' + endCard.screen);
+  ok(data.cards.every((c) => !c.after || c.screen.split('-')[0] === 'active'), 'only an active screen has an End to press');
   ok(data.cards.every((c) => !c.phone || page.includes(`data-screen="${c.screen}"`)), 'every card\'s screen is in the phone');
   ok(!page.includes('NaN') && !page.includes('undefined'), 'no NaN or undefined anywhere');
   ok(page.includes('data-umami-event="footer-instrument-sunpath"'), 'the site footer is on the story page');
@@ -115,6 +117,12 @@ if (plain) {
     ok(d.homeMinutes >= d.startMinutes + Math.floor(d.total / 60), slug + ': Home comes after the walk ends');
   });
 
+  console.log('\n=== End lands only from an active screen ===\n');
+  const elijahData = JSON.parse(read('walkers/elijah/index.html').match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
+  const elijahEnd = elijahData.cards.find((c) => c.end);
+  ok(elijahEnd.screen === 'summary-elevation' && elijahEnd.after === null, 'Elijah: his last clock card shows the summary\'s elevation, and it stays there (no End to press)');
+  ok(slugs.filter((s) => JSON.parse(read(`walkers/${s}/index.html`).match(/id="s-data">([\s\S]*?)<\/script>/)[1]).cards.some((c) => c.after)).length === slugs.length - 1, 'every page but Elijah\'s ends from an active screen');
+
   console.log('\n=== a quoted greeting is shown by a greeting note ===\n');
   const { WALK_GREETING, SEEK_GREETING } = await import('../scripts/walkers/screens/active.mjs');
   const GREETINGS = [...Object.values(WALK_GREETING), ...Object.values(SEEK_GREETING)];
@@ -147,7 +155,7 @@ if (plain) {
     const d = JSON.parse(html.match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
     ok(pinCount(html) === expectedPins(w), slug + ': pins = recordings + meditations + whispers + cairn + waypoints + photos + seek clearings, minus waypoints that are an arrival (' + expectedPins(w) + ')');
     ok(d.events.length === expectedPins(w) && d.events.every((e, i) => i === 0 || d.events[i - 1].at <= e.at), slug + ': events are in time order');
-    ok(d.events.every((e) => Number.isFinite(e.x) && Number.isFinite(e.y) && Number.isFinite(e.at)), slug + ': every event has a position and a time');
+    ok(d.events.every((e) => Number.isFinite(e.at)) && [...html.matchAll(/<g class="s-pin[ "][^>]*transform="translate\((-?[\d.]+) (-?[\d.]+)\)"/g)].length === expectedPins(w), slug + ': every event has a time and every pin a position');
     ok((html.match(/class="s-med"/g) || []).length === (w.meditations || []).length, slug + ': a dawn route segment per meditation');
     ok(!html.includes('NaN') && !html.includes('undefined'), slug + ': no NaN or undefined');
     d.recordings.forEach((r, i) => ok(d.cards.some((c) => c.recs.includes(i)), slug + ': recording ' + i + ' has a bubble on some card'));
@@ -173,13 +181,11 @@ if (plain) {
   });
   console.log('\n=== Honor, Seek, the hero meta, dates ===\n');
   const dataOf = (html) => JSON.parse(html.match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
-  const withScreen = (slug, notePath, screen) => read(`walkers/_src/${slug}/chapter.html`).replace(new RegExp(`<note path="${notePath}"(?: screen="[^"]*")?`), `<note path="${notePath}" screen="${screen}"`);
-  const renderWith = (w, slug, sourceHtml) => renderStoryPage({ walk: w, sourceHtml, replyText: read(`walkers/_src/${slug}/reply.md`).trim(), prev: null, next: null, datePublished: '2026-11-30', basemap, screens: fs.existsSync(path.join(ROOT, 'walkers/_src', slug, 'screens.json')) ? JSON.parse(read(`walkers/_src/${slug}/screens.json`)) : {} });
   const john = JSON.parse(read('walkers/_src/john/walk.json'));
-  const lagged = renderWith(john, 'john', withScreen('john', 'Walk summary → Generate AI Prompts', 'summary honor after:9'));
+  const lagged = renderStoryPage({ walk: john, sourceHtml: read('walkers/_src/john/chapter.html'), replyText: read('walkers/_src/john/reply.md').trim(), prev: null, next: null, datePublished: '2026-11-30', basemap, screens: { honor: { after: 9 } } });
   const ld = dataOf(lagged);
   const johnTotal = john.durations.walk + john.durations.talk + john.durations.meditate;
-  ok(ld.light && Math.abs(ld.light.pace - johnTotal / (johnTotal + 540)) < 1e-9, 'John: a screen with after:9 sets the light to arrive nine minutes late');
+  ok(ld.light && Math.abs(ld.light.pace - johnTotal / (johnTotal + 540)) < 1e-9, 'John: screens.json honor.after 9 sets the light to arrive nine minutes late');
   ok((lagged.match(/class="s-light"/g) || []).length === 1, 'John: the sharer is one light on the map');
   const together = dataOf(renderStoryPage({ walk: john, sourceHtml: read('walkers/_src/john/chapter.html'), replyText: read('walkers/_src/john/reply.md').trim(), prev: null, next: null, datePublished: '2026-11-30', basemap, screens: {} }));
   ok(together.light && together.light.pace === 1, 'an Honor walk with no after: keeps the walker\'s pace');
@@ -204,11 +210,8 @@ if (plain) {
   ok(amara.waypoints.every((p) => new RegExp('s-pin--seek[^]*?<text class="s-wp-label" x="38"[^>]*>' + p.label).test(amaraHtml)), 'Amara: each clearing carries its waypoint label, clear of the 34px icon');
   ok(ad.events.length === amara.recordings.length + amara.meditations.length + amara.whispers.length + (amara.cairn ? 1 : 0) + amara.photos.length + amara.seek.arrivals.length, 'Amara: events = the other kinds + one per arrival');
   const { honorAfter } = await import('../scripts/walkers/story-page.mjs');
-  const sc = (id, ...params) => ({ screen: { id, params } });
-  ok(honorAfter([sc('summary', 'honor', 'after:9')]) === 9 && honorAfter([sc('summary', 'honor', 'after:-4')]) === -4, 'summary honor after:N is read, signed');
-  ok(honorAfter([sc('honor', 'after:30'), sc('summary', 'after:30'), sc('active', 'after:30'), { screen: null }]) === 0, 'an after: on any other screen is ignored');
-  ok(honorAfter([sc('summary', 'honor', 'after:3')], { honor: { after: -7 } }) === -7 && honorAfter([], { honor: { after: 9 } }) === 9, 'screens.json honor.after comes first, signed');
-  ok(honorAfter([sc('summary', 'honor', 'after:3')], { honor: { replies: 1 } }) === 3, 'without honor.after the note\'s after: is the fallback');
+  ok(honorAfter({ honor: { after: -7 } }) === -7 && honorAfter({ honor: { after: 9 } }) === 9, 'screens.json honor.after is read, signed');
+  ok(honorAfter({ honor: { replies: 1 } }) === 0 && honorAfter({}) === 0 && honorAfter() === 0, 'without honor.after the light keeps the walker\'s pace');
   const johnData = dataOf(read('walkers/john/index.html'));
   ok(Math.abs(johnData.light.pace - johnTotal / (johnTotal + 540)) < 1e-9, 'John\'s built page: the light arrives nine minutes late, from screens.json');
   const johnEnd = read('walkers/john/index.html').match(/data-screen="summary-honor"[\s\S]*?<\/section>|data-screen="summary-honor"[^]{0,2000}/)[0];
