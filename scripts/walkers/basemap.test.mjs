@@ -95,6 +95,15 @@ ok(xsOf(fit.res).includes(20) && !xsOf(fit.res).includes(1900), 'the streets nea
 ok(fit.foot.length === 0 && fit.res.every((d) => absPoints(d)[0][0] !== 50), 'drawn sidewalks and driveways go first: they double the streets');
 ok(fit.major.length === 1, 'a main road 1 km out outlasts lanes at a few hundred metres');
 ok(Math.max(...xsOf(fit.res)) < 1000, 'and lanes that far are gone');
+const north = (m) => 45 + m / 111320;
+const pondRing = [];
+for (let i = 0; i <= 24; i++) pondRing.push([north(200 + i * 33), east(1500 + 40 * Math.sin(i / 2))]);
+for (let i = 24; i >= 0; i--) pondRing.push([north(200 + i * 33), east(1560 + 40 * Math.sin(i / 2))]);
+pondRing.push(pondRing[0]);
+const withPond = { elements: [...many, { type: 'way', tags: { natural: 'water' }, geometry: g(pondRing) }] };
+const pondFit = fitBasemap(withPond, { origin: o, radius: 2000, route: routeLL, budget: Math.round(fullSize / 2) });
+const pond = pondFit.water.map(absPoints).find((pts) => pts.some(([x]) => x > 1400));
+ok(pond && pond.length >= 8, 'a narrow winding pond 1.5 km out keeps its shape, not a shard (' + (pond ? pond.length : 0) + ' points): tolerance is at most a fortieth of its size');
 
 console.log('\n=== frame ===\n');
 const f = frameFor([{ lat: 45, lon: -93 }, { lat: 45.01, lon: -93 }]);

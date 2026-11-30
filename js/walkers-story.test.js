@@ -72,7 +72,7 @@ if (plain) {
   });
   const walter = JSON.parse(read('walkers/_src/walter/walk.json'));
   walter.recordings[2].at = walter.recordings[1].at + 60;
-  const crowded = renderStoryPage({ walk: walter, sourceHtml: read('walkers/_src/walter/chapter.html'), replyText: read('walkers/_src/walter/reply.md').trim(), prev: null, next: null, datePublished: '2026-11-30', basemap, screens: {} });
+  const crowded = renderStoryPage({ walk: walter, sourceHtml: read('walkers/_src/walter/chapter.html'), replyText: read('walkers/_src/walter/reply.md').trim(), prev: null, next: null, datePublished: '2026-11-30', basemap, screens: JSON.parse(read('walkers/_src/walter/screens.json')) });
   const cd = JSON.parse(crowded.match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
   ok(cd.cards.some((c) => c.recs.length === 2 && c.recs[0] === 1 && c.recs[1] === 2), 'a Walter-shaped moment holding two recordings gets two bubbles, in order');
   ok([0, 1, 2].every((i) => cd.cards.some((c) => c.recs.includes(i))), 'and all three recordings are still reachable');

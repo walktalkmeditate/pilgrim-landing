@@ -143,6 +143,11 @@ export function distanceToRoute(pts, routePts) {
   return best;
 }
 
+function extentOf(pts) {
+  const xs = pts.map(([x]) => x), ys = pts.map(([, y]) => y);
+  return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+}
+
 const CLUTTER_FOOTWAY = /^(sidewalk|crossing|traffic_island)$/;
 const CLUTTER_SERVICE = /^(parking_aisle|driveway|drive-through)$/;
 const REACH = { major: 8, link: 2, res: 1, foot: 1, river: 8, stream: 2, water: 8 };
@@ -152,8 +157,10 @@ const REACH = { major: 8, link: 2, res: 1, foot: 1, river: 8, stream: 2, water: 
 // crossings, driveways and parking aisles go (they double the streets), a
 // way's reach is its distance from the route over its weight (a main road
 // or a river carries eight times as far as a lane), the line is simplified
-// more the further it lies from the route, and the paths are written in
-// relative coordinates.
+// more the further it lies from the route (but a pond or lake never by more
+// than a fortieth of its own size, so a narrow pond far off keeps its shape
+// instead of collapsing to a shard), and the paths are written in relative
+// coordinates.
 export function fitBasemap(osm, { origin, radius, route, budget }) {
   const full = basemapFromOsm(osm, { origin, radius });
   if (JSON.stringify(full).length <= budget) return full;
@@ -181,7 +188,7 @@ export function fitBasemap(osm, { origin, radius, route, budget }) {
   let size = JSON.stringify(out).length;
   for (const it of items) {
     const closed = it.key === 'water';
-    const pts = rdp(it.raw, Math.max(closed || it.key === 'river' || it.key === 'stream' ? 3 : 1.5, it.d / 10));
+    const pts = rdp(it.raw, Math.max(closed || it.key === 'river' || it.key === 'stream' ? 3 : 1.5, closed ? Math.min(it.d / 10, extentOf(it.raw) / 40) : it.d / 10));
     if (closed && pts.length < 3) continue;
     if (!pts.some(([x, y]) => Math.abs(x) < radius && Math.abs(y) < radius)) continue;
     const d = relPathD(pts, closed);

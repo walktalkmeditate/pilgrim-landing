@@ -296,7 +296,7 @@ const BASELINE_KB = {
   // plus walkers-story.css/js and the core.
   // +0.73: overview framing in the free region and the long-overview fade (walkers-story.js/css, core).
   'walkers/rosa/index.html':                    71.53,
-  'walkers/walter/index.html':                  36.31,
+  'walkers/walter/index.html':                  65.47, // +29.16 as a story page (Plan 3 Task 6): the OSM basemap is ~16 KB gz, plus the phone screens (search, a saved prompt style, two Data pages), the three voice pins and bubbles, the cloud layer and the story markup; was 36.31
   // The contents page: twelve rows, each with its moon, detail line and a
   // hidden 28 px seal (the seals are most of the document), plus
   // css/walkers-index.css, loaded by this page alone.
