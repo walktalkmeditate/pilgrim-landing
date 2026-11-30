@@ -60,6 +60,7 @@ export function honorAfter(screens = {}) {
 
 export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, datePublished, basemap, screens = {} }) {
   const { slug, name, sentence, light, place, start, care } = walk;
+  if (!basemap) throw new Error(`${slug}: walkers/_src/${slug}/basemap.json is missing; run node scripts/walkers/basemap.mjs ${slug}`);
   const P = projector(basemap.origin);
   const route = walk.route.map((p) => { const [x, y] = P(p.lat, p.lon); return [r1(x), r1(y), p.alt]; });
   const routeD = 'M' + route.map(([x, y]) => `${x} ${y}`).join('L');

@@ -1,7 +1,6 @@
 'use strict';
 // Run via: node js/walkers-contrast.test.js
 const fs = require('fs');
-const css = fs.readFileSync(require('path').join(__dirname, '../css/walkers.css'), 'utf8');
 let passed = 0, failed = 0; const failures = [];
 function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; failures.push(l); console.log('  ✗ ' + l); } }
 function lum(hex) {
@@ -10,17 +9,6 @@ function lum(hex) {
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 }
 function ratio(a, b) { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); }
-const blocks = [...css.matchAll(/([^{}]*body\.walker--(dawn|day|golden|dusk|night)[^{}]*)\{([^}]*)\}/g)];
-ok(blocks.length >= 5, 'five palettes found (' + blocks.length + ' blocks)');
-blocks.forEach(([, sel, name, body]) => {
-  const v = (k) => (body.match(new RegExp('--w-' + k + ':\\s*(#[0-9A-Fa-f]{6})')) || [])[1];
-  const bg = v('bg'), ink = v('ink'), muted = v('muted'), accent = v('accent');
-  if (!bg) return;
-  const where = sel.includes('dark') ? name + ' (dark)' : name;
-  ok(ratio(ink, bg) >= 7, where + ': ink on bg ' + ratio(ink, bg).toFixed(2) + ' ≥ 7');
-  ok(ratio(muted, bg) >= 4.5, where + ': muted on bg ' + ratio(muted, bg).toFixed(2) + ' ≥ 4.5');
-  ok(ratio(accent, bg) >= 3, where + ': accent on bg ' + ratio(accent, bg).toFixed(2) + ' ≥ 3');
-});
 const storyCss = fs.readFileSync(require('path').join(__dirname, '../css/walkers-story.css'), 'utf8');
 const storyBlocks = [...storyCss.matchAll(/body\.walker-story--(dawn|day|golden|dusk|night)\s*\{([^}]*)\}/g)];
 ok(storyBlocks.length === 5, 'five story palettes (' + storyBlocks.length + ')');

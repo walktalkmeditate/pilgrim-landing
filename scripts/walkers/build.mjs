@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateWalk } from './walk-schema.mjs';
-import { renderChapterPage } from './template.mjs';
+import { renderStoryPage } from './story-page.mjs';
 import { renderContentsPage, weighPage, PAGE_CAP } from './contents.mjs';
 import { renderFan } from './fan.mjs';
 import { inkPath } from './ink-line.mjs';
@@ -54,7 +54,7 @@ chapters.forEach((c, i) => {
   const link = (x) => (x ? { slug: x.walk.slug, sentence: x.walk.sentence, chapter: x.walk.chapter,
                             month: monthName(x.walk), ink: inkPath(x.walk.route, { width: 220, height: 70, pad: 8 }) } : null);
   outputs.set(`walkers/${c.walk.slug}/index.html`,
-    renderChapterPage({ ...c, datePublished, prev: link(chapters[i - 1]), next: link(chapters[i + 1]) }));
+    renderStoryPage({ ...c, datePublished, prev: link(chapters[i - 1]), next: link(chapters[i + 1]) }));
   const card = { sentence: c.walk.sentence, d: inkPath(c.walk.route, { width: 640, height: 420 }), light: c.walk.light };
   outputs.set(`walkers/_src/${c.walk.slug}/card.json`, JSON.stringify(card, null, 2) + '\n');
 });
