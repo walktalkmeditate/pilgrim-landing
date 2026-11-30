@@ -100,7 +100,7 @@ body.walker-story a { color: inherit; }
 .s-moon { position: absolute; right: 7vw; top: 5vh; width: 26px; height: 26px; pointer-events: none; opacity: .85; }
 .s-moon circle { fill: rgba(240,235,225,.1); }
 .s-moon path { fill: #F0EBE1; }
-@media (max-width: 820px) { .s-moon { right: auto; left: 50%; top: 14px; margin-left: -13px; } }
+@media (max-width: 819.98px) { .s-moon { right: auto; left: 50%; top: 14px; margin-left: -13px; } }
 /* /wx */
 /* wx:golden */
 .s-wx--golden { background: radial-gradient(90% 70% at 15% 105%, rgba(212,162,97,.22), transparent 70%); mix-blend-mode: screen; }
@@ -346,10 +346,12 @@ body.walker .s-all:hover { color: var(--stone); }
 /* The column stays 40rem; the ground runs edge to edge so the map never shows beside it. */
 .w-ritual-full { position: relative; z-index: 6; max-width: none; background: var(--w-bg); border-top: 1px solid rgba(240,235,225,.06); padding-inline: max(16px, calc((100% - 40rem) / 2)); }
 
-@media (max-width: 820px) {
+@media (max-width: 819.98px) {
   .s-phone { right: 50%; top: auto; bottom: 56px; transform: translateX(50%) scale(.5); transform-origin: center bottom; }
   .s-phone.is-off { transform: translateX(50%) translateY(30px) scale(.5); }
-  .s-card { padding: 0 16px; align-items: flex-start; padding-top: 12vh; }
+  /* Text passes, then the picture rests: at least 55svh of map and phone
+     between one card's text and the next. */
+  .s-card { min-height: 100svh; padding: 12svh 16px 55svh; align-items: flex-start; }
   .s-c { max-width: none; }
   .s-hud { left: 16px; right: 16px; bottom: 12px; }
   .s-hud .s-hmeta { display: none; }

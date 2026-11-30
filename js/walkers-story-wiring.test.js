@@ -40,6 +40,12 @@ ok(!/getBoundingClientRect\(\)[\s\S]{0,40}requestAnimationFrame/.test(js) && /fu
 ['.s-stage', '.s-map', '.s-phone', '.s-card', '.s-bubble', '.s-letter', '.ph-sc', '.s-close', '.app-store-badge'].forEach((sel) => ok(css.includes(sel), 'css styles ' + sel));
 ok(!/walkers-story/.test(fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8')) && !/WalkersStory/.test(fs.readFileSync(path.join(ROOT, 'js/main.js'), 'utf8')), 'nothing added to the shared styles.css or main.js');
 
+console.log('\n=== the story on a phone ===\n');
+const narrowCss = (css.match(/@media \(max-width: 819\.98px\) \{\n[\s\S]*?\n\}/) || [''])[0];
+ok(/view\.w < 820/.test(js) && narrowCss.length > 0 && !/max-width: 820px/.test(css), 'the CSS phone layout starts exactly where the driver\'s narrow mode does (under 820 px)');
+ok(/\.s-card \{[^}]*min-height: 100svh;[^}]*padding: 12svh 16px 55svh;/.test(narrowCss), 'under 820 px each card leaves 55svh after its text (67svh to the next), sized in svh so Safari\'s toolbar never moves it');
+ok(!/\.s-c \{[^}]*(max-height|overflow-y)/.test(narrowCss), 'a long card is never a scroll box inside the page (the gap was chosen over a cap)');
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);
