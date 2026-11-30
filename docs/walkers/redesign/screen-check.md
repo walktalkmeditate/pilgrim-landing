@@ -79,6 +79,9 @@ The spec requires a Simulator check before merge for every entry without a scree
 | 66 | Settings, Sounds: Meditation bells | `maya · settings sounds:meditation` | Swift | Header 600 14 px (Typography.heading) | Simulator check: pending |
 | 67 | Settings, Data: View My Journey | `walter · settings data:view-journey` | Swift | Header 600 14 px (Typography.heading) | Simulator check: pending |
 | 68 | Settings, Data: Export My Data | `walter · settings data:export` | Swift | Header 600 14 px (Typography.heading) | Simulator check: pending |
+| 69 | Active walk, starting (the greeting) | `ben · active greeting` | Swift (`ActiveWalkView.triggerWeatherGreeting`: the Wander lines, minimized sheet on `.recording`) | New in Plan 3 Task 6 | Simulator check: pending |
+| 70 | Leave a Whisper, Courage for a week / Stillness for a month | `ben` / `priya · options whisper` | Swift (`WhisperPlacementSheet`: checkmark and 2 pt border on the selected energy, Leave Whisper enabled once one is chosen) | New in Plan 3 Task 6: the placed whisper's energy and duration are chosen | Simulator check: pending |
+| 71 | Create Your Own, typed (a new style) | `ben · custom typed` | Swift (`CustomPromptEditorView`: "New Prompt Style" when `editingStyle` is nil, Save enabled once title and instruction are non-empty) | New in Plan 3 Task 6 | Simulator check: pending |
 
 ## Root cause of most of the fixes: class-name collisions
 

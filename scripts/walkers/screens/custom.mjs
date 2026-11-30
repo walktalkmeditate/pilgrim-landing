@@ -34,8 +34,9 @@ const fail = (walk, message) => { throw new Error(`${walk.slug}: ${message}`); }
 function parseParams(walk, params) {
   const [first, ...rest] = params;
   const filled = first === 'filled';
-  const keyed = filled ? rest : params;
-  const opts = { filled, styles: filled ? 1 : 0 };
+  const typed = first === 'typed';
+  const keyed = filled || typed ? rest : params;
+  const opts = { filled, typed, styles: filled ? 1 : 0 };
   const lowest = filled ? 1 : 0;
   const highest = filled ? MAX_STYLES : MAX_STYLES - 1;
   let seen = false;
@@ -51,11 +52,11 @@ function parseParams(walk, params) {
   return opts;
 }
 
-function savedStyle(walk, screens) {
+function savedStyle(walk, screens, variant) {
   const style = screens?.custom;
-  if (!style) fail(walk, 'custom filled needs a "custom" entry in screens.json: {"custom": {"title": "…", "instruction": "…"}}');
-  for (const key of ['title', 'instruction']) if (typeof style[key] !== 'string' || !style[key].trim()) fail(walk, `custom filled needs a non-empty "${key}" in screens.json "custom"`);
-  if (style.icon !== undefined && !(style.icon in ICONS)) fail(walk, `custom filled icon "${style.icon}" is not one of the app's icons`);
+  if (!style) fail(walk, `custom ${variant} needs a "custom" entry in screens.json: {"custom": {"title": "…", "instruction": "…"}}`);
+  for (const key of ['title', 'instruction']) if (typeof style[key] !== 'string' || !style[key].trim()) fail(walk, `custom ${variant} needs a non-empty "${key}" in screens.json "custom"`);
+  if (style.icon !== undefined && !(style.icon in ICONS)) fail(walk, `custom ${variant} icon "${style.icon}" is not one of the app's icons`);
   return { title: style.title.trim(), instruction: style.instruction.trim(), icon: style.icon || DEFAULT_ICON };
 }
 
@@ -63,11 +64,11 @@ const iconGrid = (selected) => Object.entries(ICONS).map(([name, paths]) => `<di
 
 export function render({ walk, screens }, params = []) {
   const opts = parseParams(walk, params);
-  const style = opts.filled ? savedStyle(walk, screens) : { title: '', instruction: '', icon: DEFAULT_ICON };
+  const style = opts.filled || opts.typed ? savedStyle(walk, screens, opts.filled ? 'filled' : 'typed') : { title: '', instruction: '', icon: DEFAULT_ICON };
   const count = opts.styles + (opts.filled ? 0 : 1);
   const title = style.title ? `<span>${htmlText(style.title)}</span>` : '<span class="ph-ph">e.g., Letter to Future Self</span>';
   const instruction = style.instruction ? `<span>${htmlText(style.instruction)}</span>` : '<span class="ph-ph">Tell the AI what to do with your walking thoughts...</span>';
-  return `<div class="ph-hdr">${opts.filled ? 'Edit' : 'New'} Prompt Style</div><div class="ph-cancel">Cancel</div><div class="ph-save${opts.filled ? '' : ' is-off'}">Save</div>`
+  return `<div class="ph-hdr">${opts.filled ? 'Edit' : 'New'} Prompt Style</div><div class="ph-cancel">Cancel</div><div class="ph-save${style.title ? '' : ' is-off'}">Save</div>`
     + '<div class="ph-sum ph-sum--top"><div class="ph-sv">'
     + `<div class="ph-ch">Title</div><div class="ph-cfield">${title}</div>`
     + `<div class="ph-ch">Icon</div><div class="ph-igrid">${iconGrid(style.icon)}</div>`

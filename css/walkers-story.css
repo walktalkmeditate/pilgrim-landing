@@ -80,8 +80,8 @@ body.walker-story a { color: inherit; }
 .s-wx i { position: absolute; display: block; }
 @media (prefers-reduced-motion: reduce) { .s-wx i { animation: none; } }
 /* wx:snow */
-.s-wx--snow i { inset: 0 0 -240px; background: radial-gradient(2px 2px at 30px 40px, #F0EBE1, transparent), radial-gradient(1.5px 1.5px at 130px 120px, #F0EBE1, transparent), radial-gradient(2px 2px at 200px 210px, #F0EBE1, transparent); background-size: 240px 240px; opacity: .5; animation: s-snow 70s linear infinite; }
-.s-wx--snow i + i { background-size: 330px 330px; opacity: .3; animation-duration: 110s; }
+.s-wx--snow i { inset: 0 0 -240px; background: radial-gradient(3px 3px at 30px 40px, #F0EBE1, transparent), radial-gradient(2.5px 2.5px at 130px 120px, #F0EBE1, transparent), radial-gradient(3px 3px at 200px 210px, #F0EBE1, transparent), radial-gradient(2.5px 2.5px at 90px 190px, #F0EBE1, transparent), radial-gradient(2px 2px at 180px 30px, #F0EBE1, transparent); background-size: 240px 240px; opacity: .8; animation: s-snow 70s linear infinite; }
+.s-wx--snow i + i { background-size: 330px 330px; opacity: .45; animation-duration: 110s; }
 @keyframes s-snow { to { transform: translateY(240px); } }
 /* /wx */
 /* wx:overcast */
@@ -431,6 +431,8 @@ body.walker-story .walkers-back {
 .ph-en { display: flex; align-items: center; gap: 10px; padding: 7px 13px; border-radius: 7px; background: rgba(38,33,24,.2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--en) 40%, transparent); }
 .ph-en .ph-oi { stroke: var(--en); width: 20px; height: 17px; }
 .ph-en b { font: 400 14px var(--serif); color: rgba(240,235,225,.9); }
+.ph-en.is-sel { background: rgba(38,33,24,.5); box-shadow: inset 0 0 0 2px var(--en); }
+.ph-en-ck { margin-left: auto; width: 11px; height: 11px; fill: none; stroke: var(--stone); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .ph-opriv { margin: 10px 0 0; text-align: center; font: 400 10px/1.35 var(--ui); color: rgba(148,142,136,.4); }
 .ph-obtn { margin-top: 10px; padding: 11px 0; border-radius: 10px; text-align: center; font: 700 14px var(--ui); background: var(--stone); color: var(--parch); }
 .ph-obtn.is-off { background: rgba(148,142,136,.3); color: var(--fog); }

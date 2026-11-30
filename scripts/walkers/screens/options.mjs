@@ -3,7 +3,8 @@ import { recordingScreen } from './active.mjs';
 
 export const ENERGIES = [['Presence', '#1C3B4A'], ['Lightness', '#C2A68C'], ['Wonder', '#A8B8BF'], ['Gratitude', '#C7A14F'],
   ['Compassion', '#A8D9D1'], ['Courage', '#C7B887'], ['Stillness', '#B8946B'], ['Play', '#EB8252']];
-const EXPIRY = [['1 day', '日', false], ['1 week', '週', true], ['1 month', '月', false]];
+const EXPIRY = [['1 day', '日', 1], ['1 week', '週', 7], ['1 month', '月', 30]];
+const DEFAULT_EXPIRY_DAYS = 7;
 const CHIPS = [['Peaceful', 'leaf'], ['Beautiful', 'eye'], ['Grateful', 'heart'], ['Resting', 'seated'], ['Inspired', 'sparkles'], ['Arrived', 'flag']];
 export const WAYPOINT_MAX = 50;
 const CAIRN_TIERS = [[108, 'eternal'], [77, 'sacred'], [42, 'great'], [12, 'large'], [7, 'medium'], [3, 'small'], [0, 'faint']];
@@ -28,7 +29,8 @@ const ICON = {
   heart: '<path d="M10 17S3 12 3 7.5A3.5 3.5 0 0 1 10 6a3.5 3.5 0 0 1 7 1.5C17 12 10 17 10 17z"/>',
   seated: '<circle cx="9" cy="4" r="1.6"/><path d="M8 8h3l1 4h3M8 8l-1 5h4l1 4"/>',
   sparkles: '<path d="M10 3l1.6 5.4L17 10l-5.4 1.6L10 17l-1.6-5.4L3 10l5.4-1.6z"/>',
-  flag: '<path d="M5 3v14M5 4h10l-2 3 2 3H5"/>'
+  flag: '<path d="M5 3v14M5 4h10l-2 3 2 3H5"/>',
+  check: '<path d="M4.5 10.5l3.5 3.5 7.5-8"/>'
 };
 const icon = (name) => `<svg class="ph-oi" viewBox="0 0 20 20">${ICON[name]}</svg>`;
 
@@ -51,15 +53,26 @@ function optionsList(walk) {
     + row('stone', 'Place a Stone', 'Unlocks at 12 min', { off: true });
 }
 
-function whisperSheet() {
-  const picker = EXPIRY.map(([label, kanji, sel]) => `<span class="${sel ? 'is-sel' : ''}"><i>${kanji}</i>${label}</span>`).join('');
-  const energies = ENERGIES.map(([name, color]) => `<div class="ph-en" style="--en:${color}"><svg class="ph-oi" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M8 6.8l5 3.2-5 3.2z"/></svg>`
-    + `<svg class="ph-oi ph-oi--w" viewBox="0 0 20 20">${ICON.whisper}</svg><b>${name}</b></div>`).join('');
+function placedWhisper(walk) {
+  const placed = (walk.whispers || []).find((w) => w.action === 'placed');
+  if (!placed) return null;
+  const energy = ENERGIES.find(([name]) => name.toLowerCase() === placed.energy);
+  if (!energy) throw new Error(`${walk.slug}: options whisper: unknown energy "${placed.energy}"`);
+  if (!EXPIRY.some(([, , days]) => days === placed.lifetimeDays)) throw new Error(`${walk.slug}: options whisper: lifetimeDays ${placed.lifetimeDays} is not one of the app's durations (1, 7, 30)`);
+  return { energy: energy[0], days: placed.lifetimeDays };
+}
+
+function whisperSheet(walk) {
+  const chosen = placedWhisper(walk);
+  const days = chosen ? chosen.days : DEFAULT_EXPIRY_DAYS;
+  const picker = EXPIRY.map(([label, kanji, d]) => `<span class="${d === days ? 'is-sel' : ''}"><i>${kanji}</i>${label}</span>`).join('');
+  const energies = ENERGIES.map(([name, color]) => `<div class="ph-en${chosen?.energy === name ? ' is-sel' : ''}" style="--en:${color}"><svg class="ph-oi" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M8 6.8l5 3.2-5 3.2z"/></svg>`
+    + `<svg class="ph-oi ph-oi--w" viewBox="0 0 20 20">${ICON.whisper}</svg><b>${name}</b>${chosen?.energy === name ? `<svg class="ph-en-ck" viewBox="0 0 20 20">${ICON.check}</svg>` : ''}</div>`).join('');
   return '<div class="ph-osheet ph-osheet--large"><div class="ph-grab"></div><div class="ph-sheet-t">Leave a Whisper</div>'
     + `<div class="ph-ocap">Duration</div><div class="ph-expiry">${picker}</div>`
     + `<div class="ph-ocap">Choose an energy</div><div class="ph-energies">${energies}</div>`
     + '<p class="ph-opriv">Your location is shared anonymously. Whispers expire after the chosen duration. A random message from this category will be placed.</p>'
-    + '<div class="ph-obtn is-off">Leave Whisper</div></div>';
+    + `<div class="ph-obtn${chosen ? '' : ' is-off'}">Leave Whisper</div></div>`;
 }
 
 function tierFor(count) { return CAIRN_TIERS.find(([min]) => count >= min)[1]; }
@@ -87,7 +100,7 @@ export function render(ctx, params = []) {
   const behind = `<div class="ph-dimmed">${recordingScreen(ctx)}</div><div class="ph-dim"></div>`;
   const listSheet = (large) => `<div class="ph-osheet${large ? ' ph-osheet--large' : ''}"><div class="ph-grab"></div><div class="ph-sheet-t">Options</div><div class="ph-orows">${optionsList(walk)}</div></div>`;
   if (key === '') return behind + listSheet(false);
-  if (key === 'whisper') return behind + whisperSheet();
+  if (key === 'whisper') return behind + whisperSheet(walk);
   if (key === 'stone new' || key === 'stone add') return behind + stoneSheet(key === 'stone add', screens?.options?.stones ?? DEFAULT_STONES);
   if (key === 'waypoint') return behind + waypointSheet(screens?.options?.waypoint || '');
   if (key === 'seek-anew') {

@@ -11,7 +11,7 @@ Every screen is checked against the iOS source (`screen-check.md`) and every str
 | `start` | none | |
 | `search` | exactly one: the query | `screens.json` `search.<query>` |
 | `intent` | none | `walk.intention` |
-| `active` | none, or `meditating`, or any of `honor` `seek` `greeting` `kanji` | `honor`: `walk.honor`; `seek`: the fog and crescent; `greeting`: needs `seek`, adds the weather's Seek line, which the app clears after 3.5 s, so use it only on the note about starting; `kanji`: the walk is on a solstice or equinox; `meditating` does not combine. A Seek walk's moments without a note default to `active seek`, an Honor walk's to `active honor` |
+| `active` | none, or `meditating`, or any of `honor` `seek` `greeting` `kanji` | `honor`: `walk.honor`; `seek`: the fog and crescent; `greeting`: adds the weather's greeting line (the Wander line, or the Seek line with `seek`), which the app clears after 3.5 s, so use it only on the note about starting; `kanji`: the walk is on a solstice or equinox; `meditating` does not combine. A Seek walk's moments without a note default to `active seek`, an Honor walk's to `active honor` |
 | `summary` | none | |
 | `summary` | `insights` | talk or meditation |
 | | `mark` | |
@@ -23,13 +23,13 @@ Every screen is checked against the iOS source (`screen-check.md`) and every str
 | `voice` | none | |
 | `prompts` | `[styles:0..3]` | custom styles already saved, default 0 |
 | `detail` | none | |
-| `options` | none, `whisper`, `stone new`, `stone add`, `waypoint`, `seek-anew` | `seek-anew`: a Seek walk. `stone add` count and `waypoint` label from `screens.json` |
+| `options` | none, `whisper`, `stone new`, `stone add`, `waypoint`, `seek-anew` | `seek-anew`: a Seek walk. `stone add` count and `waypoint` label from `screens.json`. `whisper` chooses the energy and duration of the walk's placed whisper (`walk.whispers`), with Leave Whisper enabled; without one, nothing is chosen and the duration is a week |
 | `meditate` | none, or `options` `[rhythm:<slug>] [voice:<slug>]` | rhythm: calm, equal, relaxing, box, coherent, deep-calm, none. voice: off, breeze (the others are not downloaded). The first of the two sets the section in view: `rhythm:` first scrolls to BREATH RHYTHM, `voice:` first stays on VOICE GUIDE |
 | `honor` | none, `shared`, `mine`, `pilgrimage`, `morning` | `walk.honor`; `shared`: the walk chose `mode-honor-shared`; `mine`: `mode-honor-again`; `morning`: a pilgrimage stage with its words |
 | `seek` | exactly one: `duration` or `map` | `walk.seek`. `map` is live on a story page: the walk so far, the puck and the stats follow the scroll, and each clearing appears at its arrival |
 | `keepsake` | exactly one of `etegami`, `goshuin`; then `goshuin [ringed [nth:N]]` | `etegami`: `walk.intention`. `nth:` needs `ringed` and is a positive whole number |
 | `share` | `[interactive\|trim]` `[expires:<moon\|season\|cycle>]` `[on:YYYY-MM-DD]` | `expires` default season; the date shows only with `on:` |
-| `custom` | `[filled]` `[styles:N]` | `filled` needs `screens.json` `custom`. Saved styles: 0 to 2 when empty, 1 to 3 when filled |
+| `custom` | `[filled\|typed]` `[styles:N]` | `filled` is the editor for a saved style (Edit Prompt Style); `typed` is a new style with its title and instruction typed in (New Prompt Style, Save enabled). Both need `screens.json` `custom`. Styles already saved: 0 to 2 when empty or typed, 1 to 3 when filled (this one included) |
 | `settings` | none, or one row (below) | |
 | `none` | the phone shows nothing new | |
 

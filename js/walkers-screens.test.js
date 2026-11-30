@@ -72,7 +72,9 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(A('tomas', ['honor']).includes('stage 33 of 33') && A('tomas', ['honor']).includes('you walked the stage'), 'honor on a pilgrimage stage: the stage label, not a way title');
   ok(!A('amara', ['seek']).includes('Seeking under shifting skies') && /ph-fog/.test(A('amara', ['seek'])), 'seek: fog and crescent, no greeting (it clears after 3.5 s)');
   ok(A('amara', ['seek', 'greeting']).includes('Seeking under shifting skies'), 'seek greeting: the greeting for her weather');
-  ok(/greeting needs seek/.test((() => { try { A('sarah', ['greeting']); } catch (e) { return e.message; } return ''; })()), 'greeting needs a Seek walk screen (the library has only the Seek lines)');
+  ok(A('ben', ['greeting']).includes('Snow on the path') && !A('ben', ['greeting']).includes('Snow over the hidden way'), 'greeting on a Wander walk: the walk greeting for its weather (ActiveWalkView.triggerWeatherGreeting)');
+  ok(A('priya', ['greeting']).includes('Soft light on the path'), 'greeting: overcast reads "Soft light on the path"');
+  ok(!A('ben', []).includes('Snow on the path'), 'no greeting without the greeting variant');
   ok(A('amara', ['seek', 'kanji']) !== A('amara', ['seek']), 'kanji adds to seek');
   ok(A('amara', ['kanji']).includes('秋分') && A('walter', ['kanji']).includes('冬至'), 'kanji: the turning of the walk\'s own day');
   let bad = ''; try { A('maya', ['kanji']); } catch (e) { bad = e.message; }
@@ -87,6 +89,10 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(O('ben', ['stone', 'add']).includes('Add your stone to this cairn'), 'stone: add to a cairn');
   ok(O('ben', ['whisper']).includes('Choose an energy') && O('ben', ['whisper']).includes('Stillness'), 'whisper: the energies to choose from');
   ok(O('ben', ['whisper']).includes('>Play<') || /Play/.test(O('ben', ['whisper'])), 'whisper: Play is offered, as the live manifest has play whispers');
+  ok(/ph-en is-sel[^>]*>(?:(?!<\/div>).)*Courage/.test(O('ben', ['whisper'])) && (O('ben', ['whisper']).match(/ph-en is-sel/g) || []).length === 1, 'whisper: the energy of the walk\'s placed whisper is the one selected');
+  ok(/is-sel"><i>週<\/i>1 week/.test(O('ben', ['whisper'])) && /is-sel"><i>月<\/i>1 month/.test(O('priya', ['whisper'])), 'whisper: the duration is the placed whisper\'s lifetime (7 days a week, 30 a month)');
+  ok(!/ph-obtn is-off">Leave Whisper/.test(O('ben', ['whisper'])), 'whisper: with an energy chosen, Leave Whisper is enabled');
+  ok(/ph-obtn is-off">Leave Whisper/.test(O('sarah', ['whisper'])) && !/ph-en is-sel/.test(O('sarah', ['whisper'])) && /is-sel"><i>週/.test(O('sarah', ['whisper'])), 'whisper on a walk that placed none: nothing chosen, a week (the app default), Leave Whisper off');
   ok(O('rosa', ['waypoint'], { options: { waypoint: 'Grateful' } }).includes('Grateful'), 'waypoint shows the chosen label');
   ok(/ph-chip is-sel[^>]*>(?:(?!<\/div>).)*Grateful/.test(O('rosa', ['waypoint'], { options: { waypoint: 'Grateful' } })) && !/is-sel/.test(O('rosa', ['waypoint'])), 'waypoint: only the chosen chip is selected');
   ok(/Seek Anew/.test(O('amara', ['seek-anew'])) && /Sonar/.test(O('amara', ['seek-anew'])), 'options seek-anew');
@@ -242,6 +248,9 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   const C = CUS;
   ok(C('ben', ['filled'], filledScr).includes('Ask me who I owe.'), 'custom filled shows the instruction');
   ok(C('ben', ['filled'], filledScr).includes('Step Nine') && /Edit Prompt Style/.test(C('ben', ['filled'], filledScr)), 'custom filled: the title, in the editor for an existing style');
+  ok(/New Prompt Style/.test(C('ben', ['typed'], filledScr)) && C('ben', ['typed'], filledScr).includes('Ask me who I owe.') && !/ph-save is-off/.test(C('ben', ['typed'], filledScr)), 'custom typed: a new style with its title and instruction typed in (editingStyle nil), Save enabled');
+  ok(/>1 of 3</.test(C('ben', ['typed'], filledScr)) && />3 of 3</.test(C('ben', ['typed', 'styles:2'], filledScr)), 'custom typed: counts the new style with those already saved');
+  ok(/typed/.test(throwsWith(() => C('ben', ['typed']))) && /styles:3/.test(throwsWith(() => C('ben', ['typed', 'styles:3'], filledScr))), 'custom typed: needs screens.json custom, and at most two saved before');
   ok(!C('ben', []).includes('undefined'), 'custom empty has no undefined');
   ok(/New Prompt Style/.test(C('ben', [])) && /e\.g\., Letter to Future Self/.test(C('ben', [])) && /Tell the AI what to do with your walking thoughts\.\.\./.test(C('ben', [])), 'custom empty: its placeholders');
   ok(/>1 of 3</.test(C('ben', [])) && />1 of 3</.test(C('ben', ['filled'], filledScr)) && />3 of 3</.test(C('ben', ['styles:2'])) && />3 of 3</.test(C('ben', ['filled', 'styles:3'], filledScr)), 'custom: the limit of three');
