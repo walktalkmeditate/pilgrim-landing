@@ -13,7 +13,11 @@ const css = fs.readFileSync(path.join(ROOT, 'css/walkers-story.css'), 'utf8');
 
 const lives = [...js.matchAll(/(?:setText|live)\('([\w-]+)'/g)].map((m) => m[1]);
 ok(lives.length >= 10, 'the driver names its live hooks (' + lives.length + ')');
-lives.forEach((h) => ok(page.includes(`data-live="${h}"`), 'a story page emits data-live="' + h + '"'));
+const detailScreen = fs.readFileSync(path.join(ROOT, 'scripts/walkers/screens/detail.mjs'), 'utf8');
+const LIBRARY_ONLY = ['copy-label'];
+lives.forEach((h) => (LIBRARY_ONLY.includes(h)
+  ? ok(!page.includes(`data-live="${h}"`) && detailScreen.includes(`data-live="${h}"`), 'the driver\'s "' + h + '" is emitted by the prompt-detail screen, which no chapter shows now that every note shows the screen its path names')
+  : ok(page.includes(`data-live="${h}"`), 'a story page emits data-live="' + h + '"')));
 const emitters = {};
 const sources = fs.readdirSync(path.join(ROOT, 'scripts/walkers/screens')).filter((f) => f.endsWith('.mjs')).map((f) => 'scripts/walkers/screens/' + f).concat('scripts/walkers/story-page.mjs');
 sources.forEach((f) => [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/data-live="([\w-]+)"/g)].forEach((m) => { (emitters[m[1]] = emitters[m[1]] || []).push(f); }));

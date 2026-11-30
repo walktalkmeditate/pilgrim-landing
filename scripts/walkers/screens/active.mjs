@@ -3,12 +3,12 @@ import { turningForDate } from '../turnings.mjs';
 import { localDate } from '../walk-schema.mjs';
 
 export const KANJI = { 'spring equinox': '春分', 'summer solstice': '夏至', 'autumn equinox': '秋分', 'winter solstice': '冬至' };
-const WALK_GREETING = {
+export const WALK_GREETING = {
   clear: 'A clear day for wandering', partlyCloudy: 'Walking under shifting skies', overcast: 'Soft light on the path',
   lightRain: 'Walking into the rain', heavyRain: 'The sky walks with you', thunderstorm: 'Thunder on the horizon',
   snow: 'Snow on the path', fog: 'Walking into the mist', wind: 'The wind at your back', haze: 'A hazy veil over the world'
 };
-const SEEK_GREETING = {
+export const SEEK_GREETING = {
   clear: 'A clear day for seeking', partlyCloudy: 'Seeking under shifting skies', overcast: 'Soft light on the search',
   lightRain: 'The rain joins your seeking', heavyRain: 'The sky seeks with you', thunderstorm: 'Thunder over the unknown',
   snow: 'Snow over the hidden way', fog: 'Fog seeking fog', wind: 'The wind knows the way', haze: 'The unknown behind its veil'

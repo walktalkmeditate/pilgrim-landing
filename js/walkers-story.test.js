@@ -115,6 +115,28 @@ if (plain) {
     ok(d.homeMinutes >= d.startMinutes + Math.floor(d.total / 60), slug + ': Home comes after the walk ends');
   });
 
+  console.log('\n=== a quoted greeting is shown by a greeting note ===\n');
+  const { WALK_GREETING, SEEK_GREETING } = await import('../scripts/walkers/screens/active.mjs');
+  const GREETINGS = [...Object.values(WALK_GREETING), ...Object.values(SEEK_GREETING)];
+  slugs.forEach((slug) => {
+    const moments = [...read(`walkers/_src/${slug}/chapter.html`).matchAll(/<moment\b[^>]*>([\s\S]*?)<\/moment>/g)].map((m) => m[1]);
+    moments.forEach((m) => {
+      const prose = m.replace(/<note[\s\S]*?<\/note>/g, '').replace(/<[^>]+>/g, '');
+      const quoted = GREETINGS.filter((g) => prose.includes(g));
+      if (!quoted.length) return;
+      const notes = m.match(/<note\b[^>]*>/g) || [];
+      ok(notes.some((n) => /\sscreen="active[^"]*\bgreeting\b/.test(n)), slug + ': the prose quotes "' + quoted[0] + '", so a note in that moment shows the greeting');
+    });
+  });
+  ok(/\sscreen="active greeting"/.test(read('walkers/_src/daniel/chapter.html')) && /\sscreen="active honor greeting"/.test(read('walkers/_src/rosa/chapter.html')), 'Daniel and Rosa show the greeting the app picks for a clear day');
+  ok(read('walkers/daniel/index.html').includes('<div class="ph-greet">A clear day for wandering</div>') && read('walkers/rosa/index.html').includes('<div class="ph-greet">A clear day for wandering</div>'), 'the built pages carry the clear-day greeting');
+
+  console.log('\n=== Sarah\'s Settings notes show the row their path names ===\n');
+  const sarahChapter = read('walkers/_src/sarah/chapter.html');
+  ok(/path="Settings → Voice → Dynamic Voice" screen="settings voice:dynamic-voice"/.test(sarahChapter) && /path="Settings → Voice → Thought Threads" screen="settings voice:thought-threads"/.test(sarahChapter), 'Sarah: Dynamic Voice and Thought Threads notes name their settings rows');
+  const sarahPage = read('walkers/sarah/index.html');
+  ok(sarahPage.includes('data-screen="settings-voice:dynamic-voice"') && sarahPage.includes('data-screen="settings-voice:thought-threads"'), 'Sarah: the phone carries both Settings screens');
+
   console.log('\n=== every event kind, rendered on a fixture ===\n');
   const { renderStoryPage } = await import('../scripts/walkers/story-page.mjs');
   const basemap = JSON.parse(read('walkers/_src/sarah/basemap.json'));
