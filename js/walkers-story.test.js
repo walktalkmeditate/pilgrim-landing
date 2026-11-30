@@ -266,7 +266,22 @@ if (plain) {
     const moving = [...css.matchAll(/^\.s-wx--\w+ i \{[^}]*animation: s-/gm)].map((m) => m.index);
     ok(still.length > 0 && moving.length > 0 && Math.max(...still) > Math.max(...moving), 'the reduced-motion stop comes after every weather animation, so the cascade lets it win (' + moving.length + ' layers)');
   }
-})().then(() => {
+})().then(async () => {
+console.log('\n=== a chapter walked on a turning links to its Sun Path page ===\n');
+{
+  const { turningForDate } = await import(path.join(ROOT, 'scripts/walkers/turnings.mjs'));
+  const { localDate } = await import(path.join(ROOT, 'scripts/walkers/walk-schema.mjs'));
+  let turned = 0;
+  fs.readdirSync(path.join(ROOT, 'walkers/_src')).filter((d) => fs.existsSync(path.join(ROOT, 'walkers/_src', d, 'walk.json'))).forEach((slug) => {
+    const w = JSON.parse(fs.readFileSync(path.join(ROOT, 'walkers/_src', slug, 'walk.json'), 'utf8'));
+    const t = turningForDate(localDate(w.start, w.place.timeZone), w.place.timeZone);
+    const html = fs.readFileSync(path.join(ROOT, 'walkers', slug, 'index.html'), 'utf8');
+    if (t) { turned++; ok(html.includes(`href="/sunpath/${t.key}" data-umami-event="walker-turning"`), slug + ': links to /sunpath/' + t.key); }
+    else ok(!html.includes('walker-turning'), slug + ': no turning link on an ordinary day');
+  });
+  ok(turned >= 2, 'at least two chapters fall on a turning (' + turned + ')');
+}
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);

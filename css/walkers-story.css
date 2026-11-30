@@ -282,6 +282,9 @@ body.walker-story a { color: inherit; }
 .s-card--hero h1 { font: 300 clamp(40px, 5.6vw, 72px)/1.02 var(--serif); margin: 12px 0 18px; }
 .s-card--hero .s-meta { font: 400 13px/1.9 var(--ui); color: var(--fog); letter-spacing: .03em; }
 .s-card--hero .s-meta b { color: var(--ink); font-weight: 400; }
+.s-card--hero .w-turning { margin: 10px 0 0; font: 400 12px var(--ui); letter-spacing: .04em; }
+.s-card--hero .w-turning a { color: var(--w-accent); pointer-events: auto; }
+.s-card--hero .w-turning a:hover, .s-card--hero .w-turning a:focus-visible { color: var(--w-ink); }
 .s-card--hero .s-cue { margin-top: 34px; font: 400 11px var(--ui); letter-spacing: .2em; color: var(--fog); text-transform: uppercase; }
 .s-c em { font-style: italic; color: var(--ink); }
 .s-card--letter .w-reply { margin: 0; }

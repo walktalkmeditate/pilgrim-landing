@@ -7,6 +7,7 @@ import { inkPath } from './ink-line.mjs';
 import { assemblePrompt, promptIngredients, STYLE_META } from './prompt.mjs';
 import { promptInputFromWalk } from './prompt-input.mjs';
 import { NUMBERS, localTime, localDate, localClock } from './walk-schema.mjs';
+import { turningForDate } from './turnings.mjs';
 import { sealSvg, headFor, storeUrls, replyParagraphs } from './template.mjs';
 import { htmlText, htmlAttr } from '../sunpath/escape.mjs';
 import { ENERGIES } from './screens/options.mjs';
@@ -56,6 +57,13 @@ function labelSvg(bm, P) {
 // The Honor delay comes from screens.json (Ruling N).
 export function honorAfter(screens = {}) {
   return screens.honor && Number.isInteger(screens.honor.after) ? screens.honor.after : 0;
+}
+
+/* A chapter walked on a solstice or equinox links to that turning's Sun Path
+ * page, which links back to it. */
+function turningLink({ start, place }) {
+  const turning = turningForDate(localDate(start, place.timeZone), place.timeZone);
+  return turning ? `<p class="w-turning"><a href="/sunpath/${htmlAttr(turning.key)}" data-umami-event="walker-turning">Walked on the ${htmlText(turning.name)} →</a></p>` : '';
 }
 
 export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, datePublished, basemap, screens = {} }) {
@@ -144,7 +152,7 @@ ${weatherMarkup(walk)}<div class="s-vignette"></div>
 ${phoneFrame(renderScreens(cards.concat([{ screen: endSummary }]), ctx), { clock: Core.fmtWall(startMinutes, 0, h24) })}
 </div>
 <main class="s-cards">
-<section class="s-card s-card--hero" data-card="0"><div class="s-c"><p class="s-k">CHAPTER ${htmlText(spelled(walk.chapter).toUpperCase())} · ${htmlText(MONTH(walk).toUpperCase())}</p><h1>${htmlText(sentence)}</h1><p class="s-meta">${meta}</p><p class="w-walk-day" data-walk-date="${htmlAttr(localDate(start, place.timeZone))}" hidden></p><p class="s-cue">Scroll to walk with ${OBJ[walk.pronoun]} ↓</p></div></section>
+<section class="s-card s-card--hero" data-card="0"><div class="s-c"><p class="s-k">CHAPTER ${htmlText(spelled(walk.chapter).toUpperCase())} · ${htmlText(MONTH(walk).toUpperCase())}</p><h1>${htmlText(sentence)}</h1><p class="s-meta">${meta}</p>${turningLink(walk)}<p class="w-walk-day" data-walk-date="${htmlAttr(localDate(start, place.timeZone))}" hidden></p><p class="s-cue">Scroll to walk with ${OBJ[walk.pronoun]} ↓</p></div></section>
 ${cardHtml}
 <section class="s-card s-card--letter" data-card="${cards.length + 1}"><div class="s-c"><p class="s-k">What Claude returned · ${htmlText(styleTitle)}</p><figure class="w-reply"><blockquote>${replyParagraphs(replyText)}</blockquote></figure></div></section>
 </main>
