@@ -76,6 +76,10 @@ ok(chapters.every(({ walk }) => {
   return text.includes(`https://pilgrimapp.org/walkers/${walk.slug}`) && text.includes(lines[walk.slug]);
 }), 'each share file holds its URL and its line');
 
+console.log('\n=== back link ===\n');
+ok(/<a href="\/" class="walkers-back">&larr; pilgrimapp\.org<\/a>/.test(page), 'index back link reads ← pilgrimapp.org');
+ok(/<link rel="stylesheet" href="\/css\/walkers-base.css">/.test(page), 'index loads walkers-base.css');
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);

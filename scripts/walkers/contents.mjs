@@ -141,13 +141,14 @@ ${ld}
   <script defer src="https://analytics.walktalkmeditate.org/script.js" data-website-id="29086588-fb14-43db-84b6-2528fa3f47fa"></script>
 
   <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/walkers-base.css">
   <link rel="stylesheet" href="/css/walkers.css">
   <link rel="stylesheet" href="/css/walkers-index.css">
 </head>
 <body class="walker walker--day walkers-index">
 
   <div class="moon-phase" role="button" tabindex="0" aria-label="Toggle dark mode" id="moon-toggle"></div>
-  <a href="/" class="guide-back">&larr; Pilgrim</a>
+  <a href="/" class="walkers-back">&larr; pilgrimapp.org</a>
 
   <header class="wi-head">
     <h1>Twelve Walkers</h1>

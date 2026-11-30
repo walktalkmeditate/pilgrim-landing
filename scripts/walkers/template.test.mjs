@@ -53,6 +53,13 @@ ok(!/<\/script><script>alert/.test(p2), 'no script break-out from the descriptio
 ok((() => { try { JSON.parse(p2.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]); return true; } catch { return false; } })(), 'JSON-LD still parses');
 ok(/x &amp; &lt;y&gt;/.test(p2), 'the reply is escaped');
 
+console.log('\n=== back link and underlines ===\n');
+ok(/<a href="\/walkers" class="walkers-back">&larr; Twelve Walkers<\/a>/.test(page), 'chapter back link uses the shared walkers-back style');
+ok(/<link rel="stylesheet" href="\/css\/walkers-base.css">/.test(page), 'chapter loads walkers-base.css');
+const baseCss = readFileSync(new URL('../../css/walkers-base.css', import.meta.url), 'utf8');
+ok(/\.walkers-back\s*\{[^}]*position:\s*fixed[^}]*font-size:\s*0\.75rem/.test(baseCss), 'walkers-back matches guide: fixed, 0.75rem');
+ok(/body\.walker a\s*\{[^}]*border-bottom:\s*0/.test(baseCss), 'no full-width underlines on walker links');
+
 console.log('\n=== turnings ===\n');
 const walterWalk = JSON.parse(readFileSync(new URL('../../walkers/_src/walter/walk.json', import.meta.url), 'utf8'));
 const walterSrc = readFileSync(new URL('../../walkers/_src/walter/chapter.html', import.meta.url), 'utf8');

@@ -1,0 +1,20 @@
+/* Twelve Walkers: shared by every walker page. The back link matches
+   guide.html's .guide-back; links never draw the site's block underline. */
+.walkers-back {
+  position: fixed;
+  top: 1.5rem;
+  left: 1.5rem;
+  z-index: 30;
+  font-family: var(--font-ui, 'Lato', sans-serif);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  color: var(--fog, #948E88);
+  text-decoration: none;
+  border-bottom: none;
+  transition: color 0.2s ease;
+}
+.walkers-back:hover,
+.walkers-back:focus-visible { color: var(--stone, #B8976E); }
+
+body.walker a { border-bottom: 0; text-decoration: none; }
+body.walker a:hover { border-bottom: 0; }

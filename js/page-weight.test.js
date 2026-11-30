@@ -263,24 +263,25 @@ const BASELINE_KB = {
   // js/walkers.js shared by the twelve. Sarah's prose is placeholder until
   // Plan 2; its baseline is re-pinned then. John (Plan 2) is the first real
   // chapter: ~1,400 words of prose and notes, +2.8 KB over the placeholder.
-  'walkers/john/index.html':                    35.05,
+  // +0.4 (2026-11-30): css/walkers-base.css — the shared back link and no block underlines.
+  'walkers/john/index.html':                    35.46,
   // Plan 2 chapters (2026-11-29/30): real prose replaces Sarah's placeholder;
   // each chapter is ~35–36 KB, almost all of it shared css/js.
-  'walkers/maya/index.html':                    35.27,
-  'walkers/sarah/index.html':                   35.63,
-  'walkers/tomas/index.html':                   36.15,
-  'walkers/amara/index.html':                   36.83,
-  'walkers/ben/index.html':                     35.51,
-  'walkers/daniel/index.html':                  35.66,
-  'walkers/elijah/index.html':                  35.56,
-  'walkers/grace/index.html':                   35.77,
-  'walkers/priya/index.html':                   35.28,
-  'walkers/rosa/index.html':                    35.46,
-  'walkers/walter/index.html':                  35.92,
+  'walkers/maya/index.html':                    35.68,
+  'walkers/sarah/index.html':                   36.04,
+  'walkers/tomas/index.html':                   36.52,
+  'walkers/amara/index.html':                   37.22,
+  'walkers/ben/index.html':                     35.88,
+  'walkers/daniel/index.html':                  36.03,
+  'walkers/elijah/index.html':                  35.93,
+  'walkers/grace/index.html':                   36.15,
+  'walkers/priya/index.html':                   35.65,
+  'walkers/rosa/index.html':                    35.82,
+  'walkers/walter/index.html':                  36.31,
   // The contents page: twelve rows, each with its moon, detail line and a
   // hidden 28 px seal (the seals are most of the document), plus
   // css/walkers-index.css, loaded by this page alone.
-  'walkers/index.html':                         37.29
+  'walkers/index.html':                         37.69
 };
 
 // Tight on purpose. gzip is deterministic — the same bytes always give the
