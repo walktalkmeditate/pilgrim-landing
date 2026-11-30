@@ -37,6 +37,9 @@ slugs.forEach((slug) => {
   const chapterText = read(`walkers/_src/${slug}/chapter.html`).match(/<p>[\s\S]*?<\/p>/g).map((p) => p.replace(/<[^>]+>/g, '')).join(' ');
   const cardsText = (page.match(/<main class="s-cards">([\s\S]*?)<\/main>/) || ['', ''])[1];
   ok(proseWords(cardsText) >= proseWords(chapterText), 'every word of the prose is on the page');
+  const replyFirst = read(`walkers/_src/${slug}/reply.md`).trim().split('\n')[0].trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const stage = (page.match(/<div class="s-stage"[\s\S]*?<!-- \/s-phone -->/) || [''])[0];
+  ok(/<figure class="w-reply">/.test(cardsText) && cardsText.includes(replyFirst) && !stage.includes('<figure class="w-reply">'), 'the reply is in the reading flow, outside the hidden stage');
 });
 
 console.log('\n=== chapters without a basemap are untouched ===\n');

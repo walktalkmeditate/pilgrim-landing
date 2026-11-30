@@ -8,23 +8,22 @@ import { assemblePrompt, promptIngredients, STYLE_META } from './prompt.mjs';
 import { promptInputFromWalk } from './prompt-input.mjs';
 import { NUMBERS, localTime, localDate, localClock } from './walk-schema.mjs';
 import { parseScreen } from './story-cards.mjs';
-import { sealSvg, headFor, storeUrls } from './template.mjs';
+import { sealSvg, headFor, storeUrls, replyParagraphs } from './template.mjs';
 import { htmlText, htmlAttr } from '../sunpath/escape.mjs';
 
-const SITE = 'https://pilgrimapp.org';
 const spelled = (n) => NUMBERS[n][0].toUpperCase() + NUMBERS[n].slice(1);
 const MONTH = (walk) => new Intl.DateTimeFormat('en-US', { timeZone: walk.place.timeZone, month: 'long' }).format(new Date(walk.start));
 const OBJ = { she: 'her', he: 'him', they: 'them' };
 const r1 = (v) => Math.round(v * 10) / 10;
 
 function baseSvg(bm, P) {
-  const g = (cls, list) => list.map((d) => `<path class="${cls}" d="${d}"/>`).join('');
+  const g = (cls, list) => list.map((d) => `<path class="${cls}" d="${htmlAttr(d)}"/>`).join('');
   const labels = bm.labels.map((l) => { const [x, y] = P(l.lat, l.lon); return `<text class="bm-lb bm-lb--${l.kind}" x="${Math.round(x)}" y="${Math.round(y)}">${htmlText(l.text)}</text>`; }).join('');
   return g('bm-water', bm.water) + g('bm-river', bm.river) + g('bm-res', bm.res) + g('bm-major', bm.major) + g('bm-foot', bm.foot) + labels;
 }
 
 export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, datePublished, basemap, screens = {} }) {
-  const { slug, name, sentence, description, light, place, start, care } = walk;
+  const { slug, name, sentence, light, place, start, care } = walk;
   const P = projector(basemap.origin);
   const route = walk.route.map((p) => { const [x, y] = P(p.lat, p.lon); return [r1(x), r1(y), p.alt]; });
   const routeD = 'M' + route.map(([x, y]) => `${x} ${y}`).join('L');
@@ -85,7 +84,7 @@ ${phoneFrame(renderScreens(cards.concat([{ screen: parseScreen('summary') }]), c
 <main class="s-cards">
 <section class="s-card s-card--hero" data-card="0"><div class="s-c"><p class="s-k">CHAPTER ${htmlText(spelled(walk.chapter).toUpperCase())} · ${htmlText(MONTH(walk).toUpperCase())}</p><h1>${htmlText(sentence)}</h1><p class="s-meta">${meta}</p><p class="w-walk-day" data-walk-date="${htmlAttr(localDate(start, place.timeZone))}" hidden></p><p class="s-cue">Scroll to walk with ${OBJ[walk.pronoun]} ↓</p></div></section>
 ${cardHtml}
-<section class="s-card s-card--letter" data-card="${cards.length + 1}"><div class="s-c"><p class="s-k">What Claude returned · ${htmlText(styleTitle)}</p></div></section>
+<section class="s-card s-card--letter" data-card="${cards.length + 1}"><div class="s-c"><p class="s-k">What Claude returned · ${htmlText(styleTitle)}</p><figure class="w-reply"><blockquote>${replyParagraphs(replyText)}</blockquote></figure></div></section>
 </main>
 <section class="w-ritual-full"><h2>The prompt</h2><ul class="w-ingredients">${promptIngredients(input).map((i) => `<li>${htmlText(i)}</li>`).join('')}</ul><details class="w-prompt-full"><summary>Read the whole prompt, as the app wrote it</summary><pre>${htmlText(prompt)}</pre></details></section>
 <section class="s-close">
