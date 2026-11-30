@@ -34,6 +34,7 @@
   D.events.forEach(function (e, k) { if (e.kind === 'rec') recPins[e.i] = pins[k]; });
   var recIdx = Object.keys(recPins).map(Number);
   var cards = all('.s-card');
+  var fogs = all('.s-fog');
   var screens = all('.ph-sc');
   var recButtons = all('.ph-rec'), walkCols = all('.ph-walkcol'), talkCols = all('.ph-talkcol'), medCols = all('.ph-medcol'), endButtons = all('.ph-end');
   var field = doc.querySelector('[data-intent]');
@@ -206,7 +207,9 @@
     live('seek-line').forEach(function (l) { setStyle(l, 'strokeDasharray', (C.drawnFraction(prep, frac) * 1000) + ' 1000'); });
     live('clearing').forEach(function (g) { setStyle(g, 'visibility', t >= Number(g.getAttribute('data-at')) ? 'visible' : 'hidden'); });
 
-    setStyle(stage, '--sun', Math.min(1, Math.max(0, (t - D.total * 0.66) / (D.total * 0.34))).toFixed(3));
+    /* Written on the fog itself: on the stage it would restyle the whole map. */
+    var sun = Math.min(1, Math.max(0, (t - D.total * 0.66) / (D.total * 0.34))).toFixed(3);
+    for (var f = 0; f < fogs.length; f++) setStyle(fogs[f], '--sun', sun);
     var atHome = card.time >= D.total && card.camera === 'overview';
     stage.classList.toggle('is-home', atHome);
 

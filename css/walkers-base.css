@@ -18,3 +18,7 @@
 
 body.walker a { border-bottom: 0; text-decoration: none; }
 body.walker a:hover { border-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
