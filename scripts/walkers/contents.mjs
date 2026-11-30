@@ -2,6 +2,7 @@ import { lunarPhase, WEATHER_LABELS } from './prompt.mjs';
 import { localDate, localClock } from './walk-schema.mjs';
 import { sealSvg } from './template.mjs';
 import { htmlText, htmlAttr } from '../sunpath/escape.mjs';
+import { moonLitPath, monthName, crossingPairs } from './shared.mjs';
 
 const SITE = 'https://pilgrimapp.org';
 const APP_STORE = 'https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056';
@@ -19,23 +20,9 @@ function distanceText(walk) {
     : `${tenth(walk.distance / 1000)} km`;
 }
 
-function monthName(walk) {
-  return new Intl.DateTimeFormat('en-US', { timeZone: walk.place.timeZone, month: 'long' }).format(new Date(walk.start));
-}
-
-// The same lit-part curve as SealCore's moonMark, at the size of a word.
 function moonSvg(phase) {
-  const c = MOON_SIZE / 2, r = MOON_R;
-  let lit;
-  if (phase < 0.5) {
-    const s = 1 - phase * 4;
-    lit = `M ${c},${c - r} A ${r},${r} 0 0,1 ${c},${c + r} C ${c + r * s},${c + r * 0.55} ${c + r * s},${c - r * 0.55} ${c},${c - r} Z`;
-  } else {
-    const s = (phase - 0.5) * 4 - 1;
-    lit = `M ${c},${c + r} A ${r},${r} 0 0,1 ${c},${c - r} C ${c - r * s},${c - r * 0.55} ${c - r * s},${c + r * 0.55} ${c},${c + r} Z`;
-  }
-  const rounded = lit.replace(/\d+\.\d+/g, (n) => String(Math.round(n * 100) / 100));
-  return `<svg class="wi-moon" width="${MOON_SIZE}" height="${MOON_SIZE}" viewBox="0 0 ${MOON_SIZE} ${MOON_SIZE}" aria-hidden="true"><circle class="wi-moon-disc" cx="${c}" cy="${c}" r="${r}"/><path class="wi-moon-lit" d="${rounded}"/></svg>`;
+  const c = MOON_SIZE / 2;
+  return `<svg class="wi-moon" width="${MOON_SIZE}" height="${MOON_SIZE}" viewBox="0 0 ${MOON_SIZE} ${MOON_SIZE}" aria-hidden="true"><circle class="wi-moon-disc" cx="${c}" cy="${c}" r="${MOON_R}"/><path class="wi-moon-lit" d="${moonLitPath(phase, c, c, MOON_R)}"/></svg>`;
 }
 
 function rowHtml({ walk }) {
@@ -55,24 +42,8 @@ function rowHtml({ walk }) {
     </li>`;
 }
 
-function crossingPairs(chapters) {
-  const order = chapters.map((c) => c.walk.slug);
-  const seen = new Set();
-  const pairs = [];
-  for (const { walk } of chapters) {
-    for (const x of walk.crossings) {
-      if (!order.includes(x.with)) continue;
-      const [a, b] = [walk.slug, x.with].sort((p, q) => order.indexOf(p) - order.indexOf(q));
-      if (seen.has(a + '|' + b)) continue;
-      seen.add(a + '|' + b);
-      pairs.push([a, b]);
-    }
-  }
-  return pairs;
-}
-
 function threadsSvg(chapters) {
-  const paths = crossingPairs(chapters).map(([a, b]) =>
+  const paths = crossingPairs(chapters).map(({ a, b }) =>
     `<path class="wi-thread" data-a="${htmlAttr(a)}" data-b="${htmlAttr(b)}" d="" hidden/>`).join('');
   return `<svg class="wi-threads" aria-hidden="true">${paths}</svg>`;
 }

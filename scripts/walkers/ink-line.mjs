@@ -24,16 +24,32 @@ function rdp(pts, eps) {
   return rdp(pts.slice(0, idx + 1), eps).slice(0, -1).concat(rdp(pts.slice(idx), eps));
 }
 
-export function inkPath(route, { width, height, pad = 8, tolerance = 1.2 }) {
+// Turned, never mirrored, so the route's longest reach lies across and it
+// sets out from the left: a fan's branch tip can only curl along a row.
+function lieAcross(pts) {
+  const n = pts.length;
+  const mx = pts.reduce((s, q) => s + q[0], 0) / n, my = pts.reduce((s, q) => s + q[1], 0) / n;
+  let sxx = 0, syy = 0, sxy = 0;
+  for (const [x, y] of pts) { sxx += (x - mx) ** 2; syy += (y - my) ** 2; sxy += (x - mx) * (y - my); }
+  let a = -0.5 * Math.atan2(2 * sxy, sxx - syy);
+  const turn = (q, t) => [(q[0] - mx) * Math.cos(t) - (q[1] - my) * Math.sin(t), (q[0] - mx) * Math.sin(t) + (q[1] - my) * Math.cos(t)];
+  if (turn(pts[0], a)[0] > 0) a += Math.PI;
+  return pts.map((q) => turn(q, a));
+}
+
+// justify 'end' sets the drawing against the box's right edge instead of
+// centring it; orient lays it across (lieAcross).
+export function inkPath(route, { width, height, pad = 8, tolerance = 1.2, orient = false, justify = 'center' }) {
   if (!Array.isArray(route) || route.length < 2) {
     throw new Error(`inkPath needs at least 2 route points (got ${Array.isArray(route) ? route.length : typeof route})`);
   }
-  const p = project(route);
+  const p = orient ? lieAcross(project(route)) : project(route);
   const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
   const minX = Math.min(...xs), minY = Math.min(...ys);
   const spanX = Math.max(...xs) - minX || 1e-9, spanY = Math.max(...ys) - minY || 1e-9;
   const s = Math.min((width - 2 * pad) / spanX, (height - 2 * pad) / spanY);
-  const ox = pad + ((width - 2 * pad) - spanX * s) / 2, oy = pad + ((height - 2 * pad) - spanY * s) / 2;
+  const slackX = (width - 2 * pad) - spanX * s;
+  const ox = pad + (justify === 'end' ? slackX : slackX / 2), oy = pad + ((height - 2 * pad) - spanY * s) / 2;
   const fitted = rdp(p.map(([x, y]) => [ox + (x - minX) * s, oy + (y - minY) * s]), tolerance);
   if (fitted.length < 2) return `M${r1(fitted[0][0])} ${r1(fitted[0][1])}`;
   const inBox = ([x, y]) => [clamp(x, pad, width - pad), clamp(y, pad, height - pad)];

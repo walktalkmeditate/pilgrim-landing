@@ -473,7 +473,7 @@ console.log('\n=== the skip link skips the story ===\n');
 e = click(skip);
 ok(e.defaultPrevented, 'the skip link\'s click is the story\'s');
 ok(world.scrollY >= storyTop() + 10 * 1.4 * world.h, 'it lands at the story\'s end, past every scene  (' + world.scrollY + ')');
-eq(lastJump(), 'instant', 'at once: no smooth ride through 12.6 screens');
+eq(lastJump(), 'instant', 'at once: no smooth ride through 14 screens');
 eq(after.attrs.tabindex, '-1', 'what follows the story can take focus');
 eq(JSON.stringify(after.focused), '[{"preventScroll":true}]', 'and takes it without a second scroll');
 // An observer counts a box whose edge only touches the window as in
@@ -522,8 +522,8 @@ turn(390, 844);
 
 console.log('\n=== past the story, a resize keeps the reader where they were ===\n');
 
-// Pinned, the story is 12.6 screens of 100svh, so a window 80px shorter
-// moves everything under it up by 1008px.
+// Pinned, the story is 14 screens of 100svh, so a window 80px shorter
+// moves everything under it up by 1120px.
 function storyEnd() { return storyTop() + (isPinned() ? 10 * 1.4 * world.h : 10 * STACKED_SCENE); }
 turn(1440, 900);
 world.scrollY = storyEnd() + 400;

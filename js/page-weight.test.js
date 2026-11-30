@@ -225,7 +225,12 @@ const BASELINE_KB = {
   // the whisper's own words (js/hero-field-core.js +0.38) and carried by the
   // gust in its hue (js/hero-field.js +0.25).
   // +0.85: the seal's drawing moved into js/seal-core.js so the walker build can press it in node; the core also carries the moon-mark and labels() parameters, so it is slightly more than moved code.
-  'index.html':                                 150.32,
+  // +9.01 (159.33): scene 09 · Others, the fan of twelve walkers, drawn
+  // inline twice (a wide fan and a phone's, 33 KB raw, 6.85 KB gzipped,
+  // most of it the twelve branches curling into their real routes), its
+  // stylesheet (css/walkers-scene.css +1.36), and the tenth scene's own
+  // copy and rail link (index.html +0.5).
+  'index.html':                                 159.33,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).

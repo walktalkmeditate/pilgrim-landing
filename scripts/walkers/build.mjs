@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Build the Twelve Walkers chapter pages from walkers/_src/<slug>/.
+// Build the Twelve Walkers chapter pages from walkers/_src/<slug>/, and the
+// homepage scene's fan.
 //   node scripts/walkers/build.mjs           # write pages, sitemap and llms.txt blocks
 //   node scripts/walkers/build.mjs --check   # non-zero if anything on disk is stale or invalid
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
@@ -9,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { validateWalk } from './walk-schema.mjs';
 import { renderChapterPage } from './template.mjs';
 import { renderContentsPage } from './contents.mjs';
+import { renderFan } from './fan.mjs';
 import { inkPath } from './ink-line.mjs';
 import { turningForDate } from './turnings.mjs';
 import { localDate } from './walk-schema.mjs';
@@ -77,6 +79,9 @@ outputs.set('sitemap.xml', replaceBlock(await readFile(sitemapPath, 'utf8'), '<!
 const llmsPath = resolve(ROOT, 'llms.txt');
 const llmsBody = chapters.map((c) => `- [${c.walk.sentence}](https://pilgrimapp.org/walkers/${c.walk.slug}): ${c.walk.description}`).join('\n');
 outputs.set('llms.txt', replaceBlock(await readFile(llmsPath, 'utf8'), '<!-- walkers:start -->', '<!-- walkers:end -->', llmsBody, 'llms.txt'));
+
+const homePath = resolve(ROOT, 'index.html');
+outputs.set('index.html', replaceBlock(await readFile(homePath, 'utf8'), '<!-- walkers-scene:start -->', '<!-- walkers-scene:end -->', renderFan(chapters), 'index.html'));
 
 const stale = [];
 for (const [rel, html] of outputs) {

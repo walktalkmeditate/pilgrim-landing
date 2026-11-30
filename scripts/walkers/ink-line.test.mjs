@@ -30,6 +30,17 @@ const sarahXs = sarahNums.filter((_, i) => i % 2 === 0), sarahYs = sarahNums.fil
 ok((sarahD.match(/C/g) || []).length > 5, 'Sarah closed walk draws more than five curve segments');
 ok(sarahXs.every((x) => x >= 0 && x <= 600) && sarahYs.every((y) => y >= 0 && y <= 160), 'Sarah walk stays inside 600x160');
 
+const pts = (path) => { const n = path.match(/-?\d+(\.\d+)?/g).map(Number); return { xs: n.filter((_, i) => i % 2 === 0), ys: n.filter((_, i) => i % 2 === 1), n }; };
+const northLine = [0, 1, 2, 3].map((k) => ({ lat: 45 + k * 0.01, lon: -92 + k * 0.001, alt: 0 }));
+const across = pts(inkPath(northLine, { width: 90, height: 16, pad: 1, orient: true }));
+ok(Math.max(...across.xs) - Math.min(...across.xs) > 80, 'orient: a walk north lies across the box (' + (Math.max(...across.xs) - Math.min(...across.xs)).toFixed(1) + ' wide)');
+ok(across.n[0] < across.n[across.n.length - 2], 'orient: it sets out from the left');
+const sarahAcross = pts(inkPath(sarah, { width: 90, height: 16, pad: 1, orient: true }));
+ok(Math.max(...sarahAcross.xs) - Math.min(...sarahAcross.xs) > 30, 'orient: Sarah\'s loop is wider than tall, not a 4-unit sliver');
+const atEnd = pts(inkPath(square, { width: 200, height: 100, justify: 'end' }));
+ok(Math.abs(Math.max(...atEnd.xs) - 192) < 0.2 && Math.min(...atEnd.xs) > 8 + 50, 'justify end: the drawing meets the right edge, not the centre');
+ok(inkPath(square, { width: 200, height: 100, orient: false, justify: 'center' }) === d, 'the defaults draw what they always drew');
+
 let threwInk = ''; try { inkPath([{ lat: 1, lon: 1, alt: 0 }], { width: 10, height: 10 }); } catch (e) { threwInk = e.message; }
 ok(/at least 2 route points/.test(threwInk), 'a one-point route throws a clear error');
 
