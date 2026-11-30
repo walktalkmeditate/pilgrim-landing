@@ -197,7 +197,7 @@
     live('hud-bar').forEach(function (e) { setStyle(e, 'width', (frac * 100) + '%'); });
     setText('hud-meta', card.camera === 'follow'
       ? C.fmtDistance(frac * D.distance, D.imperial) + ' · ' + C.fmtElevation(pos.ascent, D.imperial) + ' climbed'
-      : card.time >= D.total ? C.fmtDistance(D.distance, D.imperial) + ' · ' + C.fmtClock(D.total) + ' · ' + D.recordings.length + ' voice notes' : '');
+      : card.time >= D.total ? C.fmtDistance(D.distance, D.imperial) + ' · ' + C.fmtClock(D.total) + (D.recordings.length ? ' · ' + D.recordings.length + (D.recordings.length === 1 ? ' voice note' : ' voice notes') : '') : '');
   }
 
   function start() { if (!running && visible && !doc.hidden) { running = true; dirty = true; root.requestAnimationFrame(frame); } }

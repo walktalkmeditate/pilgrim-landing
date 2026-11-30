@@ -310,3 +310,7 @@ body.walker .s-all:hover { color: var(--stone); }
   .s-fog i, .s-pin.is-live .s-pin-pulse, .ph-caret { animation: none; }
   .s-phone, .ph-sc, .s-letter { transition: none; }
 }
+body.walker-story .almanac-footer { border-top-color: rgba(240, 235, 225, 0.18); color: var(--w-muted); }
+body.walker-story .almanac-footer .almanac-index a { color: var(--w-muted); }
+body.walker-story .almanac-footer .almanac-index a:hover,
+body.walker-story .almanac-footer .almanac-index a:focus-visible { color: var(--w-ink); border-bottom-color: var(--w-ink); }

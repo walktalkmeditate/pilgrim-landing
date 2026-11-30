@@ -26,6 +26,7 @@ slugs.forEach((slug) => {
   ok(data.cards.some((c) => c.end && c.after === 'summary') && page.includes('data-screen="summary"'), 'pressing End brings up the walk summary, as the app does');
   ok(data.cards.every((c) => !c.phone || page.includes(`data-screen="${c.screen}"`)), 'every card\'s screen is in the phone');
   ok(!page.includes('NaN') && !page.includes('undefined'), 'no NaN or undefined anywhere');
+  ok(page.includes('data-umami-event="footer-instrument-sunpath"'), 'the site footer is on the story page');
   ok(page.includes('Map data © OpenStreetMap contributors'), 'OSM attribution');
   ok(/class="app-store-badge"[^>]*data-umami-event="click-app-store"[^>]*data-umami-event-placement="walker-/.test(page) || /class="app-store-badge"[\s\S]{0,300}placement="walker-/.test(page), 'the App Store badge, placed');
   ok(/class="google-play-badge"[\s\S]{0,300}placement="walker-/.test(page), 'the Google Play badge, placed');

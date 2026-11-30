@@ -260,8 +260,8 @@ const BASELINE_KB = {
   '404.html':                                    5.24,
   // Twelve Walkers (2026-11-29): a chapter is its prose, margin notes, the
   // walker's seal and assembled prompt inline, plus css/walkers.css and
-  // js/walkers.js shared by the twelve. Sarah's prose is placeholder until
-  // Plan 2; its baseline is re-pinned then. John (Plan 2) is the first real
+  // js/walkers.js shared by the twelve. Sarah is pinned
+  // separately below, as a story page. John (Plan 2) is the first real
   // chapter: ~1,400 words of prose and notes, +2.8 KB over the placeholder.
   // +0.4 (2026-11-30): css/walkers-base.css — the shared back link and no block underlines.
   'walkers/john/index.html':                    35.46,
@@ -274,7 +274,7 @@ const BASELINE_KB = {
   // js/walkers-story.js (+3.92) + js/walkers-story-core.js (+1.60) are her
   // story's own assets. No longer loaded: css/walkers.css, js/main.js,
   // js/moon.js and js/store-link.js (−12.54 together).
-  'walkers/sarah/index.html':                   57.46,
+  'walkers/sarah/index.html':                   57.57, // +0.11 (footer restored)
   'walkers/tomas/index.html':                   36.52,
   'walkers/amara/index.html':                   37.22,
   'walkers/ben/index.html':                     35.88,

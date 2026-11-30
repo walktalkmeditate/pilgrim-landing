@@ -44,6 +44,8 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(r('summary').includes('March 15, 2026') && r('summary').includes('45:00') && r('summary').includes('1.49 mi'), 'date, duration, distance like iOS');
   ok(r('search', ['hands']).includes('<mark>hands</mark>'), 'search highlights the query');
   ok((r('voice').match(/data-tx=/g) || []).length === 3, 'one transcript per recording');
+  const longCtx = { ...ctx, walk: { ...walk, recordings: [{ ...walk.recordings[0], seconds: 62 }] } };
+  ok(reg.SCREENS.voice.render(longCtx, []).includes('>1:02<'), 'a 62-second recording reads 1:02, not 0:62');
   ok(r('prompts').includes('class="ph-pr is-sel"') && /is-sel[\s\S]*Creative/.test(r('prompts')), 'Creative is the chosen style');
   ok(r('detail').includes('PROMPT TEXT') && !/<h3/.test(r('detail')), 'the prompt, with no style title above it');
   ok(r('detail').includes('Paste in your favorite AI'), 'the AI links line');

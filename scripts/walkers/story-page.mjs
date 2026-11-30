@@ -97,6 +97,13 @@ ${cardHtml}
  <span class="w-end" data-walker="${htmlAttr(slug)}"></span>
  <p class="s-osm-close">Map data © OpenStreetMap contributors</p>
 </section>
+<footer class="almanac-footer">
+  <p class="almanac-index">
+    <a href="/sunpath" data-umami-event="footer-instrument-sunpath">Sun Path</a> ·
+    <a href="/moonpath" data-umami-event="footer-instrument-moonpath">Moon Path</a> ·
+    <a href="/daylight" data-umami-event="footer-instrument-daylight">Daylight</a>
+  </p>
+</footer>
 <script type="application/json" id="s-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
 <script defer src="/js/walkers-story-core.js"></script>
 <script defer src="/js/walkers-story.js"></script>
