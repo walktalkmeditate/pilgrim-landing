@@ -5,6 +5,9 @@ import { CATALOG, ROUTES, MORNINGS } from './pilgrimages.mjs';
 
 const ROUTE_IDS = { 'Camino Francés': 'camino-frances' };
 const WEATHER_WORDS = Object.fromEntries(Object.entries(WEATHER_LABELS).map(([key, label]) => [key, label.toLowerCase()]));
+// The app's own estimate before any save (PilgrimageTilesManager.swift): packs × seedBytesPerPack.
+// Camino Francés at open-pilgrimages v1.13.0: 62 z11 packs over every stage's 500 m corridor
+// (WayGeometry.corridor, PilgrimageTilesDescriptors.tileCount) × 4,000,000 bytes = 248 MB.
 const MAPS_ESTIMATE_MB = { 'camino-frances': 248 };
 const M_PER_MILE = 1609.344;
 const FT_PER_M = 1 / 0.3048;
