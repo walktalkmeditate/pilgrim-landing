@@ -11,7 +11,7 @@ Every screen is checked against the iOS source (`screen-check.md`) and every str
 | `start` | none | |
 | `search` | exactly one: the query | `screens.json` `search.<query>` |
 | `intent` | none | `walk.intention` |
-| `active` | none, or `meditating`, or any of `honor` `seek` `kanji` | `honor`: `walk.honor`; `seek`: weather; `kanji`: the walk is on a solstice or equinox; `meditating` does not combine |
+| `active` | none, or `meditating`, or any of `honor` `seek` `greeting` `kanji` | `honor`: `walk.honor`; `seek`: the fog and crescent; `greeting`: needs `seek`, adds the weather's Seek line, which the app clears after 3.5 s, so use it only on the note about starting; `kanji`: the walk is on a solstice or equinox; `meditating` does not combine. A Seek walk's moments without a note default to `active seek`, an Honor walk's to `active honor` |
 | `summary` | none | |
 | `summary` | `insights` | talk or meditation |
 | | `mark` | |
@@ -47,7 +47,7 @@ Every screen is checked against the iOS source (`screen-check.md`) and every str
 | `options.waypoint` | string | a chip name (Peaceful, Beautiful, Grateful, Resting, Inspired, Arrived) or a note of 50 characters or fewer |
 | `custom` | `{title, instruction, icon?}` | title and instruction non-empty; `icon` is one of the app's icon names |
 | `settings.<toggle>` | boolean | `voice-guide`, `dynamic-voice`, `auto-transcribe`, `thought-threads`, `begin-with-intention`, `celestial-awareness`, `collective`, `auto-play-whispers`, `gather-photos`, `sounds`, `haptic`, `seek-sonar` (the app's defaults when absent) |
-| `settings.<sound>` | string id | `walkStartBell`, `walkEndBell`, `meditationStartBell`, `meditationEndBell` (bell ids, e.g. `temple-bell`) and `soundscape` (e.g. `evening-crickets`). A `soundscape` given here is also named under the meditation circle (`♪ Evening Crickets`); without it the circle reads `♪ Silence` |
+| `settings.<sound>` | string id | `walkStartBell`, `walkEndBell`, `meditationStartBell`, `meditationEndBell` (bell ids, e.g. `temple-bell`) and `soundscape` (e.g. `evening-crickets`). The soundscape is also named under the meditation circle (`♪ Evening Crickets`); without one the circle names the app's seeded default, `♪ Gentle Stream` |
 | `settings.appearance` | string | `auto` (the app default), `light`, `dark` or `constellation`: the mode the Appearance page checks and the Atmosphere card names |
 | `settings.breathRhythm` | string | a rhythm slug (`calm` default, `equal`, `relaxing`, `box`, `coherent`, `deep-calm`, `none`): the row Settings → Sounds shows. The app keeps one preference for it, set from Meditation Options too |
 | `settings.recordings` | integer, 0 or more | given with `recordingsMB` |

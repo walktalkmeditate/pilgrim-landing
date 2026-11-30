@@ -1,12 +1,12 @@
 import { htmlText } from '../../sunpath/escape.mjs';
-import { SOUND_TABLES } from './settings.mjs';
+import { SOUND_TABLES, SOUND_DEFAULTS } from './settings.mjs';
 import { RHYTHMS, rhythmSlug } from './rhythms.mjs';
 const OFF = ['Off', 'Meditate in silence'];
 const BREEZE = ['Breeze', 'A gentle questioner who walks beside you'];
 const NOT_DOWNLOADED = ['Drift', 'Dusk', 'Ember', 'River', 'Sage', 'Stone'];
 const GUIDES = [OFF, BREEZE, ...NOT_DOWNLOADED.map((name) => [name, null])];
 
-export const STRINGS = ['Done', '♪ Silence', '♪ %@', 'Meditation Options', 'VOICE GUIDE', 'BREATH RHYTHM', 'Off', 'Meditate in silence',
+export const STRINGS = ['Done', '♪ %@', 'Meditation Options', 'VOICE GUIDE', 'BREATH RHYTHM', 'Off', 'Meditate in silence',
   'Not downloaded', BREEZE[0], BREEZE[1], ...NOT_DOWNLOADED, ...RHYTHMS.flatMap(([name, label, description]) => [name, label, description])];
 
 const slugOf = rhythmSlug;
@@ -21,12 +21,12 @@ function pick(walk, params, kind, list) {
   return index;
 }
 
-// The app names the soundscape it will play (MeditationView.soundscapeLabel);
-// only a soundscape the chapter chose in screens.json is named, else Silence.
+// The app names the selected soundscape under the circle (MeditationView.soundscapeLabel).
+// AppDelegate seeds selectedSoundscapeId with gentle-stream, so a walker who chose none hears that;
+// "♪ Silence" shows only when the id is nil, which a chapter cannot set.
 function soundscapeLabel(screens) {
-  const id = screens?.settings?.soundscape;
-  const name = id && SOUND_TABLES.soundscape[1][id];
-  return name ? `♪ ${htmlText(name)}` : '♪ Silence';
+  const id = screens?.settings?.soundscape ?? SOUND_DEFAULTS.soundscape;
+  return `♪ ${htmlText(SOUND_TABLES.soundscape[1][id])}`;
 }
 
 function breathing(showCount, screens) {

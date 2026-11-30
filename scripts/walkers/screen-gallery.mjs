@@ -25,6 +25,7 @@ export const GALLERY = [
   { label: 'Active walk, Honor', slug: 'john', screen: 'active honor' },
   { label: 'Active walk, Honor on a pilgrimage stage', slug: 'tomas', screen: 'active honor' },
   { label: 'Active walk, Seek', slug: 'amara', screen: 'active seek' },
+  { label: 'Active walk, Seek, starting (the greeting)', slug: 'amara', screen: 'active seek greeting' },
   { label: 'Active walk, turning-day kanji', slug: 'walter', screen: 'active kanji' },
   { label: 'Active walk, Seek on a turning day', slug: 'amara', screen: 'active seek kanji' },
   { label: 'Walk Options', slug: 'ben', screen: 'options' },

@@ -11,7 +11,7 @@ const SEEK_GREETING = {
 export const STRINGS = ['every step is enough', 'Distance', 'Steps', 'Ascent', 'Walk', 'Talk', 'Meditate', 'Record', 'Stop', 'End',
   'Time', 'Remaining', 'you walked their way', 'you walked the stage', 'the whole way, in their steps', 'continue',
   '春分', '夏至', '秋分', '冬至', ...Object.values(SEEK_GREETING)];
-const VARIANTS = ['meditating', 'honor', 'seek', 'kanji'];
+const VARIANTS = ['meditating', 'honor', 'seek', 'kanji', 'greeting'];
 
 function distanceZero({ imperial }) { return imperial ? '0.00 mi' : '0.00 km'; }
 
@@ -60,13 +60,13 @@ function turningKanji(walk) {
   return KANJI[turning.name];
 }
 
-function recording(ctx, { honor = false, seek = false, kanji = null } = {}) {
+function recording(ctx, { honor = false, seek = false, greeting = false, kanji = null } = {}) {
   const { walk } = ctx;
   if (honor && !walk.honor) throw new Error(`${walk.slug}: active honor needs walk.honor`);
   const extras = (seek ? '<circle class="ph-fog-halo" cx="34" cy="-62" r="34"/><circle class="ph-fog" cx="34" cy="-62" r="27"/>' : '')
     + (honor ? '<circle class="ph-companion" cx="-30" cy="-44" r="3"/>' : '');
   return mapSvg(extras, true)
-    + (seek ? `<div class="ph-greet">${SEEK_GREETING[walk.weather.condition]}</div>` : '')
+    + (greeting ? `<div class="ph-greet">${SEEK_GREETING[walk.weather.condition]}</div>` : '')
     + minimizedSheet(ctx, { honor, kanji });
 }
 
@@ -81,5 +81,7 @@ export function render(ctx, params = []) {
   }
   if (flags.has('meditating') && flags.size > 1) throw new Error(`${walk.slug}: active meditating does not combine with ${[...flags].filter((f) => f !== 'meditating').join(' ')}`);
   if (flags.has('meditating') || flags.size === 0) return mapSvg('', false) + expandedSheet(ctx, flags.has('meditating'));
-  return recording(ctx, { honor: flags.has('honor'), seek: flags.has('seek'), kanji: flags.has('kanji') ? turningKanji(walk) : null });
+  // The greeting fades after 3.5 s (ActiveWalkView.showWeatherGreeting), so it is its own variant.
+  if (flags.has('greeting') && !flags.has('seek')) throw new Error(`${walk.slug}: active greeting needs seek (the library has only the Seek greetings)`);
+  return recording(ctx, { honor: flags.has('honor'), seek: flags.has('seek'), greeting: flags.has('greeting'), kanji: flags.has('kanji') ? turningKanji(walk) : null });
 }

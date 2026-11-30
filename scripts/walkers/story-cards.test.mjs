@@ -25,6 +25,7 @@ const c0 = cards.find((c) => c.at === '0:00');
 ok(c0.screen.id === 'active' && c0.screen.params.length === 0 && c0.camera === 'follow' && c0.time === 0, '0:00 defaults to the walk screen and follows');
 const honorWalk = { ...walk, honor: { wayTitle: 'w', arrived: true } };
 ok(buildCards(renderChapterBody(src, honorWalk).sections, honorWalk).find((c) => c.at === '0:00').screen.key === 'active-honor', 'an Honor walk\'s moments default to the Honor walk screen');
+{ const seekWalk = { ...honorWalk, honor: null, seek: { arrivals: [60] } }; ok(buildCards(renderChapterBody(src, seekWalk).sections, seekWalk).find((c) => c.at === '0:00').screen.key === 'active-seek', 'a Seek walk\'s moments default to the Seek walk screen'); }
 const c7 = cards.filter((c) => c.at === '0:07');
 ok(c7.length === 2, 'a card over 130 words splits at the next paragraph');
 ok(c7[0].rec === 0 && c7[1].rec === -1 && c7[0].time === 420, 'the recording belongs to the first card of its moment');

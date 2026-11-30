@@ -70,7 +70,9 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(A('john', ['honor']).includes('Bluebells'), 'active honor names the way being walked');
   ok(A('john', ['honor']).includes('Remaining') && A('john', ['honor']).includes('you walked their way'), 'honor: the third stat is Remaining, the arrival card says the way was walked');
   ok(A('tomas', ['honor']).includes('stage 33 of 33') && A('tomas', ['honor']).includes('you walked the stage'), 'honor on a pilgrimage stage: the stage label, not a way title');
-  ok(A('amara', ['seek']).includes('Seeking under shifting skies'), 'seek: the greeting for her weather');
+  ok(!A('amara', ['seek']).includes('Seeking under shifting skies') && /ph-fog/.test(A('amara', ['seek'])), 'seek: fog and crescent, no greeting (it clears after 3.5 s)');
+  ok(A('amara', ['seek', 'greeting']).includes('Seeking under shifting skies'), 'seek greeting: the greeting for her weather');
+  ok(/greeting needs seek/.test((() => { try { A('sarah', ['greeting']); } catch (e) { return e.message; } return ''; })()), 'greeting needs a Seek walk screen (the library has only the Seek lines)');
   ok(A('amara', ['seek', 'kanji']) !== A('amara', ['seek']), 'kanji adds to seek');
   ok(A('amara', ['kanji']).includes('秋分') && A('walter', ['kanji']).includes('冬至'), 'kanji: the turning of the walk\'s own day');
   let bad = ''; try { A('maya', ['kanji']); } catch (e) { bad = e.message; }
@@ -96,13 +98,13 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   console.log('\n=== meditation ===\n');
   const M = (slug, p) => reg.SCREENS.meditate.render(ctxFor(slug), p);
   ok(/Done/.test(M('maya', [])), 'the meditation screen has Done');
-  ok(/♪ Silence/.test(M('maya', [])) && /0:00/.test(M('maya', [])), 'the meditation screen: timer and soundscape label');
+  ok(/♪ Gentle Stream/.test(M('maya', [])) && /0:00/.test(M('maya', [])), 'the meditation screen: timer and the app\'s seeded soundscape (gentle-stream, AppDelegate)');
   ok(reg.SCREENS.meditate.render({ ...ctxFor('daniel'), screens: { settings: { soundscape: 'evening-crickets' } } }, ['options', 'rhythm:none']).includes('♪ Evening Crickets'), 'a soundscape chosen in screens.json is named under the circle, as the app does');
   ok(/Constellation<\/b><span>[^<]*<\/span><\/div><svg class="ph-tick/.test(reg.SCREENS.settings.render(ctxFor('daniel', { settings: { appearance: 'constellation' } }), ['appearance:constellation'])), 'the chosen appearance carries the check');
   ok(/Auto<\/b><span>Match the system setting<\/span><\/div><svg class="ph-tick/.test(reg.SCREENS.settings.render(ctxFor('daniel', {}), ['appearance:constellation'])), 'without a chosen appearance, Auto (the app default) carries the check');
   ok(/ph-mscroll is-scrolled/.test(M('maya', ['options', 'rhythm:box', 'voice:breeze'])) && !/ph-mscroll is-scrolled/.test(M('maya', ['options', 'voice:off', 'rhythm:box'])), 'the options sheet shows the section of the first choice: rhythm scrolls to BREATH RHYTHM, voice stays on VOICE GUIDE');
   ok(/Breath rhythm<\/b><\/div><span class="ph-stv">None</.test(reg.SCREENS.settings.render(ctxFor('daniel', { settings: { breathRhythm: 'none' } }), ['sounds:soundscape'])) && /Breath rhythm<\/b><\/div><span class="ph-stv">Calm</.test(reg.SCREENS.settings.render(ctxFor('daniel', {}), ['sounds:soundscape'])), 'Sounds names the breath rhythm the walker chose (one preference with Meditation Options), Calm by default');
-  ok(/♪ Silence/.test(reg.SCREENS.meditate.render({ ...ctxFor('daniel'), screens: {} }, [])), 'without a chosen soundscape the circle reads Silence');
+  ok(/♪ Gentle Stream/.test(reg.SCREENS.meditate.render({ ...ctxFor('daniel'), screens: {} }, [])) && !/♪ Silence/.test(reg.SCREENS.meditate.render({ ...ctxFor('daniel'), screens: {} }, [])), 'without a chosen soundscape the circle names the seeded default, never Silence');
   ok(/BREATH RHYTHM/.test(M('maya', ['options'])) && /VOICE GUIDE/.test(M('maya', ['options'])), 'Meditation Options sections');
   ok(/Meditation Options/.test(M('maya', ['options'])) && /Meditate in silence/.test(M('maya', ['options'])), 'Meditation Options title and the Off guide');
   ok(M('daniel', ['options', 'rhythm:none']) !== M('daniel', ['options']), 'a selected rhythm changes the sheet');
