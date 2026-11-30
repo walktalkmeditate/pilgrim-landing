@@ -108,6 +108,7 @@
   {"text":"Compassion","file":"Models/Whisper/WhisperDefinition.swift","match":"case compassion"},
   {"text":"Courage","file":"Models/Whisper/WhisperDefinition.swift","match":"case courage"},
   {"text":"Stillness","file":"Models/Whisper/WhisperDefinition.swift","match":"case stillness"},
+  {"text":"Play","file":"Models/Whisper/WhisperDefinition.swift","match":"case play"},
   {"text":"Start a new cairn here","file":"Scenes/ActiveWalk/StonePlacementSheet.swift"},
   {"text":"Other pilgrims who pass this way can add their stones","file":"Scenes/ActiveWalk/StonePlacementSheet.swift"},
   {"text":"Your location is shared anonymously. Cairns are permanent landmarks.","file":"Scenes/ActiveWalk/StonePlacementSheet.swift"},

@@ -2,7 +2,7 @@ import { htmlText } from '../../sunpath/escape.mjs';
 import { recordingScreen } from './active.mjs';
 
 const ENERGIES = [['Presence', '#1C3B4A'], ['Lightness', '#C2A68C'], ['Wonder', '#A8B8BF'], ['Gratitude', '#C7A14F'],
-  ['Compassion', '#A8D9D1'], ['Courage', '#C7B887'], ['Stillness', '#B8946B']];
+  ['Compassion', '#A8D9D1'], ['Courage', '#C7B887'], ['Stillness', '#B8946B'], ['Play', '#EB8252']];
 const EXPIRY = [['1 day', '日', false], ['1 week', '週', true], ['1 month', '月', false]];
 const CHIPS = [['Peaceful', 'leaf'], ['Beautiful', 'eye'], ['Grateful', 'heart'], ['Resting', 'seated'], ['Inspired', 'sparkles'], ['Arrived', 'flag']];
 export const WAYPOINT_MAX = 50;

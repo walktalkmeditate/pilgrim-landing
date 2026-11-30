@@ -84,6 +84,7 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(O('rosa', ['stone', 'new']).includes('Start a new cairn here'), 'stone: new cairn');
   ok(O('ben', ['stone', 'add']).includes('Add your stone to this cairn'), 'stone: add to a cairn');
   ok(O('ben', ['whisper']).includes('Choose an energy') && O('ben', ['whisper']).includes('Stillness'), 'whisper: the energies to choose from');
+  ok(O('ben', ['whisper']).includes('>Play<') || /Play/.test(O('ben', ['whisper'])), 'whisper: Play is offered, as the live manifest has play whispers');
   ok(O('rosa', ['waypoint'], { options: { waypoint: 'Grateful' } }).includes('Grateful'), 'waypoint shows the chosen label');
   ok(/ph-chip is-sel[^>]*>(?:(?!<\/div>).)*Grateful/.test(O('rosa', ['waypoint'], { options: { waypoint: 'Grateful' } })) && !/is-sel/.test(O('rosa', ['waypoint'])), 'waypoint: only the chosen chip is selected');
   ok(/Seek Anew/.test(O('amara', ['seek-anew'])) && /Sonar/.test(O('amara', ['seek-anew'])), 'options seek-anew');
