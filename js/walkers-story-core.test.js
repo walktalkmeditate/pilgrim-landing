@@ -16,6 +16,8 @@ const uneven = C.prepare([[0, 0, 0], [300, 0, 0], [300, 100, 0]]);
 ok(near(C.drawnFraction(uneven, 0.5), 0.75), 'the walked line is cut where the puck is: half the points in, three quarters of the length');
 ok(C.drawnFraction(uneven, 0) === 0 && C.drawnFraction(uneven, 1) === 1 && C.drawnFraction(uneven, NaN) === 0, 'the line runs 0 to 1 and a NaN reads as the start');
 ok(C.drawnFraction(C.prepare([[5, 5, 0]]), 0.4) === 0.4, 'a one-point route keeps the fraction');
+ok(C.lineScale(2200) === 1 && C.lineScale(3300) === 1 && C.lineScale(NaN) === 1, 'lines keep their width up to a 3 km wide view');
+ok(C.lineScale(45000) === 15 && C.lineScale(6000) === 2, 'a long route\'s overview thickens its lines with the view, in quarter steps');
 p = C.positionAt(prep, 1.7); ok(p.x === 0 && p.y === 100, 'frac past 1 clamps');
 p = C.positionAt(prep, NaN); ok(p.x === 0 && p.y === 0 && !Number.isNaN(p.ascent), 'NaN frac reads as the start, never NaN');
 

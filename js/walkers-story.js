@@ -146,6 +146,7 @@
     if (!cam || reduce) cam = { x: target.x, y: target.y, w: target.w }; else C.ease(cam, target, 0.08);
     var vb = { x: cam.x - cam.w / 2, y: cam.y - cam.w * aspect / 2, w: cam.w, h: cam.w * aspect };
     setAttr(map, 'viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h);
+    setStyle(map, '--z', String(C.lineScale(vb.w)));
     live('mini').forEach(function (m) { setAttr(m, 'viewBox', (pos.x - 170) + ' ' + (pos.y - 150) + ' 340 340'); });
     live('mini-puck').forEach(function (p) { setAttr(p, 'cx', pos.x); setAttr(p, 'cy', pos.y); });
 
@@ -162,7 +163,7 @@
     setText('distance', C.fmtDistance(frac * D.distance, D.imperial));
     setText('steps', String(Math.round(frac * D.steps)));
     setText('remaining', C.fmtDistance((1 - frac) * D.distance, D.imperial));
-    live('hcard').forEach(function (e) { setStyle(e, 'visibility', frac >= 1 ? 'visible' : 'hidden'); });
+    live('hcard').forEach(function (e) { setStyle(e, 'visibility', card.end || frac >= 1 ? 'visible' : 'hidden'); });
     setText('ascent', C.fmtElevation(pos.ascent, D.imperial));
     setText('walk-time', C.fmtClock(t - talk - still));
     setText('meditate-time', C.fmtClock(still));

@@ -88,6 +88,14 @@
     return { x: b.x + b.w / 2 - (narrow ? 0 : w * 0.06), y: b.y + b.h / 2 + (narrow ? b.h * 0.2 : 0), w: w };
   }
 
+  /* Lines and the puck are drawn in metres. Past a 3 km wide view (a long
+   * route's overview) they would thin below a pixel, so they thicken with
+   * the view, in quarter steps so the map restyles rarely. Every shorter
+   * walk stays at 1. */
+  function lineScale(viewWidth) {
+    return Math.max(1, Math.round(finite(viewWidth, 0) / 750) / 4);
+  }
+
   function ease(cam, target, k) {
     cam.x += (target.x - cam.x) * k; cam.y += (target.y - cam.y) * k; cam.w += (target.w - cam.w) * k;
     return cam;
@@ -133,7 +141,7 @@
   }
 
   var api = {
-    prepare: prepare, positionAt: positionAt, drawnFraction: drawnFraction, timeFromScroll: timeFromScroll, localProgress: localProgress,
+    prepare: prepare, positionAt: positionAt, drawnFraction: drawnFraction, lineScale: lineScale, timeFromScroll: timeFromScroll, localProgress: localProgress,
     talkSeconds: talkSeconds, meditateSeconds: meditateSeconds, eventsBy: eventsBy, lightPace: lightPace, lightFraction: lightFraction, cameraTarget: cameraTarget, ease: ease, fmtClock: fmtClock, fmtWall: fmtWall,
     fmtDistance: fmtDistance, fmtElevation: fmtElevation, revealCount: revealCount
   };
