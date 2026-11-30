@@ -1,6 +1,7 @@
 import { htmlText } from '../../sunpath/escape.mjs';
 import { tabBar } from './start.mjs';
 
+// PracticeSummaryHeader (season, "N walks · N mi") is deliberately absent from the top of Settings: its counts are archive-wide.
 export const STRINGS = ['Settings', 'Voice', 'Speaking and listening', 'Voice Guide', 'Spoken prompts during walks and meditation', 'Guide Packs',
   'Dynamic Voice', 'Enhance clarity of your voice recordings', 'Auto-transcribe', 'Convert recordings to text after each walk',
   'Thought Threads', 'Weave recurring themes from your recordings into AI prompts',
@@ -18,7 +19,8 @@ export const STRINGS = ['Settings', 'Voice', 'Speaking and listening', 'Voice Gu
   'A steady narrator who reminds you that everything is moving, including you', 'A wise companion who walks with you in silence and speaks with care',
   'A grounded voice that speaks rarely and means every word',
   'Haptic with bells', 'Walk', 'Start bell', 'End bell', 'Seek', 'Sonar', 'Sonar Volume', 'A quiet ping that guides seek walks, tightening as a clearing nears.',
-  'Meditation', 'Soundscape', 'Breath rhythm', 'Calm', 'Bells', 'Echo Chime', 'Gentle Harp', 'Temple Bell', 'Yoga Chime', 'Gentle Stream',
+  'Meditation', 'Soundscape', 'Breath rhythm', 'Calm', 'Bells', 'Echo Chime', 'Gentle Harp', 'Clear Ring', 'Temple Bell', 'Warm Guitar', 'Burma Bell', 'Yoga Chime',
+  'Ocean Waves', 'Morning Birds', 'Crackling Fire', 'Evening Crickets', 'Deep Forest', 'Rain Forest', 'Gentle Stream', 'Recordings', 'recording', 'recordings', ' • ', ' MB',
   'Data', 'Export My Data', 'Import Data',
   'Export creates a .pilgrim archive with all your walks, transcriptions, and settings. Import restores walks from a .pilgrim file.',
   'View My Journey', 'Edit My Journey',
@@ -85,6 +87,11 @@ const GLYPH = {
   mountain: '<path d="M1.5 13.5L6 5l3 5.5 1.5-2.5 4 5.5z"/>'
 };
 
+const BELLS = { 'echo-chime': 'Echo Chime', 'gentle-harp': 'Gentle Harp', 'clear-ring': 'Clear Ring', 'temple-bell': 'Temple Bell', 'warm-guitar': 'Warm Guitar', 'burma-bell': 'Burma Bell', 'yoga-chime': 'Yoga Chime' };
+const SOUNDSCAPES = { 'ocean-waves': 'Ocean Waves', 'morning-birds': 'Morning Birds', 'crackling-fire': 'Crackling Fire', 'evening-crickets': 'Evening Crickets', 'deep-forest': 'Deep Forest', 'rain-forest': 'Rain Forest', 'gentle-stream': 'Gentle Stream' };
+const SOUND_DEFAULTS = { walkStartBell: 'echo-chime', walkEndBell: 'gentle-harp', meditationStartBell: 'temple-bell', meditationEndBell: 'yoga-chime', soundscape: 'gentle-stream' };
+const SOUND_TABLES = { walkStartBell: ['bell', BELLS], walkEndBell: ['bell', BELLS], meditationStartBell: ['bell', BELLS], meditationEndBell: ['bell', BELLS], soundscape: ['soundscape', SOUNDSCAPES] };
+
 const fail = (walk, message) => { throw new Error(`${walk.slug}: ${message}`); };
 const text = (value) => htmlText(value);
 const glyph = (name) => `<svg class="ph-sti" viewBox="0 0 16 16">${GLYPH[name]}</svg>`;
@@ -103,10 +110,34 @@ function parseToggles(walk, screens) {
   if (given === undefined) return { ...TOGGLE_DEFAULTS };
   if (!given || typeof given !== 'object' || Array.isArray(given)) fail(walk, 'settings in screens.json must be an object: {"settings": {"<row>": true}}');
   for (const [key, value] of Object.entries(given)) {
-    if (!(key in TOGGLE_DEFAULTS)) fail(walk, `unknown toggle "${key}" in screens.json "settings" (allowed: ${Object.keys(TOGGLE_DEFAULTS).join(', ')})`);
+    if (key in SOUND_DEFAULTS || key === 'recordings' || key === 'recordingsMB') continue;
+    if (!(key in TOGGLE_DEFAULTS)) fail(walk, `unknown toggle "${key}" in screens.json "settings" (allowed: ${[...Object.keys(TOGGLE_DEFAULTS), ...Object.keys(SOUND_DEFAULTS), 'recordings', 'recordingsMB'].join(', ')})`);
     if (typeof value !== 'boolean') fail(walk, `settings toggle "${key}" in screens.json must be true or false`);
   }
-  return { ...TOGGLE_DEFAULTS, ...given };
+  const toggles = { ...TOGGLE_DEFAULTS };
+  for (const key of Object.keys(TOGGLE_DEFAULTS)) if (key in given) toggles[key] = given[key];
+  return toggles;
+}
+
+function parseSounds(walk, screens) {
+  const given = screens?.settings ?? {};
+  const names = {};
+  for (const [key, fallback] of Object.entries(SOUND_DEFAULTS)) {
+    const [kind, table] = SOUND_TABLES[key];
+    const id = key in given ? given[key] : fallback;
+    if (!(typeof id === 'string' && Object.hasOwn(table, id))) fail(walk, `unknown ${kind} "${id}" for settings "${key}" in screens.json (allowed: ${Object.keys(table).join(', ')})`);
+    names[key] = table[id];
+  }
+  return names;
+}
+
+function parseRecordings(walk, screens) {
+  const given = screens?.settings ?? {};
+  const [count, size] = [given.recordings, given.recordingsMB];
+  if (count === undefined && size === undefined) return '';
+  if (!Number.isInteger(count) || count < 0) fail(walk, `settings "recordings" in screens.json must be a whole number, 0 or more (got ${JSON.stringify(count)})`);
+  if (typeof size !== 'number' || !Number.isFinite(size) || size <= 0) fail(walk, `settings "recordingsMB" in screens.json must be a positive number, given with "recordings" (got ${JSON.stringify(size)})`);
+  return `${count} recording${count === 1 ? '' : 's'} • ${size.toFixed(1)} MB`;
 }
 
 const mark = (state, key) => (key && state.sel === key ? ' is-sel' : '');
@@ -149,7 +180,8 @@ function voiceCard(state) {
     + (state.on['voice-guide'] ? navRow(state, 'guide-packs', 'Guide Packs') : '') + divider
     + toggle(state, 'dynamic-voice', 'Dynamic Voice', 'Enhance clarity of your voice recordings')
     + toggle(state, 'auto-transcribe', 'Auto-transcribe', 'Convert recordings to text after each walk')
-    + toggle(state, 'thought-threads', 'Thought Threads', 'Weave recurring themes from your recordings into AI prompts'));
+    + toggle(state, 'thought-threads', 'Thought Threads', 'Weave recurring themes from your recordings into AI prompts') + divider
+    + navRow(state, 'recordings', 'Recordings', state.recordings));
 }
 
 function voiceGuidePage(state) {
@@ -170,10 +202,10 @@ function soundsPage(state) {
   const rows = group('', toggle(state, 'sounds', 'Sounds', '') + (state.on.sounds ? toggle(state, 'haptic', 'Haptic with bells', '') : ''));
   if (!state.on.sounds) return page('Sounds', rows);
   return page('Sounds', rows
-    + group('Walk', valueRow(state, '', 'Start bell', 'Echo Chime') + valueRow(state, '', 'End bell', 'Gentle Harp'))
+    + group('Walk', valueRow(state, '', 'Start bell', state.names.walkStartBell) + valueRow(state, '', 'End bell', state.names.walkEndBell))
     + group('Seek', sonar, 'A quiet ping that guides seek walks, tightening as a clearing nears.')
-    + group('Meditation', valueRow(state, 'meditation', 'Start bell', 'Temple Bell') + valueRow(state, 'meditation', 'End bell', 'Yoga Chime')
-      + valueRow(state, 'soundscape', 'Soundscape', 'Gentle Stream') + valueRow(state, '', 'Breath rhythm', 'Calm'))
+    + group('Meditation', valueRow(state, 'meditation', 'Start bell', state.names.meditationStartBell) + valueRow(state, 'meditation', 'End bell', state.names.meditationEndBell)
+      + valueRow(state, 'soundscape', 'Soundscape', state.names.soundscape) + valueRow(state, '', 'Breath rhythm', 'Calm'))
     + group('Volume', slider('Bells', 70) + slider('Soundscape', 40)), true);
 }
 
@@ -187,7 +219,7 @@ function dataPage(state) {
 
 export function render({ walk, screens, imperial }, params = []) {
   const target = parseRow(walk, params);
-  const state = { sel: target ? TARGETS[target] : '', on: parseToggles(walk, screens), imperial };
+  const state = { sel: target ? TARGETS[target] : '', on: parseToggles(walk, screens), names: parseSounds(walk, screens), recordings: parseRecordings(walk, screens), imperial };
   const section = target.split(':')[0];
   if (section === 'voice-guide') return voiceGuidePage({ ...state, on: { ...state.on, 'voice-guide': true } });
   if (section === 'appearance') return appearancePage(state);

@@ -281,6 +281,19 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(/dynamic-voice/.test(throwsWith(() => T('sarah', ['voice:dynamic-voice'], { settings: { 'dynamic-voice': 'yes' } }))), 'settings: a toggle must be true or false');
   ok(sw(T('sarah', ['voice:dynamic-voice'], { settings: { 'dynamic-voice': false } }), 'Dynamic Voice') === false, 'screens.json can turn a default-on toggle off');
 
+  ok(/Recordings<\/b>[\s\S]*?<i>›<\/i>/.test(V) && !/ph-stv/.test(V.slice(V.indexOf('Recordings'))), 'voice: the Recordings row, with its chevron and no invented detail');
+  ok(/Recordings<\/b>/.test(T('priya', ['voice:auto-transcribe'])) && /Recordings<\/b>/.test(T('rosa', [])), 'Recordings shows on every voice screen and the top');
+  const rec = T('priya', ['voice:auto-transcribe'], { settings: { recordings: 12, recordingsMB: 3.25 } });
+  ok(rec.includes('12 recordings • 3.3 MB') || rec.includes('12 recordings • 3.2 MB'), 'Recordings detail is the Swift format from explicit values');
+  ok(T('priya', ['voice:auto-transcribe'], { settings: { recordings: 1, recordingsMB: 0.5 } }).includes('1 recording • 0.5 MB'), 'one recording is singular');
+  [{ recordings: -1, recordingsMB: 1 }, { recordings: 1.5, recordingsMB: 1 }, { recordings: 2 }, { recordings: 2, recordingsMB: 0 }, { recordingsMB: 2 }, { recordings: '2', recordingsMB: 1 }].forEach((o) => ok(/priya/.test(throwsWith(() => T('priya', ['voice:auto-transcribe'], { settings: o }))), 'recordings override ' + JSON.stringify(o) + ' throws'));
+  ok(/Evening Crickets/.test(T('daniel', ['sounds:soundscape'], { settings: { soundscape: 'evening-crickets' } })) && !/Gentle Stream/.test(T('daniel', ['sounds:soundscape'], { settings: { soundscape: 'evening-crickets' } })), 'soundscape override renders the manifest display name');
+  const sm = T('maya', ['sounds:meditation'], { settings: { meditationStartBell: 'burma-bell', meditationEndBell: 'clear-ring', walkStartBell: 'warm-guitar', walkEndBell: 'yoga-chime' } });
+  ok(/Burma Bell/.test(sm) && /Clear Ring/.test(sm) && /Warm Guitar/.test(sm) && !/Temple Bell/.test(sm), 'bell overrides render');
+  const badSound = throwsWith(() => T('daniel', ['sounds:soundscape'], { settings: { soundscape: 'x' } }));
+  ok(/daniel/.test(badSound) && /unknown soundscape "x"/.test(badSound) && /evening-crickets/.test(badSound), 'an unknown soundscape id throws, listing the allowed ids');
+  ok(/unknown bell "gentle-stream"/.test(throwsWith(() => T('maya', ['sounds:meditation'], { settings: { walkStartBell: 'gentle-stream' } }))), 'a soundscape id is not a bell');
+
   console.log('\n=== the gallery shows every screen ===\n');
   const gal = await import(path.join(ROOT, 'scripts/walkers/screen-gallery.mjs'));
   const inGallery = new Set(gal.GALLERY.map((g) => g.screen.split(/\s+/)[0]));

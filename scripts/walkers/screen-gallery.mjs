@@ -81,6 +81,8 @@ export const GALLERY = [
   { label: 'Settings, Practice: Begin with intention', slug: 'tomas', screen: 'settings practice:begin-with-intention' },
   { label: 'Settings, Appearance: Constellation', slug: 'daniel', screen: 'settings appearance:constellation' },
   { label: 'Settings, Sounds: Soundscape', slug: 'daniel', screen: 'settings sounds:soundscape' },
+  { label: 'Settings, Sounds: Soundscape, Evening Crickets (screens.json fixture)', slug: 'daniel', screen: 'settings sounds:soundscape', screens: { settings: { soundscape: 'evening-crickets' } } },
+  { label: 'Settings, Voice: Recordings with a count (screens.json fixture)', slug: 'priya', screen: 'settings voice:auto-transcribe', screens: { settings: { recordings: 12, recordingsMB: 31.4 } } },
   { label: 'Settings, Sounds: Meditation bells', slug: 'maya', screen: 'settings sounds:meditation' },
   { label: 'Settings, Data: View My Journey', slug: 'walter', screen: 'settings data:view-journey' },
   { label: 'Settings, Data: Export My Data', slug: 'walter', screen: 'settings data:export' },

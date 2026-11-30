@@ -423,5 +423,18 @@
   {"text":"Gentle Harp","source":"https://cdn.pilgrimapp.org/audio/manifest.json"},
   {"text":"Temple Bell","source":"https://cdn.pilgrimapp.org/audio/manifest.json"},
   {"text":"Yoga Chime","source":"https://cdn.pilgrimapp.org/audio/manifest.json"},
-  {"text":"Gentle Stream","source":"https://cdn.pilgrimapp.org/audio/manifest.json"}
+  {"text":"Gentle Stream","source":"https://cdn.pilgrimapp.org/audio/manifest.json"},
+  {"text":"Clear Ring","source":"https://cdn.pilgrimapp.org/audio/manifest.json"},
+  {"text":"Warm Guitar","source":"https://cdn.pilgrimapp.org/audio/manifest.json"},
+  {"text":"Burma Bell","source":"https://cdn.pilgrimapp.org/audio/manifest.json"},
+  {"text":"Ocean Waves","source":"https://cdn.pilgrimapp.org/audio/manifest.json"},
+  {"text":"Morning Birds","source":"https://cdn.pilgrimapp.org/audio/manifest.json"},
+  {"text":"Crackling Fire","source":"https://cdn.pilgrimapp.org/audio/manifest.json"},
+  {"text":"Evening Crickets","source":"https://cdn.pilgrimapp.org/audio/manifest.json"},
+  {"text":"Deep Forest","source":"https://cdn.pilgrimapp.org/audio/manifest.json"},
+  {"text":"Rain Forest","source":"https://cdn.pilgrimapp.org/audio/manifest.json"},
+  {"text":"recording","file":"Scenes/Settings/SettingsCards/VoiceCard.swift","match":"recording\\(recordingCount == 1"},
+  {"text":"recordings","file":"Scenes/Settings/SettingsCards/VoiceCard.swift","match":"recordings into AI prompts"},
+  {"text":" • ","file":"Scenes/Settings/SettingsCards/VoiceCard.swift","match":"\\u{2022}"},
+  {"text":" MB","file":"Scenes/Settings/SettingsCards/VoiceCard.swift","match":"%.1f MB"}
 ]
