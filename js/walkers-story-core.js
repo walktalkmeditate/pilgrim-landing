@@ -84,16 +84,30 @@
     if (mode === 'start') {
       return { x: ctx.start.x - 80, y: ctx.start.y, w: narrow ? 1400 : 2200 };
     }
+    var f = ctx.free;
+    if (f && f.right - f.left > 40 && f.bottom - f.top > 40) {
+      /* Fit the route's box into the free region (clear of the cards, the
+       * phone and the HUD), then centre it there. */
+      var px = Math.min((f.right - f.left) * 0.9 / Math.max(b.w, 1), (f.bottom - f.top) * 0.9 / Math.max(b.h, 1));
+      var fw = Math.max(f.vw / px, narrow ? 1200 : 2200);
+      px = f.vw / fw;
+      return { x: b.x + b.w / 2 - ((f.left + f.right) / 2 - f.vw / 2) / px, y: b.y + b.h / 2 - ((f.top + f.bottom) / 2 - f.vh / 2) / px, w: fw };
+    }
     var w = Math.max(b.w * (narrow ? 1.6 : 3.0), (b.h * (narrow ? 1.6 : 1.3)) / ctx.aspect, narrow ? 1200 : 2200);
     return { x: b.x + b.w / 2 - (narrow ? 0 : w * 0.06), y: b.y + b.h / 2 + (narrow ? b.h * 0.2 : 0), w: w };
   }
 
-  /* Lines and the puck are drawn in metres. Past a 3 km wide view (a long
-   * route's overview) they would thin below a pixel, so they thicken with
-   * the view, in quarter steps so the map restyles rarely. Every shorter
-   * walk stays at 1. */
-  function lineScale(viewWidth) {
-    return Math.max(1, Math.round(finite(viewWidth, 0) / 750) / 4);
+  /* Lines and the puck are drawn in metres. Past 6 map metres per screen
+   * pixel (a long route's overview) they would thin below a pixel, so the
+   * route keeps its on-screen weight while the streets fade (lineFade) and
+   * main roads become a hairline. Quarter steps, so the map restyles
+   * rarely. Every overview of a short walk stays at 1. */
+  function lineScale(metresPerPixel) {
+    return Math.max(1, Math.round(finite(metresPerPixel, 0) / 1.5) / 4);
+  }
+
+  function lineFade(scale) {
+    return clamp((finite(scale, 1) - 1) / 2, 0, 1);
   }
 
   function ease(cam, target, k) {
@@ -141,7 +155,7 @@
   }
 
   var api = {
-    prepare: prepare, positionAt: positionAt, drawnFraction: drawnFraction, lineScale: lineScale, timeFromScroll: timeFromScroll, localProgress: localProgress,
+    prepare: prepare, positionAt: positionAt, drawnFraction: drawnFraction, lineScale: lineScale, lineFade: lineFade, timeFromScroll: timeFromScroll, localProgress: localProgress,
     talkSeconds: talkSeconds, meditateSeconds: meditateSeconds, eventsBy: eventsBy, lightPace: lightPace, lightFraction: lightFraction, cameraTarget: cameraTarget, ease: ease, fmtClock: fmtClock, fmtWall: fmtWall,
     fmtDistance: fmtDistance, fmtElevation: fmtElevation, revealCount: revealCount
   };

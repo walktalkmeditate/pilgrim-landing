@@ -64,6 +64,9 @@
     cards.forEach(function (c) { var r = c.getBoundingClientRect(); tops.push(r.top + y); heights.push(r.height); centers.push(r.top + y + r.height / 2); });
     view.w = root.innerWidth; view.h = root.innerHeight;
     view.stageW = stage.clientWidth || view.w; view.stageH = stage.clientHeight || view.h;
+    view.boxes = cards.map(function (c) { var b = c.querySelector('.s-c'); var r = b ? b.getBoundingClientRect() : { right: 0, height: 0 }; return { right: r.right, height: r.height }; });
+    var pr = phone.getBoundingClientRect();
+    view.phoneLeft = pr.left; view.phoneTop = view.h - 56 - pr.height;
     var box = cards.length > 1 ? cards[1].querySelector('.s-c') : null;
     view.cardsRight = box ? box.getBoundingClientRect().right : 0;
     view.promptTravel = prompt ? Math.max(0, prompt.scrollHeight - 380) : 0;
@@ -104,6 +107,17 @@
     return k < 0 ? 0 : (k + local) / detailCards.length;
   }
 
+  /* The part of the stage an overview may use: right of the card's text
+   * and left of the phone on a desktop, below the text and above the phone
+   * on a phone, and clear of the back link and the HUD. */
+  function freeRegion(index, card, narrow) {
+    var box = (view.boxes || [])[index] || { right: 0, height: 0 }, vw = view.stageW, vh = view.stageH;
+    if (narrow) {
+      return { left: 16, right: vw - 16, top: Math.min(vh * 0.12 + box.height + 16, vh * 0.7), bottom: card.phone ? view.phoneTop - 16 : vh - 64, vw: vw, vh: vh };
+    }
+    return { left: box.right + 48, right: card.phone ? view.phoneLeft - 48 : vw - 64, top: 64, bottom: vh - 64, vw: vw, vh: vh };
+  }
+
   function settled() {
     return !!target && Math.abs(target.x - cam.x) < SETTLED && Math.abs(target.y - cam.y) < SETTLED && Math.abs(target.w - cam.w) < SETTLED;
   }
@@ -142,11 +156,13 @@
     D.meditations.forEach(function (m, i) { setStyle(meds[i], 'opacity', t >= m.at + m.seconds * 0.5 ? '1' : '0'); });
 
     var narrow = view.w < 820, aspect = view.h / view.w;
-    target = C.cameraTarget(card.camera, { pos: pos, start: startPt, bounds: prep.bounds, aspect: aspect, narrow: narrow });
+    target = C.cameraTarget(card.camera, { pos: pos, start: startPt, bounds: prep.bounds, aspect: aspect, narrow: narrow, free: freeRegion(st.index, card, narrow) });
     if (!cam || reduce) cam = { x: target.x, y: target.y, w: target.w }; else C.ease(cam, target, 0.08);
     var vb = { x: cam.x - cam.w / 2, y: cam.y - cam.w * aspect / 2, w: cam.w, h: cam.w * aspect };
     setAttr(map, 'viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h);
-    setStyle(map, '--z', String(C.lineScale(vb.w)));
+    var z = C.lineScale(vb.w / view.stageW);
+    setStyle(map, '--z', String(z));
+    setStyle(map, '--f', String(C.lineFade(z)));
     live('mini').forEach(function (m) { setAttr(m, 'viewBox', (pos.x - 170) + ' ' + (pos.y - 150) + ' 340 340'); });
     live('mini-puck').forEach(function (p) { setAttr(p, 'cx', pos.x); setAttr(p, 'cy', pos.y); });
 

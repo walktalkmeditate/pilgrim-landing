@@ -267,7 +267,8 @@ const BASELINE_KB = {
   // +35.49 (2026-11-30, Plan 3 Task 4): John becomes a story page. Frick Park's
   // streets and creeks inline (26.5 KB gz of the 39.6 KB HTML, the basemap
   // cut to its 60 KB budget nearest-first), plus walkers-story.css/js and the core.
-  'walkers/john/index.html':                    70.95,
+  // +0.48: overview framing in the free region and the long-overview fade (walkers-story.js/css, core).
+  'walkers/john/index.html':                    71.43,
   // Plan 2 chapters (2026-11-29/30): real prose replaces Sarah's placeholder;
   // each chapter is ~35–36 KB, almost all of it shared css/js.
   'walkers/maya/index.html':                    35.68,
@@ -277,12 +278,13 @@ const BASELINE_KB = {
   // js/walkers-story.js (+3.92) + js/walkers-story-core.js (+1.60) are her
   // story's own assets. No longer loaded: css/walkers.css, js/main.js,
   // js/moon.js and js/store-link.js (−12.54 together).
-  'walkers/sarah/index.html':                   63.82, // +0.54 (Plan 3 Task 4 engine fixes: the walked line cut at the puck, the Honor arrival card and Remaining hooks, Honor default screens, narrower streams, lines that thicken on a long route's overview; Sarah's own HTML is byte-identical; was 63.28), earlier +0.61 (Honor light, Seek clearing, sound-button and crossing styles in walkers-story.css, the live reduced-motion listener and light in walkers-story.js, the light helpers in the core; Sarah's own HTML is byte-identical; was 62.67), earlier +0.53 (weather and light: the snow, overcast, cloud-shadow, star, moon and golden layers and the five lights' map tints in walkers-story.css; Sarah's own markup and look are unchanged; was 62.14), earlier +0.74 (every event on the map: the events array, the pin and dawn-segment CSS, the meditate counter hook; was 61.40), earlier +0.75 (walkers-story.css gains the Settings screens: cards, grouped lists, segmented picker; was 60.65, of which Task 6 had already drifted +0.40 unrecorded), earlier +0.90 (walkers-story.css gains the summary sections, the etegami and the seal book; was 59.75), earlier +0.96 (walkers-story.css gains the Honor ways and Seek question screens; was 58.79, +1.22 for the walk-screen variants and Walk Options sheets)
+  'walkers/sarah/index.html':                   64.51, // +0.69 (overview framing in the free region and the long-overview fade (walkers-story.js/css, core); Sarah's own HTML is byte-identical; was 63.82), earlier +0.54 (Plan 3 Task 4 engine fixes: the walked line cut at the puck, the Honor arrival card and Remaining hooks, Honor default screens, narrower streams, lines that thicken on a long route's overview; Sarah's own HTML is byte-identical; was 63.28), earlier +0.61 (Honor light, Seek clearing, sound-button and crossing styles in walkers-story.css, the live reduced-motion listener and light in walkers-story.js, the light helpers in the core; Sarah's own HTML is byte-identical; was 62.67), earlier +0.53 (weather and light: the snow, overcast, cloud-shadow, star, moon and golden layers and the five lights' map tints in walkers-story.css; Sarah's own markup and look are unchanged; was 62.14), earlier +0.74 (every event on the map: the events array, the pin and dawn-segment CSS, the meditate counter hook; was 61.40), earlier +0.75 (walkers-story.css gains the Settings screens: cards, grouped lists, segmented picker; was 60.65, of which Task 6 had already drifted +0.40 unrecorded), earlier +0.90 (walkers-story.css gains the summary sections, the etegami and the seal book; was 59.75), earlier +0.96 (walkers-story.css gains the Honor ways and Seek question screens; was 58.79, +1.22 for the walk-screen variants and Walk Options sheets)
   // +40.72 (2026-11-30, Plan 3 Task 4): Tomás becomes a story page. The 19.6 km
   // stage from O Pedrouzo into Santiago inline (26.2 KB gz of the 45.8 KB HTML,
   // the basemap cut nearest-first to its 60 KB budget from a 2.2 MB full map),
   // plus walkers-story.css/js and the core.
-  'walkers/tomas/index.html':                   77.24,
+  // +0.28: overview framing in the free region and the long-overview fade (walkers-story.js/css, core).
+  'walkers/tomas/index.html':                   77.52,
   'walkers/amara/index.html':                   37.22,
   'walkers/ben/index.html':                     35.88,
   'walkers/daniel/index.html':                  36.03,
@@ -292,7 +294,8 @@ const BASELINE_KB = {
   // +34.98 (2026-11-30, Plan 3 Task 4): Rosa becomes a story page. Stillwater's
   // bluff streets and the St. Croix inline (23.8 KB gz of the 39.1 KB HTML),
   // plus walkers-story.css/js and the core.
-  'walkers/rosa/index.html':                    70.80,
+  // +0.73: overview framing in the free region and the long-overview fade (walkers-story.js/css, core).
+  'walkers/rosa/index.html':                    71.53,
   'walkers/walter/index.html':                  36.31,
   // The contents page: twelve rows, each with its moon, detail line and a
   // hidden 28 px seal (the seals are most of the document), plus

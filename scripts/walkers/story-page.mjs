@@ -108,7 +108,7 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
   const letter = String(replyText).trim().split('\n').map((l, i) => (range && i >= range.first && i <= range.last ? `<mark>${htmlText(l)}</mark>` : htmlText(l))).join('<br>');
 
   const xs = route.map((p) => p[0]), ys = route.map((p) => p[1]);
-  const plateScale = Core.lineScale(Math.max(...xs) - Math.min(...xs) + 1200);
+  const plateScale = Core.lineScale((Math.max(...xs) - Math.min(...xs) + 1200) / 1440);
   const vb = `${Math.min(...xs) - 600} ${Math.min(...ys) - 400} ${Math.max(...xs) - Math.min(...xs) + 1200} ${Math.max(...ys) - Math.min(...ys) + 800}`;
 
   let lastSection = null;
@@ -140,7 +140,7 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
 <body class="walker walker-story walker-story--${htmlAttr(light)}" data-walker-name="${htmlAttr(name)}">
 <a href="/walkers" class="walkers-back">&larr; Twelve Walkers</a>
 <div class="s-stage" aria-hidden="true">
-<svg class="s-map" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"${plateScale > 1 ? ` style="--z:${plateScale}"` : ''}><defs><g id="s-base">${baseSvg(basemap, P)}</g>${wispSymbol}</defs><use href="#s-base"/><path class="s-ghost" d="${routeD}"/><g id="s-walked"><path class="s-walk" d="${routeD}" pathLength="1000"/><g class="s-talks">${talks}</g><g class="s-meds">${meds}</g></g><g class="s-pins">${pins}</g>${honorLight ? `<circle class="s-light" r="15" cx="${route[0][0]}" cy="${route[0][1]}"/>` : ''}<circle class="s-puck-h" r="22" cx="${route[0][0]}" cy="${route[0][1]}"/><circle class="s-puck" r="9" cx="${route[0][0]}" cy="${route[0][1]}"/></svg>
+<svg class="s-map" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"${plateScale > 1 ? ` style="--z:${plateScale};--f:${Core.lineFade(plateScale)}"` : ''}><defs><g id="s-base">${baseSvg(basemap, P)}</g>${wispSymbol}</defs><use href="#s-base"/><path class="s-ghost" d="${routeD}"/><g id="s-walked"><path class="s-walk" d="${routeD}" pathLength="1000"/><g class="s-talks">${talks}</g><g class="s-meds">${meds}</g></g><g class="s-pins">${pins}</g>${honorLight ? `<circle class="s-light" r="15" cx="${route[0][0]}" cy="${route[0][1]}"/>` : ''}<circle class="s-puck-h" r="22" cx="${route[0][0]}" cy="${route[0][1]}"/><circle class="s-puck" r="9" cx="${route[0][0]}" cy="${route[0][1]}"/></svg>
 ${weatherMarkup(walk)}<div class="s-vignette"></div>
 <div class="s-bubble"><small>VOICE NOTE</small><span class="s-btext"></span></div>
 <div class="s-letter"><p class="s-letter-fr">WHAT CLAUDE WROTE BACK · ${htmlText(styleTitle.toUpperCase())}</p><p>${letter}</p></div>
