@@ -55,7 +55,15 @@ function validateSettings(slug, settings) {
   }
 }
 
-const CHECKS = { search: validateSearch, options: validateOptions, custom: validateCustom, settings: validateSettings };
+function validateHonor(slug, honor) {
+  object(slug, 'honor', honor, ['after', 'replies', 'voices']);
+  if ('after' in honor && !Number.isInteger(honor.after)) throw new Error(`${slug}: screens.json honor.after must be a whole number of minutes, negative when they arrived first (got ${JSON.stringify(honor.after)})`);
+  for (const key of ['replies', 'voices']) {
+    if (key in honor && !(Number.isInteger(honor[key]) && honor[key] > 0)) throw new Error(`${slug}: screens.json honor.${key} must be a positive whole number (got ${JSON.stringify(honor[key])})`);
+  }
+}
+
+const CHECKS = { honor: validateHonor, search: validateSearch, options: validateOptions, custom: validateCustom, settings: validateSettings };
 
 export function validateScreens(slug, screens) {
   object(slug, '', screens ?? {}, Object.keys(CHECKS));

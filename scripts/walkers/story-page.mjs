@@ -49,7 +49,19 @@ function baseSvg(bm, P) {
   return g('bm-water', bm.water) + g('bm-river', bm.river) + g('bm-stream', bm.stream || []) + g('bm-res', bm.res) + g('bm-major', bm.major) + g('bm-foot', bm.foot) + labels;
 }
 
-export function honorAfter(cards) {
+// The Honor delay comes from screens.json first (Ruling N), then from an
+// explicit summary honor after:N on a note.
+// The summary the phone shows after End is the walk's own: the app's
+// summary carries the Honor section on an Honor walk and the Seek story on
+// a Seek walk that reached a clearing (WalkSummaryView).
+export function defaultSummary(walk) {
+  if (walk.honor) return 'summary honor';
+  if (walk.seek && walk.seek.arrivals && walk.seek.arrivals.length) return 'summary seek';
+  return 'summary';
+}
+
+export function honorAfter(cards, screens = {}) {
+  if (screens.honor && Number.isInteger(screens.honor.after)) return screens.honor.after;
   const found = cards.map((c) => c.screen && c.screen.id === 'summary' && c.screen.params.includes('honor') && c.screen.params.find((p) => /^after:-?\d+$/.test(p))).find(Boolean);
   return found ? Number(found.slice(6)) : 0;
 }
@@ -89,7 +101,8 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
   const events = raw.sort((a, b) => a.at - b.at || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.i - b.i)
     .map((e) => { const [x, y] = at(e.at).map(r1); return { ...e, x, y }; });
   const pins = events.map(pinMarkup).join('');
-  const honorLight = walk.honor ? { pace: Core.lightPace(total, honorAfter(cards)) } : null;
+  const endSummary = parseScreen(defaultSummary(walk), slug);
+  const honorLight = walk.honor ? { pace: Core.lightPace(total, honorAfter(cards, screens)) } : null;
 
   const range = replyLineRange(replyText, sourceHtml);
   const letter = String(replyText).trim().split('\n').map((l, i) => (range && i >= range.first && i <= range.last ? `<mark>${htmlText(l)}</mark>` : htmlText(l))).join('<br>');
@@ -113,7 +126,7 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
     events: events.map(({ kind, at: t, i, x, y }) => ({ kind, at: t, i, x, y })),
     recordings: walk.recordings.map((r) => ({ at: r.at, seconds: r.seconds, words: r.text.split(' ') })),
     cards: [{ time: 0, camera: 'overview', screen: null, rec: -1, recs: [], end: false, letter: false, ghost: true, phone: false }]
-      .concat(cards.map((c) => ({ time: c.time, camera: c.camera, screen: c.screen && c.screen.id !== 'none' ? c.screen.key : null, rec: c.rec, recs: c.recs, end: c.end, after: c.end ? 'summary' : null, letter: false, ghost: c.kind === 'portrait', phone: !!(c.screen && c.screen.id !== 'none') })))
+      .concat(cards.map((c) => ({ time: c.time, camera: c.camera, screen: c.screen && c.screen.id !== 'none' ? c.screen.key : null, rec: c.rec, recs: c.recs, end: c.end, after: c.end ? endSummary.key : null, letter: false, ghost: c.kind === 'portrait', phone: !!(c.screen && c.screen.id !== 'none') })))
       .concat([{ time: total, camera: 'overview', screen: null, rec: -1, recs: [], end: false, letter: true, ghost: false, phone: false }])
   };
   const { appStore, googlePlay } = storeUrls();
@@ -133,7 +146,7 @@ ${weatherMarkup(walk)}<div class="s-vignette"></div>
 <div class="s-letter"><p class="s-letter-fr">WHAT CLAUDE WROTE BACK · ${htmlText(styleTitle.toUpperCase())}</p><p>${letter}</p></div>
 <div class="s-hud"><span class="s-clk" data-live="hud-clock">BEFORE</span><div class="s-bar"><b data-live="hud-bar"></b>${walk.recordings.map((r) => `<i style="left:${(r.at / total * 100).toFixed(1)}%"></i>`).join('')}</div><span class="s-hmeta" data-live="hud-meta"></span></div>
 <p class="s-osm">Map data © OpenStreetMap contributors</p>
-${phoneFrame(renderScreens(cards.concat([{ screen: parseScreen('summary') }]), ctx), { clock: `${((Math.floor(startMinutes / 60) + 11) % 12) + 1}:${String(startMinutes % 60).padStart(2, '0')}` })}
+${phoneFrame(renderScreens(cards.concat([{ screen: endSummary }]), ctx), { clock: `${((Math.floor(startMinutes / 60) + 11) % 12) + 1}:${String(startMinutes % 60).padStart(2, '0')}` })}
 </div>
 <main class="s-cards">
 <section class="s-card s-card--hero" data-card="0"><div class="s-c"><p class="s-k">CHAPTER ${htmlText(spelled(walk.chapter).toUpperCase())} · ${htmlText(MONTH(walk).toUpperCase())}</p><h1>${htmlText(sentence)}</h1><p class="s-meta">${meta}</p><p class="w-walk-day" data-walk-date="${htmlAttr(localDate(start, place.timeZone))}" hidden></p><p class="s-cue">Scroll to walk with ${OBJ[walk.pronoun]} ↓</p></div></section>

@@ -41,6 +41,7 @@ Every screen is checked against the iOS source (`screen-check.md`) and every str
 
 | key | shape | rule |
 |---|---|---|
+| `honor` | `{after?, replies?, voices?}` | `after` a whole number of minutes (negative = they arrived before you, 0 = together); `replies`, `voices` positive whole numbers. Each must be backed by a line of the chapter's prose. `summary honor` with no params reads them; explicit `after:` `replies:` `voices:` params override. `honor.after` also sets the Honor light's pace |
 | `search.<query>` | `[{date, place, length, text}]` | all four are non-empty strings; the query is the one param of `search` |
 | `options.stones` | integer | positive; the count on `options stone add` (default 4) |
 | `options.waypoint` | string | a chip name (Peaceful, Beautiful, Grateful, Resting, Inspired, Arrived) or a note of 50 characters or fewer |
@@ -52,11 +53,16 @@ Every screen is checked against the iOS source (`screen-check.md`) and every str
 
 ## Rulings that bind chapter authors
 
-- **E. Numbers only the chapter prose carries** (John's `after:9`, Rosa's `nth:270`) are explicit params in the chapter source. A screen leaves the line out without them; it never invents one.
+- **E. Numbers only the chapter prose carries** (Rosa's `nth:270`) are explicit params in the chapter source; the Honor numbers (John's `after: 9`, Rosa's `after: -7`) go in `screens.json` `honor` (Ruling N). A screen leaves the line out without them; it never invents one.
 - **F. `summary shared` needs `expires:`.** It is the app's expiry option (label and kanji). The "Returns to the trail on" line shows only with an explicit `on:`; the link is shown truncated, never with an invented token.
-- **G. Honor reply and voice counts** come only from `replies:N` and `voices:N`. Without them that line is omitted.
+- **G. Honor reply and voice counts** come only from `screens.json` `honor.replies`/`honor.voices` or `replies:N`/`voices:N`. Without them that line is omitted.
 - **I. Settings recordings count** is shown only from explicit `settings.recordings` (and `recordingsMB`), in the app's format (`12 recordings • 31.4 MB`). The row is always there; the detail never is invented.
+- **N. Every note shows the screen its path names.** The end-of-walk summary is the walk's own default (above); Honor numbers live in `screens.json` `honor`, backed by prose.
 - **J. Scale.** Phone type is the app's size × 0.82 everywhere. Do not add a rule in the page's CSS in app points.
+
+## The summary after End
+
+The last clock card's End shows the walk's own summary, as the app's `WalkSummaryView` does: `summary honor` on an Honor walk (the Honor section), `summary seek` on a Seek walk that reached a clearing (the Seek story; the app omits it at zero arrivals), and `summary` otherwise. A note keeps the screen its path names; the Honor numbers live in `screens.json` `honor`, not on a summary note (Ruling N).
 
 ## The one-state limit
 

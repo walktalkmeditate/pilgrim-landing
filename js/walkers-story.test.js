@@ -26,7 +26,8 @@ slugs.forEach((slug) => {
   ok(data.cards.length === (page.match(/<section class="s-card[ "]/g) || []).length, 'one data entry per card section');
   ok(data.cards[0].ghost && !data.cards[0].phone, 'the hero shows the ghost route, no phone');
   ok(data.cards[data.cards.length - 1].letter, 'the story ends on the letter');
-  ok(data.cards.some((c) => c.end && c.after === 'summary') && page.includes('data-screen="summary"'), 'pressing End brings up the walk summary, as the app does');
+  const endKey = walk.honor ? 'summary-honor' : walk.seek && walk.seek.arrivals.length ? 'summary-seek' : 'summary';
+  ok(data.cards.some((c) => c.end && c.after === endKey) && page.includes(`data-screen="${endKey}"`), 'pressing End brings up the walk\'s own summary (' + endKey + '), as the app does');
   ok(data.cards.every((c) => !c.phone || page.includes(`data-screen="${c.screen}"`)), 'every card\'s screen is in the phone');
   ok(!page.includes('NaN') && !page.includes('undefined'), 'no NaN or undefined anywhere');
   ok(page.includes('data-umami-event="footer-instrument-sunpath"'), 'the site footer is on the story page');
@@ -98,7 +99,7 @@ if (plain) {
   const johnTotal = john.durations.walk + john.durations.talk + john.durations.meditate;
   ok(ld.light && Math.abs(ld.light.pace - johnTotal / (johnTotal + 540)) < 1e-9, 'John: a screen with after:9 sets the light to arrive nine minutes late');
   ok((lagged.match(/class="s-light"/g) || []).length === 1, 'John: the sharer is one light on the map');
-  const together = dataOf(renderWith(john, 'john', withScreen('john', 'Walk summary → Generate AI Prompts', 'summary honor')));
+  const together = dataOf(renderStoryPage({ walk: john, sourceHtml: read('walkers/_src/john/chapter.html'), replyText: read('walkers/_src/john/reply.md').trim(), prev: null, next: null, datePublished: '2026-11-30', basemap, screens: {} }));
   ok(together.light && together.light.pace === 1, 'an Honor walk with no after: keeps the walker\'s pace');
   const rosa = JSON.parse(read('walkers/_src/rosa/walk.json'));
   const rosaTotal = rosa.durations.walk + rosa.durations.talk + rosa.durations.meditate;
@@ -124,6 +125,13 @@ if (plain) {
   const sc = (id, ...params) => ({ screen: { id, params } });
   ok(honorAfter([sc('summary', 'honor', 'after:9')]) === 9 && honorAfter([sc('summary', 'honor', 'after:-4')]) === -4, 'summary honor after:N is read, signed');
   ok(honorAfter([sc('honor', 'after:30'), sc('summary', 'after:30'), sc('active', 'after:30'), { screen: null }]) === 0, 'an after: on any other screen is ignored');
+  ok(honorAfter([sc('summary', 'honor', 'after:3')], { honor: { after: -7 } }) === -7 && honorAfter([], { honor: { after: 9 } }) === 9, 'screens.json honor.after comes first, signed');
+  ok(honorAfter([sc('summary', 'honor', 'after:3')], { honor: { replies: 1 } }) === 3, 'without honor.after the note\'s after: is the fallback');
+  const johnData = dataOf(read('walkers/john/index.html'));
+  ok(Math.abs(johnData.light.pace - johnTotal / (johnTotal + 540)) < 1e-9, 'John\'s built page: the light arrives nine minutes late, from screens.json');
+  const johnEnd = read('walkers/john/index.html').match(/data-screen="summary-honor"[\s\S]*?<\/section>|data-screen="summary-honor"[^]{0,2000}/)[0];
+  ok(/they arrived 9 minutes after you/.test(johnEnd) && /1 reply/.test(johnEnd), 'John\'s end summary is the Honor summary with his numbers');
+  ok(/they arrived 7 minutes before you/.test(read('walkers/rosa/index.html').match(/data-screen="summary-honor"[^]{0,2000}/)[0]), 'Rosa\'s end summary reads they arrived 7 minutes before you');
   ok(/<g class="s-pin s-pin--seek"[^>]*><circle[^>]*><image href="\/assets\/walkers\/seek-clearing\.svg"/.test(render(amara, 'amara')), 'a clearing is drawn with the seek-clearing glyph');
   ok(ad.events.every((e, i) => i === 0 || ad.events[i - 1].at <= e.at), 'clearings sit in time order among the other events');
 
@@ -132,7 +140,7 @@ if (plain) {
   ok(/\d{1,2} \w+ \d{4}/.test(graceMeta) && !/\w+ \d{1,2}, \d{4}/.test(graceMeta), 'Grace: the hero date reads day month year (en-GB): ' + graceMeta.replace(/<[^>]+>/g, ''));
   const sarahMeta = read('walkers/sarah/index.html').match(/<p class="s-meta">([^]*?)<\/p>/)[1];
   ok(/\w+day, \d{1,2} \w+ \d{4}|\w+day, \w+ \d{1,2}, \d{4}/.test(sarahMeta), 'Sarah: her date stays in her own (en-US) form');
-  const summaryOf = (w, slug) => render(w, slug).match(/data-screen="summary"[^>]*><div class="ph-hdr">([^<]*)</)[1];
+  const summaryOf = (w, slug) => render(w, slug).match(/data-screen="summary(?:-honor|-seek)?"[^>]*><div class="ph-hdr">([^<]*)</)[1];
   ok(/^\d{1,2} \w+ \d{4}$/.test(summaryOf(grace, 'grace')), 'Grace: the summary screen date is en-GB: ' + summaryOf(grace, 'grace'));
   ok(/^\w+ \d{1,2}, \d{4}$/.test(summaryOf(john, 'john')), 'John: the summary date is en-US');
   const { weatherLayers } = await import('../scripts/walkers/weather.mjs');

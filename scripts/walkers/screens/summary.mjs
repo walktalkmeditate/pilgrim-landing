@@ -8,6 +8,7 @@ const LEAF = '<svg viewBox="0 0 14 14"><path d="M3 11c0-5 3-8 8-8 0 5-3 8-8 8zM3
 export function render(ctx, params = []) {
   if (!params.length) return renderBase(ctx);
   const variant = parseVariant(ctx.walk, params);
+  if (variant.name === 'honor') variant.opts = { ...(ctx.screens?.honor || {}), ...variant.opts };
   return variant.name === 'reliquary' ? renderBase(ctx, reliquary(ctx.walk)) : renderVariant(ctx, variant);
 }
 function renderBase(ctx, afterMap = '') {
