@@ -1,12 +1,7 @@
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
-import { renderChapterBody } from './chapter.mjs';
-import { inkPath } from './ink-line.mjs';
-import { assemblePrompt, STYLE_META, promptIngredients, lunarPhase } from './prompt.mjs';
-import { promptInputFromWalk } from './prompt-input.mjs';
-import { NUMBERS, localDate, walkMinutesSpelled } from './walk-schema.mjs';
-import { htmlText, htmlAttr, jsonStr } from '../sunpath/escape.mjs';
-import { turningForDate } from './turnings.mjs';
+import { lunarPhase } from './prompt.mjs';
+import { htmlText, htmlAttr } from '../sunpath/escape.mjs';
 
 const require = createRequire(import.meta.url);
 const SealCore = require('../../js/seal-core.js');
@@ -14,19 +9,9 @@ const SealCore = require('../../js/seal-core.js');
 const SITE = 'https://pilgrimapp.org';
 const APP_STORE = 'https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056';
 const GOOGLE_PLAY = 'https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim';
-const DEFAULT_PUBLISHED = '2026-12-01';
-const PRONOUN_POSSESSIVE = { she: 'Her', he: 'His', they: 'Their' };
 const MOON_SHADOW_CLASS = 'w-moon-shadow';
 
-function turningLine({ start, place }) {
-  const turning = turningForDate(localDate(start, place.timeZone), place.timeZone);
-  if (!turning) return '';
-  return `    <p class="w-turning"><a href="/sunpath/${htmlAttr(turning.key)}" data-umami-event="walker-turning">Walked on the ${htmlText(turning.name)} →</a></p>\n`;
-}
-
-const spelled = (n) => NUMBERS[n][0].toUpperCase() + NUMBERS[n].slice(1);
-
-export function sealSvg(walk, { idPrefix, size } = {}) {
+export function sealSvg(walk, { idPrefix, size, bare = false } = {}) {
   const { route, distance, start, durations, slug, place } = walk;
   const sealWalk = {
     route,
@@ -46,26 +31,15 @@ export function sealSvg(walk, { idPrefix, size } = {}) {
     top,
     bottom
   });
-  return { svg, moonName: moon.name };
+  return { svg: bare ? svg.replace(/ data-seal-tip="[^"]*"/g, '').replace(/class="seal-el /g, 'class="') : svg, moonName: moon.name };
 }
 
-function styleLine(walk) {
-  const { style, custom } = walk.prompt;
-  if (custom) {
-    const who = PRONOUN_POSSESSIVE[walk.pronoun];
-    if (!who) throw new Error(`${walk.slug}: pronoun must be she | he | they (got ${JSON.stringify(walk.pronoun)})`);
-    return `${htmlText(`${who} own`)}: ${htmlText(custom.title)}`;
-  }
-  const meta = STYLE_META[style];
-  return `<strong>${htmlText(meta.title)}</strong> — ${htmlText(meta.description)}`;
-}
-
-function replyParagraphs(replyText) {
+export function replyParagraphs(replyText) {
   return String(replyText).trim().split(/\n\s*\n/)
     .map((p) => `<p>${htmlText(p.trim())}</p>`).join('');
 }
 
-function jsonLd(walk, sentence, datePublished) {
+export function jsonLd(walk, sentence, datePublished) {
   const url = `${SITE}/walkers/${walk.slug}`;
   const image = `${SITE}/assets/og/walkers/${walk.slug}.png`;
   const org = { '@id': `${SITE}#org` };
@@ -106,32 +80,14 @@ function jsonLd(walk, sentence, datePublished) {
   };
 }
 
-export function renderChapterPage({ walk, sourceHtml, replyText, prev = null, next = null, datePublished = DEFAULT_PUBLISHED }) {
-  const { slug, name, sentence, description, light, place, start, care } = walk;
+export function headFor(walk, datePublished, stylesheets) {
+  const { slug, sentence, description } = walk;
   const url = `${SITE}/walkers/${slug}`;
   const image = `${SITE}/assets/og/walkers/${slug}.png`;
   const imageAlt = `${sentence} A chapter of Twelve Walkers, a book of composite walks.`;
-  const body = renderChapterBody(sourceHtml, walk);
-  const input = promptInputFromWalk(walk);
-  const prompt = assemblePrompt(input, walk.prompt.custom ? { custom: walk.prompt.custom } : walk.prompt.style);
-  const seal = sealSvg(walk);
   const ld = JSON.stringify(jsonLd(walk, sentence, datePublished), null, 2).replace(/</g, '\\u003c');
-  const storeAttrs = `data-umami-event-placement="walker-${htmlAttr(slug)}"`;
-
-  const nextLink = next
-    ? `<a href="/walkers/${htmlAttr(next.slug)}" data-umami-event="walker-next" data-umami-event-walker="${htmlAttr(slug)}">Chapter ${htmlText(spelled(next.chapter))}: ${htmlText(next.sentence)} →</a>`
-    : '';
-  const prevLink = prev
-    ? `<a href="/walkers/${htmlAttr(prev.slug)}" data-umami-event="walker-prev" data-umami-event-walker="${htmlAttr(slug)}">← Chapter ${htmlText(spelled(prev.chapter))}: ${htmlText(prev.sentence)}</a>`
-    : '';
-  const careBlock = care
-    ? `<p class="w-care">${htmlText(care.line)} <a href="${htmlAttr(care.resource.url)}" rel="noopener">${htmlText(care.resource.name)}</a>: ${htmlText(care.resource.text)}</p>`
-    : '';
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <script>
+  const links = stylesheets.map((href) => `  <link rel="stylesheet" href="${href}">`).join('\n');
+  return `  <script>
     (function () {
       var p = location.pathname;
       if (p.endsWith('.html') && p !== '/404.html') {
@@ -176,67 +132,9 @@ ${ld}
 
   <script defer src="https://analytics.walktalkmeditate.org/script.js" data-website-id="29086588-fb14-43db-84b6-2528fa3f47fa"></script>
 
-  <link rel="stylesheet" href="/css/styles.css">
-  <link rel="stylesheet" href="/css/walkers.css">
-</head>
-<body class="walker walker--${htmlAttr(light)}" data-walker-name="${htmlAttr(name)}">
+${links}`;
+}
 
-  <div class="moon-phase" role="button" tabindex="0" aria-label="Toggle dark mode" id="moon-toggle"></div>
-  <a href="/walkers" class="guide-back">&larr; Twelve Walkers</a>
-
-  <header class="w-masthead">
-    <p class="w-chapter">Chapter ${htmlText(spelled(walk.chapter))}</p>
-    <h1>${htmlText(sentence)}</h1>
-    <svg class="w-ink" viewBox="0 0 600 160" aria-hidden="true"><path class="w-ink-path" d="${htmlAttr(inkPath(walk.route, { width: 600, height: 160 }))}" pathLength="1"/></svg>
-    <p class="w-walk-time">${htmlText(walkMinutesSpelled(body.words))}.</p>
-    <p class="w-walk-day" data-walk-date="${htmlAttr(localDate(start, place.timeZone))}" hidden></p>
-${turningLine(walk)}  </header>
-
-  <main class="w-body">${body.html}</main>
-
-  <section class="w-ritual" aria-labelledby="w-ritual-h">
-    <h2 id="w-ritual-h">After the walk</h2>
-    <p class="w-style">${styleLine(walk)}</p>
-    <ul class="w-ingredients">${promptIngredients(input).map((i) => `<li>${htmlText(i)}</li>`).join('')}</ul>
-    <details class="w-prompt-full"><summary>The whole prompt, as the app wrote it</summary><pre>${htmlText(prompt)}</pre></details>
-    <figure class="w-reply"><blockquote>${replyParagraphs(replyText)}</blockquote><figcaption>What Claude returned</figcaption></figure>
-  </section>
-
-  <section class="w-left">
-    <h2>What the walk left</h2>
-    ${seal.svg}
-    <p class="w-seal-moon">${htmlText(seal.moonName)} · ${htmlText(place.name)}</p>
-  </section>
-
-  <section class="w-tomorrow">
-    <h2>Walk it tomorrow</h2>
-    <ol>${walk.tomorrow.map((s) => `<li>${htmlText(s)}</li>`).join('')}</ol>
-    <p><a href="${APP_STORE}" data-android-href="${GOOGLE_PLAY}" class="guide-app-link" data-umami-event="click-app-store" ${storeAttrs} data-android-umami-event="click-google-play">Walk with Pilgrim</a></p>
-    <p class="w-stores"><a href="${APP_STORE}" data-umami-event="click-app-store" ${storeAttrs}>App Store</a> · <a href="${GOOGLE_PLAY}" data-umami-event="click-google-play" ${storeAttrs}>Google Play</a></p>
-  </section>
-
-  <nav class="w-turn" aria-label="Twelve Walkers">
-    ${prevLink}
-    ${nextLink}
-    <a href="/walkers">All twelve walkers</a>
-    <p class="w-composite">${htmlText(name)} is a composite, written from the ways people walk with Pilgrim.</p>
-    ${careBlock}
-    <span class="w-end" data-walker="${htmlAttr(slug)}"></span>
-  </nav>
-
-  <footer class="almanac-footer">
-    <p class="almanac-index">
-      <a href="/sunpath" data-umami-event="footer-instrument-sunpath">Sun Path</a> ·
-      <a href="/moonpath" data-umami-event="footer-instrument-moonpath">Moon Path</a> ·
-      <a href="/daylight" data-umami-event="footer-instrument-daylight">Daylight</a>
-    </p>
-  </footer>
-
-  <script src="/js/moon.js"></script>
-  <script src="/js/main.js"></script>
-  <script src="/js/store-link.js"></script>
-  <script defer src="/js/walkers.js"></script>
-</body>
-</html>
-`;
+export function storeUrls() {
+  return { appStore: APP_STORE, googlePlay: GOOGLE_PLAY };
 }

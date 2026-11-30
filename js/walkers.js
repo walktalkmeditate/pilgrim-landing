@@ -65,16 +65,6 @@
       });
     });
 
-    var ink = document.querySelector('.w-ink');
-    if (ink && !root.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      ink.classList.add('w-ink--animate');
-      var update = function () {
-        var p = Math.min(1, Math.max(0, root.scrollY / (root.innerHeight * 0.6)));
-        ink.style.setProperty('--w-ink-progress', String(1 - (0.35 + 0.65 * p)));
-      };
-      update(); root.addEventListener('scroll', update, { passive: true });
-    }
-
     var end = document.querySelector('.w-end');
     if (end && 'IntersectionObserver' in root) {
       var io = new IntersectionObserver(function (entries) {

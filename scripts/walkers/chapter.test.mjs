@@ -34,6 +34,7 @@ ok(/kind="song"/.test(threw), 'an unknown sound kind fails the build');
 threw = ''; try { snd('<p>open'); } catch (e) { threw = e.message; }
 ok(/closes <p>/.test(threw), 'an unclosed tag fails the build');
 ok(/w-note-path">A &amp; B</.test(snd('<note path="A & B">x</note>')), 'note paths are escaped');
+ok(/w-note-path">A &amp; B</.test(snd('<note path="A &amp; B">x</note>')), 'an entity in an attribute is escaped once, not twice');
 threw = ''; try { renderChapterBody('<portrait><p>a</p></portrait>\n<moment at="0:01"><div>x</div></moment>', walk); } catch (e) { threw = e.message; }
 ok(/line 2/.test(threw), 'errors name the line');
 const gt = renderChapterBody('<moment at="0:01"><note path="A" android="B > C">t</note></moment>', walk);
@@ -49,6 +50,17 @@ threw = ''; try { snd('<p class="x">t</p>'); } catch (e) { threw = e.message; }
 ok(/<p>.*class/.test(threw), 'an attribute on a bare tag fails the build');
 const tags = renderChapterBody('<moment at="0:01"><sound id="temple-bell" kind="bell">h</sound><cross to="priya">c</cross></moment>', walk);
 ok(tags.crosses[0] === 'priya' && tags.sounds[0].id === 'temple-bell' && tags.sounds[0].kind === 'bell', 'crosses and sounds are returned for validation');
+
+console.log('\n=== sections for the story page ===\n');
+{
+  const src = '<moment at="0:07"><p>One two three.</p><note path="During a walk → Record" screen="active">Pinned.</note><p>Four.</p></moment>';
+  const r = renderChapterBody(src, { slug: 't' });
+  ok(r.sections.length === 1 && r.sections[0].kind === 'moment' && r.sections[0].at === '0:07', 'one moment section with its clock');
+  ok(r.sections[0].blocks.map((b) => b.kind).join(',') === 'p,note,p', 'blocks in order');
+  ok(r.sections[0].blocks[1].screen === 'active' && r.sections[0].blocks[0].screen === null, 'a note carries its screen');
+  ok(r.sections[0].blocks[0].words === 3 && r.sections[0].blocks[1].words === 0, 'words count prose only');
+  ok(r.html.includes('<aside class="w-note"'), 'the old html output is unchanged');
+}
 
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }

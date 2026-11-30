@@ -38,6 +38,8 @@ function claimText(html) {
   const body = html
     .replace(/<script[\s\S]*?<\/script>/g, ' ')
     .replace(/<details class="w-prompt-full">[\s\S]*?<\/details>/g, ' ')
+    .replace(/<div class="s-phone"[\s\S]*?<!-- \/s-phone -->/g, ' ')
+    .replace(/<div class="s-letter">[\s\S]*?<\/div>/g, ' ')
     .replace(/<figure class="w-reply">[\s\S]*?<\/figure>/g, ' ')
     .replace(/<[^>]+>/g, ' ');
   return [...seo, ...alts].map((s) => s + '. ').join('') + body;
