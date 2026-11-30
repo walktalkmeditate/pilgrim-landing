@@ -1,0 +1,58 @@
+# On the first of each month, re-renders the /walkers share card for that
+# month's walker, checks the build, and publishes. "Run workflow" on the
+# Actions tab renders it at once. The card is idempotent: a month already
+# rendered changes nothing and publishes nothing.
+
+name: Monthly walkers card
+
+on:
+  schedule:
+    - cron: '0 7 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: walkers-card
+  cancel-in-progress: false
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Render this month's card
+        id: render
+        run: |
+          command -v magick >/dev/null || command -v convert >/dev/null || sudo apt-get install -y imagemagick
+          bash scripts/build-og-walkers.sh --index "$(date -u +%Y-%m)"
+          if git diff --quiet -- assets/og/walkers/index.png; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Card already shows this month; nothing to publish."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check the build
+        if: steps.render.outputs.changed == 'true'
+        run: |
+          node scripts/walkers/build.mjs --check
+          node scripts/validate-metadata.mjs
+          node js/page-weight.test.js
+
+      - name: Publish
+        if: steps.render.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/og/walkers/index.png
+          git commit -q -m "chore(walkers): this month's card"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

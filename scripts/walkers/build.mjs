@@ -59,6 +59,15 @@ for (const { walk } of chapters) {
 }
 outputs.set('assets/sunpath/walked-this-day.json', JSON.stringify(walkedThisDay, null, 2) + '\n');
 
+const shareLines = JSON.parse(await readFile(resolve(ROOT, 'docs/walkers/share-lines.json'), 'utf8'));
+for (const { walk } of chapters) {
+  const line = shareLines[walk.slug];
+  if (!line) throw new Error(`docs/walkers/share-lines.json has no line for "${walk.slug}"`);
+  const month = String(walk.chapter).padStart(2, '0');
+  outputs.set(`docs/walkers/share/${month}-${walk.slug}.md`,
+    `# ${walk.sentence}\n\nLink: https://pilgrimapp.org/walkers/${walk.slug}\n\nImage: assets/og/walkers/${walk.slug}.png\n\n${line}\n`);
+}
+
 outputs.set('walkers/index.html', renderContentsPage({ chapters, datePublished }));
 
 const sitemapPath = resolve(ROOT, 'sitemap.xml');

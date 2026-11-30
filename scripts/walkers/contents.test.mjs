@@ -67,6 +67,15 @@ const p2 = renderContentsPage({ chapters: bad, datePublished: '2026-12-01' });
 ok(!/<script>alert/.test(p2) && !/<b>\./.test(p2), 'no markup break-out');
 ok((() => { try { JSON.parse(p2.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]); return true; } catch { return false; } })(), 'JSON-LD still parses');
 
+console.log('\n=== share kit ===\n');
+const lines = JSON.parse(readFileSync(new URL('../../docs/walkers/share-lines.json', import.meta.url), 'utf8'));
+const shareDir = new URL('../../docs/walkers/share/', import.meta.url);
+ok(readdirSync(shareDir).length === 12, 'twelve share files');
+ok(chapters.every(({ walk }) => {
+  const text = readFileSync(new URL(`${String(walk.chapter).padStart(2, '0')}-${walk.slug}.md`, shareDir), 'utf8');
+  return text.includes(`https://pilgrimapp.org/walkers/${walk.slug}`) && text.includes(lines[walk.slug]);
+}), 'each share file holds its URL and its line');
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);
