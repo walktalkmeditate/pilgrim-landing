@@ -21,6 +21,15 @@ blocks.forEach(([, sel, name, body]) => {
   ok(ratio(muted, bg) >= 4.5, where + ': muted on bg ' + ratio(muted, bg).toFixed(2) + ' ≥ 4.5');
   ok(ratio(accent, bg) >= 3, where + ': accent on bg ' + ratio(accent, bg).toFixed(2) + ' ≥ 3');
 });
+const storyCss = fs.readFileSync(require('path').join(__dirname, '../css/walkers-story.css'), 'utf8');
+const storyBlocks = [...storyCss.matchAll(/body\.walker-story--(dawn|day|golden|dusk|night)\s*\{([^}]*)\}/g)];
+ok(storyBlocks.length === 5, 'five story palettes (' + storyBlocks.length + ')');
+storyBlocks.forEach(([, name, body]) => {
+  const v = (k) => (body.match(new RegExp('--w-' + k + ':\\s*(#[0-9A-Fa-f]{6})')) || [])[1];
+  ok(ratio(v('ink'), v('bg')) >= 7, 'story ' + name + ': ink on bg ≥ 7');
+  ok(ratio(v('muted'), v('bg')) >= 4.5, 'story ' + name + ': muted on bg ≥ 4.5');
+  ok(ratio(v('accent'), v('bg')) >= 3, 'story ' + name + ': accent on bg ≥ 3');
+});
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);
