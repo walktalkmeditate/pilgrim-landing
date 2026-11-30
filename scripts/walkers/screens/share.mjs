@@ -124,6 +124,7 @@ export function render({ walk, imperial }, params = []) {
   const body = {
     '': thumbnail(walk) + details(walk, imperial, false) + interactiveHead(false) + tail,
     interactive: interactiveHead(true) + interactiveBody(walk, true) + tail,
+    // The app's trim is a toggle in the Interactive section (InteractiveShareSection.swift:63-77), so this is that state cropped to it.
     trim: interactiveBody(walk, true) + tail
   }[opts.variant];
   return '<div class="ph-hdr">Share Walk</div><div class="ph-cancel">Cancel</div>'

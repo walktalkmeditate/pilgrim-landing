@@ -244,6 +244,12 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
     ok(/ben/.test(msg) && /custom/.test(msg) && msg.includes(p[p.length - 1]), 'custom: ' + JSON.stringify(p) + ' throws, naming slug, screen and param');
   });
 
+  const PR = (slug, p) => reg.SCREENS.prompts.render(ctxFor(slug), p);
+  ok(/>0 of 3 custom styles</.test(PR('sarah', [])) && />2 of 3 custom styles</.test(PR('sarah', ['styles:2'])) && />3 of 3 custom styles</.test(PR('sarah', ['styles:3'])), 'prompts: the count of custom styles, 0 by default');
+  ['styles:4', 'styles:-1', 'styles:x', 'styles:', 'nope'].forEach((p) => ok(/sarah/.test(throwsWith(() => PR('sarah', [p]))) && /prompts/.test(throwsWith(() => PR('sarah', [p]))) && throwsWith(() => PR('sarah', [p])).includes(p), 'prompts: ' + p + ' throws, naming slug, screen and param'));
+  ok(/sarah/.test(throwsWith(() => PR('sarah', ['styles:1', 'styles:2']))), 'prompts: styles given twice throws');
+  ok(!/ph-pr--own is-sel/.test(PR('grace', [])), 'Create Your Own is never highlighted: the app\'s row has no selected state');
+
   console.log('\n=== the gallery shows every screen ===\n');
   const gal = await import(path.join(ROOT, 'scripts/walkers/screen-gallery.mjs'));
   const inGallery = new Set(gal.GALLERY.map((g) => g.screen.split(/\s+/)[0]));
