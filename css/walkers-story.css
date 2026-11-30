@@ -297,6 +297,7 @@ body.walker-story a { color: inherit; }
 .s-close { position: relative; z-index: 6; background: var(--w-bg); padding: 110px max(7vw, calc((100% - 1200px) / 2)) 70px; border-top: 1px solid rgba(240,235,225,.06); display: grid; grid-template-columns: 260px 1fr 1fr; gap: 56px; align-items: start; }
 .s-seal svg { width: 220px; height: 220px; }
 .s-seal p { font: 400 12px var(--ui); color: var(--fog); margin-top: 8px; }
+.s-seal .w-moon-shadow { fill: var(--w-bg); }
 .s-tom h2 { font: 700 11px var(--ui); letter-spacing: .2em; color: var(--dawn); text-transform: uppercase; }
 .s-tom ol { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: t; }
 .s-tom li { counter-increment: t; display: flex; gap: 12px; font: 400 20px/1.45 var(--serif); margin-bottom: 12px; }
