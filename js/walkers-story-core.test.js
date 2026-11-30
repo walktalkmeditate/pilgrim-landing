@@ -47,6 +47,15 @@ const pxPer = 1440 / fr.w, sx = (m) => (m - (fr.x - fr.w / 2)) * pxPer;
 ok(sx(0) >= free.left && sx(15000) <= free.right, 'a long route\'s overview sits in the free region, clear of the cards (' + Math.round(sx(0)) + '–' + Math.round(sx(15000)) + ' px)');
 const sy = (m) => (m - (fr.y - fr.w * 900 / 1440 / 2)) * pxPer;
 ok(sy(0) >= free.top && sy(2000) <= free.bottom, 'and clear of the top and the HUD');
+const fallback = C.cameraTarget('overview', { pos: { x: 0, y: 0 }, start: { x: 0, y: 0 }, bounds, aspect: 900 / 1440, narrow: true });
+const finite = (t) => [t.x, t.y, t.w].every(Number.isFinite);
+[['no free region', undefined], ['a free region under 40 px tall (a tall phone Home card)', { left: 0, right: 390, top: 600, bottom: 620, vw: 390, vh: 844 }],
+ ['NaN edges', { left: NaN, right: NaN, top: 0, bottom: 800, vw: 390, vh: 844 }], ['a zero-width stage', { left: 0, right: 390, top: 0, bottom: 800, vw: 0, vh: 844 }],
+ ['an undefined stage size', { left: 0, right: 390, top: 0, bottom: 800 }]].forEach(([label, fr2]) => {
+  const t = C.cameraTarget('overview', { pos: { x: 0, y: 0 }, start: { x: 0, y: 0 }, bounds, aspect: 900 / 1440, narrow: true, free: fr2 });
+  ok(finite(t) && t.w === fallback.w, 'overview with ' + label + ' falls back to the plain framing, all finite');
+});
+ok(finite(C.cameraTarget('overview', { pos: { x: 0, y: 0 }, start: { x: 0, y: 0 }, bounds: { x: 5, y: 5, w: 0, h: 0 }, aspect: 900 / 1440, narrow: false, free })), 'a zero-size route box still frames to finite numbers');
 ok(C.cameraTarget('overview', { pos: { x: 0, y: 0 }, start: { x: 0, y: 0 }, bounds: { x: 0, y: 0, w: 10, h: 10 }, aspect: 900 / 1440, narrow: false, free }).w === 2200, 'a tiny route is not zoomed past 2.2 km');
 const fo = C.cameraTarget('follow', { pos: { x: 50, y: 60 }, start: { x: 0, y: 0 }, bounds, aspect: 0.6, narrow: false });
 ok(fo.w === 1500 && near(fo.x, 110) && near(fo.y, 0), 'follow frames ~1500 m around the puck');

@@ -85,7 +85,7 @@
       return { x: ctx.start.x - 80, y: ctx.start.y, w: narrow ? 1400 : 2200 };
     }
     var f = ctx.free;
-    if (f && f.right - f.left > 40 && f.bottom - f.top > 40) {
+    if (f && f.vw > 0 && f.vh > 0 && f.right - f.left > 40 && f.bottom - f.top > 40) {
       /* Fit the route's box into the free region (clear of the cards, the
        * phone and the HUD), then centre it there. */
       var px = Math.min((f.right - f.left) * 0.9 / Math.max(b.w, 1), (f.bottom - f.top) * 0.9 / Math.max(b.h, 1));
