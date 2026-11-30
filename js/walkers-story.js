@@ -31,6 +31,7 @@
   var talks = all('.s-talk'), meds = all('.s-med'), pins = all('.s-pin');
   var recPins = {};
   D.events.forEach(function (e, k) { if (e.kind === 'rec') recPins[e.i] = pins[k]; });
+  var recIdx = Object.keys(recPins).map(Number);
   var cards = all('.s-card');
   var screens = all('.ph-sc');
   var recButtons = all('.ph-rec'), walkCols = all('.ph-walkcol'), talkCols = all('.ph-talkcol'), medCols = all('.ph-medcol'), endButtons = all('.ph-end');
@@ -131,7 +132,7 @@
     var recs = card.recs, slot = recs.length ? Math.min(recs.length - 1, Math.floor(local * recs.length)) : -1;
     var curBubble = slot < 0 ? -1 : recs[slot];
     var slotLocal = slot < 0 ? 0 : Math.min(1, local * recs.length - slot);
-    Object.keys(recPins).forEach(function (i) { recPins[i].classList.toggle('is-live', curBubble === +i); });
+    recIdx.forEach(function (i) { recPins[i].classList.toggle('is-live', curBubble === i); });
     D.recordings.forEach(function (r, i) { setStyle(talks[i], 'opacity', t >= r.at + r.seconds * 0.5 ? '1' : '0'); });
     D.meditations.forEach(function (m, i) { setStyle(meds[i], 'opacity', t >= m.at + m.seconds * 0.5 ? '1' : '0'); });
 
