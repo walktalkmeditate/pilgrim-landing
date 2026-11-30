@@ -102,8 +102,10 @@ place-name etymology.
 
 Twelve Walkers, a year of walks, one person at a time:
 <!-- walkers:start -->
-- [Sarah has something to write.](https://pilgrimapp.org/walkers/sarah): A novelist stuck on chapter four walks at dawn and talks the chapter out loud. How Pilgrim records, transcribes on her phone, and turns the walk into a prompt.
+- [Sarah has something to write.](https://pilgrimapp.org/walkers/sarah): A novelist stuck on chapter four for a year walks the St. Croix riverfront at dawn in fog, while the ice goes out, and says the chapter aloud as it comes loose. A composite story of writer's block and a morning walk, with Pilgrim's voice notes and on-device transcription.
 - [John lost his wife.](https://pilgrimapp.org/walkers/john): A retired machinist walks the bluebell route his late wife shared with him a year before, her voice playing where she spoke. A composite story of grief and a shared walk, with Pilgrim's Honor mode.
+- [Tomás is walking to Santiago.](https://pilgrimapp.org/walkers/tomas): A laid-off pressman from San Antonio walks the last stage of the Camino Francés into Santiago, carrying his mother's name. A composite story, with Pilgrim's Honor mode for pilgrimage stages.
+- [Maya can't sit still.](https://pilgrimapp.org/walkers/maya): An ER nurse who deleted three meditation apps walks Chicago's lakefront after a night shift and breathes in a box rhythm while she walks. A composite story of walking meditation with Pilgrim.
 <!-- walkers:end -->
 
 ## Who Pilgrim fits

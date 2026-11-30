@@ -1,0 +1,248 @@
+{
+  "slug": "priya",
+  "name": "Priya",
+  "pronoun": "she",
+  "chapter": 7,
+  "sentence": "Priya has twenty minutes.",
+  "seoTitle": "Walking with a newborn: Priya's twenty minutes by the river",
+  "description": "Six weeks after her daughter was born, a teacher who has kept a journal since she was twelve takes the twenty minutes between feeds to walk the St. Croix at dawn. A composite story of a short walk, with Pilgrim's Wander mode.",
+  "firstLine": "Priya Raman's twentieth notebook stopped on the eleventh of June, halfway down a page.",
+  "place": {
+    "name": "Stillwater, Minnesota",
+    "landmark": "Lowell Park, Stillwater",
+    "lat": 45.0566,
+    "lon": -92.8063,
+    "timeZone": "America/Chicago"
+  },
+  "locale": "en-US",
+  "start": "2026-07-24T06:05:00-05:00",
+  "light": "dawn",
+  "mode": "wander",
+  "intention": null,
+  "distance": 1298,
+  "ascent": 3,
+  "steps": 1990,
+  "durations": {
+    "walk": 1200,
+    "talk": 50,
+    "meditate": 0
+  },
+  "weather": {
+    "condition": "overcast",
+    "tempC": 17,
+    "humidity": 0.88,
+    "windMps": 1.4
+  },
+  "celestial": null,
+  "seek": null,
+  "honor": null,
+  "photos": [],
+  "narrativeArc": null,
+  "recentWalks": [],
+  "threadsDossier": null,
+  "directives": null,
+  "route": [
+    {
+      "lat": 45.053,
+      "lon": -92.804,
+      "alt": 210
+    },
+    {
+      "lat": 45.0534,
+      "lon": -92.804,
+      "alt": 210
+    },
+    {
+      "lat": 45.0539,
+      "lon": -92.804,
+      "alt": 210
+    },
+    {
+      "lat": 45.0543,
+      "lon": -92.804,
+      "alt": 210
+    },
+    {
+      "lat": 45.0548,
+      "lon": -92.8039,
+      "alt": 210
+    },
+    {
+      "lat": 45.0552,
+      "lon": -92.8038,
+      "alt": 210
+    },
+    {
+      "lat": 45.0557,
+      "lon": -92.8037,
+      "alt": 211
+    },
+    {
+      "lat": 45.0561,
+      "lon": -92.8036,
+      "alt": 211
+    },
+    {
+      "lat": 45.0566,
+      "lon": -92.8036,
+      "alt": 211
+    },
+    {
+      "lat": 45.057,
+      "lon": -92.8037,
+      "alt": 211
+    },
+    {
+      "lat": 45.0575,
+      "lon": -92.8038,
+      "alt": 210
+    },
+    {
+      "lat": 45.0579,
+      "lon": -92.8039,
+      "alt": 210
+    },
+    {
+      "lat": 45.0584,
+      "lon": -92.804,
+      "alt": 210
+    },
+    {
+      "lat": 45.0588,
+      "lon": -92.804,
+      "alt": 210
+    },
+    {
+      "lat": 45.0583,
+      "lon": -92.8044,
+      "alt": 210
+    },
+    {
+      "lat": 45.0579,
+      "lon": -92.8043,
+      "alt": 210
+    },
+    {
+      "lat": 45.0574,
+      "lon": -92.8042,
+      "alt": 210
+    },
+    {
+      "lat": 45.057,
+      "lon": -92.8041,
+      "alt": 211
+    },
+    {
+      "lat": 45.0567,
+      "lon": -92.804,
+      "alt": 211
+    },
+    {
+      "lat": 45.0564,
+      "lon": -92.804,
+      "alt": 211
+    },
+    {
+      "lat": 45.056,
+      "lon": -92.804,
+      "alt": 211
+    },
+    {
+      "lat": 45.0557,
+      "lon": -92.8041,
+      "alt": 211
+    },
+    {
+      "lat": 45.0554,
+      "lon": -92.8042,
+      "alt": 210
+    },
+    {
+      "lat": 45.0551,
+      "lon": -92.8043,
+      "alt": 210
+    },
+    {
+      "lat": 45.0547,
+      "lon": -92.8043,
+      "alt": 210
+    },
+    {
+      "lat": 45.0544,
+      "lon": -92.8044,
+      "alt": 210
+    },
+    {
+      "lat": 45.0541,
+      "lon": -92.8044,
+      "alt": 210
+    },
+    {
+      "lat": 45.0538,
+      "lon": -92.8044,
+      "alt": 210
+    },
+    {
+      "lat": 45.0534,
+      "lon": -92.8044,
+      "alt": 210
+    },
+    {
+      "lat": 45.0531,
+      "lon": -92.8044,
+      "alt": 210
+    }
+  ],
+  "recordings": [
+    {
+      "at": 245,
+      "seconds": 20,
+      "text": "That's the river, Meera. That's the bridge. It goes up for boats. That's a man with a dog. That's his dog. That's a goose. That's everything, I think. That's all I've got."
+    },
+    {
+      "at": 905,
+      "seconds": 30,
+      "text": "Okay. July twenty-fourth. Grey. The river. I haven't written anything since June. I keep saying I'll start again when she sleeps through, and I know that's not, that isn't how it... I miss being bored. Is that awful? I miss"
+    }
+  ],
+  "meditations": [],
+  "waypoints": [],
+  "whispers": [
+    {
+      "at": 735,
+      "action": "placed",
+      "energy": "stillness",
+      "clipId": "stillness-3",
+      "lifetimeDays": 30
+    }
+  ],
+  "cairn": null,
+  "mark": null,
+  "sounds": [],
+  "prompt": {
+    "style": "journaling"
+  },
+  "tomorrow": [
+    "Twenty minutes is enough. Choose Wander and skip the intention.",
+    "Walk until the timer says half of what you have, then turn.",
+    "If you sit down somewhere, leave a whisper there for whoever comes next.",
+    "Turn on Auto-transcribe first, so you don't need your hands afterwards."
+  ],
+  "features": [
+    "mode-wander",
+    "whisper-place",
+    "voice-record",
+    "auto-transcribe",
+    "widget",
+    "ai-prompt-style",
+    "weather"
+  ],
+  "crossings": [
+    {
+      "with": "daniel",
+      "kind": "whisper",
+      "note": "Priya leaves a stillness whisper (stillness-3, 1 month) at the first bench upriver of the Stillwater lift bridge at 6:17am on 24 July; Daniel walks within 42 m of it at 2:10am on 13 August, 20 days later, and hears it."
+    }
+  ],
+  "care": null
+}

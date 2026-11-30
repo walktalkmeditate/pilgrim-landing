@@ -253,7 +253,11 @@ const BASELINE_KB = {
   // Plan 2; its baseline is re-pinned then. John (Plan 2) is the first real
   // chapter: ~1,400 words of prose and notes, +2.8 KB over the placeholder.
   'walkers/john/index.html':                    35.05,
-  'walkers/sarah/index.html':                   32.25
+  // Plan 2 chapters (2026-11-29/30): real prose replaces Sarah's placeholder;
+  // each chapter is ~35–36 KB, almost all of it shared css/js.
+  'walkers/maya/index.html':                    35.27,
+  'walkers/sarah/index.html':                   35.63,
+  'walkers/tomas/index.html':                   36.15
 };
 
 // Tight on purpose. gzip is deterministic — the same bytes always give the

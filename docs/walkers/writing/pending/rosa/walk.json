@@ -1,0 +1,236 @@
+{
+  "slug": "rosa",
+  "name": "Rosa",
+  "pronoun": "she",
+  "chapter": 1,
+  "sentence": "Rosa walks the same road every day.",
+  "seoTitle": "Walking the same road every day: Rosa walks beside her own April",
+  "description": "A retired teacher of seventy-one walks her late husband's road on the bluff in Stillwater with her old beagle, on ice, beside a walk she took nine months earlier. A composite story of a daily walk in winter, with Pilgrim's Honor mode.",
+  "firstLine": "Rosa Brekke kept a coffee can of sand by the front door from November to April.",
+  "place": {
+    "name": "Stillwater, Minnesota",
+    "landmark": "Pioneer Park, Stillwater",
+    "lat": 45.0607,
+    "lon": -92.8085,
+    "timeZone": "America/Chicago"
+  },
+  "locale": "en-US",
+  "start": "2026-01-18T07:50:00-06:00",
+  "light": "dawn",
+  "mode": "honor",
+  "intention": null,
+  "distance": 2560,
+  "ascent": 16,
+  "steps": 4650,
+  "durations": {
+    "walk": 2905,
+    "talk": 0,
+    "meditate": 0
+  },
+  "weather": {
+    "condition": "clear",
+    "tempC": -17,
+    "humidity": 0.72,
+    "windMps": 2.4
+  },
+  "celestial": null,
+  "seek": null,
+  "honor": {
+    "wayTitle": "for the dog",
+    "arrived": true,
+    "routeName": null,
+    "stageLabel": null
+  },
+  "photos": [],
+  "narrativeArc": null,
+  "recentWalks": [],
+  "threadsDossier": null,
+  "directives": null,
+  "route": [
+    {
+      "lat": 45.0607,
+      "lon": -92.8085,
+      "alt": 245
+    },
+    {
+      "lat": 45.0616,
+      "lon": -92.8083,
+      "alt": 246
+    },
+    {
+      "lat": 45.0625,
+      "lon": -92.8085,
+      "alt": 248
+    },
+    {
+      "lat": 45.0633,
+      "lon": -92.8084,
+      "alt": 249
+    },
+    {
+      "lat": 45.0642,
+      "lon": -92.8085,
+      "alt": 250
+    },
+    {
+      "lat": 45.0651,
+      "lon": -92.8084,
+      "alt": 252
+    },
+    {
+      "lat": 45.066,
+      "lon": -92.8084,
+      "alt": 253
+    },
+    {
+      "lat": 45.0668,
+      "lon": -92.8082,
+      "alt": 254
+    },
+    {
+      "lat": 45.0677,
+      "lon": -92.8084,
+      "alt": 256
+    },
+    {
+      "lat": 45.0686,
+      "lon": -92.8083,
+      "alt": 257
+    },
+    {
+      "lat": 45.0694,
+      "lon": -92.8084,
+      "alt": 258
+    },
+    {
+      "lat": 45.0703,
+      "lon": -92.8083,
+      "alt": 260
+    },
+    {
+      "lat": 45.0712,
+      "lon": -92.8083,
+      "alt": 261
+    },
+    {
+      "lat": 45.0711,
+      "lon": -92.8091,
+      "alt": 261
+    },
+    {
+      "lat": 45.071,
+      "lon": -92.8103,
+      "alt": 260
+    },
+    {
+      "lat": 45.0701,
+      "lon": -92.8103,
+      "alt": 259
+    },
+    {
+      "lat": 45.0692,
+      "lon": -92.8104,
+      "alt": 258
+    },
+    {
+      "lat": 45.0683,
+      "lon": -92.8102,
+      "alt": 256
+    },
+    {
+      "lat": 45.0674,
+      "lon": -92.8102,
+      "alt": 255
+    },
+    {
+      "lat": 45.0665,
+      "lon": -92.81,
+      "alt": 254
+    },
+    {
+      "lat": 45.0656,
+      "lon": -92.8102,
+      "alt": 253
+    },
+    {
+      "lat": 45.0647,
+      "lon": -92.8102,
+      "alt": 252
+    },
+    {
+      "lat": 45.0638,
+      "lon": -92.8103,
+      "alt": 251
+    },
+    {
+      "lat": 45.0629,
+      "lon": -92.8101,
+      "alt": 249
+    },
+    {
+      "lat": 45.062,
+      "lon": -92.8101,
+      "alt": 248
+    },
+    {
+      "lat": 45.0611,
+      "lon": -92.8099,
+      "alt": 247
+    },
+    {
+      "lat": 45.0609,
+      "lon": -92.8093,
+      "alt": 246
+    },
+    {
+      "lat": 45.0607,
+      "lon": -92.8085,
+      "alt": 245
+    }
+  ],
+  "recordings": [],
+  "meditations": [],
+  "waypoints": [
+    {
+      "at": 1740,
+      "label": "Grateful"
+    }
+  ],
+  "whispers": [],
+  "cairn": {
+    "at": 1260,
+    "action": "started"
+  },
+  "mark": null,
+  "sounds": [],
+  "prompt": {
+    "style": "gratitude"
+  },
+  "tomorrow": [
+    "Walk the road you always walk.",
+    "Then, one morning, choose Honor and walk one of your own walks again.",
+    "Let the light go on ahead if it wants to.",
+    "Where something is worth thanking, drop a waypoint and say so."
+  ],
+  "features": [
+    "mode-honor-again",
+    "walk-again",
+    "honor-ghost",
+    "waypoint",
+    "seasonal-colour",
+    "streak",
+    "milestone",
+    "goshuin-book",
+    "cairn-start",
+    "ai-prompt-style",
+    "weather"
+  ],
+  "crossings": [
+    {
+      "with": "ben",
+      "kind": "cairn",
+      "note": "Rosa starts a cairn at the granite boulder on the corner where her road on the bluff turns back. Ben adds the second stone there on 2026-02-26, after dark."
+    }
+  ],
+  "care": null
+}
