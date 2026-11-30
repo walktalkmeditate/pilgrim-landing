@@ -169,14 +169,15 @@
     live('clearing').forEach(function (g) { setStyle(g, 'visibility', t >= Number(g.getAttribute('data-at')) ? 'visible' : 'hidden'); });
 
     setStyle(stage, '--sun', Math.min(1, Math.max(0, (t - D.total * 0.66) / (D.total * 0.34))).toFixed(3));
-    stage.classList.toggle('is-home', card.time >= D.total && card.camera === 'overview');
+    var atHome = card.time >= D.total && card.camera === 'overview';
+    stage.classList.toggle('is-home', atHome);
 
     phone.classList.toggle('is-off', !card.phone);
     if (card.phone) showScreen(card.after && local > 0.8 ? card.after : card.screen);
     var talk = C.talkSeconds(D.recordings, t), still = C.meditateSeconds(D.meditations, t);
     var recording = curBubble >= 0 && slotLocal < 0.75;
     var meditating = D.meditations.some(function (m) { return t >= m.at && t < m.at + m.seconds; });
-    setText('clock', C.fmtWall(D.startMinutes, t, D.h24));
+    setText('clock', C.statusClock(D, t, atHome));
     setText('timer', C.fmtClock(t));
     setText('distance', C.fmtDistance(frac * D.distance, D.imperial));
     setText('steps', String(Math.round(frac * D.steps)));

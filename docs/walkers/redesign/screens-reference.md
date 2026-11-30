@@ -42,6 +42,7 @@ Every screen is checked against the iOS source (`screen-check.md`) and every str
 | key | shape | rule |
 |---|---|---|
 | `honor` | `{after?, replies?, voices?}` | `after` a whole number of minutes (negative = they arrived before you, 0 = together); `replies`, `voices` positive whole numbers. Each must be backed by a line of the chapter's prose. `summary honor` with no params reads them; explicit `after:` `replies:` `voices:` params override. `honor.after` also sets the Honor light's pace |
+| `home` | `{clock, prose}` | `clock` a 24-hour `HH:MM`; `prose` quotes the chapter's Home line that gives that time (the test finds it verbatim). On Home cards the status bar reads `clock` instead of the walk's end (Ruling O) |
 | `search.<query>` | `[{date, place, length, text}]` | all four are non-empty strings; the query is the one param of `search` |
 | `options.stones` | integer | positive; the count on `options stone add` (default 4) |
 | `options.waypoint` | string | a chip name (Peaceful, Beautiful, Grateful, Resting, Inspired, Arrived) or a note of 50 characters or fewer |
@@ -60,6 +61,7 @@ Every screen is checked against the iOS source (`screen-check.md`) and every str
 - **G. Honor reply and voice counts** come only from `screens.json` `honor.replies`/`honor.voices` or `replies:N`/`voices:N`. Without them that line is omitted.
 - **I. Settings recordings count** is shown only from explicit `settings.recordings` (and `recordingsMB`), in the app's format (`12 recordings • 31.4 MB`). The row is always there; the detail never is invented.
 - **N. Every note shows the screen its path names.** The end-of-walk summary is the walk's own default (above); Honor numbers live in `screens.json` `honor`, backed by prose.
+- **O. The status bar at Home.** Home is after the walk. The status bar stands at the walk's end there, unless the Home prose states a later hour (Grace's "at nine", Elijah's "At four", Maya's "by ten to nine", Amara's "At 8:05"); then `screens.json` `home.clock` carries it. Vague times ("in the afternoon") set nothing.
 - **J. Scale.** Phone type is the app's size × 0.82 everywhere. Do not add a rule in the page's CSS in app points.
 
 ## The summary after End

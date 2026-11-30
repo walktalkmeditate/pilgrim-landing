@@ -66,7 +66,13 @@ function validateHonor(slug, honor) {
   }
 }
 
-const CHECKS = { honor: validateHonor, search: validateSearch, options: validateOptions, custom: validateCustom, settings: validateSettings };
+function validateHome(slug, home) {
+  object(slug, 'home', home, ['clock', 'prose']);
+  if (!(typeof home.clock === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(home.clock))) throw new Error(`${slug}: screens.json home.clock must be a 24-hour HH:MM time (got ${JSON.stringify(home.clock)})`);
+  if (!isText(home.prose)) throw new Error(`${slug}: screens.json home.prose must quote the Home prose that gives the time`);
+}
+
+const CHECKS = { home: validateHome, honor: validateHonor, search: validateSearch, options: validateOptions, custom: validateCustom, settings: validateSettings };
 
 export function validateScreens(slug, screens) {
   object(slug, '', screens ?? {}, Object.keys(CHECKS));

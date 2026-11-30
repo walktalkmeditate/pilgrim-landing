@@ -92,6 +92,8 @@ console.log('\n=== non-finite input never reaches the page ===\n');
 ok(C.talkSeconds([{ at: 10, seconds: 20 }], NaN) === 0, 'talk time at NaN is 0');
 ok(C.fmtDistance(NaN, true) === '0.00 mi' && C.fmtDistance(NaN, false) === '0.00 km', 'distance at NaN is zero');
 ok(C.fmtElevation(NaN, true) === '0 ft' && C.fmtElevation(undefined, false) === '0 m', 'elevation at NaN is zero');
+ok(C.statusClock({ startMinutes: 990, total: 3000, h24: true }, 1200, false) === '16:50' && C.statusClock({ startMinutes: 990, total: 3000, h24: true }, 3000, true) === '17:20', 'the status bar runs with the walk, and stands at its end at Home');
+ok(C.statusClock({ startMinutes: 990, total: 3000, h24: true, homeMinutes: 1260 }, 3000, true) === '21:00' && C.statusClock({ startMinutes: 990, total: 3000, homeMinutes: 1260 }, 1200, false) === '4:50', 'a Home the prose places later reads that time, and only at Home');
 ok(C.fmtWall(400, NaN) === '6:40' && C.fmtWall(NaN, 60) === '12:01', 'wall clock at NaN keeps the last good value');
 ok(C.timeFromScroll([100, 200], [0, 60], NaN).t === 0, 'a NaN scroll probe rests at the first card');
 ok(C.revealCount(10, NaN) === 0, 'revealing words at NaN shows none');

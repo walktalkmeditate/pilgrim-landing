@@ -143,6 +143,12 @@
     var h = Math.floor(total / 60) % 12;
     return (h === 0 ? 12 : h) + ':' + pad(total % 60);
   }
+  // At Home the walk is over: the clock stands at its end, or at the hour
+  // the chapter's Home prose gives (screens.json home.clock).
+  function statusClock(D, t, atHome) {
+    if (!atHome) return fmtWall(D.startMinutes, t, D.h24);
+    return Number.isFinite(D.homeMinutes) ? fmtWall(D.homeMinutes, 0, D.h24) : fmtWall(D.startMinutes, D.total, D.h24);
+  }
   function fmtDistance(m, imperial) {
     m = finite(m, 0);
     return imperial ? (m / 1609.344).toFixed(2) + ' mi' : (m / 1000).toFixed(2) + ' km';
@@ -157,7 +163,7 @@
 
   var api = {
     prepare: prepare, positionAt: positionAt, drawnFraction: drawnFraction, lineScale: lineScale, lineFade: lineFade, timeFromScroll: timeFromScroll, localProgress: localProgress,
-    talkSeconds: talkSeconds, meditateSeconds: meditateSeconds, eventsBy: eventsBy, lightPace: lightPace, lightFraction: lightFraction, cameraTarget: cameraTarget, ease: ease, fmtClock: fmtClock, fmtWall: fmtWall,
+    talkSeconds: talkSeconds, meditateSeconds: meditateSeconds, eventsBy: eventsBy, lightPace: lightPace, lightFraction: lightFraction, cameraTarget: cameraTarget, ease: ease, fmtClock: fmtClock, fmtWall: fmtWall, statusClock: statusClock,
     fmtDistance: fmtDistance, fmtElevation: fmtElevation, revealCount: revealCount
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

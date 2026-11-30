@@ -55,6 +55,19 @@ if (plain) {
 }
 
 (async () => {
+  console.log('\n=== the status bar at Home ===\n');
+  const HOME_CLOCK = { amara: 20 * 60 + 5, elijah: 16 * 60, grace: 21 * 60, maya: 8 * 60 + 50 };
+  slugs.forEach((slug) => {
+    const d = JSON.parse(read(`walkers/${slug}/index.html`).match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
+    const screensPath = `walkers/_src/${slug}/screens.json`;
+    const home = fs.existsSync(path.join(ROOT, screensPath)) ? JSON.parse(read(screensPath)).home : undefined;
+    ok(d.homeMinutes === HOME_CLOCK[slug], slug + ': the Home clock is ' + (HOME_CLOCK[slug] === undefined ? 'the walk\'s end' : 'the time the prose gives (' + HOME_CLOCK[slug] + ' min)'));
+    if (!home) return;
+    const homeProse = read(`walkers/_src/${slug}/chapter.html`).match(/<moment at="Home">([\s\S]*?)<\/moment>/)[1].replace(/<note[\s\S]*?<\/note>/g, '').replace(/<[^>]+>/g, '');
+    ok(homeProse.includes(home.prose), slug + ': the Home prose says "' + home.prose + '"');
+    ok(d.homeMinutes >= d.startMinutes + Math.floor(d.total / 60), slug + ': Home comes after the walk ends');
+  });
+
   console.log('\n=== every event kind, rendered on a fixture ===\n');
   const { renderStoryPage } = await import('../scripts/walkers/story-page.mjs');
   const basemap = JSON.parse(read('walkers/_src/sarah/basemap.json'));

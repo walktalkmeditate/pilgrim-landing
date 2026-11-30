@@ -1,3 +1,4 @@
 {
-  "settings": { "meditationStartBell": "temple-bell", "meditationEndBell": "yoga-chime" }
+  "settings": { "meditationStartBell": "temple-bell", "meditationEndBell": "yoga-chime" },
+  "home": { "clock": "08:50", "prose": "She had the blackout blinds down by ten to nine" }
 }

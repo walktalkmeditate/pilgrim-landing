@@ -120,7 +120,7 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
     return `<section class="s-card" data-card="${i + 1}"><div class="s-c">${k}${c.html}</div></section>`;
   }).join('\n');
   const data = {
-    slug, imperial, total, startMinutes, ...(h24 ? { h24 } : {}), distance: walk.distance, steps: walk.steps, route,
+    slug, imperial, total, startMinutes, ...(h24 ? { h24 } : {}), ...(screens.home ? { homeMinutes: screens.home.clock.split(':').reduce((h, m) => h * 60 + Number(m), 0) } : {}), distance: walk.distance, steps: walk.steps, route,
     start: route[0].slice(0, 2),
     ...(honorLight ? { light: honorLight } : {}),
     meditations: walk.meditations.map((m) => ({ at: m.at, seconds: m.seconds })),
