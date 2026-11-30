@@ -220,7 +220,7 @@ export function renderPermalink(data, archive, { fullSeason = false } = {}) {
 
   const walker = WALKED[`${data.year}-${data.key}`];
   const walkedLine = walker
-    ? `\n      <p class="sunpath-walked"><a href="/walkers/${htmlAttr(walker.slug)}">Walked this day: ${htmlText(walker.sentence)} →</a></p>\n`
+    ? `\n      <p class="sunpath-walked"><a href="/walkers/${htmlAttr(walker.slug)}" data-umami-event="sunpath-walked">Walked this day: ${htmlText(walker.sentence)} →</a></p>\n`
     : '';
 
   return `<!DOCTYPE html>
