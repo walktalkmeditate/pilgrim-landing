@@ -163,3 +163,5 @@ body.walker .w-care a { display: inline; }
 }
 
 body.walker .w-left .w-moon-shadow { fill: var(--w-bg); }
+
+body.walker .w-turning { margin-top: 0.25rem; font-family: var(--font-ui); font-size: 0.8125rem; }

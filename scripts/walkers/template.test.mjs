@@ -53,6 +53,13 @@ ok(!/<\/script><script>alert/.test(p2), 'no script break-out from the descriptio
 ok((() => { try { JSON.parse(p2.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]); return true; } catch { return false; } })(), 'JSON-LD still parses');
 ok(/x &amp; &lt;y&gt;/.test(p2), 'the reply is escaped');
 
+console.log('\n=== turnings ===\n');
+const walterWalk = JSON.parse(readFileSync(new URL('../../walkers/_src/walter/walk.json', import.meta.url), 'utf8'));
+const walterSrc = readFileSync(new URL('../../walkers/_src/walter/chapter.html', import.meta.url), 'utf8');
+const walterPage = renderChapterPage({ walk: walterWalk, sourceHtml: walterSrc, replyText: 'r', prev: null, next: null });
+ok(/<p class="w-turning"><a href="\/sunpath\/2026-winter-solstice" data-umami-event="walker-turning">Walked on the winter solstice →<\/a><\/p>/.test(walterPage), 'Walter\'s page links to the winter solstice');
+ok(!/w-turning/.test(page), 'a walk on no turning carries no turning line');
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);

@@ -20,6 +20,7 @@ const { renderClaim } = require('./turning-claims.js');
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const readJson = (rel) => JSON.parse(readFileSync(resolve(REPO_ROOT, rel), 'utf8'));
 const TEMPLES = readJson('assets/sunpath/temples.json');
+const WALKED = readJson('assets/sunpath/walked-this-day.json');
 const SKY_DAYS = readJson('assets/sunpath/sky-days.json').days;
 const CARD_TEMPLATE = readFileSync(resolve(REPO_ROOT, 'scripts/render-og-plate.html'), 'utf8');
 const PLATE_CSS = readFileSync(resolve(REPO_ROOT, 'css/turning-leaf.css'), 'utf8');
@@ -217,6 +218,11 @@ export function renderPermalink(data, archive, { fullSeason = false } = {}) {
           </div>
         </div>` : '';
 
+  const walker = WALKED[`${data.year}-${data.key}`];
+  const walkedLine = walker
+    ? `\n      <p class="sunpath-walked"><a href="/walkers/${htmlAttr(walker.slug)}">Walked this day: ${htmlText(walker.sentence)} →</a></p>\n`
+    : '';
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -352,7 +358,7 @@ ${calendarLinks(data.year)}
 ${archiveItems}
         </ul>
       </section>
-
+${walkedLine}
       <!-- provenance: the first paragraph keeps byte-identical with sunpath/index.html -->
       <details class="sunpath-method">
         <summary>How this is computed</summary>

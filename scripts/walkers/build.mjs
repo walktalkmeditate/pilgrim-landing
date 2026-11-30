@@ -10,6 +10,8 @@ import { validateWalk } from './walk-schema.mjs';
 import { renderChapterPage } from './template.mjs';
 import { renderContentsPage } from './contents.mjs';
 import { inkPath } from './ink-line.mjs';
+import { turningForDate } from './turnings.mjs';
+import { localDate } from './walk-schema.mjs';
 import { validateChapters } from './validate-chapters.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -49,6 +51,13 @@ chapters.forEach((c, i) => {
   const card = { sentence: c.walk.sentence, d: inkPath(c.walk.route, { width: 640, height: 420 }), light: c.walk.light };
   outputs.set(`walkers/_src/${c.walk.slug}/card.json`, JSON.stringify(card, null, 2) + '\n');
 });
+
+const walkedThisDay = {};
+for (const { walk } of chapters) {
+  const turning = turningForDate(localDate(walk.start, walk.place.timeZone), walk.place.timeZone);
+  if (turning) walkedThisDay[turning.key] = { slug: walk.slug, sentence: walk.sentence };
+}
+outputs.set('assets/sunpath/walked-this-day.json', JSON.stringify(walkedThisDay, null, 2) + '\n');
 
 outputs.set('walkers/index.html', renderContentsPage({ chapters, datePublished }));
 

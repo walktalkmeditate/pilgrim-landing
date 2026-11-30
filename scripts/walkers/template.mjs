@@ -6,6 +6,7 @@ import { assemblePrompt, STYLE_META, promptIngredients, lunarPhase } from './pro
 import { promptInputFromWalk } from './prompt-input.mjs';
 import { NUMBERS, localDate, walkMinutesSpelled } from './walk-schema.mjs';
 import { htmlText, htmlAttr, jsonStr } from '../sunpath/escape.mjs';
+import { turningForDate } from './turnings.mjs';
 
 const require = createRequire(import.meta.url);
 const SealCore = require('../../js/seal-core.js');
@@ -16,6 +17,12 @@ const GOOGLE_PLAY = 'https://play.google.com/store/apps/details?id=org.walktalkm
 const DEFAULT_PUBLISHED = '2026-12-01';
 const PRONOUN_POSSESSIVE = { she: 'Her', he: 'His', they: 'Their' };
 const MOON_SHADOW_CLASS = 'w-moon-shadow';
+
+function turningLine({ start, place }) {
+  const turning = turningForDate(localDate(start, place.timeZone), place.timeZone);
+  if (!turning) return '';
+  return `    <p class="w-turning"><a href="/sunpath/${htmlAttr(turning.key)}" data-umami-event="walker-turning">Walked on the ${htmlText(turning.name)} →</a></p>\n`;
+}
 
 const spelled = (n) => NUMBERS[n][0].toUpperCase() + NUMBERS[n].slice(1);
 
@@ -183,7 +190,7 @@ ${ld}
     <svg class="w-ink" viewBox="0 0 600 160" aria-hidden="true"><path class="w-ink-path" d="${htmlAttr(inkPath(walk.route, { width: 600, height: 160 }))}" pathLength="1"/></svg>
     <p class="w-walk-time">${htmlText(walkMinutesSpelled(body.words))}.</p>
     <p class="w-walk-day" data-walk-date="${htmlAttr(localDate(start, place.timeZone))}" hidden></p>
-  </header>
+${turningLine(walk)}  </header>
 
   <main class="w-body">${body.html}</main>
 
