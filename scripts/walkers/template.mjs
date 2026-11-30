@@ -19,7 +19,7 @@ const MOON_SHADOW_CLASS = 'w-moon-shadow';
 
 const spelled = (n) => NUMBERS[n][0].toUpperCase() + NUMBERS[n].slice(1);
 
-function sealSvg(walk) {
+export function sealSvg(walk, { idPrefix, size } = {}) {
   const { route, distance, start, durations, slug, place } = walk;
   const sealWalk = {
     route,
@@ -33,7 +33,8 @@ function sealSvg(walk) {
   const { top, bottom } = SealCore.labels(start, place.timeZone);
   const moon = lunarPhase(new Date(start));
   const svg = SealCore.svg(sealWalk, hashHex, {
-    idPrefix: 'seal-' + slug,
+    idPrefix: idPrefix || 'seal-' + slug,
+    ...(size ? { size } : {}),
     moon: { phase: moon.fraction, shadow: '#EDE6D8', shadowClass: MOON_SHADOW_CLASS },
     top,
     bottom

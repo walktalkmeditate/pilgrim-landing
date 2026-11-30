@@ -206,7 +206,7 @@ function naturalDistance(m, input) {
 
 const coord = (lat, lon) => `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
 
-const WEATHER_LABELS = {
+export const WEATHER_LABELS = {
   clear: 'Clear', partlyCloudy: 'Partly cloudy', overcast: 'Overcast', lightRain: 'Light rain',
   heavyRain: 'Heavy rain', thunderstorm: 'Thunderstorm', snow: 'Snow', fog: 'Foggy', wind: 'Windy', haze: 'Hazy'
 };

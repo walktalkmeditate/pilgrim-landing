@@ -265,7 +265,11 @@ const BASELINE_KB = {
   'walkers/grace/index.html':                   35.77,
   'walkers/priya/index.html':                   35.28,
   'walkers/rosa/index.html':                    35.46,
-  'walkers/walter/index.html':                  35.92
+  'walkers/walter/index.html':                  35.92,
+  // The contents page: twelve rows, each with its moon, detail line and a
+  // hidden 28 px seal (the seals are most of the document), plus
+  // css/walkers-index.css, loaded by this page alone.
+  'walkers/index.html':                         35.46
 };
 
 // Tight on purpose. gzip is deterministic — the same bytes always give the

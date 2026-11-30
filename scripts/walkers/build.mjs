@@ -8,6 +8,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateWalk } from './walk-schema.mjs';
 import { renderChapterPage } from './template.mjs';
+import { renderContentsPage } from './contents.mjs';
 import { inkPath } from './ink-line.mjs';
 import { validateChapters } from './validate-chapters.mjs';
 
@@ -49,8 +50,11 @@ chapters.forEach((c, i) => {
   outputs.set(`walkers/_src/${c.walk.slug}/card.json`, JSON.stringify(card, null, 2) + '\n');
 });
 
+outputs.set('walkers/index.html', renderContentsPage({ chapters, datePublished }));
+
 const sitemapPath = resolve(ROOT, 'sitemap.xml');
-const sitemapBody = chapters.map((c) => `  <url>\n    <loc>https://pilgrimapp.org/walkers/${c.walk.slug}</loc>\n    <lastmod>${datePublished}</lastmod>\n    <changefreq>yearly</changefreq>\n    <priority>0.7</priority>\n  </url>`).join('\n');
+const indexEntry = `  <url>\n    <loc>https://pilgrimapp.org/walkers</loc>\n    <lastmod>${datePublished}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>`;
+const sitemapBody = indexEntry + '\n' + chapters.map((c) => `  <url>\n    <loc>https://pilgrimapp.org/walkers/${c.walk.slug}</loc>\n    <lastmod>${datePublished}</lastmod>\n    <changefreq>yearly</changefreq>\n    <priority>0.7</priority>\n  </url>`).join('\n');
 outputs.set('sitemap.xml', replaceBlock(await readFile(sitemapPath, 'utf8'), '<!-- walkers:start -->', '<!-- walkers:end -->', sitemapBody, 'sitemap.xml'));
 const llmsPath = resolve(ROOT, 'llms.txt');
 const llmsBody = chapters.map((c) => `- [${c.walk.sentence}](https://pilgrimapp.org/walkers/${c.walk.slug}): ${c.walk.description}`).join('\n');

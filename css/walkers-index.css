@@ -1,0 +1,86 @@
+/* Twelve Walkers contents page. Loaded after walkers.css by walkers/index.html only. */
+
+body.walkers-index {
+  --wi-row: 8.5rem;
+  --wi-gutter: 3rem;
+}
+
+.wi-head, .wi-main, .wi-close { max-width: 40rem; margin-inline: auto; }
+.wi-head { padding-block: 5rem 2.5rem; }
+.wi-sub { font-family: var(--font-display); font-size: 1.25rem; font-style: italic; color: var(--w-muted); }
+
+.wi-main { position: relative; }
+.wi-spine { list-style: none; margin: 0; padding: 0; }
+.wi-row {
+  position: relative;
+  height: var(--wi-row);
+  padding-left: var(--wi-gutter);
+  line-height: 1.4;
+}
+
+.wi-branches {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.5rem;
+  height: calc(12 * var(--wi-row));
+  overflow: visible;
+  pointer-events: none;
+}
+.wi-spine-line, .wi-branch, .wi-thread {
+  fill: none;
+  stroke: var(--w-ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.wi-spine-line, .wi-branch { opacity: 0.55; }
+.wi-thread { stroke: var(--w-accent); stroke-dasharray: 3 4; }
+
+.wi-moon { vertical-align: -2px; margin-right: 0.4rem; }
+.wi-moon-disc { fill: var(--w-ink); opacity: 0.3; }
+.wi-moon-lit { fill: var(--w-ink); }
+.wi-sr {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.wi-month, .wi-detail {
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  color: var(--w-muted);
+}
+.wi-month { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.75rem; }
+.wi-sentence {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.25;
+  color: var(--w-ink);
+  text-decoration: none;
+  margin-block: 0.15rem 0.2rem;
+}
+.wi-sentence:hover, .wi-sentence:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
+.wi-detail { display: block; }
+.wi-first {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--w-muted);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.wi-row:hover .wi-first, .wi-row:focus-within .wi-first { opacity: 1; }
+.wi-seal { position: absolute; right: 0; top: 0.2rem; line-height: 0; }
+.wi-seal .w-moon-shadow { fill: var(--w-bg); }
+
+.wi-close { padding-block: 2rem 3rem; }
+.wi-composite { font-family: var(--font-ui); font-size: 0.8125rem; color: var(--w-muted); }
+
+@media (min-width: 40rem) { body.walkers-index { --wi-row: 6.5rem; } }
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .wi-first { opacity: 1; transition: none; }
+}
