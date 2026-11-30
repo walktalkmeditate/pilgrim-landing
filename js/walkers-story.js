@@ -28,10 +28,12 @@
 
   var map = $('.s-map'), walkPath = $('.s-walk'), ghost = $('.s-ghost'), puck = $('.s-puck'), puckH = $('.s-puck-h');
   var phone = $('.s-phone'), bubble = $('.s-bubble'), btext = $('.s-btext'), letter = $('.s-letter'), hud = $('.s-hud');
-  var talks = all('.s-talk'), pins = all('.s-pin');
+  var talks = all('.s-talk'), meds = all('.s-med'), pins = all('.s-pin');
+  var recPins = {};
+  D.events.forEach(function (e, k) { if (e.kind === 'rec') recPins[e.i] = pins[k]; });
   var cards = all('.s-card');
   var screens = all('.ph-sc');
-  var recButtons = all('.ph-rec'), walkCols = all('.ph-walkcol'), talkCols = all('.ph-talkcol'), endButtons = all('.ph-end');
+  var recButtons = all('.ph-rec'), walkCols = all('.ph-walkcol'), talkCols = all('.ph-talkcol'), medCols = all('.ph-medcol'), endButtons = all('.ph-end');
   var field = doc.querySelector('[data-intent]');
   var intention = field ? field.getAttribute('data-intent') : '';
   var prompt = doc.querySelector('.ph-prompt');
@@ -124,11 +126,14 @@
     setStyle(walkPath, 'strokeDasharray', (frac * 1000) + ' 1000');
     setStyle(ghost, 'opacity', card.ghost ? '0.55' : '0');
     [puck, puckH].forEach(function (c) { setAttr(c, 'cx', pos.x); setAttr(c, 'cy', pos.y); setStyle(c, 'opacity', t > 0 || card.camera === 'follow' ? '1' : '0'); });
-    D.recordings.forEach(function (r, i) {
-      pins[i].classList.toggle('is-on', t >= r.at);
-      pins[i].classList.toggle('is-live', card.rec === i);
-      setStyle(talks[i], 'opacity', t >= r.at + r.seconds * 0.5 ? '1' : '0');
-    });
+    var arrived = C.eventsBy(t, D.events);
+    pins.forEach(function (p, k) { p.classList.toggle('is-on', k < arrived); });
+    var recs = card.recs, slot = recs.length ? Math.min(recs.length - 1, Math.floor(local * recs.length)) : -1;
+    var curBubble = slot < 0 ? -1 : recs[slot];
+    var slotLocal = slot < 0 ? 0 : Math.min(1, local * recs.length - slot);
+    Object.keys(recPins).forEach(function (i) { recPins[i].classList.toggle('is-live', curBubble === +i); });
+    D.recordings.forEach(function (r, i) { setStyle(talks[i], 'opacity', t >= r.at + r.seconds * 0.5 ? '1' : '0'); });
+    D.meditations.forEach(function (m, i) { setStyle(meds[i], 'opacity', t >= m.at + m.seconds * 0.5 ? '1' : '0'); });
 
     var narrow = view.w < 820, aspect = view.h / view.w;
     target = C.cameraTarget(card.camera, { pos: pos, start: startPt, bounds: prep.bounds, aspect: aspect, narrow: narrow });
@@ -143,18 +148,21 @@
 
     phone.classList.toggle('is-off', !card.phone);
     if (card.phone) showScreen(card.after && local > 0.8 ? card.after : card.screen);
-    var talk = C.talkSeconds(D.recordings, t);
-    var recording = card.rec >= 0 && local < 0.75;
+    var talk = C.talkSeconds(D.recordings, t), still = C.meditateSeconds(D.meditations, t);
+    var recording = curBubble >= 0 && slotLocal < 0.75;
+    var meditating = D.meditations.some(function (m) { return t >= m.at && t < m.at + m.seconds; });
     setText('clock', C.fmtWall(D.startMinutes, t));
     setText('timer', C.fmtClock(t));
     setText('distance', C.fmtDistance(frac * D.distance, D.imperial));
     setText('steps', String(Math.round(frac * D.steps)));
     setText('ascent', C.fmtElevation(pos.ascent, D.imperial));
-    setText('walk-time', C.fmtClock(t - talk));
+    setText('walk-time', C.fmtClock(t - talk - still));
+    setText('meditate-time', C.fmtClock(still));
     setText('talk-time', C.fmtClock(talk));
     setText('rec-label', recording ? 'Stop' : 'Record');
     recButtons.forEach(function (e) { e.classList.toggle('is-live', recording); });
-    walkCols.forEach(function (e) { e.classList.toggle('is-act', !recording); });
+    walkCols.forEach(function (e) { e.classList.toggle('is-act', !recording && !meditating); });
+    medCols.forEach(function (e) { e.classList.toggle('is-act', meditating); });
     talkCols.forEach(function (e) { e.classList.toggle('is-act', recording); });
     endButtons.forEach(function (e) { e.classList.toggle('is-pressed', !!card.end && local > 0.6); });
 
@@ -178,10 +186,10 @@
       setText('copy-label', read > 0.7 ? 'Copied!' : 'Copy');
     }
 
-    if (card.rec >= 0) {
-      var r = D.recordings[card.rec];
-      if (curRec !== card.rec) { fillWords(r.words); curRec = card.rec; }
-      var shownWords = reduce ? r.words.length : C.revealCount(r.words.length, local);
+    if (curBubble >= 0) {
+      var r = D.recordings[curBubble];
+      if (curRec !== curBubble) { fillWords(r.words); curRec = curBubble; }
+      var shownWords = reduce ? r.words.length : C.revealCount(r.words.length, slotLocal);
       Array.prototype.forEach.call(btext.children, function (e, k) { e.classList.toggle('is-said', k < shownWords); });
       var pt = toStage(C.positionAt(prep, Math.min(1, r.at / D.total)), vb);
       var left = narrow ? pt.x : Math.max(pt.x, view.cardsRight + GUTTER + BUBBLE_HALF);

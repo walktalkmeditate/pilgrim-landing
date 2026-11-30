@@ -27,6 +27,14 @@ const c7 = cards.filter((c) => c.at === '0:07');
 ok(c7.length === 2, 'a card over 130 words splits at the next paragraph');
 ok(c7[0].rec === 0 && c7[1].rec === -1 && c7[0].time === 420, 'the recording belongs to the first card of its moment');
 ok(cards.find((c) => c.at === '0:15').rec === 1, '0:15 holds the second recording');
+ok(c7[0].recs.join() === '0' && cards.find((c) => c.at === '0:15').recs.join() === '1', 'recs lists the recordings of the moment');
+{
+  const wide = { ...walk, recordings: [{ at: 900, seconds: 10, text: 'a' }, { at: 960, seconds: 10, text: 'b' }, { at: 1800, seconds: 10, text: 'c' }] };
+  const two = buildCards(renderChapterBody('<moment at="0:15"><p>Dog.</p></moment><moment at="0:30"><p>Hill.</p></moment><moment at="Home"><p>Table.</p></moment>', wide).sections, wide);
+  const dog = two.find((c) => c.at === '0:15'), hill = two.find((c) => c.at === '0:30');
+  ok(dog.recs.join() === '0,1' && dog.rec === 0, 'a moment spanning two recordings keeps both, in order');
+  ok(hill.recs.join() === '2', 'the next moment gets only its own');
+}
 ok(cards.find((c) => c.at === '0:15').end === true && c7.every((c) => !c.end), 'the last clock card ends the walk');
 const home = cards.filter((c) => c.at === 'Home');
 ok(home[0].time === 2700 && home[0].screen.id === 'summary' && home[0].camera === 'overview', 'Home: total time, summary, overview');

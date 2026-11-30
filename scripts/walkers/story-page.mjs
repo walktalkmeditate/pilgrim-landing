@@ -10,11 +10,31 @@ import { NUMBERS, localTime, localDate, localClock } from './walk-schema.mjs';
 import { parseScreen } from './story-cards.mjs';
 import { sealSvg, headFor, storeUrls, replyParagraphs } from './template.mjs';
 import { htmlText, htmlAttr } from '../sunpath/escape.mjs';
+import { ENERGIES } from './screens/options.mjs';
+import { WISP_PATHS } from './wisp.mjs';
 
 const spelled = (n) => NUMBERS[n][0].toUpperCase() + NUMBERS[n].slice(1);
 const MONTH = (walk) => new Intl.DateTimeFormat('en-US', { timeZone: walk.place.timeZone, month: 'long' }).format(new Date(walk.start));
 const OBJ = { she: 'her', he: 'him', they: 'them' };
 const r1 = (v) => Math.round(v * 10) / 10;
+const KIND_ORDER = { rec: 0, med: 1, whisper: 2, cairn: 3, wp: 4, photo: 5 };
+const HEX = /^#[0-9a-f]{6}$/i;
+
+function energyColor(slug, name) {
+  const found = ENERGIES.find(([n]) => n.toLowerCase() === String(name).toLowerCase());
+  if (!found) throw new Error(`${slug}: whisper energy "${name}" is not one of ${ENERGIES.map(([n]) => n.toLowerCase()).join(', ')}`);
+  return found[1];
+}
+
+function pinMarkup(e) {
+  const at = `transform="translate(${e.x} ${e.y})"`;
+  if (e.kind === 'rec') return `<g class="s-pin s-pin--rec" ${at}><circle class="s-pin-pulse" r="16"/><circle class="s-pin-r" r="16"/><path d="M-3.5 -7v6a3.5 3.5 0 0 0 7 0v-6a3.5 3.5 0 0 0-7 0M-6.5 -1a6.5 6.5 0 0 0 13 0M0 5.5v3"/></g>`;
+  if (e.kind === 'med') return `<g class="s-pin s-pin--med" ${at}><circle class="s-breathe" r="24"/><circle class="s-breathe s-breathe--late" r="24"/><circle class="s-med-dot" r="5"/></g>`;
+  if (e.kind === 'whisper') return `<g class="s-pin s-pin--whisper" style="--en:${htmlAttr(e.color)}" ${at}><circle class="s-pin-r" r="18"/><use class="s-wisp" href="#s-wisp" x="-14" y="-14" width="28" height="28"/></g>`;
+  if (e.kind === 'cairn') return `<g class="s-pin s-pin--cairn" ${at}><circle class="s-pin-r" r="21"/><image href="/assets/traces/cairn-${e.tier}.svg" x="-17" y="-17" width="34" height="34"/></g>`;
+  if (e.kind === 'wp') return `<g class="s-pin s-pin--wp" ${at}><circle class="s-wp-dot" r="6"/><rect class="s-wp-tag" x="12" y="-13" width="${Math.round(e.label.length * 8.4 + 20)}" height="26" rx="9"/><text class="s-wp-label" x="22" y="5">${htmlText(e.label)}</text></g>`;
+  return `<g class="s-pin s-pin--photo" ${at}><rect class="s-photo-frame" x="-15" y="-12" width="30" height="24" rx="3" style="fill:${htmlAttr(e.color)}"/><path class="s-photo-hill" d="M-15 8l8-9 6 6 5-6 11 9"/></g>`;
+}
 
 function baseSvg(bm, P) {
   const g = (cls, list) => list.map((d) => `<path class="${cls}" d="${htmlAttr(d)}"/>`).join('');
@@ -40,8 +60,21 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
   const styleTitle = walk.prompt.custom ? walk.prompt.custom.title : STYLE_META[walk.prompt.style].title;
 
   const at = (sec) => { const f = Math.min(1, sec / total) * (route.length - 1); const i = Math.min(route.length - 2, Math.floor(f)), k = f - i; return [route[i][0] + (route[i + 1][0] - route[i][0]) * k, route[i][1] + (route[i + 1][1] - route[i][1]) * k]; };
-  const talks = walk.recordings.map((r) => { const pts = []; for (let s = 0; s <= 8; s++) pts.push(at(r.at + r.seconds * s / 8).map(r1).join(' ')); return `<path class="s-talk" d="M${pts.join('L')}"/>`; }).join('');
-  const pins = walk.recordings.map((r, i) => { const [x, y] = at(r.at).map(r1); return `<g class="s-pin" data-rec="${i}" transform="translate(${x} ${y})"><circle class="s-pin-pulse" r="16"/><circle class="s-pin-r" r="16"/><path d="M-3.5 -7v6a3.5 3.5 0 0 0 7 0v-6a3.5 3.5 0 0 0-7 0M-6.5 -1a6.5 6.5 0 0 0 13 0M0 5.5v3"/></g>`; }).join('');
+  const segments = (list, cls) => list.map((m) => { const pts = []; for (let s = 0; s <= 8; s++) pts.push(at(m.at + m.seconds * s / 8).map(r1).join(' ')); return `<path class="${cls}" d="M${pts.join('L')}"/>`; }).join('');
+  const talks = segments(walk.recordings, 's-talk');
+  const meds = segments(walk.meditations, 's-med');
+  const photoAt = (p) => { const [h, m] = p.time.split(':').map(Number); const sec = (h * 60 + m - startMinutes) * 60; return Math.min(total, Math.max(0, sec < -43200 ? sec + 86400 : sec)); };
+  const raw = [
+    ...walk.recordings.map((r, i) => ({ kind: 'rec', at: r.at, i })),
+    ...walk.meditations.map((m, i) => ({ kind: 'med', at: m.at, i })),
+    ...walk.whispers.map((w, i) => ({ kind: 'whisper', at: w.at, i, color: energyColor(slug, w.energy) })),
+    ...(walk.cairn ? [{ kind: 'cairn', at: walk.cairn.at, i: 0, tier: walk.cairn.action === 'added' ? 'medium' : 'small' }] : []),
+    ...walk.waypoints.map((w, i) => ({ kind: 'wp', at: w.at, i, label: w.label })),
+    ...walk.photos.map((p, i) => ({ kind: 'photo', at: photoAt(p), i, color: HEX.test(p.dominantColor) ? p.dominantColor : '#8A8175' }))
+  ];
+  const events = raw.sort((a, b) => a.at - b.at || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.i - b.i)
+    .map((e) => { const [x, y] = at(e.at).map(r1); return { ...e, x, y }; });
+  const pins = events.map(pinMarkup).join('');
 
   const range = replyLineRange(replyText, sourceHtml);
   const letter = String(replyText).trim().split('\n').map((l, i) => (range && i >= range.first && i <= range.last ? `<mark>${htmlText(l)}</mark>` : htmlText(l))).join('<br>');
@@ -59,10 +92,12 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
   const data = {
     slug, imperial, total, startMinutes, distance: walk.distance, steps: walk.steps, route,
     start: route[0].slice(0, 2),
+    meditations: walk.meditations.map((m) => ({ at: m.at, seconds: m.seconds })),
+    events: events.map(({ kind, at: t, i, x, y }) => ({ kind, at: t, i, x, y })),
     recordings: walk.recordings.map((r) => ({ at: r.at, seconds: r.seconds, words: r.text.split(' ') })),
-    cards: [{ time: 0, camera: 'overview', screen: null, rec: -1, end: false, letter: false, ghost: true, phone: false }]
-      .concat(cards.map((c) => ({ time: c.time, camera: c.camera, screen: c.screen && c.screen.id !== 'none' ? c.screen.key : null, rec: c.rec, end: c.end, after: c.end ? 'summary' : null, letter: false, ghost: c.kind === 'portrait', phone: !!(c.screen && c.screen.id !== 'none') })))
-      .concat([{ time: total, camera: 'overview', screen: null, rec: -1, end: false, letter: true, ghost: false, phone: false }])
+    cards: [{ time: 0, camera: 'overview', screen: null, rec: -1, recs: [], end: false, letter: false, ghost: true, phone: false }]
+      .concat(cards.map((c) => ({ time: c.time, camera: c.camera, screen: c.screen && c.screen.id !== 'none' ? c.screen.key : null, rec: c.rec, recs: c.recs, end: c.end, after: c.end ? 'summary' : null, letter: false, ghost: c.kind === 'portrait', phone: !!(c.screen && c.screen.id !== 'none') })))
+      .concat([{ time: total, camera: 'overview', screen: null, rec: -1, recs: [], end: false, letter: true, ghost: false, phone: false }])
   };
   const { appStore, googlePlay } = storeUrls();
   const store = `data-umami-event-placement="walker-${htmlAttr(slug)}"`;
@@ -73,7 +108,7 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
 <body class="walker walker-story walker-story--${htmlAttr(light)}" data-walker-name="${htmlAttr(name)}">
 <a href="/walkers" class="walkers-back">&larr; Twelve Walkers</a>
 <div class="s-stage" aria-hidden="true">
-<svg class="s-map" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"><defs><g id="s-base">${baseSvg(basemap, P)}</g></defs><use href="#s-base"/><path class="s-ghost" d="${routeD}"/><g id="s-walked"><path class="s-walk" d="${routeD}" pathLength="1000"/><g class="s-talks">${talks}</g></g><g class="s-pins">${pins}</g><circle class="s-puck-h" r="22" cx="${route[0][0]}" cy="${route[0][1]}"/><circle class="s-puck" r="9" cx="${route[0][0]}" cy="${route[0][1]}"/></svg>
+<svg class="s-map" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"><defs><g id="s-base">${baseSvg(basemap, P)}</g><symbol id="s-wisp" viewBox="0 0 150 150">${WISP_PATHS.map((d) => `<path fill="currentColor" d="${d}"/>`).join('')}</symbol></defs><use href="#s-base"/><path class="s-ghost" d="${routeD}"/><g id="s-walked"><path class="s-walk" d="${routeD}" pathLength="1000"/><g class="s-talks">${talks}</g><g class="s-meds">${meds}</g></g><g class="s-pins">${pins}</g><circle class="s-puck-h" r="22" cx="${route[0][0]}" cy="${route[0][1]}"/><circle class="s-puck" r="9" cx="${route[0][0]}" cy="${route[0][1]}"/></svg>
 <div class="s-fog s-fog--${htmlAttr(walk.weather ? walk.weather.condition : 'clear')}"><i></i><i></i><i></i></div><div class="s-vignette"></div>
 <div class="s-bubble"><small>VOICE NOTE</small><span class="s-btext"></span></div>
 <div class="s-letter"><p class="s-letter-fr">WHAT CLAUDE WROTE BACK · ${htmlText(styleTitle.toUpperCase())}</p><p>${letter}</p></div>

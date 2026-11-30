@@ -122,3 +122,4 @@ acda7f25da .ph-sc
 f7148aa0d8 .ph-tb.is-done
 291fffbcb4 @media (prefers-reduced-motion:reduce) .s-fog i,.s-pin.is-live .s-pin-pulse,.ph-caret
 b5d8c6bcdf @media (prefers-reduced-motion:reduce) .s-phone,.ph-sc,.s-letter
+420b004dc1 .ph-row--t .ph-medcol.is-act i

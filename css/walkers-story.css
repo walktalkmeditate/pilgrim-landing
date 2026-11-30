@@ -40,8 +40,21 @@ body.walker-story a { color: inherit; }
 .s-pin { opacity: 0; transition: opacity .5s; }
 .s-pin.is-on { opacity: 1; }
 .s-pin .s-pin-r { fill: #1A1815; stroke: var(--rust); stroke-width: 2.5; }
-.s-pin path { fill: none; stroke: var(--rust); stroke-width: 2; stroke-linecap: round; }
+.s-pin--rec path { fill: none; stroke: var(--rust); stroke-width: 2; stroke-linecap: round; }
 .s-pin .s-pin-pulse { fill: none; stroke: var(--rust); stroke-width: 2; opacity: 0; }
+.s-med { fill: none; stroke: var(--dawn); stroke-width: 8; stroke-linecap: round; opacity: 0; transition: opacity .4s; }
+.s-pin--med .s-breathe { fill: none; stroke: var(--dawn); stroke-width: 2; opacity: .55; transform-box: fill-box; transform-origin: center; animation: s-breathe 7s ease-in-out infinite; }
+.s-pin--med .s-breathe--late { animation-delay: -3.5s; }
+.s-pin--med .s-med-dot { fill: var(--dawn); }
+@keyframes s-breathe { 0%, 100% { transform: scale(.45); opacity: .75; } 50% { transform: scale(1); opacity: .15; } }
+.s-pin--whisper .s-pin-r { stroke: color-mix(in srgb, var(--en) 45%, var(--ink)); }
+.s-pin--whisper .s-wisp { color: color-mix(in srgb, var(--en) 45%, var(--ink)); }
+.s-pin--cairn .s-pin-r { stroke: var(--stone); }
+.s-wp-dot { fill: var(--dawn); stroke: #1A1815; stroke-width: 2; }
+.s-wp-tag { fill: rgba(28,25,20,.92); stroke: rgba(212,168,122,.5); stroke-width: 1; }
+.s-wp-label { fill: var(--ink); font: italic 400 14px var(--serif); }
+.s-photo-frame { stroke: var(--ink); stroke-width: 2.5; }
+.s-photo-hill { fill: none; stroke: rgba(26,24,21,.45); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .s-pin.is-live .s-pin-pulse { animation: s-pulse 1.8s ease-out infinite; }
 @keyframes s-pulse { 0% { r: 16; opacity: .8; } 100% { r: 60; opacity: 0; } }
 .s-puck { fill: var(--dawn); }
@@ -272,7 +285,8 @@ body.walker .s-all:hover { color: var(--stone); }
 /* No JS: the whole route and every pin, the phone hidden, cards as an article. */
 .s-stage:not(.is-live) .s-walk { stroke-dasharray: none; }
 .s-stage:not(.is-live) .s-pin,
-.s-stage:not(.is-live) .s-talk { opacity: 1; }
+.s-stage:not(.is-live) .s-talk,
+.s-stage:not(.is-live) .s-med { opacity: 1; }
 .s-stage:not(.is-live) .s-phone,
 .s-stage:not(.is-live) .s-bubble,
 .s-stage:not(.is-live) .s-letter,
@@ -309,6 +323,9 @@ body.walker .s-all:hover { color: var(--stone); }
 @media (prefers-reduced-motion: reduce) {
   .s-fog i, .s-pin.is-live .s-pin-pulse, .ph-caret { animation: none; }
   .s-phone, .ph-sc, .s-letter { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-pin--med .s-breathe { animation: none; transform: scale(.75); }
 }
 body.walker-story .almanac-footer { border-top-color: rgba(240, 235, 225, 0.18); color: var(--w-muted); }
 body.walker-story .almanac-footer .almanac-index a { color: var(--w-muted); }

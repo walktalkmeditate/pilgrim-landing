@@ -7,6 +7,9 @@ let passed = 0, failed = 0; const failures = [];
 function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; failures.push(l); console.log('  ✗ ' + l); } }
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
+const pinCount = (html) => (html.match(/<g class="s-pin[ "]/g) || []).length;
+const expectedPins = (w) => w.recordings.length + (w.meditations || []).length + (w.whispers || []).length + (w.cairn ? 1 : 0) + (w.waypoints || []).length + (w.photos || []).length;
+
 const slugs = fs.readdirSync(path.join(ROOT, 'walkers/_src')).filter((s) => fs.existsSync(path.join(ROOT, 'walkers/_src', s, 'basemap.json')));
 ok(slugs.includes('sarah'), 'Sarah is a story page');
 
@@ -18,7 +21,7 @@ slugs.forEach((slug) => {
   ok(/<body class="walker walker-story walker-story--/.test(page), 'story body classes');
   ok(/<g id="s-base">[\s\S]*<path class="bm-water"/.test(page) && (page.match(/class="bm-res"/g) || []).length > 50, 'the real streets and water are drawn in the page');
   ok(data.route.length === walk.route.length, 'the route keeps every point (' + data.route.length + ')');
-  ok((page.match(/<g class="s-pin"/g) || []).length === walk.recordings.length, 'one pin per recording');
+  ok(pinCount(page) === expectedPins(walk), 'one pin per event: ' + expectedPins(walk));
   ok(data.recordings.every((r, i) => r.words.join(' ') === walk.recordings[i].text), 'bubble words are the recordings, verbatim');
   ok(data.cards.length === (page.match(/<section class="s-card[ "]/g) || []).length, 'one data entry per card section');
   ok(data.cards[0].ghost && !data.cards[0].phone, 'the hero shows the ghost route, no phone');
@@ -47,6 +50,30 @@ console.log('\n=== chapters without a basemap are untouched ===\n');
 const john = read('walkers/john/index.html');
 ok(/<main class="w-body">/.test(john) && !/walker-story/.test(john), 'John still uses the article template');
 
+(async () => {
+  console.log('\n=== every event kind, rendered on a fixture ===\n');
+  const { renderStoryPage } = await import('../scripts/walkers/story-page.mjs');
+  const basemap = JSON.parse(read('walkers/_src/sarah/basemap.json'));
+  const all = fs.readdirSync(path.join(ROOT, 'walkers/_src')).filter((s) => fs.existsSync(path.join(ROOT, 'walkers/_src', s, 'walk.json')));
+  all.forEach((slug) => {
+    const w = JSON.parse(read(`walkers/_src/${slug}/walk.json`));
+    const html = renderStoryPage({ walk: w, sourceHtml: read(`walkers/_src/${slug}/chapter.html`), replyText: read(`walkers/_src/${slug}/reply.md`).trim(), prev: null, next: null, datePublished: '2026-11-30', basemap, screens: fs.existsSync(path.join(ROOT, 'walkers/_src', slug, 'screens.json')) ? JSON.parse(read(`walkers/_src/${slug}/screens.json`)) : {} });
+    const d = JSON.parse(html.match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
+    ok(pinCount(html) === expectedPins(w), slug + ': pins = recordings + meditations + whispers + cairn + waypoints + photos (' + expectedPins(w) + ')');
+    ok(d.events.length === expectedPins(w) && d.events.every((e, i) => i === 0 || d.events[i - 1].at <= e.at), slug + ': events are in time order');
+    ok(d.events.every((e) => Number.isFinite(e.x) && Number.isFinite(e.y) && Number.isFinite(e.at)), slug + ': every event has a position and a time');
+    ok((html.match(/class="s-med"/g) || []).length === (w.meditations || []).length, slug + ': a dawn route segment per meditation');
+    ok(!html.includes('NaN') && !html.includes('undefined'), slug + ': no NaN or undefined');
+    d.recordings.forEach((r, i) => ok(d.cards.some((c) => c.recs.includes(i)), slug + ': recording ' + i + ' has a bubble on some card'));
+  });
+  const walter = JSON.parse(read('walkers/_src/walter/walk.json'));
+  walter.recordings[2].at = walter.recordings[1].at + 60;
+  const crowded = renderStoryPage({ walk: walter, sourceHtml: read('walkers/_src/walter/chapter.html'), replyText: read('walkers/_src/walter/reply.md').trim(), prev: null, next: null, datePublished: '2026-11-30', basemap, screens: {} });
+  const cd = JSON.parse(crowded.match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
+  ok(cd.cards.some((c) => c.recs.length === 2 && c.recs[0] === 1 && c.recs[1] === 2), 'a Walter-shaped moment holding two recordings gets two bubbles, in order');
+  ok([0, 1, 2].every((i) => cd.cards.some((c) => c.recs.includes(i))), 'and all three recordings are still reachable');
+})().then(() => {
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);
+});

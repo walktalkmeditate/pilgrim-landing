@@ -27,11 +27,11 @@ export function buildCards(sections, walk) {
     const time = timeOf(s);
     const nextClock = sections.slice(si + 1).find(isClock);
     const until = nextClock ? timeOf(nextClock) : Infinity;
-    const recIndex = isClock(s) ? walk.recordings.findIndex((r) => r.at >= time && r.at < until) : -1;
+    const recs = isClock(s) ? walk.recordings.reduce((acc, r, i) => (r.at >= time && r.at < until ? acc.concat(i) : acc), []) : [];
     let screen = defaultScreen(s);
     let card = null;
     const open = () => {
-      card = { kind: s.kind, at: s.at, time, camera: cameraOf(s), screen, rec: -1, end: false, html: '', words: 0, ps: 0 };
+      card = { kind: s.kind, at: s.at, time, camera: cameraOf(s), screen, rec: -1, recs: [], end: false, html: '', words: 0, ps: 0 };
       cards.push(card);
     };
     const firstOfSection = cards.length;
@@ -41,7 +41,7 @@ export function buildCards(sections, walk) {
       card.html += b.html; card.words += b.words; if (b.kind === 'p') card.ps++;
       if (b.kind === 'note') card = null;
     }
-    if (cards.length > firstOfSection && recIndex >= 0) cards[firstOfSection].rec = recIndex;
+    if (cards.length > firstOfSection && recs.length) Object.assign(cards[firstOfSection], { rec: recs[0], recs });
     if (si === lastClock && cards.length > firstOfSection) cards[cards.length - 1].end = true;
   });
   return cards.map(({ words, ps, ...c }) => c);

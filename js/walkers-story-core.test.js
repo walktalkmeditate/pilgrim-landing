@@ -39,6 +39,18 @@ ok(fo.w === 1500 && near(fo.x, 110) && near(fo.y, 0), 'follow frames ~1500 m aro
 ok(C.cameraTarget('follow', { pos: { x: 0, y: 0 }, start: { x: 0, y: 0 }, bounds, aspect: 2, narrow: true }).w === 900, 'follow is closer on a phone');
 const cam = { x: 0, y: 0, w: 100 }; C.ease(cam, { x: 10, y: 0, w: 100 }, 0.5); ok(cam.x === 5, 'ease moves part way');
 
+console.log('\n=== meditation and events ===\n');
+const meds = [{ at: 420, seconds: 135 }, { at: 1140, seconds: 270 }];
+ok(C.meditateSeconds(meds, 419) === 0 && C.meditateSeconds(meds, 420) === 0, 'no meditation time before the first begins');
+ok(C.meditateSeconds(meds, 500) === 80, 'mid meditation: seconds since it began');
+ok(C.meditateSeconds(meds, 555) === 135 && C.meditateSeconds(meds, 1000) === 135, 'between meditations: the first one, whole');
+ok(C.meditateSeconds(meds, 1200) === 195 && C.meditateSeconds(meds, 99999) === 405, 'after both: their sum');
+ok(C.meditateSeconds([], 500) === 0 && C.meditateSeconds(undefined, 500) === 0 && C.meditateSeconds(meds, NaN) === 0, 'none, undefined or NaN reads zero');
+const evs = [{ at: 0 }, { at: 420 }, { at: 420 }, { at: 900 }];
+ok(C.eventsBy(-1, evs) === 0 && C.eventsBy(0, evs) === 1, 'an event at t=0 has occurred at t=0');
+ok(C.eventsBy(419, evs) === 1 && C.eventsBy(420, evs) === 3, 'two events at the same instant arrive together');
+ok(C.eventsBy(9999, evs) === 4 && C.eventsBy(5, []) === 0 && C.eventsBy(NaN, evs) === 0, 'all of them, none, or NaN');
+
 console.log('\n=== formatting ===\n');
 ok(C.fmtClock(0) === '0:00' && C.fmtClock(684) === '11:24' && C.fmtClock(2700) === '45:00' && C.fmtClock(11700) === '3:15:00', 'clock like iOS formatDuration');
 ok(C.fmtClock(NaN) === '0:00' && C.fmtClock(-5) === '0:00', 'never NaN or negative');

@@ -51,6 +51,17 @@
     return sum;
   }
 
+  function meditateSeconds(meditations, t) {
+    return talkSeconds(meditations || [], finite(t, 0));
+  }
+
+  function eventsBy(t, events) {
+    var n = 0;
+    if (!isFinite(t)) return 0;
+    for (var i = 0; i < events.length; i++) if (events[i].at <= t) n++;
+    return n;
+  }
+
   function cameraTarget(mode, ctx) {
     var b = ctx.bounds, narrow = ctx.narrow;
     if (mode === 'follow') {
@@ -91,7 +102,7 @@
 
   var api = {
     prepare: prepare, positionAt: positionAt, timeFromScroll: timeFromScroll, localProgress: localProgress,
-    talkSeconds: talkSeconds, cameraTarget: cameraTarget, ease: ease, fmtClock: fmtClock, fmtWall: fmtWall,
+    talkSeconds: talkSeconds, meditateSeconds: meditateSeconds, eventsBy: eventsBy, cameraTarget: cameraTarget, ease: ease, fmtClock: fmtClock, fmtWall: fmtWall,
     fmtDistance: fmtDistance, fmtElevation: fmtElevation, revealCount: revealCount
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
