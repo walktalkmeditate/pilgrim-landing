@@ -59,7 +59,7 @@ var asset = B.buildAsset();
 ok(asset.pilgrimages.length === 7, '7 pilgrimages');
 ok(asset.horizons.length === 3, '3 horizons');
 var kumano = asset.pilgrimages.filter(function(p){return p.id==='kumano-kodo';})[0];
-ok(kumano && kumano.km === 39, 'kumano km=39');
+ok(kumano && kumano.km === 36, 'kumano km=36 (its walked section, the Nakahechi)');
 ok(kumano && kumano.reflections.length === 4, 'kumano 4 reflections');
 ok(kumano && kumano.annual && /overnight visitors/i.test(kumano.annual.metricNote), 'kumano metricNote has "overnight visitors"');
 var frances = asset.pilgrimages.filter(function(p){return p.id==='camino-frances';})[0];
@@ -147,6 +147,60 @@ var overWhy = B.companyLineProblem('to-the-moon', overBudget);
 ok(overWhy !== null, 'guard: a line one over the budget is rejected');
 ok(/to-the-moon/.test(overWhy || ''), 'guard: over-budget names the entry');
 ok(new RegExp(String(B.COMPANY_LINE_MAX_CHARS + 1)).test(overWhy || ''), 'guard: over-budget names the actual length');
+
+console.log('\n=== a public id can name a pilgrimage of sections ===\n');
+/* Upstream groups routes into pilgrimages: Kumano Kodō's sections are
+   alternatives (the first is the route walked); Shikoku 88's are legs of one
+   circuit. The fixture turns both into pilgrimages the way open-pilgrimages does. */
+function writeSections(root, opts){
+  opts = opts || {};
+  writeFixture(root, {});
+  var routes = path.join(root, 'routes');
+  function section(id, km, stages, stats, pilgrimageStats){
+    var dir = path.join(routes, id); fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'metadata.json'), JSON.stringify({ schemaVersion: '1.0.0', id: id, name: { en: id + ' (Section)' },
+      overview: { distanceKm: km, bestMonths: [4], peakMonths: [5] }, pilgrimage: pilgrimageStats ? { stats: pilgrimageStats } : undefined }));
+    fs.writeFileSync(path.join(dir, 'stages.json'), JSON.stringify({ schemaVersion: '1.0.0', stages: stages.map(function(r){ return { interior: { reflection: { en: r } } }; }) }));
+    if (stats) fs.writeFileSync(path.join(dir, 'stats.json'), JSON.stringify(stats));
+  }
+  ['kumano-kodo', 'shikoku-88'].forEach(function(id){ fs.rmSync(path.join(routes, id), { recursive: true, force: true }); });
+  var kStats = { annualPilgrims: { latest: { year: 2024, count: 44540, note: 'Foreign overnight visitors in Hongu area' }, source: 'k-src' } };
+  var sStats = { annualPilgrims: { latest: { year: 2025, count: 150000, note: 'Estimated total (all modes). Walking completions: 1,622.' }, source: 's-src' } };
+  section('kumano-kodo-nakahechi', 36, ['k1?', 'k2?'], kStats);
+  section('kumano-kodo-iseji', 170, ['iseji?']);
+  ['awa', 'tosa', 'iyo', 'sanuki'].forEach(function(leg, i){ section('shikoku-88-' + leg, 250 + i, [leg + '?'], null, opts.legStats === false ? null : sStats); });
+  fs.writeFileSync(path.join(root, 'index.json'), JSON.stringify({ pilgrimages: [
+    { id: 'kumano-kodo', name: { en: 'Kumano Kodō' }, kind: opts.kumanoKind || 'alternatives', sections: ['kumano-kodo-nakahechi', 'kumano-kodo-iseji'] },
+    { id: 'shikoku-88', name: { en: 'Shikoku 88 Temple Pilgrimage' }, kind: 'legs', sections: ['shikoku-88-awa', 'shikoku-88-tosa', 'shikoku-88-iyo', 'shikoku-88-sanuki'],
+      distanceKm: 1140.9, stats: { annualPilgrims: { latest: sStats.annualPilgrims.latest } } }
+  ] }));
+}
+function withSections(opts, fn){
+  var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-'));
+  try { writeSections(dir, opts); fn(dir); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+withSections({}, function(root){
+  var ps = B.buildAsset(root).pilgrimages, k = ps.filter(function(p){ return p.id === 'kumano-kodo'; })[0], sh = ps.filter(function(p){ return p.id === 'shikoku-88'; })[0];
+  ok(k.id === 'kumano-kodo' && k.nameEn === 'Kumano Kodō', 'alternatives: the public id and the pilgrimage\'s own name stay  (' + k.nameEn + ')');
+  ok(k.km === 36 && k.reflections.join() === 'k1?,k2?', 'alternatives: distance and reflections come from the first section only');
+  ok(k.annual && k.annual.source === 'k-src', 'alternatives: the first section\'s figures, with their source');
+  ok(sh.km === 1141, 'legs: the distance is the whole circuit\'s, rounded  (' + sh.km + ')');
+  ok(sh.reflections.join() === 'awa?,tosa?,iyo?,sanuki?', 'legs: every leg gives its reflections, in order');
+  ok(sh.annual && sh.annual.source === 's-src', 'legs: the full figures (with source) come from a leg\'s metadata');
+});
+withSections({ legStats: false }, function(root){
+  var sh = B.buildAsset(root).pilgrimages.filter(function(p){ return p.id === 'shikoku-88'; })[0];
+  ok(sh.annual && sh.annual.count === 150000 && sh.annual.source === null, 'legs: without leg figures, index.json\'s summary still gives the count');
+});
+withSections({ kumanoKind: 'loop' }, function(root){
+  var run = bakeInSubprocess(root);
+  ok(run.status !== 0 && /kumano-kodo/.test(run.stderr) && /"loop"/.test(run.stderr), 'fail-loud: an unknown pilgrimage kind names the entry and the kind');
+});
+withFixture({}, function(root){
+  fs.rmSync(path.join(root, 'routes', 'kumano-kodo'), { recursive: true, force: true });
+  var run = bakeInSubprocess(root);
+  ok(run.status !== 0 && /kumano-kodo/.test(run.stderr), 'fail-loud: an id that is neither a route nor a pilgrimage names itself');
+});
 
 console.log('\n=== guards are wired into the bake ===\n');
 withFixture({ year: 'last year' }, function(root){

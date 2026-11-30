@@ -121,50 +121,84 @@ function contentVersion(entries){
   return crypto.createHash('sha256').update(JSON.stringify(entries)).digest('hex').slice(0, 12);
 }
 
+/* A public id names a route folder, or (since open-pilgrimages grouped routes
+   into pilgrimages) a pilgrimage in index.json. The site keeps the public id,
+   so its links and its baked darkness and daylight assets never move.
+   - "alternatives" (Kumano Kodō): different ways to the same shrines; the
+     first section is the route walked, so it is the whole entry.
+   - "legs" (Shikoku 88): consecutive parts of one circuit; the pilgrimage is
+     all of them, so its distance and figures are the pilgrimage's own, and
+     every leg's stages give reflections.
+   Either way the pilgrimage's own name is the one shown. */
+function sourceFor(routeId, routesDir){
+  var own = path.join(routesDir, routeId);
+  if (fs.existsSync(own)) return { metaDir: own, stageDirs: [own], statsDir: own, pilgrimage: null };
+  var indexPath = path.join(routesDir, '..', 'index.json');
+  if (!fs.existsSync(indexPath)) die('missing or invalid ' + own + ' — no such route, and no index.json to find it as a pilgrimage');
+  var index = readJson(indexPath, 'index.json');
+  var pilgrimage = (index.pilgrimages || []).filter(function(p){ return p.id === routeId; })[0];
+  if (!pilgrimage || !Array.isArray(pilgrimage.sections) || !pilgrimage.sections.length)
+    die('missing or invalid ' + own + ' — "' + routeId + '" is neither a route folder nor a pilgrimage with sections in ' + indexPath);
+  assertField(pilgrimage.name && pilgrimage.name.en, 'name.en', indexPath + ' (pilgrimage ' + routeId + ')');
+  var dirs = pilgrimage.sections.map(function(id){ return path.join(routesDir, id); });
+  if (pilgrimage.kind === 'alternatives') return { metaDir: dirs[0], stageDirs: [dirs[0]], statsDir: dirs[0], pilgrimage: pilgrimage };
+  if (pilgrimage.kind === 'legs') return { metaDir: dirs[0], stageDirs: dirs, statsDir: null, pilgrimage: pilgrimage };
+  die('missing or invalid ' + indexPath + ' — pilgrimage "' + routeId + '" has kind ' + JSON.stringify(pilgrimage.kind) + '; only "alternatives" and "legs" are understood');
+}
+
+function annualFrom(stats){
+  if (!stats) return null;
+  var latest = stats.annualPilgrims && stats.annualPilgrims.latest;
+  var note = (latest && latest.note) || stats.dataNote || null;
+  if (!(latest && latest.count != null && latest.year != null && note)) return null;
+  return { count: latest.count, year: latest.year, metricNote: note, source: (stats.annualPilgrims && stats.annualPilgrims.source) || null };
+}
+
+function positiveKm(km, where){
+  if (typeof km !== 'number' || !isFinite(km) || km <= 0) die('missing or invalid ' + where + ' — distanceKm must be a positive finite number, got ' + JSON.stringify(km));
+  return km;
+}
+
 function bakePilgrimage(routeId, routesDir){
-  var dir = path.join(routesDir, routeId);
-  var metaPath = path.join(dir, 'metadata.json');
+  var source = sourceFor(routeId, routesDir);
+  var metaPath = path.join(source.metaDir, 'metadata.json');
   var meta = readJson(metaPath, 'metadata.json for ' + routeId);
   assertSchemaVersion(meta, metaPath);
   assertField(meta.id, 'id', metaPath);
   assertField(meta.name, 'name', metaPath);
   assertField(meta.name.en, 'name.en', metaPath);
   assertField(meta.overview, 'overview', metaPath);
-  assertField(meta.overview.distanceKm, 'overview.distanceKm', metaPath);
-  var km = meta.overview.distanceKm;
-  if (typeof km !== 'number' || !isFinite(km) || km <= 0) die('missing or invalid ' + metaPath + ' — overview.distanceKm must be a positive finite number, got ' + JSON.stringify(km));
+  var legs = source.pilgrimage && source.pilgrimage.kind === 'legs';
+  if (!legs) assertField(meta.overview.distanceKm, 'overview.distanceKm', metaPath);
+  var km = legs ? positiveKm(source.pilgrimage.distanceKm, 'index.json pilgrimage ' + routeId)
+                : positiveKm(meta.overview.distanceKm, metaPath);
 
   var reflections = [];
-  var stagesPath = path.join(dir, 'stages.json');
-  var stagesData = readJson(stagesPath, 'stages.json for ' + routeId);
-  assertSchemaVersion(stagesData, stagesPath);
-  assertField(stagesData.stages, 'stages', stagesPath);
-  (stagesData.stages || []).forEach(function(s){
-    if (s.interior && s.interior.reflection && s.interior.reflection.en) reflections.push(s.interior.reflection.en);
+  source.stageDirs.forEach(function(dir){
+    var stagesPath = path.join(dir, 'stages.json');
+    var stagesData = readJson(stagesPath, 'stages.json for ' + routeId);
+    assertSchemaVersion(stagesData, stagesPath);
+    assertField(stagesData.stages, 'stages', stagesPath);
+    (stagesData.stages || []).forEach(function(s){
+      if (s.interior && s.interior.reflection && s.interior.reflection.en) reflections.push(s.interior.reflection.en);
+    });
   });
 
-  var annual = null;
-  var statsPath = path.join(dir, 'stats.json');
-  if (fs.existsSync(statsPath)) {
-    var stats = readJson(statsPath, 'stats.json for ' + routeId);
-    var latest = stats.annualPilgrims && stats.annualPilgrims.latest;
-    var note = (latest && latest.note) || stats.dataNote || null;
-    if (latest && latest.count != null && latest.year != null && note) {
-      annual = {
-        count: latest.count,
-        year: latest.year,
-        metricNote: note,
-        source: (stats.annualPilgrims && stats.annualPilgrims.source) || null
-      };
-    }
+  var annual;
+  /* A leg's metadata carries the pilgrimage's full figures (with their source);
+     index.json carries a summary without it. */
+  if (legs) annual = annualFrom((meta.pilgrimage && meta.pilgrimage.stats) || source.pilgrimage.stats);
+  else {
+    var statsPath = path.join(source.statsDir, 'stats.json');
+    annual = fs.existsSync(statsPath) ? annualFrom(readJson(statsPath, 'stats.json for ' + routeId)) : null;
   }
 
   return {
-    id: meta.id,
+    id: routeId,
     kind: 'route',
-    nameEn: meta.name.en.replace(/\s*\([^)]*\)\s*$/, ''),
+    nameEn: source.pilgrimage ? source.pilgrimage.name.en : meta.name.en.replace(/\s*\([^)]*\)\s*$/, ''),
     companyLine: companyLineFor(routeId, annual),
-    km: km,
+    km: Math.round(km),
     bestMonths: meta.overview.bestMonths || [],
     peakMonths: meta.overview.peakMonths || [],
     reflections: reflections,
