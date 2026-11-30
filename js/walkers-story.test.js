@@ -101,7 +101,8 @@ if (plain) {
   const together = dataOf(renderWith(john, 'john', withScreen('john', 'Walk summary → Generate AI Prompts', 'summary honor')));
   ok(together.light && together.light.pace === 1, 'an Honor walk with no after: keeps the walker\'s pace');
   const rosa = JSON.parse(read('walkers/_src/rosa/walk.json'));
-  ok(dataOf(render(rosa, 'rosa')).light.pace === 1, 'Rosa walks her own earlier walk at her own pace');
+  const rosaTotal = rosa.durations.walk + rosa.durations.talk + rosa.durations.meditate;
+  ok(Math.abs(dataOf(render(rosa, 'rosa')).light.pace - rosaTotal / (rosaTotal - 420)) < 1e-9, 'Rosa: her own April walk leads, arriving 7 minutes before her (after:-7, from her prose)');
   ok(!/class="s-light"/.test(render(JSON.parse(read('walkers/_src/amara/walk.json')), 'amara')) && !('light' in dataOf(render(JSON.parse(read('walkers/_src/amara/walk.json')), 'amara'))), 'a walk with no Honor has no light');
   ok(/\.s-light\s*\{[^}]*stone/.test(read('css/walkers-story.css')), 'the light is stone-coloured');
 

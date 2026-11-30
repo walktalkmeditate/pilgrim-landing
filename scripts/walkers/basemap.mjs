@@ -70,6 +70,29 @@ export function assembleRings(segments) {
   return rings;
 }
 
+// Sutherland–Hodgman against the frame's square. Water is fetched whole,
+// because a shoreline cut at the frame by Overpass no longer closes and
+// fills as a wedge; the whole ring is cut here instead, along the frame.
+export function clipRing(pts, r) {
+  const edges = [
+    [(p) => p[0] >= -r, (a, b) => { const t = (-r - a[0]) / (b[0] - a[0]); return [-r, a[1] + t * (b[1] - a[1])]; }],
+    [(p) => p[0] <= r, (a, b) => { const t = (r - a[0]) / (b[0] - a[0]); return [r, a[1] + t * (b[1] - a[1])]; }],
+    [(p) => p[1] >= -r, (a, b) => { const t = (-r - a[1]) / (b[1] - a[1]); return [a[0] + t * (b[0] - a[0]), -r]; }],
+    [(p) => p[1] <= r, (a, b) => { const t = (r - a[1]) / (b[1] - a[1]); return [a[0] + t * (b[0] - a[0]), r]; }]
+  ];
+  let out = pts;
+  for (const [inside, cross] of edges) {
+    const src = out;
+    out = [];
+    for (let i = 0; i < src.length; i++) {
+      const a = src[(i + src.length - 1) % src.length], b = src[i];
+      if (inside(b)) { if (!inside(a)) out.push(cross(a, b)); out.push(b); } else if (inside(a)) out.push(cross(a, b));
+    }
+    if (!out.length) break;
+  }
+  return out;
+}
+
 export function pathD(pts, close = false) {
   return 'M' + pts.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join('L') + (close ? 'Z' : '');
 }
@@ -90,12 +113,12 @@ export function basemapFromOsm(osm, { origin, radius }) {
       const pts = rdp(proj(e.geometry), 3);
       if (near(pts)) out[t.waterway === 'stream' ? 'stream' : 'river'].push(pathD(pts));
     } else if (e.type === 'way' && t.natural === 'water' && e.geometry) {
-      const pts = rdp(proj(e.geometry), 3);
+      const pts = clipRing(rdp(proj(e.geometry), 3), radius);
       if (pts.length >= 3 && near(pts)) out.water.push(pathD(pts, true));
     } else if (e.type === 'relation' && t.natural === 'water' && e.members) {
       const outer = e.members.filter((m) => m.role === 'outer' && m.geometry).map((m) => proj(m.geometry));
       for (const ring of assembleRings(outer)) {
-        const pts = rdp(ring, 3);
+        const pts = clipRing(rdp(ring, 3), radius);
         if (pts.length >= 3 && near(pts)) out.water.push(pathD(pts, true));
       }
     }
@@ -148,9 +171,9 @@ export function fitBasemap(osm, { origin, radius, route, budget }) {
     } else if (e.type === 'way' && t.waterway && e.geometry) {
       add(t.waterway === 'stream' ? 'stream' : 'river', t.waterway === 'stream' ? 'stream' : 'river', proj(e.geometry));
     } else if (e.type === 'way' && t.natural === 'water' && e.geometry) {
-      add('water', 'water', proj(e.geometry));
+      add('water', 'water', clipRing(rdp(proj(e.geometry), 3), radius));
     } else if (e.type === 'relation' && t.natural === 'water' && e.members) {
-      for (const ring of assembleRings(e.members.filter((m) => m.role === 'outer' && m.geometry).map((m) => proj(m.geometry)))) add('water', 'water', ring);
+      for (const ring of assembleRings(e.members.filter((m) => m.role === 'outer' && m.geometry).map((m) => proj(m.geometry)))) add('water', 'water', clipRing(rdp(ring, 3), radius));
     }
   }
   items.sort((a, b) => a.d / a.reach - b.d / b.reach);
@@ -184,7 +207,7 @@ export function frameFor(route) {
 
 async function fetchOverpass({ south, west, north, east }) {
   const b = [south, west, north, east].map((v) => v.toFixed(5)).join(',');
-  const q = `[out:json][timeout:60];(way["highway"](${b});way["natural"="water"](${b});relation["natural"="water"](${b});way["waterway"~"river|stream|canal"](${b}););out geom(${b});`;
+  const q = `[out:json][timeout:120];(way["highway"](${b});way["waterway"~"river|stream|canal"](${b}););out geom(${b});(way["natural"="water"](${b});relation["natural"="water"](${b}););out geom;`;
   for (const url of MIRRORS) {
     for (let attempt = 0, wait = 4000; attempt < 3; attempt++, wait *= 2) {
       const res = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), headers: { 'User-Agent': 'pilgrim-landing-basemap' } }).catch(() => null);

@@ -1,6 +1,6 @@
 // Run via: node scripts/walkers/basemap.test.mjs
 import { readFileSync, existsSync } from 'node:fs';
-import { routeOrigin, projector, rdp, assembleRings, pathD, relPathD, distanceToRoute, basemapFromOsm, fitBasemap, frameFor } from './basemap.mjs';
+import { routeOrigin, projector, rdp, assembleRings, clipRing, pathD, relPathD, distanceToRoute, basemapFromOsm, fitBasemap, frameFor } from './basemap.mjs';
 let passed = 0, failed = 0; const failures = [];
 const ok = (c, l) => { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; failures.push(l); console.log('  ✗ ' + l); } };
 
@@ -20,6 +20,12 @@ ok(rdp([[0, 0], [10, 0], [10, 10], [0, 0]], 1).length === 4, 'a closed ring keep
 const rings = assembleRings([[[0, 0], [10, 0]], [[10, 10], [10, 0]], [[10, 10], [0, 0]]]);
 ok(rings.length === 1 && rings[0].length === 4, 'three outer segments, one reversed, join into one ring');
 ok(pathD([[0.4, 1.6], [10, 0]], true) === 'M0 2L10 0Z', 'path data in whole metres, closed with Z');
+
+const inner = [[0, 0], [10, 0], [10, 10], [0, 10]];
+ok(JSON.stringify(clipRing(inner, 100)) === JSON.stringify(inner), 'a ring inside the frame is untouched');
+ok(clipRing([[200, 200], [300, 200], [300, 300]], 100).length === 0, 'a ring outside the frame is dropped');
+const cut = clipRing([[-50, -50], [500, -50], [500, 50], [-50, 50]], 100);
+ok(cut.length === 4 && cut.every(([x]) => x <= 100) && cut.some(([x]) => x === 100), 'a ring across the frame is cut along it, still closed');
 
 console.log('\n=== OSM elements ===\n');
 const g = (pts) => pts.map(([lat, lon]) => ({ lat, lon }));
@@ -43,6 +49,13 @@ ok(bm.river.length === 1, 'a river line is kept');
 const brook = basemapFromOsm({ elements: [{ type: 'way', tags: { waterway: 'stream' }, geometry: g([[45, -92.999], [45.002, -92.999]]) }] }, { origin: o, radius: 2000 });
 ok(brook.stream.length === 1 && brook.river.length === 0, 'a stream is drawn as a stream, narrower than a river');
 ok(bm.water.length === 1 && bm.water[0].endsWith('Z'), 'the water relation becomes one closed ring; inner members are skipped');
+
+const bank = basemapFromOsm({ elements: [{ type: 'relation', tags: { natural: 'water' }, members: [
+  { role: 'outer', geometry: g([[44.99, -93.001], [45.05, -93.001], [45.05, -92.999]]) },
+  { role: 'outer', geometry: g([[45.05, -92.999], [44.99, -92.999], [44.99, -93.001]]) }
+] }] }, { origin: o, radius: 2000 });
+const bankYs = bank.water[0].replace(/[MZ]/g, '').split('L').map((q) => Number(q.split(' ')[1]));
+ok(bank.water.length === 1 && Math.max(...bankYs) <= 2000 && Math.min(...bankYs) >= -2000, 'a river bank longer than the frame is cut at the frame, not closed across it');
 
 const slivers = basemapFromOsm({ elements: [
   { type: 'way', tags: { natural: 'water' }, geometry: g([[45, -93], [45.0001, -93]]) },

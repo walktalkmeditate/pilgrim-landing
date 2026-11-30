@@ -18,7 +18,8 @@ export function buildCards(sections, walk) {
   const total = walk.durations.walk + walk.durations.talk + walk.durations.meditate;
   const timeOf = (s) => (s.kind === 'portrait' || s.at === 'Before' ? 0 : s.at === 'Home' ? total : clockSeconds(s.at));
   const cameraOf = (s) => (s.kind === 'portrait' || s.at === 'Home' ? 'overview' : s.at === 'Before' ? 'start' : 'follow');
-  const defaultScreen = (s) => (s.kind === 'portrait' ? null : parseScreen(s.at === 'Before' ? 'start' : s.at === 'Home' ? 'summary' : 'active', walk.slug));
+  const walking = walk.honor ? 'active honor' : 'active';
+  const defaultScreen = (s) => (s.kind === 'portrait' ? null : parseScreen(s.at === 'Before' ? 'start' : s.at === 'Home' ? 'summary' : walking, walk.slug));
   const isClock = (s) => s.kind === 'moment' && s.at !== 'Before' && s.at !== 'Home';
   const lastClock = sections.reduce((acc, s, i) => (isClock(s) ? i : acc), -1);
 

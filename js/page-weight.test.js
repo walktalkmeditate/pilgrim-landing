@@ -285,7 +285,10 @@ const BASELINE_KB = {
   'walkers/elijah/index.html':                  35.93,
   'walkers/grace/index.html':                   36.15,
   'walkers/priya/index.html':                   35.65,
-  'walkers/rosa/index.html':                    35.82,
+  // +34.98 (2026-11-30, Plan 3 Task 4): Rosa becomes a story page. Stillwater's
+  // bluff streets and the St. Croix inline (23.8 KB gz of the 39.1 KB HTML),
+  // plus walkers-story.css/js and the core.
+  'walkers/rosa/index.html':                    70.80,
   'walkers/walter/index.html':                  36.31,
   // The contents page: twelve rows, each with its moon, detail line and a
   // hidden 28 px seal (the seals are most of the document), plus
