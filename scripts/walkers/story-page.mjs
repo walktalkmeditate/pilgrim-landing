@@ -80,6 +80,7 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
   const ctx = { walk, screens, prompt, imperial, journeyQuote: journeyQuote(walk) };
   const [hh, mm] = localTime(start, place.timeZone).split(':').map(Number);
   const startMinutes = hh * 60 + mm;
+  const h24 = new Intl.DateTimeFormat(walk.locale, { hour: 'numeric' }).resolvedOptions().hourCycle === 'h23';
   const seal = sealSvg(walk, { size: 220 });
   const styleTitle = walk.prompt.custom ? walk.prompt.custom.title : STYLE_META[walk.prompt.style].title;
 
@@ -119,7 +120,7 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
     return `<section class="s-card" data-card="${i + 1}"><div class="s-c">${k}${c.html}</div></section>`;
   }).join('\n');
   const data = {
-    slug, imperial, total, startMinutes, distance: walk.distance, steps: walk.steps, route,
+    slug, imperial, total, startMinutes, ...(h24 ? { h24 } : {}), distance: walk.distance, steps: walk.steps, route,
     start: route[0].slice(0, 2),
     ...(honorLight ? { light: honorLight } : {}),
     meditations: walk.meditations.map((m) => ({ at: m.at, seconds: m.seconds })),
@@ -146,7 +147,7 @@ ${weatherMarkup(walk)}<div class="s-vignette"></div>
 <div class="s-letter"><p class="s-letter-fr">WHAT CLAUDE WROTE BACK · ${htmlText(styleTitle.toUpperCase())}</p><p>${letter}</p></div>
 <div class="s-hud"><span class="s-clk" data-live="hud-clock">BEFORE</span><div class="s-bar"><b data-live="hud-bar"></b>${walk.recordings.map((r) => `<i style="left:${(r.at / total * 100).toFixed(1)}%"></i>`).join('')}</div><span class="s-hmeta" data-live="hud-meta"></span></div>
 <p class="s-osm">Map data © OpenStreetMap contributors</p>
-${phoneFrame(renderScreens(cards.concat([{ screen: endSummary }]), ctx), { clock: `${((Math.floor(startMinutes / 60) + 11) % 12) + 1}:${String(startMinutes % 60).padStart(2, '0')}` })}
+${phoneFrame(renderScreens(cards.concat([{ screen: endSummary }]), ctx), { clock: Core.fmtWall(startMinutes, 0, h24) })}
 </div>
 <main class="s-cards">
 <section class="s-card s-card--hero" data-card="0"><div class="s-c"><p class="s-k">CHAPTER ${htmlText(spelled(walk.chapter).toUpperCase())} · ${htmlText(MONTH(walk).toUpperCase())}</p><h1>${htmlText(sentence)}</h1><p class="s-meta">${meta}</p><p class="w-walk-day" data-walk-date="${htmlAttr(localDate(start, place.timeZone))}" hidden></p><p class="s-cue">Scroll to walk with ${OBJ[walk.pronoun]} ↓</p></div></section>

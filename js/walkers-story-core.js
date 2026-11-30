@@ -137,8 +137,9 @@
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
     return h > 0 ? h + ':' + pad(m) + ':' + pad(sec) : m + ':' + pad(sec);
   }
-  function fmtWall(startMinutes, t) {
+  function fmtWall(startMinutes, t, h24) {
     var total = (finite(startMinutes, 0) + Math.floor(Math.max(0, finite(t, 0)) / 60)) % 1440;
+    if (h24) return pad(Math.floor(total / 60)) + ':' + pad(total % 60);
     var h = Math.floor(total / 60) % 12;
     return (h === 0 ? 12 : h) + ':' + pad(total % 60);
   }

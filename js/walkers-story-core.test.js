@@ -78,6 +78,7 @@ console.log('\n=== formatting ===\n');
 ok(C.fmtClock(0) === '0:00' && C.fmtClock(684) === '11:24' && C.fmtClock(2700) === '45:00' && C.fmtClock(11700) === '3:15:00', 'clock like iOS formatDuration');
 ok(C.fmtClock(NaN) === '0:00' && C.fmtClock(-5) === '0:00', 'never NaN or negative');
 ok(C.fmtWall(400, 0) === '6:40' && C.fmtWall(400, 2700) === '7:25' && C.fmtWall(770, 0) === '12:50' && C.fmtWall(10, 0) === '12:10', 'status bar, 12-hour');
+ok(C.fmtWall(990, 0, true) === '16:30' && C.fmtWall(400, 0, true) === '06:40' && C.fmtWall(10, 0, true) === '00:10' && C.fmtWall(1430, 1200, true) === '00:10', 'status bar, 24-hour (a UK iPhone)');
 ok(C.fmtDistance(2400, true) === '1.49 mi' && C.fmtDistance(2400, false) === '2.40 km', 'distance like iOS');
 ok(C.fmtElevation(46, true) === '151 ft' && C.fmtElevation(46, false) === '46 m', 'elevation like iOS');
 ok(C.revealCount(10, 0) === 0 && C.revealCount(10, 0.4) === 6 && C.revealCount(10, 1) === 10, 'words reveal by two thirds of the card');

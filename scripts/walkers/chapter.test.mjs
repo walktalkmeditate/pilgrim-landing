@@ -34,6 +34,7 @@ ok(/kind="song"/.test(threw), 'an unknown sound kind fails the build');
 threw = ''; try { snd('<p>open'); } catch (e) { threw = e.message; }
 ok(/closes <p>/.test(threw), 'an unclosed tag fails the build');
 ok(/w-note-path">A &amp; B</.test(snd('<note path="A & B">x</note>')), 'note paths are escaped');
+ok(/w-note-path">A &amp; B</.test(snd('<note path="A &amp; B">x</note>')), 'an entity in an attribute is escaped once, not twice');
 threw = ''; try { renderChapterBody('<portrait><p>a</p></portrait>\n<moment at="0:01"><div>x</div></moment>', walk); } catch (e) { threw = e.message; }
 ok(/line 2/.test(threw), 'errors name the line');
 const gt = renderChapterBody('<moment at="0:01"><note path="A" android="B > C">t</note></moment>', walk);

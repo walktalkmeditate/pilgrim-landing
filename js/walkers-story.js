@@ -176,7 +176,7 @@
     var talk = C.talkSeconds(D.recordings, t), still = C.meditateSeconds(D.meditations, t);
     var recording = curBubble >= 0 && slotLocal < 0.75;
     var meditating = D.meditations.some(function (m) { return t >= m.at && t < m.at + m.seconds; });
-    setText('clock', C.fmtWall(D.startMinutes, t));
+    setText('clock', C.fmtWall(D.startMinutes, t, D.h24));
     setText('timer', C.fmtClock(t));
     setText('distance', C.fmtDistance(frac * D.distance, D.imperial));
     setText('steps', String(Math.round(frac * D.steps)));

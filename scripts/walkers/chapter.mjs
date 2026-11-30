@@ -20,12 +20,14 @@ const lineAt = (src, index) => src.slice(0, index).split('\n').length;
 const near = (src, index) => JSON.stringify(src.slice(index, index + 40));
 
 const ATTR = /\s*(\w+)="([^"]*)"/y;
+const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"' };
+const decodeAttr = (value) => value.replace(/&(?:amp|lt|gt|quot);/g, (e) => ENTITIES[e]);
 
 function parseAttrs(raw) {
   const attrs = {};
   let pos = 0;
   ATTR.lastIndex = 0;
-  for (let m; (m = ATTR.exec(raw)); pos = ATTR.lastIndex) attrs[m[1]] = m[2];
+  for (let m; (m = ATTR.exec(raw)); pos = ATTR.lastIndex) attrs[m[1]] = decodeAttr(m[2]);
   const rest = raw.slice(pos).trim();
   return { attrs, rest };
 }
