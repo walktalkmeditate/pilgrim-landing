@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { fanSvg, renderFan, branchTint } from './fan.mjs';
 import { lunarPhase } from './prompt.mjs';
+import { localDate } from './walk-schema.mjs';
 let passed = 0, failed = 0; const failures = [];
 const ok = (c, l) => { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; failures.push(l); console.log('  ✗ ' + l); } };
 
@@ -21,7 +22,8 @@ for (const shape of ['landscape', 'portrait']) {
   const links = [...svg.matchAll(/<a ([^>]*)>([\s\S]*?)<\/a>/g)];
   ok(links.length === 12, 'twelve links (' + links.length + ')');
   ok(links.every((l, i) => l[1].includes(`href="/walkers/${slugs[i]}"`)), 'in chapter order, each to its chapter');
-  ok(links.every((l, i) => l[1].includes(`data-umami-event="walkers-scene-click" data-umami-event-walker="${slugs[i]}"`)), 'each names its event and walker');
+  ok(links.every((l) => !l[1].includes('data-umami-event')), 'no data-umami-event on an SVG link (the tracker only sees upper-case A)');
+  ok(links.every((l, i) => l[1].includes(`data-walker="${slugs[i]}"`)), 'each link names its walker for the click listener');
   ok(links.every((l, i) => l[2].includes(`<text class="wf-say"`) && l[2].includes(`>${chapters[i].walk.sentence}</text>`)), 'each link is the walker\'s sentence');
   ok(links.every((l) => /<rect class="wf-hit" [^>]*height="\d+"/.test(l[2])), 'each link has a whole row to tap');
 
@@ -59,6 +61,20 @@ for (const shape of ['landscape', 'portrait']) {
 
   ok(/<g class="wf-ink" aria-hidden="true">/.test(svg) && (svg.match(/<g class="wf-marks" aria-hidden="true">/g) || []).length === 12, 'the drawing, moons and months are hidden from screen readers');
   ok(!/NaN|undefined/.test(svg), 'no NaN or undefined');
+
+  const rowTags = [...svg.matchAll(/<g class="wf-row" ([^>]*)>/g)].map((m) => m[1]);
+  ok(rowTags.every((r, i) => r.includes(`data-name="${chapters[i].walk.name}"`)), 'each row carries its walker\'s name');
+  ok(rowTags.every((r, i) => r.includes(`data-walk-date="${localDate(chapters[i].walk.start, chapters[i].walk.place.timeZone)}"`)), 'the walk date is the day in the walk\'s own zone');
+  const max = shape === 'landscape' ? 46 : 30;
+  const firsts = rowTags.map((r) => r.match(/data-first="([^"]*)"/)[1].replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
+  ok(firsts.every((f) => f.length <= max), 'every first line fits its width');
+  ok(firsts.every((f, i) => {
+    if (!f.endsWith('…')) return f === chapters[i].walk.firstLine;
+    const stem = f.slice(0, -1), full = chapters[i].walk.firstLine;
+    if (!full.startsWith(stem)) return false;
+    const midWord = /[\p{L}\p{N}]/u.test(full[stem.length] || '');
+    return !midWord || stem.lastIndexOf(' ') <= 0.6 * max;
+  }), 'no first line ends mid-word unless its one word is over 40% of the width');
 }
 
 console.log('\n=== the two drawings ===\n');

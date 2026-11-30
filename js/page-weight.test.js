@@ -235,7 +235,8 @@ const BASELINE_KB = {
   // (js/walkers-scene.js, 1.68 gzipped; the rest of the +2.59 is the
   // stylesheet's additions and the fan's per-row first lines, blur filters
   // and mote path id).
-  'index.html':                                 161.92,
+  // +0.82 (162.74): the plan-4 review's fixes, all in the fan's inline markup — each row now carries its walk date and name (for "Today, <Name> walks."), and each link its walker; less the unused whisper ids and umami attributes. The script and stylesheet are separate files, not in this figure.
+  'index.html':                                 162.74,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).

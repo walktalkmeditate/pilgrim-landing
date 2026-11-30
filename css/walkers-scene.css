@@ -66,12 +66,13 @@
 /* This month: a slow, moonlit blur behind its branch and sentence, and a
    caption under the sentence. Added by js/walkers-scene.js, so none of it
    exists without script. */
-.wf-halo { fill: none; stroke: #F6DDB0; stroke-width: 9; stroke-opacity: 1; opacity: 0.25; }
+.wf-branch.wf-halo { fill: none; stroke: #F6DDB0; stroke-width: 9; stroke-opacity: 1; opacity: 0.25; }
+.wf--portrait .wf-branch.wf-halo { stroke-width: 6; }
 .wf-halotxt { fill: #F6DDB0; font-family: var(--font-display); font-style: italic; font-size: 19px; dominant-baseline: central; opacity: 0.25; }
 .wf--portrait .wf-halotxt { font-size: 18px; }
 .wf-branch.wf--now { stroke-opacity: 0.85; }
 .wf-cap { fill: var(--ws-muted); font-family: var(--font-display); font-style: italic; font-size: 13px; dominant-baseline: central; transform: translateY(16px); }
-.wf--portrait .wf-cap { font-size: 11px; transform: translateY(14px); }
+.wf--portrait .wf-cap { font-size: 12.5px; transform: translateY(14px); }
 
 /* Read chapters are fully inked. */
 .wf-branch.wf--read { stroke-opacity: 1; stroke-width: 1.7; }
@@ -82,6 +83,8 @@
   .wf-halo, .wf-halotxt { animation: wf-moonglow 9s ease-in-out infinite; }
   .wf--alive .wf-print { opacity: 0.12; animation: wf-step 7s ease-in-out infinite; animation-delay: calc(var(--i) * 0.32s); }
 }
+/* Off stage, the loops rest, as the story's own do. */
+.walk-story--pinned .walk-story-scene:not(.is-active) :is(.wf-halo, .wf-halotxt, .wf-print) { animation-play-state: paused; }
 @keyframes wf-moonglow { 0%, 100% { opacity: 0.16; } 50% { opacity: 0.34; } }
 @keyframes wf-step { 0% { opacity: 0.12; } 6% { opacity: 0.6; } 30% { opacity: 0.22; } 100% { opacity: 0.12; } }
 @media (prefers-reduced-motion: reduce) {

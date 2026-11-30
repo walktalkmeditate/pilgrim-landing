@@ -18,12 +18,26 @@
     } catch (e) { return []; }
   }
 
-  function slugForMonth(rows, month) {
-    for (var i = 0; i < rows.length; i++) if (Number(rows[i].month) === month) return rows[i].slug;
+  function currentRow(rows, now) {
+    var month = currentMonth(now);
+    for (var i = 0; i < rows.length; i++) {
+      if (Number(rows[i].month) !== month) continue;
+      var p = String(rows[i].walkDate).split('-');
+      return {
+        slug: rows[i].slug,
+        name: rows[i].name,
+        today: month === Number(p[1]) && now.getDate() === Number(p[2])
+      };
+    }
     return null;
   }
 
-  var core = { KEY: KEY, currentMonth: currentMonth, inkedSlugs: inkedSlugs, slugForMonth: slugForMonth };
+  function captionText(state, first) {
+    var lead = state.today ? 'Today, ' + state.name + ' walks.' : 'this month';
+    return first ? lead + ' · “' + first + '”' : lead;
+  }
+
+  var core = { KEY: KEY, currentMonth: currentMonth, inkedSlugs: inkedSlugs, currentRow: currentRow, captionText: captionText };
   if (typeof module !== 'undefined' && module.exports) module.exports = core;
   root.WalkersScene = core;
   if (typeof document === 'undefined') return;
@@ -34,12 +48,11 @@
     return el;
   }
 
-  function lightMonth(fan, rows, slug) {
+  function lightMonth(fan, state) {
     var shape = fan.classList.contains('wf--portrait') ? 'portrait' : 'landscape';
-    var row = fan.querySelector('.wf-row[data-slug="' + slug + '"]');
-    var branch = fan.querySelector('.wf-branch[data-slug="' + slug + '"]');
+    var row = fan.querySelector('.wf-row[data-slug="' + state.slug + '"]');
+    var branch = fan.querySelector('.wf-branch[data-slug="' + state.slug + '"]');
     if (!row || !branch) return;
-    row.classList.add('wf--now');
     branch.classList.add('wf--now');
 
     var halo = branch.cloneNode(false);
@@ -57,22 +70,36 @@
     glow.setAttribute('filter', 'url(#wf-soft-' + shape + ')');
     row.insertBefore(glow, row.firstChild);
 
+    var link = row.querySelector('.wf-link');
+    link.setAttribute('aria-label', (state.today ? 'Today, ' + state.name + ' walks. ' : 'This month. ') + say.textContent);
     var first = row.getAttribute('data-first');
-    if (first) {
-      var cap = svgEl('text', { 'class': 'wf-cap', x: say.getAttribute('x'), y: say.getAttribute('y') });
-      cap.textContent = 'this month · “' + first + '”';
-      row.querySelector('.wf-link').appendChild(cap);
-    }
+    var cap = svgEl('text', { 'class': 'wf-cap', 'aria-hidden': 'true', x: say.getAttribute('x'), y: say.getAttribute('y') });
+    cap.textContent = captionText(state, first);
+    link.appendChild(cap);
   }
+
+  function isShown(fan) { return fan.getClientRects().length > 0; }
 
   function startMote(fan) {
     var mote = fan.querySelector('.wf-mote');
     var thread = fan.querySelector('.wf-thread--whisper');
-    if (!mote || !thread) return;
+    if (!mote || !thread || mote.firstChild) return;
     mote.setAttribute('cx', '0'); mote.setAttribute('cy', '0');
     var go = svgEl('animateMotion', { dur: '8s', repeatCount: 'indefinite', path: thread.getAttribute('d'), calcMode: 'linear' });
     var fade = svgEl('animate', { attributeName: 'opacity', dur: '8s', repeatCount: 'indefinite', values: '0;0.85;0.85;0', keyTimes: '0;0.15;0.85;1' });
     mote.appendChild(go); mote.appendChild(fade);
+  }
+
+  // The mote runs only on a drawing that is shown, while its scene is on
+  // stage (always, when the story is not pinned).
+  function syncMotes(fans, scene, story) {
+    var onStage = !story || !story.classList.contains('walk-story--pinned') || !scene || scene.classList.contains('is-active');
+    Array.prototype.forEach.call(fans, function (fan) {
+      var run = onStage && isShown(fan);
+      if (run) startMote(fan);
+      if (typeof fan.pauseAnimations !== 'function') return;
+      if (run) fan.unpauseAnimations(); else fan.pauseAnimations();
+    });
   }
 
   function init() {
@@ -83,17 +110,34 @@
     try { read = inkedSlugs(root.localStorage); } catch (e) { read = []; }
     Array.prototype.forEach.call(fans, function (fan) {
       var rows = Array.prototype.map.call(fan.querySelectorAll('.wf-row'), function (r) {
-        return { slug: r.getAttribute('data-slug'), month: r.getAttribute('data-month') };
+        return { slug: r.getAttribute('data-slug'), month: r.getAttribute('data-month'), walkDate: r.getAttribute('data-walk-date'), name: r.getAttribute('data-name') };
       });
-      var now = slugForMonth(rows, currentMonth(new Date()));
-      if (now) lightMonth(fan, rows, now);
+      var now = currentRow(rows, new Date());
+      if (now) lightMonth(fan, now);
       read.forEach(function (slug) {
         var b = fan.querySelector('.wf-branch[data-slug="' + slug + '"]');
         if (b) b.classList.add('wf--read');
       });
       fan.classList.add('wf--alive');
-      if (!reduced) startMote(fan);
     });
+
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest && e.target.closest('.wf-link');
+      var slug = link && link.getAttribute('data-walker');
+      if (slug && root.umami && typeof root.umami.track === 'function') root.umami.track('walkers-scene-click', { walker: slug });
+    });
+
+    if (reduced) return;
+    var scene = fans[0].closest('.walk-story-scene');
+    var story = fans[0].closest('.walk-story');
+    var sync = function () { syncMotes(fans, scene, story); };
+    sync();
+    if (root.MutationObserver) {
+      var watch = new root.MutationObserver(sync);
+      if (scene) watch.observe(scene, { attributes: true, attributeFilter: ['class'] });
+      if (story) watch.observe(story, { attributes: true, attributeFilter: ['class'] });
+    }
+    root.addEventListener('resize', sync);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -27,11 +27,22 @@ ok(S.inkedSlugs(memStore('{"a":1}')).length === 0, 'a stored object is not a lis
 ok(JSON.stringify(S.inkedSlugs(memStore('["rosa",4,null]'))) === '["rosa"]', 'only strings survive');
 ok(S.inkedSlugs(throwing).length === 0, 'blocked storage reads as nothing, without throwing');
 
-console.log('\n=== this month\'s branch ===\n');
-const rows = [{ slug: 'rosa', month: '1' }, { slug: 'elijah', month: '11' }, { slug: 'walter', month: '12' }];
-ok(S.slugForMonth(rows, 11) === 'elijah', 'November finds the walker whose branch says month 11');
-ok(S.slugForMonth(rows, 6) === null, 'a month nobody walked finds no one');
-ok(S.slugForMonth([], 1) === null, 'no rows finds no one');
+console.log('\n=== this month\'s branch, and a walk day ===\n');
+const rows = [
+  { slug: 'rosa', month: '1', walkDate: '2026-01-14', name: 'Rosa' },
+  { slug: 'elijah', month: '11', walkDate: '2026-11-08', name: 'Elijah' },
+  { slug: 'walter', month: '12', walkDate: '2026-12-02', name: 'Walter' }
+];
+ok(S.currentRow(rows, new Date(2026, 10, 29)).slug === 'elijah', 'November finds the walker whose branch says month 11');
+ok(S.currentRow(rows, new Date(2026, 10, 29)).today === false, 'another day in the month is just this month');
+ok(S.currentRow(rows, new Date(2026, 10, 8, 23, 59)).today === true, 'the walk\'s own day, late in the evening, is today');
+ok(S.currentRow(rows, new Date(2027, 10, 8)).today === true, 'a walk day comes round again each year');
+ok(S.currentRow(rows, new Date(2026, 10, 9)).today === false, 'the day after is not');
+ok(S.currentRow(rows, new Date(2026, 4, 8)) === null, 'a month nobody walked finds no one');
+ok(S.currentRow([], new Date(2026, 0, 1)) === null, 'no rows finds no one');
+ok(S.captionText({ today: true, name: 'Elijah' }, 'It began') === 'Today, Elijah walks. · “It began”', 'on the walk day the caption names the walker');
+ok(S.captionText({ today: false, name: 'Elijah' }, 'It began') === 'this month · “It began”', 'otherwise it says this month');
+ok(S.captionText({ today: false, name: 'Elijah' }, '') === 'this month', 'no first line, no quote');
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) { console.log(failures.join('\n')); process.exit(1); }
