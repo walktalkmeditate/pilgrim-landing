@@ -314,3 +314,12 @@ body.walker-story .almanac-footer { border-top-color: rgba(240, 235, 225, 0.18);
 body.walker-story .almanac-footer .almanac-index a { color: var(--w-muted); }
 body.walker-story .almanac-footer .almanac-index a:hover,
 body.walker-story .almanac-footer .almanac-index a:focus-visible { color: var(--w-ink); border-bottom-color: var(--w-ink); }
+
+/* The footer and the fixed back link both sit over the pinned stage. */
+body.walker-story .almanac-footer { position: relative; z-index: 6; background: var(--w-bg); margin: 0; }
+body.walker-story .walkers-back {
+  top: calc(1.5rem - 0.4rem); left: calc(1.5rem - 0.7rem);
+  padding: 0.4rem 0.7rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--w-bg) 78%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
