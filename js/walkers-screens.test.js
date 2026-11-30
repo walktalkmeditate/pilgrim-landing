@@ -148,7 +148,9 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   const K = (slug, p) => reg.SCREENS.keepsake.render(ctxFor(slug), p);
   ok(U('sarah', []) === reg.SCREENS.summary.render(ctx, []), 'summary with no params is unchanged');
   ok(/in their steps/.test(U('john', ['honor'])) && /Bluebells/.test(U('john', ['honor'])), 'honor summary: in their steps, the way walked');
-  ok(/1 reply/.test(U('john', ['honor'])) && !/voices? along/.test(U('john', ['honor'])), 'honor summary: his reply is counted, the way\'s voices are not invented');
+  ok(!/repl|voice/.test(U('john', ['honor'])), 'honor summary: no counts without replies: and voices:');
+  ok(/1 voice along the way · 1 reply/.test(U('john', ['honor', 'voices:1', 'replies:1'])) && /3 voices along the way/.test(U('john', ['honor', 'voices:3'])) && /2 replies/.test(U('john', ['honor', 'replies:2'])), 'honor summary: the counts line, as HonorSummarySection writes it');
+  ['replies:0', 'voices:-1', 'replies:1.5', 'voices:', 'replies:1 replies:2'].forEach((p) => ok(/john/.test(throwsWith(() => U('john', ['honor', ...p.split(' ')]))) && /summary/.test(throwsWith(() => U('john', ['honor', ...p.split(' ')]))), 'honor: bad param "' + p + '" throws'));
   ok(!/after you|before you/.test(U('john', ['honor'])), 'honor summary: no arrival line without the number');
   ok(/they arrived 9 minutes after you/.test(U('john', ['honor', 'after:9'])), 'honor summary: they arrived after you');
   ok(/they arrived 1 minute before you/.test(U('john', ['honor', 'after:-1'])) && /you arrived together/.test(U('john', ['honor', 'after:0'])), 'honor summary: before, and together');
@@ -172,11 +174,15 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(/The way was shaped by your intention and the moment you set out — 5:10 PM\./.test(U('amara', ['seek'])), 'seek summary: the seed line, with the intention voiced');
   ok(/Along the way/.test(U('amara', ['seek'])) && /a voice note/.test(U('amara', ['seek'])), 'seek summary: signs along the way');
   ok(/needs a Seek walk/.test(throwsWith(() => U('john', ['seek']))), 'seek summary needs a Seek walk');
-  ok(/Returns to the trail on December 8, 2026/.test(U('elijah', ['shared'])), 'shared: the page returns to the trail after one moon');
-  ok(/1 MOON/.test(U('elijah', ['shared'])) && />Copy</.test(U('elijah', ['shared'])) && />Share</.test(U('elijah', ['shared'])), 'shared: the share status, with Copy and Share');
-  ok(/You walked on Samhain\./.test(U('elijah', ['shared'])) && /— a light reading/.test(U('elijah', ['shared'])), 'shared: the light reading that appears once shared');
-  ok(!/a light reading/.test(U('maya', ['shared'])), 'shared: no reading on a day with none');
-  ok(/shared/.test(throwsWith(() => U('ben', ['shared', 'bad']))) && /bad/.test(throwsWith(() => U('ben', ['shared', 'bad']))), 'shared: an unknown option throws');
+  const SH = (p, slug = 'elijah') => U(slug, ['shared', ...p]);
+  ok(/Returns to the trail on December 8, 2026/.test(SH(['expires:moon', 'on:2026-11-08'])), 'shared: moon is 30 days after the given date');
+  ok(/Returns to the trail on February 6, 2027/.test(SH(['expires:season', 'on:2026-11-08'])) && /Returns to the trail on November 8, 2027/.test(SH(['expires:cycle', 'on:2026-11-08'])), 'shared: season 90 days, cycle 365');
+  ok(!/Returns to the trail/.test(SH(['expires:moon'])), 'shared: no return date without on:');
+  ok(/1 MOON/.test(SH(['expires:moon'])) && /1 SEASON/.test(SH(['expires:season'])) && /1 CYCLE/.test(SH(['expires:cycle'])) && /月/.test(SH(['expires:moon'])) && /季/.test(SH(['expires:season'])) && /巡/.test(SH(['expires:cycle'])), 'shared: the app\'s labels and kanji');
+  ok(/>Copy</.test(SH(['expires:moon'])) && />Share</.test(SH(['expires:moon'])) && /walk\.pilgrimapp\.org\/…/.test(SH(['expires:moon'])), 'shared: Copy, Share, and an unnumbered URL');
+  ok(/You walked on Samhain\./.test(SH(['expires:moon'])) && /— a light reading/.test(SH(['expires:moon'])), 'shared: the light reading that appears once shared');
+  ok(!/a light reading/.test(SH(['expires:moon'], 'maya')), 'shared: no reading on a day with none');
+  [[], ['expires:year'], ['expires:moon', 'bad'], ['expires:moon', 'on:soon'], ['expires:moon', 'on:2026-13-40']].forEach((p) => ok(/elijah/.test(throwsWith(() => SH(p))) && /summary/.test(throwsWith(() => SH(p))) && /shared/.test(throwsWith(() => SH(p))), 'shared: bad params ' + JSON.stringify(p) + ' throw'));
   ok(/26 ft/.test(U('elijah', ['elevation'])) && /ph-elev/.test(U('elijah', ['elevation'])) && !/ph-vignette/.test(U('elijah', ['elevation'])), 'elevation: scrolled past the map to the profile and its climb');
   bad = throwsWith(() => U('sarah', ['nope']));
   ok(/sarah/.test(bad) && /summary/.test(bad) && /nope/.test(bad), 'an unknown summary variant throws, naming slug, screen and param');
@@ -187,6 +193,8 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(K('rosa', ['goshuin', 'ringed']) !== K('rosa', ['goshuin']), 'a ringed seal differs');
   ok(/ph-ringed/.test(K('rosa', ['goshuin', 'ringed'])) && !/ph-ringed/.test(K('rosa', ['goshuin'])), 'the ring is only on the milestone');
   ok(/270th Walk/.test(K('rosa', ['goshuin', 'ringed', 'nth:270'])) && !/th Walk/.test(K('rosa', ['goshuin', 'ringed'])), 'the milestone words come only from the number given');
+  ['nth:', 'nth:0', 'nth:-3', 'nth:1.5'].forEach((p) => ok(/rosa/.test(throwsWith(() => K('rosa', ['goshuin', 'ringed', p]))) && /keepsake/.test(throwsWith(() => K('rosa', ['goshuin', 'ringed', p]))), 'goshuin: ' + p + ' throws'));
+  ['after:', 'after:1.5', 'after:x'].forEach((p) => ok(/john/.test(throwsWith(() => U('john', ['honor', p]))) && /summary/.test(throwsWith(() => U('john', ['honor', p]))), 'honor: ' + p + ' throws'));
   ok(/keepsake/.test(throwsWith(() => K('rosa', ['nope']))) && /rosa/.test(throwsWith(() => K('rosa', ['nope']))), 'an unknown keepsake variant throws');
 
   console.log('\n=== the gallery shows every screen ===\n');

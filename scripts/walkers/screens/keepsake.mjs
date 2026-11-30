@@ -100,16 +100,9 @@ const ordinal = (n) => {
   return `${n}${suffix}`;
 };
 
-function goshuin({ walk }, params) {
-  const strays = params.filter((p) => p !== 'ringed' && !p.startsWith('nth:'));
-  if (strays.length) throw new Error(`${walk.slug}: unknown keepsake variant "goshuin ${params.join(' ')}"`);
-  const ringed = params.includes('ringed');
-  const nth = params.find((p) => p.startsWith('nth:'));
-  if (nth && !ringed) throw new Error(`${walk.slug}: keepsake goshuin nth: needs ringed (only a milestone is named)`);
-  const count = nth ? Number(nth.slice(4)) : null;
-  if (nth && !Number.isInteger(count)) throw new Error(`${walk.slug}: keepsake goshuin "${nth}" needs a whole number`);
+function goshuin({ walk }, { ringed, nth }) {
   const seal = sealSvg(walk, { idPrefix: `seal-${walk.slug}-book`, size: 128 }).svg;
-  const caption = count ? `<span>${ordinal(count)} Walk</span>` : '';
+  const caption = nth ? `<span>${ordinal(nth)} Walk</span>` : '';
   const chips = ['All', 'Transformative', 'Peaceful', 'Extraordinary'].map((c, i) => `<b${i === 0 ? ' class="is-on"' : ''}>${c}</b>`).join('');
   return '<div class="ph-hdr">Goshuin</div><div class="ph-done">Done</div>'
     + `<div class="ph-sum ph-sum--top"><div class="ph-gchips">${chips}</div>`
@@ -117,9 +110,24 @@ function goshuin({ walk }, params) {
     + '<div class="ph-gshare">Share Goshuin</div></div>';
 }
 
-export function render(ctx, params = []) {
+function parseParams(walk, params) {
   const [name, ...rest] = params;
-  if (name === 'etegami' && !rest.length) return etegami(ctx);
-  if (name === 'goshuin') return goshuin(ctx, rest);
-  throw new Error(`${ctx.walk.slug}: unknown keepsake variant "${params.join(' ')}"`);
+  const bad = (why) => { throw new Error(`${walk.slug}: unknown keepsake variant "${params.join(' ')}"${why ? ` (${why})` : ''}`); };
+  if (name === 'etegami' && !rest.length) return { name };
+  if (name !== 'goshuin') bad();
+  const opts = { name, ringed: false };
+  for (const p of rest) {
+    if (p === 'ringed' && !opts.ringed) opts.ringed = true;
+    else if (/^nth:/.test(p) && opts.nth === undefined) {
+      if (!/^[1-9]\d*$/.test(p.slice(4))) bad(`"${p}" must be a positive whole number`);
+      opts.nth = Number(p.slice(4));
+    } else bad(`param "${p}"`);
+  }
+  if (opts.nth && !opts.ringed) bad('nth: needs ringed, only a milestone is named');
+  return opts;
+}
+
+export function render(ctx, params = []) {
+  const opts = parseParams(ctx.walk, params);
+  return opts.name === 'etegami' ? etegami(ctx) : goshuin(ctx, opts);
 }

@@ -2,13 +2,13 @@ import { htmlText } from '../../sunpath/escape.mjs';
 import { WEATHER_LABELS as WEATHER } from '../prompt.mjs';
 import { createRequire } from 'node:module';
 const Core = createRequire(import.meta.url)('../../../js/walkers-story-core.js');
-import { renderVariant, reliquary, elevationBlock, VARIANT_STRINGS } from './summary-sections.mjs';
+import { parseVariant, renderVariant, reliquary, elevationBlock, VARIANT_STRINGS } from './summary-sections.mjs';
 export const STRINGS = ['Done', 'Distance', 'Steps', 'Elevation', ...VARIANT_STRINGS];
 const LEAF = '<svg viewBox="0 0 14 14"><path d="M3 11c0-5 3-8 8-8 0 5-3 8-8 8zM3 11l5-5"/></svg>';
 export function render(ctx, params = []) {
-  if (params.length === 1 && params[0] === 'reliquary') return renderBase(ctx, reliquary(ctx.walk));
-  if (params.length) return renderVariant(ctx, params);
-  return renderBase(ctx);
+  if (!params.length) return renderBase(ctx);
+  const variant = parseVariant(ctx.walk, params);
+  return variant.name === 'reliquary' ? renderBase(ctx, reliquary(ctx.walk)) : renderVariant(ctx, variant);
 }
 function renderBase(ctx, afterMap = '') {
   const { walk, imperial, journeyQuote } = ctx;

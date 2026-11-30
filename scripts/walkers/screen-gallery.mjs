@@ -55,7 +55,7 @@ export const GALLERY = [
   { label: 'Summary, in their steps, arrival after you', slug: 'john', screen: 'summary honor after:9' },
   { label: 'Summary, the stage you walked', slug: 'tomas', screen: 'summary honor' },
   { label: 'Summary, The Seeking', slug: 'amara', screen: 'summary seek' },
-  { label: 'Summary, after sharing', slug: 'elijah', screen: 'summary shared' },
+  { label: 'Summary, after sharing', slug: 'elijah', screen: 'summary shared expires:moon on:2026-11-08' },
   { label: 'Etegami postcard', slug: 'tomas', screen: 'keepsake etegami' },
   { label: 'Goshuin, the seal book', slug: 'rosa', screen: 'keepsake goshuin', ref: 'assets/screenshots/08_goshuin.png' },
   { label: 'Goshuin, a ringed seal', slug: 'rosa', screen: 'keepsake goshuin ringed nth:270' },

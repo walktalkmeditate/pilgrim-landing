@@ -11,7 +11,7 @@ const Core = createRequire(import.meta.url)('../../../js/walkers-story-core.js')
 
 const MARKS = { transformative: ['Transformative', 'flame'], peaceful: ['Peaceful', 'leaf'], extraordinary: ['Extraordinary', 'star'] };
 const FOUND_UNDER = { golden: 'Found in the golden hour', midday: 'Found in broad daylight', night: 'Found under the night sky' };
-const EXPIRY = { moon: ['1 moon', 30, '月'] };
+const EXPIRY = { moon: ['1 moon', 30, '月'], season: ['1 season', 90, '季'], cycle: ['1 cycle', 365, '巡'] };
 const SAMHAIN = 'You walked on Samhain. The midpoint between autumn equinox and winter solstice, the old year\'s end.';
 const SEEK_FOUND = ['One unknown found', 'Two unknowns found', 'Three unknowns found'];
 const SEEK_SEEDED = 'The way was shaped by your intention and the moment you set out — %@.';
@@ -23,7 +23,7 @@ export const VARIANT_STRINGS = ['Insights', 'Meditated once for', 'Meditated', '
   'in their steps', 'the stage you walked', 'they arrived', 'after you', 'before you', 'you arrived together', 'reply', 'replies', 'minute', 'minutes',
   'The Seeking', ...SEEK_FOUND, '%d unknowns found', ...Object.values(FOUND_UNDER), SEEK_SEEDED, SEEK_SEEDED_QUIET, 'Along the way',
   'a photo', '%d photos', 'a voice note', '%d voice notes', 'a mark', '%d marks',
-  'Goshuin', 'Share as image', 'Etegami', 'Share as postcard', '1 moon', 'Returns to the trail on', 'Copy', 'Share', '— a light reading', SAMHAIN,
+  'Goshuin', 'Share as image', 'Etegami', 'Share as postcard', '1 moon', '1 season', '1 cycle', 'voice', 'voices', 'along the way', 'Returns to the trail on', 'Copy', 'Share', '— a light reading', SAMHAIN,
   MORNINGS['camino-frances'][32].closing];
 
 const icon = (paths, extra = '') => `<svg class="ph-ic" viewBox="0 0 16 16"${extra}>${paths}</svg>`;
@@ -114,29 +114,28 @@ function stageWay(walk) {
   return { title: stage[0], closing: walk.honor.arrived ? MORNINGS[id]?.[number - 1]?.closing : null };
 }
 
-function arrivalLine(walk, params) {
-  const given = params.filter((p) => p.startsWith('after:'));
-  if (given.length > 1) fail(walk, 'summary honor has more than one after:');
-  if (!given.length) return '';
-  const delta = Number(given[0].slice(6));
-  if (!Number.isFinite(delta)) fail(walk, `summary honor variant "${given[0]}" needs a whole number of minutes`);
-  const minutes = Math.abs(Math.trunc(delta));
+function arrivalLine(delta) {
+  if (delta === undefined) return '';
+  const minutes = Math.abs(delta);
   if (minutes === 0) return line('you arrived together');
   const unit = minutes === 1 ? 'minute' : 'minutes';
   return line(delta > 0 ? `they arrived ${minutes} ${unit} after you` : `they arrived ${minutes} ${unit} before you`);
 }
 
-function honor(walk, params) {
+function countsLine({ voices = 0, replies = 0 }) {
+  const parts = [];
+  if (voices > 0) parts.push(`${voices} ${voices === 1 ? 'voice' : 'voices'} along the way`);
+  if (replies > 0) parts.push(`${replies} ${replies === 1 ? 'reply' : 'replies'}`);
+  return parts.length ? line(parts.join(' · ')) : '';
+}
+
+function honor(walk, opts) {
   if (!walk.honor) fail(walk, 'summary honor needs an Honor walk');
-  const strays = params.filter((p) => !p.startsWith('after:'));
-  if (strays.length) fail(walk, `unknown summary variant "honor ${strays.join(' ')}"`);
   if (walk.honor.routeName) {
     const { title, closing } = stageWay(walk);
-    return `<div class="ph-card ph-hon">${line('the stage you walked')}<b>${htmlText(title)}</b>${closing ? `<p>${htmlText(closing)}</p>` : ''}</div>`;
+    return `<div class="ph-card ph-hon">${line('the stage you walked')}<b>${htmlText(title)}</b>${countsLine(opts)}${closing ? `<p>${htmlText(closing)}</p>` : ''}</div>`;
   }
-  const replies = walk.features.includes('honor-reply') ? walk.recordings.length : 0;
-  const counts = replies > 0 ? line(`${replies} ${replies === 1 ? 'reply' : 'replies'}`) : '';
-  return `<div class="ph-card ph-hon">${line('in their steps')}<b>${htmlText(walk.honor.wayTitle)}</b>${arrivalLine(walk, params)}${counts}</div>`;
+  return `<div class="ph-card ph-hon">${line('in their steps')}<b>${htmlText(walk.honor.wayTitle)}</b>${arrivalLine(opts.after)}${countsLine(opts)}</div>`;
 }
 
 function signsLine(walk, { voices, marks }) {
@@ -179,14 +178,14 @@ function readingFor(walk) {
 const shareButton = (glyph, label, subtitle) => `<div class="ph-shb"><i>${glyph}</i><b>${label}</b><span>${subtitle}</span></div>`;
 export const shareRow = () => `<div class="ph-shrow">${shareButton(ICONS.seal, 'Goshuin', 'Share as image')}${shareButton(ICONS.brush, 'Etegami', 'Share as postcard')}</div>`;
 
-function shared(walk, params) {
-  if (params.length) fail(walk, `unknown summary variant "shared ${params.join(' ')}"`);
-  const [label, days, kanji] = EXPIRY.moon;
-  const expiry = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: walk.place.timeZone }).format(new Date(Date.parse(walk.start) + days * 86400000));
+function shared(walk, opts) {
+  const [label, days, kanji] = EXPIRY[opts.expires];
+  const returns = opts.on
+    ? `<em>Returns to the trail on ${new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(Date.parse(opts.on) + days * 86400000))}</em>`
+    : '';
   return readingFor(walk) + `<div class="ph-card ph-shc">${shareRow()}<hr>`
     + `<div class="ph-shared"><div class="ph-kanji-wm">${kanji}</div><small>${label.toUpperCase()}</small>`
-    + '<div class="ph-url">https://walk.pilgrimapp.org/…<i>›</i></div>'
-    + `<em>Returns to the trail on ${expiry}</em>`
+    + `<div class="ph-url">walk.pilgrimapp.org/…<i>›</i></div>${returns}`
     + `<div class="ph-shbtns"><span class="ph-cp">${ICONS.copy}Copy</span><span class="ph-sh2">${ICONS.share}Share</span></div></div></div>`;
 }
 
@@ -197,16 +196,36 @@ function elevation(walk, imperial) {
   return elevationBlock(walk, imperial) + `<div class="ph-big">${fmtClock(activeSeconds(walk))}</div><div class="ph-stats3">${stats.map((s) => `<div>${s}</div>`).join('')}</div>`;
 }
 
+const INT = /^-?\d+$/, POSITIVE = /^[1-9]\d*$/, ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const KEYED = {
+  honor: { after: (v) => INT.test(v) && Number(v), replies: (v) => POSITIVE.test(v) && Number(v), voices: (v) => POSITIVE.test(v) && Number(v) },
+  shared: { expires: (v) => v in EXPIRY && v, on: (v) => ISO_DATE.test(v) && !Number.isNaN(Date.parse(v)) && v }
+};
+const BARE = ['insights', 'mark', 'reliquary', 'seek', 'elevation'];
+
+export function parseVariant(walk, params) {
+  const [name, ...rest] = params;
+  const rules = KEYED[name];
+  if (!rules && !BARE.includes(name)) fail(walk, `unknown summary variant "${params.join(' ')}"`);
+  const opts = {};
+  for (const p of rest) {
+    const [key, ...value] = p.split(':');
+    const check = rules?.[key];
+    if (!check) fail(walk, `unknown summary variant "${params.join(' ')}" (param "${p}")`);
+    const parsed = check(value.join(':'));
+    if (parsed === false || key in opts) fail(walk, `summary ${name} param "${p}" is not valid (${key in opts ? 'given twice' : 'wrong value'})`);
+    opts[key] = parsed;
+  }
+  if (name === 'shared' && !opts.expires) fail(walk, 'summary shared needs expires:<moon|season|cycle>');
+  return { name, opts };
+}
+
 const VARIANTS = {
-  insights: (walk) => insights(walk), mark: (walk) => mark(walk),
-  honor: (walk, _, params) => honor(walk, params), seek: (walk) => seek(walk), shared: (walk, _, params) => shared(walk, params),
-  elevation: (walk, imperial) => elevation(walk, imperial)
+  insights: (walk) => insights(walk), mark: (walk) => mark(walk), honor: (walk, _, opts) => honor(walk, opts),
+  seek: (walk) => seek(walk), shared: (walk, _, opts) => shared(walk, opts), elevation: (walk, imperial) => elevation(walk, imperial)
 };
 
-export function renderVariant({ walk, imperial }, params) {
-  const [name, ...rest] = params;
-  if (!VARIANTS[name]) fail(walk, `unknown summary variant "${params.join(' ')}"`);
-  const body = VARIANTS[name](walk, imperial, rest);
-  if (rest.length && !['honor', 'shared'].includes(name)) fail(walk, `unknown summary variant "${params.join(' ')}"`);
+export function renderVariant({ walk, imperial }, { name, opts }) {
+  const body = VARIANTS[name](walk, imperial, opts);
   return `<div class="ph-hdr">${htmlText(dateTitle(walk))}</div><div class="ph-done">Done</div><div class="ph-sum ph-sum--top"><div class="ph-stk">${body}</div></div>`;
 }
