@@ -410,3 +410,9 @@ body.walker-story .walkers-back {
 .ph-mrow span { display: block; margin-top: 2px; font: 400 10px var(--ui); color: rgba(148,142,136,.35); }
 .ph-tick { width: 12px; height: 12px; flex: none; fill: none; stroke: var(--moss); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ph-mdiv { height: 1px; margin: 8px 16px 2px; background: rgba(148,142,136,.2); }
+.ph-mrow.is-off b { color: rgba(240,235,225,.4); }
+.ph-tick--dl { stroke: rgba(148,142,136,.3); }
+.ph-mmore { position: absolute; left: 50%; bottom: -30px; width: 44px; height: 44px; margin-left: -22px; display: flex; align-items: center; justify-content: center; }
+.ph-mmore svg { width: 16px; height: 4px; fill: rgba(148,142,136,.4); }
+.ph-mlist { position: absolute; left: 14px; right: 14px; top: 62px; bottom: 0; overflow: hidden; }
+.ph-mscroll.is-scrolled { transform: translateY(-420px); }

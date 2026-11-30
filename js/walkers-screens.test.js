@@ -30,7 +30,7 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
     mod.STRINGS.forEach((s) => {
       const entry = list.find((e) => e.text === s);
       ok(!!entry, id + ': "' + s + '" is listed in ui-strings.json');
-      if (entry && fs.existsSync(IOS)) {
+      if (entry && entry.file && fs.existsSync(IOS)) {
         const src = fs.readFileSync(path.join(IOS, entry.file), 'utf8');
         ok(src.includes(entry.match || s), id + ': "' + s + '" is in ' + entry.file);
       }
@@ -102,6 +102,10 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(/is-sel[^>]*>(?:(?!<\/div>).)*Box/.test(M('maya', ['options', 'rhythm:box'])) && (M('maya', ['options', 'rhythm:box']).match(/ph-mrow is-sel/g) || []).length === 2, 'rhythm:box selects Box, with Off still the guide');
   ok(/Calm[\s\S]*is-sel|is-sel[\s\S]*Calm/.test(M('maya', ['options'])), 'Calm is the default rhythm');
   ok(/ph-mrow is-sel[^>]*>(?:(?!<\/div>).)*Breeze/.test(M('maya', ['options', 'voice:breeze'])), 'voice:breeze selects Breeze');
+  ok(['Breeze', 'Drift', 'Dusk', 'Ember', 'River', 'Sage', 'Stone'].every((n) => M('maya', ['options']).includes('>' + n)) && /Not downloaded/.test(M('maya', ['options'])), 'all seven voice guides, the unfetched ones marked Not downloaded');
+  ok(/ph-mrow is-sel[^>]*>(?:(?!<\/div>).)*Sage/.test(M('maya', ['options', 'voice:sage'])), 'voice:sage selects a pack');
+  ok(/is-scrolled/.test(M('maya', ['options', 'rhythm:box'])) && !/is-scrolled/.test(M('maya', ['options'])), 'a chosen rhythm scrolls the list to it, as the ScrollView would')
+  ok(/ph-mmore/.test(M('maya', [])), 'the ellipsis under the orb');
   ok(/Deep calm/.test(M('maya', ['options', 'rhythm:deep-calm'])), 'hyphenated rhythm names');
   bad = ''; try { M('maya', ['options', 'rhythm:nope']); } catch (e) { bad = e.message; }
   ok(/maya/.test(bad) && /nope/.test(bad), 'an unknown rhythm throws');

@@ -2,10 +2,13 @@ const RHYTHMS = [['Calm', '5 / 7', 'Long exhale for gentle relaxation'], ['Equal
   ['Relaxing', '4-7-8', 'Deep relaxation with held breath'], ['Box', '4-4-4-4', 'Four equal phases for focus'],
   ['Coherent', '5 / 5', 'Heart rate variability training'], ['Deep calm', '3 / 6', 'Short inhale, slow release'],
   ['None', '—', 'Still focus point, open meditation']];
-const GUIDES = [['Off', 'Meditate in silence'], ['Breeze', 'A gentle questioner who walks beside you.']];
+const OFF = ['Off', 'Meditate in silence'];
+const BREEZE = ['Breeze', 'A gentle questioner who walks beside you'];
+const NOT_DOWNLOADED = ['Drift', 'Dusk', 'Ember', 'River', 'Sage', 'Stone'];
+const GUIDES = [OFF, BREEZE, ...NOT_DOWNLOADED.map((name) => [name, null])];
 
 export const STRINGS = ['Done', '♪ Silence', 'Meditation Options', 'VOICE GUIDE', 'BREATH RHYTHM', 'Off', 'Meditate in silence',
-  'Breeze', 'A gentle questioner who walks beside you.', ...RHYTHMS.flatMap(([name, label, description]) => [name, label, description])];
+  'Not downloaded', BREEZE[0], BREEZE[1], ...NOT_DOWNLOADED, ...RHYTHMS.flatMap(([name, label, description]) => [name, label, description])];
 
 const slugOf = (name) => name.toLowerCase().replace(/ /g, '-');
 
@@ -20,21 +23,26 @@ function pick(walk, params, kind, list) {
 }
 
 function breathing(showCount) {
-  return '<div class="ph-m"><div class="ph-orb"><i></i></div>'
+  return '<div class="ph-m"><div class="ph-orb"><i></i><u class="ph-mmore"><svg viewBox="0 0 16 4"><circle cx="2" cy="2" r="1.4"/><circle cx="8" cy="2" r="1.4"/><circle cx="14" cy="2" r="1.4"/></svg></u></div>'
     + (showCount ? '<div class="ph-mcount">0</div>' : '')
     + '<div class="ph-mtime">0:00</div><div class="ph-msound">♪ Silence</div>'
     + '<div class="ph-mdone">Done</div></div>';
 }
 
 const check = '<svg class="ph-tick" viewBox="0 0 12 12"><path d="M2 6.5l3 3 5-7"/></svg>';
-const mrow = (selected, title, subtitle, label = '') => `<div class="ph-mrow${selected ? ' is-sel' : ''}"><div><b>${title}${label ? `<em>${label}</em>` : ''}</b>`
-  + `<span>${subtitle}</span></div>${selected ? check : ''}</div>`;
+const download = '<svg class="ph-tick ph-tick--dl" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6"/><path d="M6 3.6v3.8M4.2 5.8L6 7.6l1.8-1.8"/></svg>';
+const mrow = (selected, title, subtitle, label = '') => {
+  const missing = subtitle === null;
+  return `<div class="ph-mrow${selected ? ' is-sel' : ''}${missing ? ' is-off' : ''}"><div><b>${title}${label ? `<em>${label}</em>` : ''}</b>`
+    + `<span>${missing ? 'Not downloaded' : subtitle}</span></div>${selected ? check : missing ? download : ''}</div>`;
+};
 
-function optionsSheet(rhythm, guide) {
+function optionsSheet(rhythm, guide, scrolled) {
   const guides = GUIDES.map(([name, tagline], i) => mrow(i === guide, name, tagline)).join('');
   const rhythms = RHYTHMS.map(([name, label, description], i) => mrow(i === rhythm, name, description, label)).join('');
   return '<div class="ph-osheet ph-osheet--large"><div class="ph-grab"></div><div class="ph-sheet-t">Meditation Options</div>'
-    + `<div class="ph-ocap">VOICE GUIDE</div>${guides}<div class="ph-mdiv"></div><div class="ph-ocap">BREATH RHYTHM</div>${rhythms}</div>`;
+    + `<div class="ph-mlist"><div class="ph-mscroll${scrolled ? ' is-scrolled' : ''}"><div class="ph-ocap">VOICE GUIDE</div>${guides}<div class="ph-mdiv"></div>`
+    + `<div class="ph-ocap">BREATH RHYTHM</div>${rhythms}</div></div></div>`;
 }
 
 export function render({ walk }, params = []) {
@@ -48,5 +56,5 @@ export function render({ walk }, params = []) {
   const rhythm = pick(walk, choices, 'rhythm', RHYTHMS);
   const guide = pick(walk, choices, 'voice', GUIDES);
   const behind = `<div class="ph-dimmed">${breathing(RHYTHMS[rhythm][0] !== 'None')}</div><div class="ph-dim"></div>`;
-  return behind + optionsSheet(rhythm, guide);
+  return behind + optionsSheet(rhythm, guide, choices.some((p) => p.startsWith('rhythm:')));
 }

@@ -130,8 +130,6 @@
   {"text":"BREATH RHYTHM","file":"Scenes/ActiveWalk/MeditationView.swift"},
   {"text":"Off","file":"Scenes/ActiveWalk/MeditationView.swift","match":"guideRow(name: \"Off\""},
   {"text":"Meditate in silence","file":"Scenes/ActiveWalk/MeditationView.swift"},
-  {"text":"Breeze","file":"../UnitTests/VoiceGuideManifestTests.swift","match":"\"name\": \"Breeze\""},
-  {"text":"A gentle questioner who walks beside you.","file":"../UnitTests/VoiceGuideManifestTests.swift","match":"A gentle questioner"},
   {"text":"Calm","file":"Scenes/ActiveWalk/MeditationView.swift","match":"name: \"Calm\""},
   {"text":"5 / 7","file":"Scenes/ActiveWalk/MeditationView.swift"},
   {"text":"Long exhale for gentle relaxation","file":"Scenes/ActiveWalk/MeditationView.swift"},
@@ -152,5 +150,14 @@
   {"text":"Short inhale, slow release","file":"Scenes/ActiveWalk/MeditationView.swift"},
   {"text":"None","file":"Scenes/ActiveWalk/MeditationView.swift","match":"name: \"None\""},
   {"text":"—","file":"Scenes/ActiveWalk/MeditationView.swift","match":"label: \"—\""},
-  {"text":"Still focus point, open meditation","file":"Scenes/ActiveWalk/MeditationView.swift"}
+  {"text":"Still focus point, open meditation","file":"Scenes/ActiveWalk/MeditationView.swift"},
+  {"text":"Breeze","source":"https://cdn.pilgrimapp.org/voiceguide/manifest.json"},
+  {"text":"A gentle questioner who walks beside you","source":"https://cdn.pilgrimapp.org/voiceguide/manifest.json"},
+  {"text":"Drift","source":"https://cdn.pilgrimapp.org/voiceguide/manifest.json"},
+  {"text":"Dusk","source":"https://cdn.pilgrimapp.org/voiceguide/manifest.json"},
+  {"text":"Ember","source":"https://cdn.pilgrimapp.org/voiceguide/manifest.json"},
+  {"text":"River","source":"https://cdn.pilgrimapp.org/voiceguide/manifest.json"},
+  {"text":"Sage","source":"https://cdn.pilgrimapp.org/voiceguide/manifest.json"},
+  {"text":"Stone","source":"https://cdn.pilgrimapp.org/voiceguide/manifest.json"},
+  {"text":"Not downloaded","file":"Scenes/ActiveWalk/MeditationView.swift"}
 ]
