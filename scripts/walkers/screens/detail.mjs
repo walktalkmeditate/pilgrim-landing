@@ -1,5 +1,5 @@
 import { htmlText } from '../../sunpath/escape.mjs';
-export const STRINGS = ['Done', 'Copy', 'Share', 'Paste in your favorite AI', 'ChatGPT', 'Claude'];
+export const STRINGS = ['Done', 'Copy', 'Copied!', 'Share', 'Paste in your favorite AI', 'ChatGPT', 'Claude'];
 export function render({ prompt }) {
   return `<div class="ph-done">Done</div><div class="ph-pd"><pre class="ph-prompt">${htmlText(prompt)}</pre></div>`
     + `<div class="ph-pact"><div class="ph-two"><span class="ph-btn-p" data-live="copy-label">Copy</span><span class="ph-btn-q">Share</span></div>`

@@ -8,6 +8,10 @@ import * as prompts from './prompts.mjs';
 import * as detail from './detail.mjs';
 export const SCREENS = { start, search, intent, active, summary, voice, prompts, detail };
 
+export const STRINGS = ['You walked, spoke your mind, and found stillness.', 'A moment of stillness, right where you are.',
+  'A journey inward,', 'along the way.', 'You walked and gave voice to your thoughts.', 'A long road, well traveled.',
+  'Every step, a small arrival.', 'A quiet walk, a gentle return.'];
+
 export function journeyQuote(walk) {
   const { talk, meditate } = walk.durations;
   const km = walk.distance / 1000;

@@ -1,5 +1,5 @@
 import { htmlText } from '../../sunpath/escape.mjs';
-export const STRINGS = ['every step is enough', 'Distance', 'Steps', 'Ascent', 'Walk', 'Talk', 'Meditate', 'Record', 'End'];
+export const STRINGS = ['every step is enough', 'Distance', 'Steps', 'Ascent', 'Walk', 'Talk', 'Meditate', 'Record', 'Stop', 'End'];
 export function render({ walk, imperial }) {
   const zero = imperial ? ['0.00 mi', '0 ft'] : ['0.00 km', '0 m'];
   return `<svg class="ph-mini" data-live="mini" viewBox="-170 -170 340 340" preserveAspectRatio="xMidYMid slice"><rect x="-50000" y="-50000" width="100000" height="100000" class="ph-mini-bg"/><use href="#s-base"/><use href="#s-walked"/><circle data-live="mini-puck" r="7" class="ph-mini-puck"/></svg>`

@@ -22,7 +22,7 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   SCREEN_IDS.filter((id) => id !== 'none').forEach((id) => ok(reg.SCREENS[id] && typeof reg.SCREENS[id].render === 'function', id + ' renders'));
 
   console.log('\n=== strings are the app\'s ===\n');
-  Object.entries(reg.SCREENS).forEach(([id, mod]) => {
+  Object.entries({ ...reg.SCREENS, journeyQuote: { STRINGS: reg.STRINGS } }).forEach(([id, mod]) => {
     mod.STRINGS.forEach((s) => {
       const entry = list.find((e) => e.text === s);
       ok(!!entry, id + ': "' + s + '" is listed in ui-strings.json');
@@ -49,6 +49,12 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(r('detail').includes('Paste in your favorite AI'), 'the AI links line');
   ok(reg.journeyQuote({ ...walk, durations: { walk: 100, talk: 0, meditate: 0 }, distance: 3000 }) === 'Every step, a small arrival.', 'journey quote: > 1 km, no talk');
   ok(reg.journeyQuote({ ...walk, durations: { walk: 100, talk: 5, meditate: 60 } }) === 'You walked, spoke your mind, and found stillness.', 'journey quote: talk and stillness');
+
+  const fx = { ...ctx, screens: { search: { 'a.b': [{ date: 'd', place: 'p', length: '0:01', text: 'axb and a.b & a.b' }], 'x(': [{ date: 'd', place: 'p', length: '0:01', text: 'x( ok' }] } } };
+  const lit = reg.SCREENS.search.render(fx, ['a.b']);
+  ok(lit.includes('<mark>a.b</mark> &amp; <mark>a.b</mark>') && !lit.includes('<mark>axb'), 'search: "a.b" highlights only the literal');
+  let threw = false; try { reg.SCREENS.search.render(fx, ['x(']); } catch (e) { threw = true; }
+  ok(!threw, 'search: a query with ( does not throw');
 
   console.log(`\npassed: ${passed}\nfailed: ${failed}`);
   if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
