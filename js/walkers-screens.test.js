@@ -303,6 +303,16 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok((html.match(/class="ph-scr"/g) || []).length === gal.GALLERY.length, 'one phone per gallery entry');
   ok(html.includes('/css/walkers-story.css') || html.includes('walkers-story.css'), 'the gallery uses the real phone CSS');
 
+  console.log('\n=== each phone class is defined once ===\n');
+  const storyCss = fs.readFileSync(path.join(ROOT, 'css/walkers-story.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const baseRules = {}; let depth = 0, sel = '';
+  for (const ch of storyCss) {
+    if (ch === '{') { if (depth === 0 && /^\.ph-[\w-]+$/.test(sel.trim())) baseRules[sel.trim()] = (baseRules[sel.trim()] || 0) + 1; depth++; sel = ''; }
+    else if (ch === '}') { depth--; sel = ''; } else if (depth === 0) sel += ch;
+  }
+  const twice = Object.keys(baseRules).filter((k) => baseRules[k] > 1);
+  ok(twice.length === 0, 'no bare .ph-* rule is declared twice (a later screen would restyle an earlier one): ' + twice.join(', '));
+
   console.log(`\npassed: ${passed}\nfailed: ${failed}`);
   if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
   process.exit(failed ? 1 : 0);
