@@ -57,5 +57,7 @@ export function render({ walk }, params = []) {
   const guide = pick(walk, choices, 'voice', GUIDES);
   if (GUIDES[guide][1] === null) throw new Error(`${walk.slug}: meditate voice "${GUIDES[guide][0]}" is not downloaded, so it cannot be selected`);
   const behind = `<div class="ph-dimmed">${breathing(RHYTHMS[rhythm][0] !== 'None')}</div><div class="ph-dim"></div>`;
-  return behind + optionsSheet(rhythm, guide, choices.some((p) => p.startsWith('rhythm:')));
+  // The sheet shows the section the note names: the first of rhythm:/voice: decides,
+  // so "rhythm:box voice:breeze" scrolls to BREATH RHYTHM and "voice:off rhythm:box" stays on VOICE GUIDE.
+  return behind + optionsSheet(rhythm, guide, !!choices[0] && choices[0].startsWith('rhythm:'));
 }

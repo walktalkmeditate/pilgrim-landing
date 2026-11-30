@@ -97,6 +97,7 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   const M = (slug, p) => reg.SCREENS.meditate.render(ctxFor(slug), p);
   ok(/Done/.test(M('maya', [])), 'the meditation screen has Done');
   ok(/♪ Silence/.test(M('maya', [])) && /0:00/.test(M('maya', [])), 'the meditation screen: timer and soundscape label');
+  ok(/ph-mscroll is-scrolled/.test(M('maya', ['options', 'rhythm:box', 'voice:breeze'])) && !/ph-mscroll is-scrolled/.test(M('maya', ['options', 'voice:off', 'rhythm:box'])), 'the options sheet shows the section of the first choice: rhythm scrolls to BREATH RHYTHM, voice stays on VOICE GUIDE');
   ok(/BREATH RHYTHM/.test(M('maya', ['options'])) && /VOICE GUIDE/.test(M('maya', ['options'])), 'Meditation Options sections');
   ok(/Meditation Options/.test(M('maya', ['options'])) && /Meditate in silence/.test(M('maya', ['options'])), 'Meditation Options title and the Off guide');
   ok(M('daniel', ['options', 'rhythm:none']) !== M('daniel', ['options']), 'a selected rhythm changes the sheet');

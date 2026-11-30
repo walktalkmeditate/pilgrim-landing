@@ -24,7 +24,7 @@ Every screen is checked against the iOS source (`screen-check.md`) and every str
 | `prompts` | `[styles:0..3]` | custom styles already saved, default 0 |
 | `detail` | none | |
 | `options` | none, `whisper`, `stone new`, `stone add`, `waypoint`, `seek-anew` | `seek-anew`: a Seek walk. `stone add` count and `waypoint` label from `screens.json` |
-| `meditate` | none, or `options` `[rhythm:<slug>] [voice:<slug>]` | rhythm: calm, equal, relaxing, box, coherent, deep-calm, none. voice: off, breeze (the others are not downloaded) |
+| `meditate` | none, or `options` `[rhythm:<slug>] [voice:<slug>]` | rhythm: calm, equal, relaxing, box, coherent, deep-calm, none. voice: off, breeze (the others are not downloaded). The first of the two sets the section in view: `rhythm:` first scrolls to BREATH RHYTHM, `voice:` first stays on VOICE GUIDE |
 | `honor` | none, `shared`, `mine`, `pilgrimage`, `morning` | `walk.honor`; `shared`: the walk chose `mode-honor-shared`; `mine`: `mode-honor-again`; `morning`: a pilgrimage stage with its words |
 | `seek` | exactly one: `duration` or `map` | `walk.seek`. `map` is live on a story page: the walk so far, the puck and the stats follow the scroll, and each clearing appears at its arrival |
 | `keepsake` | exactly one of `etegami`, `goshuin`; then `goshuin [ringed [nth:N]]` | `etegami`: `walk.intention`. `nth:` needs `ringed` and is a positive whole number |
