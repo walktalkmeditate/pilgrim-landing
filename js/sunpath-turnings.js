@@ -165,6 +165,8 @@
     appLink.href = 'https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056';
     appLink.target = '_blank';
     appLink.rel = 'noopener';
+    appLink.dataset.umamiEvent = 'click-app-store';
+    appLink.dataset.umamiEventPlacement = 'sunpath-turning';
     appLink.textContent = 'Pilgrim';
     noteText.appendChild(appLink);
     noteText.appendChild(document.createTextNode(

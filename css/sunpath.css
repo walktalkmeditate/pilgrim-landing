@@ -1741,3 +1741,10 @@ body.constellation .sunpath-polar-circle {
   stroke: var(--stone);
   stroke-width: 1.4;
 }
+
+.sunpath-walked {
+  margin-top: 1.25rem;
+  font-size: 0.9rem;
+  font-style: italic;
+  opacity: 0.8;
+}

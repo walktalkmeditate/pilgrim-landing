@@ -5,3 +5,4 @@ set -e
 
 node scripts/sunpath/build-permalinks.mjs --check
 node scripts/validate-metadata.mjs
+node scripts/walkers/build.mjs --check

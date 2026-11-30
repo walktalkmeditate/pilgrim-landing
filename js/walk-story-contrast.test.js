@@ -111,6 +111,24 @@ ok(/\.ws-clearings i\s*\{[^}]*background:\s*var\(--ws-star-ground\)/.test(css), 
 const starFog = star['ws-fog'] ? parse(star['ws-fog']).rgb : null;
 ok(!!starFog && starFog[2] > starFog[0], 'star · the fog is a cool mist on the cool starfield, not the dark theme\'s warm grey  (' + star['ws-fog'] + ')');
 
+console.log('\n=== the fan\'s month and caption on the night sky ===\n');
+
+const fanCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'walkers-scene.css'), 'utf8');
+const fanInk = { 'wf-month': 'ws-muted', 'wf-cap': 'ws-muted', 'wf-say': 'ws-ink' };
+Object.keys(fanInk).forEach(function (cls) {
+  ok(new RegExp('\\.' + cls + ' \\{[^}]*fill: var\\(--' + fanInk[cls] + '\\)').test(fanCss), '.' + cls + ' is filled with --' + fanInk[cls]);
+  ['light', 'dark'].forEach(function (scheme) {
+    const t = scheme === 'light' ? light : dark;
+    const base = parse(t['ws-night-base']);
+    const glow = over(parse(t['ws-night-glow']), base);
+    const ink = parse(t[fanInk[cls] + '-darksky']).rgb;
+    [['night base', base.rgb], ['night glow', glow]].forEach(function (bg) {
+      const r = contrast(ink, bg[1]);
+      ok(r >= 4.5, scheme + ' · .' + cls + ' on the ' + bg[0] + ' ≥ 4.5:1  (' + r.toFixed(2) + ')');
+    });
+  });
+});
+
 console.log('\n=== the docked pill is a button on every sky it docks on ===\n');
 
 // It docks from scene 01 on a phone, so every scene but the finale. Its
@@ -168,7 +186,7 @@ console.log('\n=== the night is really night ===\n');
 const dawnL = hslLightness(parse(light['ws-dawn-base']).rgb);
 const nightL = hslLightness(parse(light['ws-night-base']).rgb);
 ok(dawnL - nightL >= 25,
-  'light mode: scene 9\'s sky is at least 25 lightness points darker than scene 1\'s  (' + dawnL.toFixed(1) + ' → ' + nightL.toFixed(1) + ')');
+  'light mode: scene 10\'s sky is at least 25 lightness points darker than scene 1\'s  (' + dawnL.toFixed(1) + ' → ' + nightL.toFixed(1) + ')');
 
 console.log('\n---');
 if (failed) {

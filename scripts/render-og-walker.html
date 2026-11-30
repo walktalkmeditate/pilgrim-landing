@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!--
+  Renders one walker chapter's link card (1200×630) via Chrome headless.
+  Reads walkers/_src/<slug>/card.json ({ sentence, d, light }), which
+  scripts/walkers/build.mjs writes. Use scripts/build-og-walkers.sh for all
+  chapters; for one, from repo root:
+
+    RAW="$(mktemp).png"
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+      --headless --disable-gpu --hide-scrollbars \
+      --force-device-scale-factor=1 \
+      --window-size=1200,670 \
+      --allow-file-access-from-files \
+      --screenshot="$RAW" \
+      --virtual-time-budget=5000 \
+      "file://$(pwd)/scripts/render-og-walker.html?card=../walkers/_src/sarah/card.json"
+    convert "$RAW" -crop 1200x630+0+0 +repage assets/og/walkers/sarah.png
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Render walker card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400&family=Lato:wght@400&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 1200px; height: 630px; overflow: hidden; background: #F5F0E8; }
+    svg { display: block; width: 1200px; height: 630px; }
+  </style>
+</head>
+<body>
+  <svg id="card" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+    <rect id="bg" width="1200" height="630"/>
+    <g transform="translate(40 105)"><path id="ink" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <text id="sentence" font-family="'Cormorant Garamond', Georgia, serif" font-size="64" font-style="italic"></text>
+    <text id="mark" x="600" y="590" text-anchor="middle" font-family="'Lato', -apple-system, sans-serif"
+          font-size="18" letter-spacing="0.2em" opacity="0.7">TWELVE WALKERS · PILGRIM</text>
+  </svg>
+  <script>
+    const PALETTE = {
+      dawn:   { bg: '#F2E4D3', ink: '#2C241E' },
+      day:    { bg: '#F5F0E8', ink: '#2C241E' },
+      golden: { bg: '#EEDAB8', ink: '#2C241E' },
+      dusk:   { bg: '#3B2F40', ink: '#F0EBE1' },
+      night:  { bg: '#121521', ink: '#F0EBE1' },
+    };
+    const TEXT_X = 720, TEXT_WIDTH = 440, LINE_HEIGHT = 76, MAX_LINES = 3;
+    const NS = 'http://www.w3.org/2000/svg';
+
+    function wrap(words, node) {
+      const lines = [];
+      let line = '';
+      for (const word of words) {
+        const trial = line ? line + ' ' + word : word;
+        node.textContent = trial;
+        if (line && node.getComputedTextLength() > TEXT_WIDTH) { lines.push(line); line = word; }
+        else line = trial;
+      }
+      lines.push(line);
+      return lines;
+    }
+
+    async function draw() {
+      const card = await (await fetch(new URLSearchParams(location.search).get('card'))).json();
+      if (!card.d || !card.sentence) throw new Error('card.json needs d and sentence');
+      const colors = PALETTE[card.light];
+      if (!colors) throw new Error('unknown light: ' + card.light);
+      document.getElementById('bg').setAttribute('fill', colors.bg);
+      const ink = document.getElementById('ink');
+      ink.setAttribute('d', card.d);
+      ink.setAttribute('stroke', colors.ink);
+      document.getElementById('mark').setAttribute('fill', colors.ink);
+
+      await document.fonts.load('italic 64px "Cormorant Garamond"');
+      await document.fonts.load('18px "Lato"');
+      if (!document.fonts.check('italic 64px "Cormorant Garamond"') || !document.fonts.check('18px "Lato"')) throw new Error('fonts did not load');
+      const text = document.getElementById('sentence');
+      text.setAttribute('fill', colors.ink);
+      const lines = wrap(card.sentence.split(' '), text);
+      if (lines.length > MAX_LINES) throw new Error('sentence needs more than ' + MAX_LINES + ' lines');
+      text.textContent = '';
+      const top = 315 - ((lines.length - 1) * LINE_HEIGHT) / 2 + 20;
+      lines.forEach((l, i) => {
+        const tspan = document.createElementNS(NS, 'tspan');
+        tspan.setAttribute('x', TEXT_X);
+        tspan.setAttribute('y', top + i * LINE_HEIGHT);
+        tspan.textContent = l;
+        text.appendChild(tspan);
+      });
+    }
+    draw().then(
+      () => { document.title = 'ok'; },
+      (err) => { document.title = 'error: ' + (err && err.message ? err.message : err); }
+    );
+  </script>
+</body>
+</html>

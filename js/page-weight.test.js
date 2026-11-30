@@ -224,7 +224,19 @@ const BASELINE_KB = {
   // energies' hues, moved out of the shared css/styles.css -0.25), shaped by
   // the whisper's own words (js/hero-field-core.js +0.38) and carried by the
   // gust in its hue (js/hero-field.js +0.25).
-  'index.html':                                 149.47,
+  // +0.85: the seal's drawing moved into js/seal-core.js so the walker build can press it in node; the core also carries the moon-mark and labels() parameters, so it is slightly more than moved code.
+  // +9.01 (159.33): scene 09 · Others, the fan of twelve walkers, drawn
+  // inline twice (a wide fan and a phone's, 33 KB raw, 6.85 KB gzipped,
+  // most of it the twelve branches curling into their real routes), its
+  // stylesheet (css/walkers-scene.css +1.36), and the tenth scene's own
+  // copy and rail link (index.html +0.5).
+  // +2.59 (161.92): scene 09 comes alive — the halo's blur, the caption,
+  // the inked branches, the whisper's mote and the footsteps' light
+  // (js/walkers-scene.js, 1.68 gzipped; the rest of the +2.59 is the
+  // stylesheet's additions and the fan's per-row first lines, blur filters
+  // and mote path id).
+  // +0.82 (162.74): the plan-4 review's fixes, all in the fan's inline markup — each row now carries its walk date and name (for "Today, <Name> walks."), and each link its walker; less the unused whisper ids and umami attributes. The script and stylesheet are separate files, not in this figure.
+  'index.html':                                 162.74,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).
@@ -245,7 +257,30 @@ const BASELINE_KB = {
   'terms.html':                                 19.42,
   'seek.html':                                  16.91,
   'now.html':                                    9.63,
-  '404.html':                                    5.24
+  '404.html':                                    5.24,
+  // Twelve Walkers (2026-11-29): a chapter is its prose, margin notes, the
+  // walker's seal and assembled prompt inline, plus css/walkers.css and
+  // js/walkers.js shared by the twelve. Sarah's prose is placeholder until
+  // Plan 2; its baseline is re-pinned then. John (Plan 2) is the first real
+  // chapter: ~1,400 words of prose and notes, +2.8 KB over the placeholder.
+  'walkers/john/index.html':                    35.05,
+  // Plan 2 chapters (2026-11-29/30): real prose replaces Sarah's placeholder;
+  // each chapter is ~35–36 KB, almost all of it shared css/js.
+  'walkers/maya/index.html':                    35.27,
+  'walkers/sarah/index.html':                   35.63,
+  'walkers/tomas/index.html':                   36.15,
+  'walkers/amara/index.html':                   36.83,
+  'walkers/ben/index.html':                     35.51,
+  'walkers/daniel/index.html':                  35.66,
+  'walkers/elijah/index.html':                  35.56,
+  'walkers/grace/index.html':                   35.77,
+  'walkers/priya/index.html':                   35.28,
+  'walkers/rosa/index.html':                    35.46,
+  'walkers/walter/index.html':                  35.92,
+  // The contents page: twelve rows, each with its moon, detail line and a
+  // hidden 28 px seal (the seals are most of the document), plus
+  // css/walkers-index.css, loaded by this page alone.
+  'walkers/index.html':                         37.29
 };
 
 // Tight on purpose. gzip is deterministic — the same bytes always give the
@@ -401,7 +436,8 @@ lazyPages.forEach(function (p) {
 function discoverPages(dir, acc) {
   fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
     if (e.name.startsWith('.')) return;
-    if (['node_modules', 'assets', 'js', 'css', 'scripts', 'docs'].indexOf(e.name) !== -1) return;
+    // _src holds chapter sources: fragments the build turns into pages, never served.
+    if (['node_modules', 'assets', 'js', 'css', 'scripts', 'docs', '_src'].indexOf(e.name) !== -1) return;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) discoverPages(p, acc);
     else if (/\.html$/.test(e.name)) acc.push(path.relative(ROOT, p));

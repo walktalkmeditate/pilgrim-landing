@@ -1,0 +1,3 @@
+I don't think silence while walking means thinking has stopped. Thought is almost always running, and often it's running in words. What silence can do is take away the narrator. When you don't describe the walk to yourself, or to a companion, or to some imagined audience, the walk stops being material for a story. It becomes only what it is: the ground, the air, the dark.
+
+Most of our relationship to language is a relationship to being witnessed. We name things partly so we can tell someone, even if that someone is only a future version of ourselves. A walk taken in silence at 2 AM, with nobody awake to tell, takes that audience away. Whatever happened out there didn't have to become a sentence.

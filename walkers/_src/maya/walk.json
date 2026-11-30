@@ -1,0 +1,259 @@
+{
+  "slug": "maya",
+  "name": "Maya",
+  "pronoun": "she",
+  "chapter": 6,
+  "sentence": "Maya can't sit still.",
+  "seoTitle": "Meditation when you can't sit still: Maya walks off a night shift",
+  "description": "An ER nurse who deleted three meditation apps walks Chicago's lakefront after a night shift and breathes in a box rhythm while she walks. A composite story of walking meditation with Pilgrim.",
+  "firstLine": "At the end of a night shift, Maya Delgado could still hear the monitors in the shower.",
+  "place": {
+    "name": "Chicago, Illinois",
+    "landmark": "Lincoln Park Conservatory, Chicago",
+    "lat": 41.9241,
+    "lon": -87.6354,
+    "timeZone": "America/Chicago"
+  },
+  "locale": "en-US",
+  "start": "2026-06-12T07:30:00-05:00",
+  "light": "day",
+  "mode": "wander",
+  "intention": null,
+  "distance": 3856,
+  "ascent": 3,
+  "steps": 5590,
+  "durations": {
+    "walk": 2975,
+    "talk": 0,
+    "meditate": 805
+  },
+  "weather": {
+    "condition": "partlyCloudy",
+    "tempC": 17,
+    "humidity": 0.71,
+    "windMps": 4.2
+  },
+  "celestial": null,
+  "seek": null,
+  "honor": null,
+  "photos": [],
+  "narrativeArc": null,
+  "recentWalks": [],
+  "threadsDossier": null,
+  "directives": null,
+  "route": [
+    {
+      "lat": 41.9241,
+      "lon": -87.6354,
+      "alt": 180
+    },
+    {
+      "lat": 41.9245,
+      "lon": -87.6347,
+      "alt": 180
+    },
+    {
+      "lat": 41.925,
+      "lon": -87.6338,
+      "alt": 179
+    },
+    {
+      "lat": 41.9254,
+      "lon": -87.6328,
+      "alt": 179
+    },
+    {
+      "lat": 41.9257,
+      "lon": -87.6318,
+      "alt": 178
+    },
+    {
+      "lat": 41.9262,
+      "lon": -87.6309,
+      "alt": 177
+    },
+    {
+      "lat": 41.9258,
+      "lon": -87.63,
+      "alt": 177
+    },
+    {
+      "lat": 41.9247,
+      "lon": -87.6295,
+      "alt": 177
+    },
+    {
+      "lat": 41.9233,
+      "lon": -87.6291,
+      "alt": 177
+    },
+    {
+      "lat": 41.9218,
+      "lon": -87.6287,
+      "alt": 177
+    },
+    {
+      "lat": 41.9203,
+      "lon": -87.6283,
+      "alt": 177
+    },
+    {
+      "lat": 41.9188,
+      "lon": -87.6278,
+      "alt": 177
+    },
+    {
+      "lat": 41.9173,
+      "lon": -87.6273,
+      "alt": 177
+    },
+    {
+      "lat": 41.9158,
+      "lon": -87.6268,
+      "alt": 177
+    },
+    {
+      "lat": 41.9144,
+      "lon": -87.6263,
+      "alt": 177
+    },
+    {
+      "lat": 41.9131,
+      "lon": -87.6259,
+      "alt": 177
+    },
+    {
+      "lat": 41.912,
+      "lon": -87.6257,
+      "alt": 177
+    },
+    {
+      "lat": 41.9114,
+      "lon": -87.6262,
+      "alt": 177
+    },
+    {
+      "lat": 41.9118,
+      "lon": -87.627,
+      "alt": 177
+    },
+    {
+      "lat": 41.9126,
+      "lon": -87.6282,
+      "alt": 177
+    },
+    {
+      "lat": 41.9135,
+      "lon": -87.6296,
+      "alt": 177
+    },
+    {
+      "lat": 41.9146,
+      "lon": -87.631,
+      "alt": 177
+    },
+    {
+      "lat": 41.9158,
+      "lon": -87.6322,
+      "alt": 178
+    },
+    {
+      "lat": 41.917,
+      "lon": -87.6331,
+      "alt": 178
+    },
+    {
+      "lat": 41.9182,
+      "lon": -87.6337,
+      "alt": 178
+    },
+    {
+      "lat": 41.9194,
+      "lon": -87.634,
+      "alt": 178
+    },
+    {
+      "lat": 41.9206,
+      "lon": -87.6343,
+      "alt": 179
+    },
+    {
+      "lat": 41.9218,
+      "lon": -87.6347,
+      "alt": 179
+    },
+    {
+      "lat": 41.9229,
+      "lon": -87.6351,
+      "alt": 180
+    },
+    {
+      "lat": 41.9237,
+      "lon": -87.6355,
+      "alt": 180
+    },
+    {
+      "lat": 41.9241,
+      "lon": -87.6354,
+      "alt": 180
+    }
+  ],
+  "recordings": [],
+  "meditations": [
+    {
+      "at": 420,
+      "seconds": 135,
+      "rhythm": "box",
+      "guide": "Breeze"
+    },
+    {
+      "at": 1140,
+      "seconds": 270,
+      "rhythm": "box",
+      "guide": null
+    },
+    {
+      "at": 1860,
+      "seconds": 400,
+      "rhythm": "box",
+      "guide": "Breeze"
+    }
+  ],
+  "waypoints": [],
+  "whispers": [],
+  "cairn": null,
+  "mark": null,
+  "sounds": [
+    {
+      "kind": "bell",
+      "id": "temple-bell",
+      "label": "Temple Bell"
+    },
+    {
+      "kind": "bell",
+      "id": "yoga-chime",
+      "label": "Yoga Chime"
+    }
+  ],
+  "prompt": {
+    "style": "reflective"
+  },
+  "tomorrow": [
+    "Start a Wander walk somewhere you can keep moving.",
+    "When your head won't settle, press Meditate and choose Box.",
+    "If sitting makes it louder, keep walking and count it in your steps.",
+    "If the guide's voice gets in the way, turn it off. You can turn it back on."
+  ],
+  "features": [
+    "mode-wander",
+    "meditate",
+    "breath-rhythm",
+    "voice-guide",
+    "bells",
+    "insights",
+    "ai-prompt-style",
+    "weather"
+  ],
+  "crossings": [],
+  "care": null
+}

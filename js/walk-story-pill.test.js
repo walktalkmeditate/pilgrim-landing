@@ -694,7 +694,7 @@ const INLINE_CSS = html.slice(html.indexOf('<style>'), html.indexOf('</style>'))
 const BADGE = decls(/\.app-store-badge,\s*\.google-play-badge \{([^}]*)\}/.exec(INLINE_CSS)[1]);
 const BADGE_ROW = decls(/\n\s*\.store-badges \{([^}]*)\}/.exec(INLINE_CSS)[1]);
 const finale = (function () {
-  const from = story.indexOf('id="scene-9"');
+  const from = story.indexOf('id="scene-10"');
   return story.slice(from, story.indexOf('</section>', from));
 })();
 
@@ -703,7 +703,7 @@ function plainText(markup) {
 }
 function finaleText(re) {
   const m = re.exec(finale);
-  if (!m) throw new Error('scene 09 is missing ' + re);
+  if (!m) throw new Error('scene 10 is missing ' + re);
   return plainText(m[1]);
 }
 
@@ -749,7 +749,7 @@ function finaleBox(vw, vh, W) {
   const list = style('.ws-list', ['.ws-list']), item = style('.ws-list li', ['.ws-list li']);
   const itemM = margins(item, len), listM = margins(list, len);
   const items = (/<ul class="ws-list">([\s\S]*?)<\/ul>/.exec(finale) || ['', ''])[1].split('</li>').map(plainText).filter(Boolean);
-  if (items.length < 4) throw new Error('scene 09 is expected to list its four privacy lines');
+  if (items.length < 4) throw new Error('scene 10 is expected to list its four privacy lines');
   blocks.push({
     h: items.reduce(function (a, t) { return a + wrappedLines(t, FINALE_EM.list, bodyPx, col) * bodyPx * +(item['line-height'] || bodyLh); }, 0) +
       (items.length - 1) * Math.max(itemM[0], itemM[1]),

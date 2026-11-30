@@ -3,7 +3,7 @@
  * order of execution.
  *
  * Without this file, with reduced motion, without sticky or svh, or on a
- * viewport under 560px tall, the story stays nine stacked sections in
+ * viewport under 560px tall, the story stays ten stacked sections in
  * their finished states: every act in css/walk-story.css reads
  * var(--hold, 1) and nothing sets --hold. Pinned, each frame first reads
  * the scroll position and every moving dot's point, then writes: --hold on
@@ -326,8 +326,8 @@
     settle();
   }
 
-  // Pinned, the story is 12.6 screens of 100svh, so a resize moves the
-  // page below it by 12.6 times the change, and pinning or unpinning by
+  // Pinned, the story is 14 screens of 100svh, so a resize moves the
+  // page below it by 14 times the change, and pinning or unpinning by
   // the difference between its two heights. past is how far past its end
   // the reader was before; undefined, they were not past it.
   function keepPast(past) {
@@ -478,7 +478,7 @@
     if (pinned && i !== -1) scrollToScene(i, false);
   });
 
-  // Skipping means skipping: no smooth ride through 12.6 screens. It
+  // Skipping means skipping: no smooth ride through 14 screens. It
   // lands a pixel past the end: an observer counts an edge that only
   // touches the window as in view, and offsetHeight rounds, so landing
   // on the end could leave the story pinned with nothing in it showing.

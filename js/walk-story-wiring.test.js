@@ -127,7 +127,7 @@ const scenes = C.SCENES.map(function (s, k) {
     onIntoView: function () { world.scrollY = storyTop() + k * STACKED_SCENE; }
   });
 });
-const stage = el('stage', { docTop: storyTop, offsetHeight: function () { return isPinned() ? world.h : 9 * STACKED_SCENE; } });
+const stage = el('stage', { docTop: storyTop, offsetHeight: function () { return isPinned() ? world.h : 10 * STACKED_SCENE; } });
 const lineGeometry = { viewBox: { baseVal: { width: 1600, height: 900 } } };
 const pillLabel = el('pill-label');
 const pill = el('pill', { one: { '.ws-pill-label': pillLabel } });
@@ -136,7 +136,7 @@ const after = el('after');
 const railLinks = scenes.map(function (s, k) { return el('rail-' + (k + 1)); });
 root = el('story', {
   docTop: storyTop,
-  offsetHeight: function () { return isPinned() ? 9 * 1.4 * world.h : 9 * STACKED_SCENE; },
+  offsetHeight: function () { return isPinned() ? 10 * 1.4 * world.h : 10 * STACKED_SCENE; },
   one: {
     '.walk-story-stage': stage,
     '.walk-story-rail': el('rail'),
@@ -230,18 +230,18 @@ function click(target, mods) {
 function jumps() { return log.filter(function (e) { return e.kind === 'scrollTo'; }).length + intoView.length; }
 function turn(w, h) { world.w = w; world.h = h; world.svh = h; fire('resize'); }
 function toolbar(h) { world.h = h; fire('resize'); }
-function run() { return 9 * 1.4 * world.h - world.h; }
+function run() { return 10 * 1.4 * world.h - world.h; }
 function lastJump() {
   const jumps = log.filter(function (e) { return e.kind === 'scrollTo'; });
   return jumps.length ? jumps[jumps.length - 1].what.split(' ')[0] : null;
 }
-const UPRIGHT_RUN = 9 * 1.4 * 844 - 844;
+const UPRIGHT_RUN = 10 * 1.4 * 844 - 844;
 
 // The page loads from a link to scene 05. Wherever the browser left the
 // reader before the story pinned (here, what pinned is scene 06's hold),
 // the story lands on the linked scene.
 win.location.hash = '#scene-5';
-world.scrollY = STORY_TOP + 5.5 / 9 * UPRIGHT_RUN;
+world.scrollY = STORY_TOP + 5.5 / 10 * UPRIGHT_RUN;
 
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'walk-story.js'), 'utf8'), {
   window: win, document: doc, CSS: win.CSS, IntersectionObserver: FakeIO, Event: FakeEvent
@@ -252,7 +252,7 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'walk-story.js'), 'utf8'
 console.log('\n=== loaded from a link to a scene, the story lands on it ===\n');
 
 eq(onStage(), 4, 'loaded at #scene-5, the pinned story puts scene 05 on stage');
-eq(world.scrollY, C.sceneScrollTop(4, 9, STORY_TOP, 9 * 1.4 * 844, 844), 'at its hold start');
+eq(world.scrollY, C.sceneScrollTop(4, 10, STORY_TOP, 10 * 1.4 * 844, 844), 'at its hold start');
 eq(lastJump(), 'instant', 'at once');
 eq(demos + tracked.length, 0, 'where the reader was before, scene 06, no cairn demo plays and nothing is counted');
 
@@ -270,7 +270,7 @@ eq(rafs.size, 1, 'two scrolls before a frame ask for one frame, not two easing l
 
 log.length = 0;
 let handlerReads = 0;
-const goal = STORY_TOP + (3 + 0.5) / 9 * run();
+const goal = STORY_TOP + (3 + 0.5) / 10 * run();
 for (let y = STORY_TOP; y < goal; y += 40) {
   world.scrollY = y;
   const before = log.length;
@@ -303,7 +303,7 @@ ok(perFrame.every(function (f) { return f.every(function (e) { return e.kind !==
   'and reads no element\'s layout');
 eq(onStage(), 3, 'the reader rests on scene 04');
 function holdAt(y) {
-  return Math.round(C.holdLocal(C.sceneAt(C.storyProgress(y, STORY_TOP, 9 * 1.4 * world.h, world.h), 9).local) * 10000) / 10000;
+  return Math.round(C.holdLocal(C.sceneAt(C.storyProgress(y, STORY_TOP, 10 * 1.4 * world.h, world.h), 10).local) * 10000) / 10000;
 }
 eq(scenes[3].style['--hold'], String(holdAt(goal)), 'at rest scene 04\'s --hold is exact');
 // A sub-pixel step snaps straight to rest, so the rest frame alone has to
@@ -324,23 +324,23 @@ ok(!isPinned(), 'sideways, the story unpins to the stacked layout');
 eq(intoView.length && intoView[intoView.length - 1].name, 'scene-4', 'the scene that was on stage is scrolled into view, stacked');
 eq(intoView.length && JSON.stringify(intoView[intoView.length - 1].opts), '{"block":"start","behavior":"instant"}',
   'at once, from its top: the page\'s smooth scrolling would animate it');
-eq(lineObserver().targets.length, 9, 'stacked, the scene on the viewport\'s middle line is watched');
+eq(lineObserver().targets.length, 10, 'stacked, the scene on the viewport\'s middle line is watched');
 reportLine(3);
 // The browser moves the scroll position under a layout change (Task 8's
-// walkthrough saw 8958). Here it lands in scene 09's pinned range, where
+// walkthrough saw 8958). Here it lands in scene 10's pinned range, where
 // settling before the jump would count the story's end.
-world.scrollY = STORY_TOP + 8.5 / 9 * UPRIGHT_RUN;
+world.scrollY = STORY_TOP + 9.5 / 10 * UPRIGHT_RUN;
 turn(390, 844);
 ok(isPinned(), 'upright again, the story pins again');
 eq(onStage(), 3, 'on scene 04, where the reader was');
-eq(world.scrollY, C.sceneScrollTop(3, 9, STORY_TOP, 9 * 1.4 * 844, 844), 'at the start of its hold');
+eq(world.scrollY, C.sceneScrollTop(3, 10, STORY_TOP, 10 * 1.4 * 844, 844), 'at the start of its hold');
 eq(lastJump(), 'instant', 'by an instant jump: the page\'s smooth scrolling would animate it');
-eq(tracked.length, 0, 'the end is not counted at the position the jump leaves, in scene 09');
+eq(tracked.length, 0, 'the end is not counted at the position the jump leaves, in scene 10');
 eq(lineObserver().targets.length, 0, 'pinned, the middle line is no longer watched');
 
 turn(844, 390);
 reportLine(3);
-world.scrollY = STORY_TOP + 5.5 / 9 * UPRIGHT_RUN;   // inside scene 06's hold
+world.scrollY = STORY_TOP + 5.5 / 10 * UPRIGHT_RUN;   // inside scene 06's hold
 turn(390, 844);
 eq(onStage(), 3, 'moved into scene 06 this time, it still lands on scene 04');
 eq(demos, 0, 'and the cairn demo does not play at the position the jump leaves');
@@ -358,19 +358,19 @@ turn(844, 390);
 reportLine(5);   // the reader scrolled on to scene 06, stacked
 turn(390, 844);
 eq(onStage(), 5, 'the story pins on the stacked scene being read, scene 06');
-eq(world.scrollY, C.sceneScrollTop(5, 9, STORY_TOP, 9 * 1.4 * 844, 844), 'at the start of its hold');
+eq(world.scrollY, C.sceneScrollTop(5, 10, STORY_TOP, 10 * 1.4 * 844, 844), 'at the start of its hold');
 eq(demos, 1, 'where the reader now rests, the cairn demo plays, once');
 
 console.log('\n=== a pinned window narrowed keeps its scene ===\n');
 
 turn(1440, 900);
-world.scrollY = C.sceneScrollTop(3, 9, storyTop(), 9 * 1.4 * 900, 900);
+world.scrollY = C.sceneScrollTop(3, 10, storyTop(), 10 * 1.4 * 900, 900);
 fire('scroll');
 frames();
 eq(onStage(), 3, 'at 1440x900 the reader rests at the start of scene 04');
 turn(1024, 900);
 eq(onStage(), 3, 'narrowed to 1024 and still pinned, the story stays on scene 04');
-eq(world.scrollY, C.sceneScrollTop(3, 9, storyTop(), 9 * 1.4 * 900, 900),
+eq(world.scrollY, C.sceneScrollTop(3, 10, storyTop(), 10 * 1.4 * 900, 900),
   'at the start of its hold, with the page above it reflowed taller');
 eq(lastJump(), 'instant', 'by an instant jump');
 
@@ -378,13 +378,13 @@ console.log('\n=== flung out of the story, it stops easing off screen ===\n');
 
 // Easing on after the story has left would write every frame, ahead of
 // the clearing rider's read of the fog in the same frame.
-world.scrollY = storyTop() + 9 * 1.4 * 900 + 2000;
+world.scrollY = storyTop() + 10 * 1.4 * 900 + 2000;
 fire('scroll');
 frames(1);
 ok(rafs.size === 1, 'one frame into the fling, the story is still easing');
 rootObserver().cb([{ target: root, isIntersecting: false }]);
 eq(rafs.size, 0, 'leaving the viewport stops the loop');
-eq(onStage(), 8, 'landed where the scroll left the story, on scene 09');
+eq(onStage(), 9, 'landed where the scroll left the story, on scene 10');
 eq(tracked.length, 0, 'and a fling past the story counts no end');
 
 console.log('\n=== above the story, a turn leaves the reader where they are ===\n');
@@ -421,20 +421,20 @@ toolbar(760);
 ok(isPinned(), 'and its toolbar showing (innerHeight 760, 100svh 844 is the layout) keeps it pinned');
 toolbar(844);
 
-console.log('\n=== resting on scene 09 counts the end, once ===\n');
+console.log('\n=== resting on scene 10 counts the end, once ===\n');
 
 rootObserver().cb([{ target: root, isIntersecting: true }]);
-world.scrollY = C.sceneScrollTop(8, 9, STORY_TOP, 9 * 1.4 * 844, 844) + 200;
+world.scrollY = C.sceneScrollTop(9, 10, STORY_TOP, 10 * 1.4 * 844, 844) + 200;
 fire('scroll');
 frames();
-eq(onStage(), 8, 'the reader rests on scene 09');
+eq(onStage(), 9, 'the reader rests on scene 10');
 eq(tracked.join(','), 'story-reach-end', 'and the end is counted there, once');
 
 /* ---------- the rail, the pill, the skip link and focus ---------- */
 
 // Pinned, every scene's box is the stage's, so the browser's own jump
 // to #scene-N lands on scene 01: these links are the story's to move.
-function holdStart(i) { return C.sceneScrollTop(i, 9, storyTop(), 9 * 1.4 * world.h, world.h); }
+function holdStart(i) { return C.sceneScrollTop(i, 10, storyTop(), 10 * 1.4 * world.h, world.h); }
 function inScene(k) { return { closest: function (sel) { return sel === '.walk-story-scene' ? scenes[k] : null; } }; }
 const inStageChrome = { closest: function () { return null; } };   // the rail, the pill, the skip link
 
@@ -472,14 +472,14 @@ console.log('\n=== the skip link skips the story ===\n');
 
 e = click(skip);
 ok(e.defaultPrevented, 'the skip link\'s click is the story\'s');
-ok(world.scrollY >= storyTop() + 9 * 1.4 * world.h, 'it lands at the story\'s end, past every scene  (' + world.scrollY + ')');
-eq(lastJump(), 'instant', 'at once: no smooth ride through 12.6 screens');
+ok(world.scrollY >= storyTop() + 10 * 1.4 * world.h, 'it lands at the story\'s end, past every scene  (' + world.scrollY + ')');
+eq(lastJump(), 'instant', 'at once: no smooth ride through 14 screens');
 eq(after.attrs.tabindex, '-1', 'what follows the story can take focus');
 eq(JSON.stringify(after.focused), '[{"preventScroll":true}]', 'and takes it without a second scroll');
 // An observer counts a box whose edge only touches the window as in
 // view, and offsetHeight rounds: landing on the end, the story might
 // never leave, and the page's walker would stay hidden.
-ok(world.scrollY >= storyTop() + 9 * 1.4 * world.h + 1,
+ok(world.scrollY >= storyTop() + 10 * 1.4 * world.h + 1,
   'it lands a pixel or more past the end, so the story\'s observer sees it leave  (' + world.scrollY + ')');
 dispatched.length = 0;
 rootObserver().cb([{ target: root, isIntersecting: false }]);
@@ -522,9 +522,9 @@ turn(390, 844);
 
 console.log('\n=== past the story, a resize keeps the reader where they were ===\n');
 
-// Pinned, the story is 12.6 screens of 100svh, so a window 80px shorter
-// moves everything under it up by 1008px.
-function storyEnd() { return storyTop() + (isPinned() ? 9 * 1.4 * world.h : 9 * STACKED_SCENE); }
+// Pinned, the story is 14 screens of 100svh, so a window 80px shorter
+// moves everything under it up by 1120px.
+function storyEnd() { return storyTop() + (isPinned() ? 10 * 1.4 * world.h : 10 * STACKED_SCENE); }
 turn(1440, 900);
 world.scrollY = storyEnd() + 400;
 fire('scroll');
@@ -579,7 +579,7 @@ eq(lastJump(), 'instant', 'at once');
 before = jumps();
 win.location.hash = '#after-walk-story';
 fire('hashchange');
-win.location.hash = '#scene-10';
+win.location.hash = '#scene-11';
 fire('hashchange');
 eq(jumps(), before, 'a link anywhere else, or to a scene that is not there, is the browser\'s');
 turn(1440, 500);

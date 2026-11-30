@@ -46,6 +46,7 @@
     { id: 'traces', name: 'Traces', sky: 'golden' },
     { id: 'home', name: 'Home', sky: 'dusk' },
     { id: 'give', name: 'Give', sky: 'night' },
+    { id: 'others', name: 'Others', sky: 'night' },
     { id: 'yours-alone', name: 'Yours alone', sky: 'night' }
   ];
 

@@ -1,0 +1,241 @@
+{
+  "slug": "sarah",
+  "name": "Sarah",
+  "pronoun": "she",
+  "chapter": 3,
+  "sentence": "Sarah has something to write.",
+  "seoTitle": "Walking through writer's block: Sarah's morning walk",
+  "description": "A novelist stuck on chapter four for a year walks the St. Croix riverfront at dawn in fog, while the ice goes out, and says the chapter aloud as it comes loose. A composite story of writer's block and a morning walk, with Pilgrim's voice notes and on-device transcription.",
+  "firstLine": "Sarah Lindgren had fourteen versions of chapter four, and in every one of them Lena was still standing on the shore.",
+  "place": {
+    "name": "Stillwater, Minnesota",
+    "landmark": "Lowell Park, Stillwater",
+    "lat": 45.0566,
+    "lon": -92.8063,
+    "timeZone": "America/Chicago"
+  },
+  "locale": "en-US",
+  "start": "2026-03-15T06:40:00-05:00",
+  "light": "dawn",
+  "mode": "wander",
+  "intention": "not the shore",
+  "distance": 2400,
+  "ascent": 46,
+  "steps": 3330,
+  "durations": {
+    "walk": 2640,
+    "talk": 60,
+    "meditate": 0
+  },
+  "weather": {
+    "condition": "fog",
+    "tempC": 2,
+    "humidity": 0.97,
+    "windMps": 0.8
+  },
+  "celestial": null,
+  "seek": null,
+  "honor": null,
+  "photos": [],
+  "narrativeArc": null,
+  "recentWalks": [],
+  "threadsDossier": "**Thought threads (on-device linguistic analysis):**\n\n**Threads across recent walks:**\n'ice' — 4 walks in the last 30 days\n\n**Quiet this walk:**\nNotably quiet this walk: 'door' — present in 3 of the walker's recent walks.",
+  "directives": null,
+  "route": [
+    {
+      "lat": 45.0566,
+      "lon": -92.8038,
+      "alt": 210
+    },
+    {
+      "lat": 45.0572,
+      "lon": -92.8035,
+      "alt": 210
+    },
+    {
+      "lat": 45.058,
+      "lon": -92.8034,
+      "alt": 210
+    },
+    {
+      "lat": 45.0589,
+      "lon": -92.8034,
+      "alt": 210
+    },
+    {
+      "lat": 45.0598,
+      "lon": -92.8036,
+      "alt": 210
+    },
+    {
+      "lat": 45.0607,
+      "lon": -92.8039,
+      "alt": 211
+    },
+    {
+      "lat": 45.0616,
+      "lon": -92.8042,
+      "alt": 211
+    },
+    {
+      "lat": 45.0624,
+      "lon": -92.8046,
+      "alt": 212
+    },
+    {
+      "lat": 45.0626,
+      "lon": -92.8054,
+      "alt": 218
+    },
+    {
+      "lat": 45.0627,
+      "lon": -92.8063,
+      "alt": 228
+    },
+    {
+      "lat": 45.0626,
+      "lon": -92.8072,
+      "alt": 240
+    },
+    {
+      "lat": 45.0623,
+      "lon": -92.808,
+      "alt": 250
+    },
+    {
+      "lat": 45.0617,
+      "lon": -92.8084,
+      "alt": 255
+    },
+    {
+      "lat": 45.0611,
+      "lon": -92.8083,
+      "alt": 256
+    },
+    {
+      "lat": 45.0604,
+      "lon": -92.808,
+      "alt": 255
+    },
+    {
+      "lat": 45.0596,
+      "lon": -92.8077,
+      "alt": 252
+    },
+    {
+      "lat": 45.0588,
+      "lon": -92.8074,
+      "alt": 248
+    },
+    {
+      "lat": 45.058,
+      "lon": -92.807,
+      "alt": 240
+    },
+    {
+      "lat": 45.0574,
+      "lon": -92.8064,
+      "alt": 228
+    },
+    {
+      "lat": 45.057,
+      "lon": -92.8058,
+      "alt": 215
+    },
+    {
+      "lat": 45.0567,
+      "lon": -92.8052,
+      "alt": 211
+    },
+    {
+      "lat": 45.0564,
+      "lon": -92.8046,
+      "alt": 210
+    },
+    {
+      "lat": 45.0558,
+      "lon": -92.804,
+      "alt": 210
+    },
+    {
+      "lat": 45.055,
+      "lon": -92.8037,
+      "alt": 210
+    },
+    {
+      "lat": 45.0542,
+      "lon": -92.8036,
+      "alt": 210
+    },
+    {
+      "lat": 45.0535,
+      "lon": -92.8037,
+      "alt": 210
+    },
+    {
+      "lat": 45.0541,
+      "lon": -92.804,
+      "alt": 210
+    },
+    {
+      "lat": 45.055,
+      "lon": -92.8042,
+      "alt": 210
+    },
+    {
+      "lat": 45.0559,
+      "lon": -92.8041,
+      "alt": 210
+    },
+    {
+      "lat": 45.0566,
+      "lon": -92.8038,
+      "alt": 210
+    }
+  ],
+  "recordings": [
+    {
+      "at": 420,
+      "seconds": 14,
+      "text": "Okay. Lena. She's already out there, on the ice. And Marit's in the kitchen, and she just... knows. How does she know. Okay."
+    },
+    {
+      "at": 900,
+      "seconds": 21,
+      "text": "Marit doesn't call out. She doesn't call her because— Morning! Yes, he is. Sorry. Okay. What was... no. Gone."
+    },
+    {
+      "at": 1860,
+      "seconds": 25,
+      "text": "That's the start. Not the ice. The kitchen. The kitchen's cold and Lena's coat is gone off the hook. Then Marit goes down to the river and... I don't know. I don't know what Lena says to her. I don't know if she says anything."
+    }
+  ],
+  "meditations": [],
+  "waypoints": [],
+  "whispers": [],
+  "cairn": null,
+  "mark": null,
+  "sounds": [],
+  "prompt": {
+    "style": "creative"
+  },
+  "tomorrow": [
+    "Choose Wander, and let your feet pick the way.",
+    "Set an intention for the thing you're stuck on, even if all you know is what it isn't.",
+    "When a line comes, tap Record and say it badly.",
+    "Afterwards, look for the word you keep saying without meaning to."
+  ],
+  "features": [
+    "mode-wander",
+    "intention",
+    "voice-record",
+    "transcription-on-device",
+    "dynamic-voice",
+    "recordings-search",
+    "thought-threads",
+    "ai-prompt-style",
+    "weather"
+  ],
+  "crossings": [],
+  "care": null
+}

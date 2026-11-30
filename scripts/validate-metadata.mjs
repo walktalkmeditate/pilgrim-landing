@@ -15,7 +15,7 @@ const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(SCRIPT_DIR, '..');
 
 const LDJSON_RE = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'scripts', 'assets', 'css', 'js', '.claude', '.kaijutsu', 'docs']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'scripts', 'assets', 'css', 'js', '.claude', '.kaijutsu', 'docs', '_src']);
 
 const REQUIRED_META = [
   ['rel=canonical', /<link\s+rel="canonical"/i],

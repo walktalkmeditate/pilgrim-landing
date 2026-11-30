@@ -219,7 +219,7 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
 .ws-caption { font-size: 0.98rem; margin: 0.3rem 0; }
 .ws-closing { font-family: var(--font-display); font-size: clamp(1.25rem, 1.8vw, 1.6rem); font-style: italic; margin: 1.1rem 0; }
 .ws-said { font-family: var(--font-display); font-size: clamp(1.1rem, 1.5vw, 1.35rem); max-width: 30ch; margin: 0; text-wrap: balance; }
-/* Text links only: scene 09's store badges are links in the copy too. */
+/* Text links only: scene 10's store badges are links in the copy too. */
 .walk-story-copy p a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
 .ws-list { list-style: none; padding: 0; margin: 1rem 0; }
 .ws-list li { margin: 0.3rem 0; }
@@ -643,7 +643,7 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
    clips instead, and overflow: clip makes no scroll container, so
    sticky still works. Scenes already clip themselves. --- */
 
-.walk-story--pinned { height: calc(9 * 1.4 * 100svh); overflow: clip; }
+.walk-story--pinned { height: calc(10 * 1.4 * 100svh); overflow: clip; }
 .walk-story--pinned .walk-story-stage { position: sticky; top: 0; height: 100svh; }
 .walk-story--pinned .walk-story-atmosphere { display: block; position: absolute; top: 0; left: 0; right: 0; height: 100lvh; }
 .walk-story--pinned .ws-sky { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
