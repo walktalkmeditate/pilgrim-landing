@@ -232,6 +232,11 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(/Expires 8 December 2026/.test(SHR('grace', ['interactive', 'expires:moon', 'on:2026-11-08'])), 'Expires is the share day plus the choice, in Grace\'s en-GB');
   ok(/Expires December 8, 2026/.test(SHR('john', ['interactive', 'expires:moon', 'on:2026-11-08'])), 'and in en-US for a US walker');
   ok(/Reliquary Photos/.test(SHR('grace', [])) && /3 photos/.test(SHR('grace', [])) && !/Reliquary Photos/.test(SHR('sarah', [])), 'reliquary row only for a walk with pinned photos');
+  const CAPTION = /Photos will be visible to anyone with the link\./;
+  ok(CAPTION.test(SHR('grace', ['photos'])) && /Reliquary Photos<\/b><span>3 photos you pinned<\/span><\/div><u class="ph-switch ph-switch--moss"><\/u>/.test(SHR('grace', ['photos'])), 'share photos: Reliquary Photos on, with its caption');
+  ok(!CAPTION.test(SHR('grace', [])), 'share: Reliquary Photos starts off, so no caption');
+  ok(/elijah/.test(throwsWith(() => SHR('elijah', ['photos']))) && /photos/.test(throwsWith(() => SHR('elijah', ['photos']))), 'share photos throws on a walk with no photos');
+  ok(selected(SHR('grace', ['photos', 'expires:moon'])) === '1 moon', 'share photos takes the expiry too');
   ok(/1 place/.test(SHR('rosa', [])) && /2 places/.test(SHR('amara', [])) && !/Waypoints/.test(SHR('sarah', [])), 'waypoints row only for a walk with waypoints');
   ok(/No recordings on this walk/.test(SHR('rosa', ['interactive'])), 'a walk with no recordings says so');
   const shortCtx = ctxFor('grace'); shortCtx.walk = { ...shortCtx.walk, route: shortCtx.walk.route.slice(0, 3) };

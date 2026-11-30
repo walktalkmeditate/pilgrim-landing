@@ -64,6 +64,7 @@ export const GALLERY = [
   { label: 'Goshuin, a ringed seal', slug: 'rosa', screen: 'keepsake goshuin ringed nth:270' },
   { label: 'Share Journey', slug: 'grace', screen: 'share' },
   { label: 'Share Journey, a walk with waypoints', slug: 'rosa', screen: 'share' },
+  { label: 'Share Journey, Reliquary Photos on', slug: 'grace', screen: 'share photos expires:season on:2026-10-11' },
   { label: 'Share Journey, Walk with me, Interactive', slug: 'grace', screen: 'share interactive expires:cycle' },
   { label: 'Share Journey, Interactive, with the day it expires', slug: 'grace', screen: 'share interactive expires:cycle on:2026-04-12' },
   { label: 'Share Journey: trim (same form as Interactive, cropped to the trim toggle)', slug: 'grace', screen: 'share trim' },

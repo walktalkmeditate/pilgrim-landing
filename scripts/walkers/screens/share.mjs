@@ -14,7 +14,7 @@ const TRIM_METERS = 150;
 const TRIM_NEEDS_METERS = TRIM_METERS * 4;
 const MIN_TRIM_POINTS = 4;
 const THUMB = { w: 254, h: 110 };
-const VARIANTS = ['interactive', 'trim'];
+const VARIANTS = ['interactive', 'trim', 'photos'];
 
 const fail = (walk, message) => { throw new Error(`${walk.slug}: ${message}`); };
 
@@ -119,13 +119,17 @@ function expiryPicker(walk, opts) {
 
 export function render({ walk, imperial }, params = []) {
   const opts = parseParams(walk, params);
+  // The Reliquary Photos row exists only for a walk with pinned photos (WalkShareView.swift:232, hasPinnedPhotos).
+  if (opts.variant === 'photos' && !walk.photos.length) fail(walk, 'share photos needs pinned photos on the walk (the app shows no Reliquary Photos row without them)');
   const interactive = opts.variant !== '';
   const tail = journal() + expiryPicker(walk, opts) + '<div class="ph-obtn">Share Walk</div>';
   const body = {
     '': thumbnail(walk) + details(walk, imperial, false) + interactiveHead(false) + tail,
     interactive: interactiveHead(true) + interactiveBody(walk, true) + tail,
     // The app's trim is a toggle in the Interactive section (InteractiveShareSection.swift:63-77), so this is that state cropped to it.
-    trim: interactiveBody(walk, true) + tail
+    trim: interactiveBody(walk, true) + tail,
+    // Reliquary Photos switched on by hand (WalkShareView.swift:233-242), scrolled to the details so its caption is in view.
+    photos: details(walk, imperial, true) + interactiveHead(false) + tail
   }[opts.variant];
   return '<div class="ph-hdr">Share Walk</div><div class="ph-cancel">Cancel</div>'
     + `<div class="ph-sum ph-sum--top"><div class="ph-sv">${body}</div></div>`;

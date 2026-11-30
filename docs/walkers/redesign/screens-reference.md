@@ -28,7 +28,7 @@ Every screen is checked against the iOS source (`screen-check.md`) and every str
 | `honor` | none, `shared`, `mine`, `pilgrimage`, `morning` | `walk.honor`; `shared`: the walk chose `mode-honor-shared`; `mine`: `mode-honor-again`; `morning`: a pilgrimage stage with its words |
 | `seek` | exactly one: `duration` or `map` | `walk.seek`. `map` is live on a story page: the walk so far, the puck and the stats follow the scroll, and each clearing appears at its arrival |
 | `keepsake` | exactly one of `etegami`, `goshuin`; then `goshuin [ringed [nth:N]]` | `etegami`: `walk.intention`. `nth:` needs `ringed` and is a positive whole number |
-| `share` | `[interactive\|trim]` `[expires:<moon\|season\|cycle>]` `[on:YYYY-MM-DD]` | `expires` default season; the date shows only with `on:` |
+| `share` | `[interactive\|trim\|photos]` `[expires:<moon\|season\|cycle>]` `[on:YYYY-MM-DD]` | `expires` default season; the date shows only with `on:`. `photos`: the details with Reliquary Photos switched on and its caption ("Photos will be visible to anyone with the link."); needs photos on the walk. Plain `share` is the sheet as it opens, with Reliquary Photos off |
 | `custom` | `[filled\|typed]` `[styles:N]` | `filled` is the editor for a saved style (Edit Prompt Style); `typed` is a new style with its title and instruction typed in (New Prompt Style, Save enabled). Both need `screens.json` `custom`. Styles already saved: 0 to 2 when empty or typed, 1 to 3 when filled (this one included) |
 | `settings` | none, or one row (below) | |
 | `none` | the phone shows nothing new | |
