@@ -8,12 +8,8 @@ const APP_STORE = 'https://apps.apple.com/app/pilgrim-mindful-walking/id67609210
 const GOOGLE_PLAY = 'https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim';
 const STORE_ATTRS = 'data-umami-event-placement="walkers-index"';
 
-const ROW_UNITS = 100;
-const SPINE_X = 4;
-const BRANCH_END_X = 20;
-const THREAD_BULGE_X = 34;
-const BRANCH_Y = 30;
-const MOON_R = 6;
+const MOON_SIZE = 14;
+const MOON_R = MOON_SIZE / 2 - 1;
 
 const tenth = (n) => String(Math.round(n * 10) / 10);
 
@@ -29,7 +25,7 @@ function monthName(walk) {
 
 // The same lit-part curve as SealCore's moonMark, at the size of a word.
 function moonSvg(phase) {
-  const c = MOON_R + 1, r = MOON_R;
+  const c = MOON_SIZE / 2, r = MOON_R;
   let lit;
   if (phase < 0.5) {
     const s = 1 - phase * 4;
@@ -39,7 +35,7 @@ function moonSvg(phase) {
     lit = `M ${c},${c + r} A ${r},${r} 0 0,1 ${c},${c - r} C ${c - r * s},${c - r * 0.55} ${c - r * s},${c + r * 0.55} ${c},${c + r} Z`;
   }
   const rounded = lit.replace(/\d+\.\d+/g, (n) => String(Math.round(n * 100) / 100));
-  return `<svg class="wi-moon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle class="wi-moon-disc" cx="${c}" cy="${c}" r="${r}"/><path class="wi-moon-lit" d="${rounded}"/></svg>`;
+  return `<svg class="wi-moon" width="${MOON_SIZE}" height="${MOON_SIZE}" viewBox="0 0 ${MOON_SIZE} ${MOON_SIZE}" aria-hidden="true"><circle class="wi-moon-disc" cx="${c}" cy="${c}" r="${r}"/><path class="wi-moon-lit" d="${rounded}"/></svg>`;
 }
 
 function rowHtml({ walk }) {
@@ -75,15 +71,10 @@ function crossingPairs(chapters) {
   return pairs;
 }
 
-function branchesSvg(chapters) {
-  const slugs = chapters.map((c) => c.walk.slug);
-  const y = (slug) => slugs.indexOf(slug) * ROW_UNITS + BRANCH_Y;
-  const height = chapters.length * ROW_UNITS;
-  const spine = `<path class="wi-spine-line" d="M${SPINE_X} 0V${height}"/>`;
-  const branches = slugs.map((s) => `<path class="wi-branch" d="M${SPINE_X} ${y(s)}H${BRANCH_END_X}"/>`).join('');
-  const threads = crossingPairs(chapters).map(([a, b]) =>
-    `<path class="wi-thread" data-a="${htmlAttr(a)}" data-b="${htmlAttr(b)}" d="M${BRANCH_END_X} ${y(a)}C${THREAD_BULGE_X} ${y(a)} ${THREAD_BULGE_X} ${y(b)} ${BRANCH_END_X} ${y(b)}" hidden/>`).join('');
-  return `<svg class="wi-branches" aria-hidden="true" viewBox="0 0 40 ${height}" preserveAspectRatio="none">${spine}${branches}${threads}</svg>`;
+function threadsSvg(chapters) {
+  const paths = crossingPairs(chapters).map(([a, b]) =>
+    `<path class="wi-thread" data-a="${htmlAttr(a)}" data-b="${htmlAttr(b)}" d="" hidden/>`).join('');
+  return `<svg class="wi-threads" aria-hidden="true">${paths}</svg>`;
 }
 
 function jsonLd(chapters, datePublished) {
@@ -193,7 +184,7 @@ ${ld}
   </header>
 
   <main class="wi-main">
-    ${branchesSvg(chapters)}
+    ${threadsSvg(chapters)}
     <ol class="wi-spine">
     ${chapters.map(rowHtml).join('\n    ')}
     </ol>

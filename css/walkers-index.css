@@ -1,7 +1,6 @@
 /* Twelve Walkers contents page. Loaded after walkers.css by walkers/index.html only. */
 
 body.walkers-index {
-  --wi-row: 8.5rem;
   --wi-gutter: 3rem;
 }
 
@@ -10,32 +9,45 @@ body.walkers-index {
 .wi-sub { font-family: var(--font-display); font-size: 1.25rem; font-style: italic; color: var(--w-muted); }
 
 .wi-main { position: relative; }
-.wi-spine { list-style: none; margin: 0; padding: 0; }
+.wi-spine { list-style: none; margin: 0; padding: 0; position: relative; }
 .wi-row {
   position: relative;
-  height: var(--wi-row);
-  padding-left: var(--wi-gutter);
+  padding: 0 2.5rem 1.75rem var(--wi-gutter);
   line-height: 1.4;
 }
 
-.wi-branches {
+.wi-spine::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.7rem;
+  bottom: 2rem;
+  border-left: 1.4px solid color-mix(in srgb, var(--w-ink) 55%, transparent);
+}
+.wi-row::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.7rem;
+  width: 16px;
+  border-top: 1.4px solid color-mix(in srgb, var(--w-ink) 55%, transparent);
+}
+.wi-threads {
   position: absolute;
   left: 0;
   top: 0;
   width: 2.5rem;
-  height: calc(12 * var(--wi-row));
+  height: 100%;
   overflow: visible;
   pointer-events: none;
 }
-.wi-spine-line, .wi-branch, .wi-thread {
+.wi-thread {
   fill: none;
-  stroke: var(--w-ink);
+  stroke: var(--w-accent);
   stroke-width: 1.4;
   stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 3 4;
 }
-.wi-spine-line, .wi-branch { opacity: 0.55; }
-.wi-thread { stroke: var(--w-accent); stroke-dasharray: 3 4; }
 
 .wi-moon { vertical-align: -2px; margin-right: 0.4rem; }
 .wi-moon-disc { fill: var(--w-ink); opacity: 0.3; }
@@ -80,7 +92,6 @@ body.walkers-index {
 .wi-close { padding-block: 2rem 3rem; }
 .wi-composite { font-family: var(--font-ui); font-size: 0.8125rem; color: var(--w-muted); }
 
-@media (min-width: 40rem) { body.walkers-index { --wi-row: 6.5rem; } }
 @media (hover: none), (prefers-reduced-motion: reduce) {
   .wi-first { opacity: 1; transition: none; }
 }

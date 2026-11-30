@@ -54,7 +54,7 @@ ok(seals.length === 12 && seals.every((s) => /\bhidden\b/.test(s[1])), 'twelve s
 const ids = [...page.matchAll(/ id="(wi-seal-[a-z]+-[^"]+)"/g)].map((m) => m[1]);
 ok(ids.length > 12 && new Set(ids).size === ids.length, 'seal ids are prefixed and unique (' + ids.length + ')');
 ok(seals.every((s) => /width="28"/.test(s[2])), 'seals are 28 px');
-ok(/<svg class="wi-branches" aria-hidden="true"/.test(page), 'one branches svg');
+ok(/<svg class="wi-threads" aria-hidden="true"/.test(page) && !/wi-branches/.test(page), 'one threads overlay, no fixed-geometry branches');
 ok(page.includes('These walkers are composites, written from the ways people walk with Pilgrim.'), 'the composite note');
 ok(!page.includes('NaN') && !/<script[^>]+walkers-index/.test(page), 'no NaN');
 
