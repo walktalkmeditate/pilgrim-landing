@@ -69,5 +69,12 @@ chapters.forEach((c) => {
   ok(r.bytes <= 7000 && /class="rt"/.test(r.svg), c.walk.slug + ': a 7 KB budget is kept, and the route survives it (' + r.bytes + ' B)');
 });
 
+chapters.forEach((c) => {
+  const r = renderPlateSvg(c.walk, c.basemap, { budget: 7000 });
+  if (r.long) return;
+  const feet = (r.svg.match(/class="ft"/g) || []).length;
+  ok(feet >= 1, c.walk.slug + ': a plate that is not a long route keeps at least one footpath (' + feet + ')');
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

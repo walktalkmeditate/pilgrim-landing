@@ -11,9 +11,9 @@ const LONG_ROUTE_M = 6000;
 const DEFAULT_BUDGET = 9000;
 const MIN_PIECE_PX = 1.5;
 
-const KINDS = [['water', 'wa', true], ['river', 'rv'], ['major', 'mj'], ['res', 'rs'], ['stream', 'rv'], ['foot', 'ft']];
+const KINDS = [['water', 'wa', true], ['river', 'rv'], ['major', 'mj'], ['stream', 'rv'], ['foot', 'ft'], ['res', 'rs']];
 const LONG_ROUTE_CLASSES = new Set(['wa', 'rv', 'mj']);
-const SHARE = { water: 0.25, river: 0.15, major: 0.4, res: 1, stream: 0.1, foot: 0.1 };
+const SHARE = { water: 0.25, river: 0.15, major: 0.4, res: 0.45, stream: 0.1, foot: 0.15 };
 
 export function parsePathD(d) {
   const parts = [];
