@@ -26,7 +26,7 @@ Every screen is checked against the iOS source (`screen-check.md`) and every str
 | `options` | none, `whisper`, `stone new`, `stone add`, `waypoint`, `seek-anew` | `seek-anew`: a Seek walk. `stone add` count and `waypoint` label from `screens.json` |
 | `meditate` | none, or `options` `[rhythm:<slug>] [voice:<slug>]` | rhythm: calm, equal, relaxing, box, coherent, deep-calm, none. voice: off, breeze (the others are not downloaded) |
 | `honor` | none, `shared`, `mine`, `pilgrimage`, `morning` | `walk.honor`; `shared`: the walk chose `mode-honor-shared`; `mine`: `mode-honor-again`; `morning`: a pilgrimage stage with its words |
-| `seek` | exactly one: `duration` or `map` | `walk.seek` |
+| `seek` | exactly one: `duration` or `map` | `walk.seek`. `map` is live on a story page: the walk so far, the puck and the stats follow the scroll, and each clearing appears at its arrival |
 | `keepsake` | exactly one of `etegami`, `goshuin`; then `goshuin [ringed [nth:N]]` | `etegami`: `walk.intention`. `nth:` needs `ringed` and is a positive whole number |
 | `share` | `[interactive\|trim]` `[expires:<moon\|season\|cycle>]` `[on:YYYY-MM-DD]` | `expires` default season; the date shows only with `on:` |
 | `custom` | `[filled]` `[styles:N]` | `filled` needs `screens.json` `custom`. Saved styles: 0 to 2 when empty, 1 to 3 when filled |

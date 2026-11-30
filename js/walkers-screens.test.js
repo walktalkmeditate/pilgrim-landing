@@ -120,6 +120,7 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   const H = (slug, p) => reg.SCREENS.honor.render(ctxFor(slug), p);
   const S = (slug, p) => reg.SCREENS.seek.render(ctxFor(slug), p);
   const throwsWith = (fn) => { try { fn(); } catch (e) { return e.message; } return ''; };
+  ok((S('amara', ['map']).match(/data-live="clearing" data-at="\d+"/g) || []).length === 2 && /data-live="seek-line" pathLength="1000"/.test(S('amara', ['map'])) && /data-live="mini-puck"/.test(S('amara', ['map'])) && /data-live="timer"/.test(S('amara', ['map'])), 'the seek map is live: the walk so far, the puck, the stats and each clearing by its arrival');
   ok(['Choose a way', 'Shared with you', 'Walk one of yours again', 'Walk a pilgrimage', 'paste a walk link'].every((t) => H('john', []).includes(t)), 'the chooser lists its ways');
   ok(H('john', ['shared']).includes('Bluebells'), 'shared with you lists her walk');
   ok(!H('tomas', []).includes('Bluebells') && H('tomas', []).includes('no ways yet'), 'a walker with no shared way sees the empty line');

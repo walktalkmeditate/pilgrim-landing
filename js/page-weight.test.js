@@ -285,7 +285,7 @@ const BASELINE_KB = {
   // plus walkers-story.css/js and the core.
   // +0.28: overview framing in the free region and the long-overview fade (walkers-story.js/css, core).
   'walkers/tomas/index.html':                   77.52,
-  'walkers/amara/index.html':                   37.22,
+  'walkers/amara/index.html':                   74.41, // +37.19 as a story page (Plan 3 Task 5): the OSM basemap is ~23 KB gz, plus the phone screens, the event pins and the story markup; was 37.22
   'walkers/ben/index.html':                     35.88,
   'walkers/daniel/index.html':                  36.03,
   'walkers/elijah/index.html':                  35.93,

@@ -54,15 +54,15 @@ function clearingMap(ctx) {
   const line = 'M' + points.map(([x, y]) => `${r1(x)} ${r1(y)}`).join('L');
   const glyphs = walk.seek.arrivals.map((sec) => {
     const [x, y] = pointAt(points, sec / total);
-    return `<image class="ph-clearing" href="/assets/walkers/seek-clearing.svg" x="${r1(x - size / 2)}" y="${r1(y - size / 2)}" width="${size}" height="${size}"/>`;
+    return `<image class="ph-clearing" data-live="clearing" data-at="${sec}" href="/assets/walkers/seek-clearing.svg" x="${r1(x - size / 2)}" y="${r1(y - size / 2)}" width="${size}" height="${size}"/>`;
   }).join('');
   const [px, py] = points[points.length - 1];
   const map = `<svg class="ph-mini ph-mini--full" viewBox="${vb.map(r1).join(' ')}" preserveAspectRatio="xMidYMid meet"><rect x="-50000" y="-50000" width="100000" height="100000" class="ph-mini-bg"/><use href="#s-base"/>`
-    + `<path class="ph-seek-line" d="${line}" style="stroke-width:${r1(2.2 * unit)}px"/>${glyphs}`
-    + `<circle cx="${r1(px)}" cy="${r1(py)}" class="ph-mini-puck" style="r:${r1(3.5 * unit)}px;stroke-width:${r1(unit)}px"/></svg>`;
+    + `<path class="ph-seek-line" data-live="seek-line" pathLength="1000" d="${line}" style="stroke-width:${r1(2.2 * unit)}px"/>${glyphs}`
+    + `<circle cx="${r1(px)}" cy="${r1(py)}" data-live="mini-puck" class="ph-mini-puck" style="r:${r1(3.5 * unit)}px;stroke-width:${r1(unit)}px"/></svg>`;
   const sheet = '<div class="ph-walk ph-walk--min"><div class="ph-grab"></div>'
     + (walk.intention ? `<div class="ph-under">${htmlText(walk.intention)}</div>` : '')
-    + `<div class="ph-row ph-row--min"><div><b>${Core.fmtClock(total)}</b><span>Time</span></div><div><b>${Core.fmtDistance(walk.distance, imperial)}</b><span>Distance</span></div><div><b>${walk.steps}</b><span>Steps</span></div></div></div>`;
+    + `<div class="ph-row ph-row--min"><div><b data-live="timer">${Core.fmtClock(total)}</b><span>Time</span></div><div><b data-live="distance">${Core.fmtDistance(walk.distance, imperial)}</b><span>Distance</span></div><div><b data-live="steps">${walk.steps}</b><span>Steps</span></div></div></div>`;
   return map + MAP_BUTTONS + sheet;
 }
 

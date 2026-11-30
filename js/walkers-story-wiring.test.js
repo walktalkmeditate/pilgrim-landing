@@ -25,6 +25,7 @@ HOOKS.forEach((h) => ok(driven.has(h), 'the hook "' + h + '" (' + emitters[h][0]
 ok(/matchMedia\('\(prefers-reduced-motion: reduce\)'\)/.test(js) && /motion\.addEventListener\('change'/.test(js), 'reduced motion is read live, not once at load');
 ok(/lightFraction\(frac, D\.light\.pace\)/.test(js) && /\.s-light/.test(js), 'the driver walks the Honor light at its own pace');
 ok(/live\('hcard'\)[^\n]*card\.end \|\| frac >= 1/.test(js) && /setText\('remaining', C\.fmtDistance\(\(1 - frac\)/.test(js), 'the Honor arrival card waits for the last moment of the walk, and Remaining counts down');
+ok(/live\('clearing'\)[^\n]*t >= Number\(g\.getAttribute\('data-at'\)\)/.test(js) && /live\('seek-line'\)[^\n]*drawnFraction\(prep, frac\)/.test(js), 'the Seek map draws the walk so far and each clearing once it is reached');
 ok(/\.s-light\s*\{[^}]*var\(--stone\)/.test(css) && /\.s-pin--seek/.test(css), 'css styles the Honor light and the Seek clearing');
 ok(/\.s-c \.w-sound/.test(css) && /\.s-c \.w-note--cross a/.test(css), 'css styles sound buttons and crossing links in the cards');
 ok(/IntersectionObserver/.test(js) && /visibilitychange/.test(js), 'the loop pauses off screen and in a hidden tab');

@@ -165,6 +165,8 @@
     setStyle(map, '--f', String(C.lineFade(z)));
     live('mini').forEach(function (m) { setAttr(m, 'viewBox', (pos.x - 170) + ' ' + (pos.y - 150) + ' 340 340'); });
     live('mini-puck').forEach(function (p) { setAttr(p, 'cx', pos.x); setAttr(p, 'cy', pos.y); });
+    live('seek-line').forEach(function (l) { setStyle(l, 'strokeDasharray', (C.drawnFraction(prep, frac) * 1000) + ' 1000'); });
+    live('clearing').forEach(function (g) { setStyle(g, 'visibility', t >= Number(g.getAttribute('data-at')) ? 'visible' : 'hidden'); });
 
     setStyle(stage, '--sun', Math.min(1, Math.max(0, (t - D.total * 0.66) / (D.total * 0.34))).toFixed(3));
     stage.classList.toggle('is-home', card.time >= D.total && card.camera === 'overview');
