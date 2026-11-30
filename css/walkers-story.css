@@ -323,3 +323,73 @@ body.walker-story .walkers-back {
   background: color-mix(in srgb, var(--w-bg) 78%, transparent);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
+
+/* walk screen variants: the minimized sheet, Honor, Seek, the turning kanji */
+.ph-mini--full { height: 100%; }
+.ph-mini--full .ph-mini-puck { r: 3.5px; stroke-width: 1px; }
+.ph-row--t .ph-medcol.is-act i { color: var(--rust); }
+.ph-walk--min { top: auto; padding: 8px 14px 30px; }
+.ph-walk--min .ph-grab { margin-bottom: 4px; opacity: .6; }
+.ph-row--min { margin-top: 6px; justify-content: space-between; }
+.ph-row--min div { width: auto; }
+.ph-fog { fill: #8A8175; fill-opacity: .4; }
+.ph-fog-halo { fill: #C4956A; fill-opacity: .12; }
+.ph-companion { fill: #D9CFBF; fill-opacity: .85; }
+.ph-greet { position: absolute; top: 115px; left: 0; right: 0; text-align: center; font: italic 400 14px var(--serif); color: rgba(240,235,225,.5); }
+.ph-kanji { position: absolute; left: 0; right: 0; bottom: calc(100% + 22px); text-align: center; font: 300 15px system-ui, sans-serif; color: rgba(184,151,110,.18); }
+.ph-hcard { position: absolute; left: 14px; right: 14px; bottom: calc(100% + 8px); background: var(--parch2); border-radius: 10px; padding: 13px 14px; text-align: left; }
+.ph-hcard b { display: block; font: 600 14px var(--serif); color: var(--ink); }
+.ph-hcard span { display: block; margin-top: 6px; font: 400 14px var(--serif); color: var(--fog); }
+.ph-hcard small { display: block; margin-top: 6px; font: 400 10px var(--ui); color: var(--fog); }
+.ph-hcard em { display: block; margin-top: 6px; font: 700 14px var(--ui); font-style: normal; color: var(--stone); }
+
+/* Walk Options and the placement sheets */
+.ph-osheet { position: absolute; left: 0; right: 0; bottom: 0; top: 330px; background: rgba(28,25,20,.95); border-radius: 22px 22px 0 0; padding: 10px 14px 0; overflow: hidden; }
+.ph-osheet--large { top: 54px; }
+.ph-osheet .ph-sheet-t { font-weight: 600; font-size: 14px; color: rgba(240,235,225,.8); margin-top: 6px; }
+.ph-orows { margin-top: 18px; display: flex; flex-direction: column; gap: 5px; }
+.ph-orow { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 10px; background: rgba(38,33,24,.3); }
+.ph-orow b { display: block; font: 400 14px var(--serif); color: rgba(240,235,225,.9); }
+.ph-orow span { display: block; font: 400 10px var(--ui); color: rgba(148,142,136,.5); }
+.ph-orow div { flex: 1; }
+.ph-orow i { font-style: normal; color: rgba(148,142,136,.3); }
+.ph-orow.is-off { opacity: .4; }
+.ph-oi { width: 23px; height: 18px; flex: none; fill: none; stroke: var(--moss); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ph-ocap { font: 400 10px var(--ui); color: rgba(148,142,136,.5); margin: 7px 0 0 4px; }
+.ph-orow--vol { display: block; }
+.ph-vol { display: flex; justify-content: space-between; }
+.ph-vol b { display: inline; }
+.ph-vol span { display: inline; color: var(--fog); }
+.ph-slider { margin-top: 8px; height: 3px; border-radius: 2px; background: var(--parch3); position: relative; }
+.ph-slider s { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: var(--stone); border-radius: 2px; }
+.ph-switch { width: 38px; height: 22px; border-radius: 11px; background: var(--stone); position: relative; }
+.ph-switch::after { content: ''; position: absolute; right: 2px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: #F0EBE1; }
+.ph-expiry { display: flex; gap: 6px; margin-top: 5px; }
+.ph-expiry span { position: relative; flex: 1; text-align: center; padding: 8px 0; border-radius: 7px; background: var(--parch2); color: var(--fog); font: 400 10px var(--ui); overflow: hidden; }
+.ph-expiry span.is-sel { background: var(--stone); color: var(--parch); }
+.ph-expiry i { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); font: 200 33px system-ui, sans-serif; font-style: normal; color: rgba(148,142,136,.06); }
+.ph-expiry .is-sel i { color: rgba(28,25,20,.12); }
+.ph-energies { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
+.ph-en { display: flex; align-items: center; gap: 10px; padding: 7px 13px; border-radius: 7px; background: rgba(38,33,24,.2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--en) 40%, transparent); }
+.ph-en .ph-oi { stroke: var(--en); width: 20px; height: 17px; }
+.ph-en b { font: 400 14px var(--serif); color: rgba(240,235,225,.9); }
+.ph-opriv { margin: 10px 0 0; text-align: center; font: 400 10px/1.35 var(--ui); color: rgba(148,142,136,.4); }
+.ph-obtn { margin-top: 10px; padding: 11px 0; border-radius: 10px; text-align: center; font: 700 14px var(--ui); background: var(--stone); color: var(--parch); }
+.ph-obtn.is-off { background: rgba(148,142,136,.3); color: var(--fog); }
+.ph-stone { text-align: center; margin-top: 14px; }
+.ph-cairn { display: block; width: 79px; height: 79px; margin: 0 auto 8px; }
+.ph-cairn--new { width: 92px; height: 92px; opacity: .4; }
+.ph-count b { font: 300 23px var(--serif); color: var(--ink); }
+.ph-count span { font: 400 10px var(--ui); color: var(--fog); }
+.ph-obody { margin: 8px 0 0; font: 400 14px var(--serif); color: rgba(240,235,225,.7); }
+.ph-osub { margin: 8px 0 0; font: 400 10px var(--ui); color: var(--fog); }
+.ph-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 18px; }
+.ph-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 0; border-radius: 10px; background: rgba(38,33,24,.4); font: 400 10px var(--ui); color: rgba(240,235,225,.8); }
+.ph-chip .ph-oi { stroke: var(--stone); width: 20px; height: 20px; }
+.ph-chip.is-sel { box-shadow: 0 0 0 1.5px var(--dawn); }
+.ph-note { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: rgba(38,33,24,.5); font: 400 14px var(--serif); color: var(--ink); }
+.ph-note .ph-ph { color: rgba(148,142,136,.6); }
+.ph-note em { font: 700 14px var(--ui); font-style: normal; color: rgba(148,142,136,.3); }
+.ph-note em.is-on { color: var(--stone); }
+.ph-notecount { text-align: right; margin-top: 6px; font: 400 10px var(--ui); color: rgba(148,142,136,.5); }
+.ph-ocancel { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font: 700 14px var(--ui); color: var(--fog); }

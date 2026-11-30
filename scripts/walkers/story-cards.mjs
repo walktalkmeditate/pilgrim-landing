@@ -1,6 +1,6 @@
 // A chapter's sections become the story page's cards: what time it is,
 // where the camera looks, and which screen the phone shows.
-export const SCREEN_IDS = ['start', 'search', 'intent', 'active', 'summary', 'voice', 'prompts', 'detail', 'none'];
+export const SCREEN_IDS = ['start', 'search', 'intent', 'active', 'summary', 'voice', 'prompts', 'detail', 'options', 'none'];
 const SPLIT_WORDS = 130;
 
 export function parseScreen(raw) {

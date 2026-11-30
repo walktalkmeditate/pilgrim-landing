@@ -62,6 +62,36 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   let threw = false; try { reg.SCREENS.search.render(fx, ['x(']); } catch (e) { threw = true; }
   ok(!threw, 'search: a query with ( does not throw');
 
+  console.log('\n=== walk screen variants and options ===\n');
+  const A = (slug, p, scr) => reg.SCREENS.active.render(ctxFor(slug, scr), p);
+  ok(A('sarah', []) === reg.SCREENS.active.render(ctx, []), 'active with no params is unchanged');
+  ok(A('maya', ['meditating']) !== A('maya', []), 'active meditating differs from the plain walk screen');
+  ok(/ph-medcol is-act/.test(A('maya', ['meditating'])) && !/ph-walkcol is-act/.test(A('maya', ['meditating'])), 'meditating: the Meditate column is the active one');
+  ok(A('john', ['honor']).includes('Bluebells'), 'active honor names the way being walked');
+  ok(A('john', ['honor']).includes('Remaining') && A('john', ['honor']).includes('you walked their way'), 'honor: the third stat is Remaining, the arrival card says the way was walked');
+  ok(A('tomas', ['honor']).includes('stage 33 of 33') && A('tomas', ['honor']).includes('you walked the stage'), 'honor on a pilgrimage stage: the stage label, not a way title');
+  ok(A('amara', ['seek']).includes('Seeking under shifting skies'), 'seek: the greeting for her weather');
+  ok(A('amara', ['seek', 'kanji']) !== A('amara', ['seek']), 'kanji adds to seek');
+  ok(A('amara', ['kanji']).includes('秋分') && A('walter', ['kanji']).includes('冬至'), 'kanji: the turning of the walk\'s own day');
+  let bad = ''; try { A('maya', ['kanji']); } catch (e) { bad = e.message; }
+  ok(/maya/.test(bad) && /kanji/.test(bad), 'kanji on a day that is no turning throws');
+  bad = ''; try { A('sarah', ['meditatin']); } catch (e) { bad = e.message; }
+  ok(/sarah/.test(bad) && /active/.test(bad) && /meditatin/.test(bad), 'an unknown active variant throws, naming slug, screen and param');
+  const O = (slug, p, scr) => reg.SCREENS.options.render(ctxFor(slug, scr), p);
+  ok(O('ben', []).includes('Leave a Whisper') && O('ben', []).includes('Place a Stone'), 'options lists the traces');
+  ok(O('ben', []).includes('Unlocks at 7 min') && O('ben', []).includes('Unlocks at 12 min') && O('ben', []).includes('Drop Waypoint'), 'options: unlock times and Drop Waypoint');
+  ok(!O('ben', []).includes('Seek Anew'), 'a wander walk has no Seek section');
+  ok(O('rosa', ['stone', 'new']).includes('Start a new cairn here'), 'stone: new cairn');
+  ok(O('ben', ['stone', 'add']).includes('Add your stone to this cairn'), 'stone: add to a cairn');
+  ok(O('ben', ['whisper']).includes('Choose an energy') && O('ben', ['whisper']).includes('Stillness'), 'whisper: the energies to choose from');
+  ok(O('rosa', ['waypoint'], { options: { waypoint: 'Grateful' } }).includes('Grateful'), 'waypoint shows the chosen label');
+  ok(/ph-chip is-sel[^>]*>(?:(?!<\/div>).)*Grateful/.test(O('rosa', ['waypoint'], { options: { waypoint: 'Grateful' } })) && !/is-sel/.test(O('rosa', ['waypoint'])), 'waypoint: only the chosen chip is selected');
+  ok(/Seek Anew/.test(O('amara', ['seek-anew'])) && /Sonar/.test(O('amara', ['seek-anew'])), 'options seek-anew');
+  bad = ''; try { O('ben', ['stone', 'nope']); } catch (e) { bad = e.message; }
+  ok(/ben/.test(bad) && /options/.test(bad) && /nope/.test(bad), 'an unknown options variant throws, naming slug, screen and param');
+  bad = ''; try { O('ben', ['seek-anew']); } catch (e) { bad = e.message; }
+  ok(/ben/.test(bad) && /seek-anew/.test(bad), 'seek-anew on a walk that is not a Seek throws');
+
   console.log('\n=== the gallery shows every screen ===\n');
   const gal = await import(path.join(ROOT, 'scripts/walkers/screen-gallery.mjs'));
   const inGallery = new Set(gal.GALLERY.map((g) => g.screen.split(/\s+/)[0]));
