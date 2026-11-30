@@ -1039,7 +1039,7 @@
     </div>
 
     <!-- ==========================================
-         4. One walk, told by scroll — nine scenes, first light to night.
+         4. One walk, told by scroll — ten scenes, first light to night.
             Stacked and finished without JS, with reduced motion, and on
             short viewports; js/walk-story.js pins it. Spec:
             docs/superpowers/specs/2026-09-24-one-walk-story-design.md
@@ -1081,15 +1081,16 @@
         <!-- Before the scenes, so the keyboard meets them first; z-index 3
              keeps them over the fronts. -->
         <nav class="walk-story-rail" aria-label="Scenes">
-          <a href="#scene-1" aria-label="Scene 1 of 9: Set out"></a>
-          <a href="#scene-2" aria-label="Scene 2 of 9: Wander"></a>
-          <a href="#scene-3" aria-label="Scene 3 of 9: Stillness"></a>
-          <a href="#scene-4" aria-label="Scene 4 of 9: Honor"></a>
-          <a href="#scene-5" aria-label="Scene 5 of 9: Seek"></a>
-          <a href="#scene-6" aria-label="Scene 6 of 9: Traces"></a>
-          <a href="#scene-7" aria-label="Scene 7 of 9: Home"></a>
-          <a href="#scene-8" aria-label="Scene 8 of 9: Give"></a>
-          <a href="#scene-9" aria-label="Scene 9 of 9: Yours alone"></a>
+          <a href="#scene-1" aria-label="Scene 1 of 10: Set out"></a>
+          <a href="#scene-2" aria-label="Scene 2 of 10: Wander"></a>
+          <a href="#scene-3" aria-label="Scene 3 of 10: Stillness"></a>
+          <a href="#scene-4" aria-label="Scene 4 of 10: Honor"></a>
+          <a href="#scene-5" aria-label="Scene 5 of 10: Seek"></a>
+          <a href="#scene-6" aria-label="Scene 6 of 10: Traces"></a>
+          <a href="#scene-7" aria-label="Scene 7 of 10: Home"></a>
+          <a href="#scene-8" aria-label="Scene 8 of 10: Give"></a>
+          <a href="#scene-9" aria-label="Scene 9 of 10: Others"></a>
+          <a href="#scene-10" aria-label="Scene 10 of 10: Yours alone"></a>
         </nav>
         <a class="walk-story-pill" href="#scene-2"><span class="ws-pill-label">Begin walking</span> <span aria-hidden="true">↓</span></a>
 
@@ -1491,8 +1492,29 @@
           </div>
         </section>
 
-        <!-- 09 · Yours alone · night -->
-        <section class="walk-story-scene" id="scene-9" data-scene="yours-alone" data-sky="night" aria-labelledby="scene-9-title">
+        <!-- 09 · Others · night -->
+        <section class="walk-story-scene" id="scene-9" data-scene="others" data-sky="night" aria-labelledby="scene-9-title">
+          <svg class="walk-story-line walk-story-line--landscape" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+            <path class="ws-line" d="M280 790 C250 788 220 786 200 785" pathLength="1"/>
+            <g class="ws-dot" transform="translate(200 785)"><circle r="6"/></g>
+          </svg>
+          <svg class="walk-story-line walk-story-line--portrait" viewBox="-10 -240 510 1100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false">
+            <path class="ws-line" d="M40 836 C34 838 28 840 24 840" pathLength="1"/>
+            <g class="ws-dot" transform="translate(24 840)"><circle r="6"/></g>
+          </svg>
+          <div class="walk-story-front">
+            <div class="walk-story-copy">
+              <p class="ws-kicker">09 · Others</p>
+              <h2 id="scene-9-title">Everyone walks it <em>differently</em>.</h2>
+              <p class="ws-body">Twelve people, one year of walks. What each one carried, and how they walked with it.</p>
+              <p><a href="/walkers" data-umami-event="walkers-scene-click" data-umami-event-walker="index">Read their walks&nbsp;&rarr;</a></p>
+            </div>
+            <div class="walkers-fan"><!-- walkers-scene:start --><!-- walkers-scene:end --></div>
+          </div>
+        </section>
+
+        <!-- 10 · Yours alone · night -->
+        <section class="walk-story-scene" id="scene-10" data-scene="yours-alone" data-sky="night" aria-labelledby="scene-10-title">
           <svg class="walk-story-line walk-story-line--landscape" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
             <defs>
               <radialGradient id="ws-moon-halo"><stop offset="0" stop-color="currentColor" stop-opacity=".2"/><stop offset=".45" stop-color="currentColor" stop-opacity=".07"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
@@ -1500,8 +1522,8 @@
             <circle class="ws-moon-halo" cx="1120" cy="200" r="130" fill="url(#ws-moon-halo)"/>
             <circle class="ws-moon-disc" cx="1120" cy="200" r="36"/>
             <path class="ws-moon-lit" data-cx="1120" data-cy="200" data-r="36" d="M1120 164 A36 36 0 0 1 1120 236 A0.00 36 0 0 0 1120 164Z"/>
-            <path class="ws-line" d="M280 790 C250 788 220 786 200 785" pathLength="1"/>
-            <g class="ws-dot" transform="translate(200 785)"><circle r="6"/></g>
+            <path class="ws-line" d="M200 785 C170 783 140 781 120 780" pathLength="1"/>
+            <g class="ws-dot" transform="translate(120 780)"><circle r="6"/></g>
           </svg>
           <svg class="walk-story-line walk-story-line--portrait" viewBox="-10 -240 510 1100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false">
             <defs>
@@ -1512,13 +1534,13 @@
               <circle class="ws-moon-disc" cx="380" cy="700" r="30"/>
               <path class="ws-moon-lit" data-cx="380" data-cy="700" data-r="30" d="M380 670 A30 30 0 0 1 380 730 A0.00 30 0 0 0 380 670Z"/>
             </g>
-            <path class="ws-line" d="M40 836 C34 838 28 840 24 840" pathLength="1"/>
-            <g class="ws-dot" transform="translate(24 840)"><circle r="6"/></g>
+            <path class="ws-line" d="M24 840 C20 841 16 842 12 842" pathLength="1"/>
+            <g class="ws-dot" transform="translate(12 842)"><circle r="6"/></g>
           </svg>
           <div class="walk-story-front">
             <div class="walk-story-copy">
-              <p class="ws-kicker">09 · Yours alone</p>
-              <h2 id="scene-9-title">Your walk is yours <em>alone</em>.</h2>
+              <p class="ws-kicker">10 · Yours alone</p>
+              <h2 id="scene-10-title">Your walk is yours <em>alone</em>.</h2>
               <p class="ws-body">No account, and nothing that says who you are. What you make on a walk stays on your phone, unless you choose to share it. The little that travels is written down, plainly.</p>
               <ul class="ws-list">
                 <li>Transcribed on your phone.</li>

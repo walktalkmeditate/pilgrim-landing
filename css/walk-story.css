@@ -643,7 +643,7 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
    clips instead, and overflow: clip makes no scroll container, so
    sticky still works. Scenes already clip themselves. --- */
 
-.walk-story--pinned { height: calc(9 * 1.4 * 100svh); overflow: clip; }
+.walk-story--pinned { height: calc(10 * 1.4 * 100svh); overflow: clip; }
 .walk-story--pinned .walk-story-stage { position: sticky; top: 0; height: 100svh; }
 .walk-story--pinned .walk-story-atmosphere { display: block; position: absolute; top: 0; left: 0; right: 0; height: 100lvh; }
 .walk-story--pinned .ws-sky { position: absolute; inset: 0; opacity: 0; will-change: opacity; }

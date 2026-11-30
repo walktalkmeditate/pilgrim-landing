@@ -3,7 +3,7 @@
  * order of execution.
  *
  * Without this file, with reduced motion, without sticky or svh, or on a
- * viewport under 560px tall, the story stays nine stacked sections in
+ * viewport under 560px tall, the story stays ten stacked sections in
  * their finished states: every act in css/walk-story.css reads
  * var(--hold, 1) and nothing sets --hold. Pinned, each frame first reads
  * the scroll position and every moving dot's point, then writes: --hold on

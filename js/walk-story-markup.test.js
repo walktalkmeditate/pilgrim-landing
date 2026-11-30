@@ -4,7 +4,7 @@
    Run via:  node js/walk-story-markup.test.js
 
    Static checks on the shipped page, not on proxies:
-   - the nine scenes are the core's nine, in its order, wearing its skies;
+   - the ten scenes are the core's ten, in its order, wearing its skies;
    - every phone string is one the app really shows (cited per string);
    - the Honor stage is the bake's, byte for byte, in both geometries;
    - nothing in the story is a bare .story or waits on the page's
@@ -40,20 +40,20 @@ const start = html.indexOf('<section class="walk-story"');
 const end = html.indexOf('<div id="after-walk-story">');
 const story = start !== -1 && end > start ? html.slice(start, end) : '';
 
-console.log('\n=== one story, nine scenes, the core\'s order ===\n');
+console.log('\n=== one story, ten scenes, the core\'s order ===\n');
 
 ok(story.length > 0, 'index.html carries the story, closed by #after-walk-story');
 eq(count(html, '<section class="walk-story"'), 1, 'exactly one story');
 const scenes = Array.from(story.matchAll(
-  /<section class="walk-story-scene[^"]*" id="scene-(\d)" data-scene="([a-z-]+)" data-sky="([a-z]+)" aria-labelledby="scene-\d-title">/g));
-eq(scenes.length, 9, 'nine scenes');
+  /<section class="walk-story-scene[^"]*" id="scene-(\d+)" data-scene="([a-z-]+)" data-sky="([a-z]+)" aria-labelledby="scene-\d+-title">/g));
+eq(scenes.length, 10, 'ten scenes');
 scenes.forEach(function (m, i) {
   eq(+m[1], i + 1, 'scene ' + (i + 1) + ' is #scene-' + (i + 1));
   eq(m[2], C.SCENES[i].id, 'scene ' + (i + 1) + ' is ' + C.SCENES[i].id);
   eq(m[3], C.SCENES[i].sky, 'scene ' + (i + 1) + ' wears the core\'s sky: ' + C.SCENES[i].sky);
 });
 story.split(/(?=<section class="walk-story-scene)/).slice(1).forEach(function (b, i) {
-  const h2 = b.match(/<h2 id="scene-(\d)-title">([\s\S]*?)<\/h2>/);
+  const h2 = b.match(/<h2 id="scene-(\d+)-title">([\s\S]*?)<\/h2>/);
   ok(!!h2 && +h2[1] === i + 1, 'scene ' + (i + 1) + ' is labelled by its own headline');
   eq(h2 ? count(h2[2], '<em>') : 0, 1, 'scene ' + (i + 1) + '\'s headline has exactly one italic word');
   ok(b.indexOf('walk-story-line--landscape') !== -1 && b.indexOf('walk-story-line--portrait') !== -1,
@@ -63,7 +63,7 @@ story.split(/(?=<section class="walk-story-scene)/).slice(1).forEach(function (b
 
 console.log('\n=== the rail ===\n');
 
-// Tab order is DOM order: after scene 09, the pill would never be reached
+// Tab order is DOM order: after scene 10, the pill would never be reached
 // tabbing forward, and the first Tab after the skip link would jump from
 // scene 01 to scene 04's first link.
 const firstScene = story.indexOf('<section class="walk-story-scene');
@@ -73,8 +73,8 @@ ok(story.indexOf('<a class="walk-story-pill"') !== -1 && story.indexOf('<a class
   'and so does the pill');
 ok(story.indexOf('<a class="walk-story-skip"') < story.indexOf('<nav class="walk-story-rail"'),
   'the skip link is still the story\'s first stop');
-const rail = Array.from(story.matchAll(/<a href="#scene-(\d)" aria-label="Scene (\d) of 9: ([^"]+)"><\/a>/g));
-eq(rail.length, 9, 'nine rail links');
+const rail = Array.from(story.matchAll(/<a href="#scene-(\d+)" aria-label="Scene (\d+) of 10: ([^"]+)"><\/a>/g));
+eq(rail.length, 10, 'ten rail links');
 rail.forEach(function (m, i) {
   ok(+m[1] === i + 1 && +m[2] === i + 1, 'rail ' + (i + 1) + ' points at its own scene');
   eq(m[3], C.SCENES[i].name, 'rail ' + (i + 1) + ' names ' + C.SCENES[i].name);
@@ -235,7 +235,7 @@ const sceneBlock = function (n) {
 };
 ['landscape', 'portrait'].forEach(function (g) {
   let prevEnd = null;
-  for (let n = 1; n <= 9; n++) {
+  for (let n = 1; n <= 10; n++) {
     const block = sceneBlock(n);
     const from = block.indexOf('walk-story-line--' + g);
     const svg = block.slice(from, block.indexOf('</svg>', from));
@@ -264,7 +264,7 @@ Array.from(sceneBlock(7).matchAll(/class="ws-line" d="M[\d. ]+C[\d. ]+ ([\d.]+) 
   // a right angle into the ring; a short last handle makes that a hairpin.
   if (!i) ok(+m[4] - +m[2] >= 60, 'scene 7 (landscape): the approach\'s last handle is long enough (' + (+m[4] - +m[2]) + ') to curl into the ring, not kink');
 });
-const finalePortrait = sceneBlock(9).slice(sceneBlock(9).indexOf('walk-story-line--portrait'));
+const finalePortrait = sceneBlock(10).slice(sceneBlock(10).indexOf('walk-story-line--portrait'));
 ok(/class="ws-moon-lit" data-cx="[\d.]+" data-cy="[\d.]+" data-r="[\d.]+"/.test(finalePortrait) && /class="ws-moon-halo"/.test(finalePortrait),
   'on a phone the finale has its moon too, painted to tonight\'s phase, so it does not end on empty sky');
 const followers = Array.from(sceneBlock(8).matchAll(/class="ws-follower" d="([^"]+)"/g)).map(function (m) { return m[1]; });
@@ -298,11 +298,11 @@ console.log('\n=== acts and ways out ===\n');
 eq(count(story, 'data-seek-door'), 1, 'one seek door, keyed by data-seek-door');
 ok(/<svg class="wisp"/.test(story) && story.indexOf('id="cairn-stack"') !== -1, 'the wisp and the cairn live in the story');
 ok(story.indexOf('data-umami-event="click-app-store"') !== -1 && story.indexOf('data-umami-event="click-google-play"') !== -1,
-  'scene 9 carries both store badges, events unchanged');
-ok(story.indexOf('href="/privacy"') !== -1, 'scene 9 links the privacy policy');
-const finale = story.slice(story.indexOf('id="scene-9"'), story.indexOf('</section>', story.indexOf('id="scene-9"')));
+  'scene 10 carries both store badges, events unchanged');
+ok(story.indexOf('href="/privacy"') !== -1, 'scene 10 links the privacy policy');
+const finale = story.slice(story.indexOf('id="scene-10"'), story.indexOf('</section>', story.indexOf('id="scene-10"')));
 ok(finale.indexOf('What you make on a walk stays on your phone, unless you choose to share it.') !== -1,
-  'scene 9 says what stays on the phone, and that sharing is the walker\'s choice');
+  'scene 10 says what stays on the phone, and that sharing is the walker\'s choice');
 ok(story.indexOf('data-umami-event="walk-with-me-demo"') !== -1, 'scene 8 carries the demo walk');
 ok(story.indexOf('data-umami-event="enter-seek"') !== -1, 'scene 5 carries the way into /seek');
 ok(/<video class="ws-video"[^>]*poster="assets\/screenshots\/03_meditation\.png"/.test(story),
@@ -430,7 +430,7 @@ ok(/\.walk-story-pill\.is-docked\s*\{[^}]*right:/.test(css) && /classList\.toggl
 ['landscape', 'portrait'].forEach(function (g) {
   const boxes = Array.from(story.matchAll(new RegExp('<svg class="walk-story-line walk-story-line--' + g + '" viewBox="([^"]+)" preserveAspectRatio="([^"]+)"', 'g')))
     .map(function (m) { return m[1] + ' / ' + m[2]; });
-  eq(boxes.length, 9, g + ': nine scenes draw the line');
+  eq(boxes.length, 10, g + ': ten scenes draw the line');
   eq(new Set(boxes).size, 1, g + ': every scene shares one viewBox and alignment, so their lines meet on screen');
 });
 ok(/viewBox="-10 -240 510 1100" preserveAspectRatio="xMinYMax meet"/.test(story),

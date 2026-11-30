@@ -168,7 +168,7 @@ console.log('\n=== the night is really night ===\n');
 const dawnL = hslLightness(parse(light['ws-dawn-base']).rgb);
 const nightL = hslLightness(parse(light['ws-night-base']).rgb);
 ok(dawnL - nightL >= 25,
-  'light mode: scene 9\'s sky is at least 25 lightness points darker than scene 1\'s  (' + dawnL.toFixed(1) + ' → ' + nightL.toFixed(1) + ')');
+  'light mode: scene 10\'s sky is at least 25 lightness points darker than scene 1\'s  (' + dawnL.toFixed(1) + ' → ' + nightL.toFixed(1) + ')');
 
 console.log('\n---');
 if (failed) {
