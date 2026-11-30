@@ -288,7 +288,7 @@ const BASELINE_KB = {
   'walkers/amara/index.html':                   74.41, // +37.19 as a story page (Plan 3 Task 5): the OSM basemap is ~23 KB gz, plus the phone screens, the event pins and the story markup; was 37.22
   'walkers/ben/index.html':                     62.94, // +1.24 (his basemap re-fetched so the lakes and ponds west of town keep their shape instead of drawing as shards; was 61.70), earlier +25.82 as a story page (Plan 3 Task 6): the OSM basemap is ~12 KB gz, plus the phone screens (the whisper and stone sheets, a new prompt style), the whisper and cairn pins, the snow layer and the story markup; was 35.88
   'walkers/daniel/index.html':                  67.92, // +31.89 as a story page (Plan 3 Task 5): the OSM basemap is ~18 KB gz, plus the phone screens (five Settings pages), the whisper wisp and pins, the night layers and the story markup; was 36.03
-  'walkers/elijah/index.html':                  35.93,
+  'walkers/elijah/index.html':                  53.94, // +18.01 as a story page (Plan 3 Task 7): the OSM basemap is ~6 KB gz, plus the phone screens (Mark this walk, the elevation summary, Share Journey interactive, the shared card with the Samhain reading, AI Prompts), the two voice pins and bubbles and the story markup; was 35.93
   'walkers/grace/index.html':                   36.15,
   'walkers/priya/index.html':                   62.39, // +26.74 as a story page (Plan 3 Task 6): the OSM basemap is ~14 KB gz, plus the phone screens (the whisper sheet, Settings Voice, AI Prompts), the whisper and voice pins, the overcast veil and the story markup; was 35.65
   // +34.98 (2026-11-30, Plan 3 Task 4): Rosa becomes a story page. Stillwater's
