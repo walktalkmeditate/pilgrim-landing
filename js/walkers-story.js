@@ -241,6 +241,7 @@
 
   function onMotionChange() { reduce = motion.matches; cam = null; dirty = true; }
   if (motion.addEventListener) motion.addEventListener('change', onMotionChange); else if (motion.addListener) motion.addListener(onMotionChange);
+  map.setAttribute('preserveAspectRatio', 'xMidYMid slice');
   stage.classList.add('is-live');
   measure();
   root.addEventListener('resize', measure);

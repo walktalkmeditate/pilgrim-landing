@@ -31,6 +31,7 @@ ok(/\.s-c \.w-sound/.test(css) && /\.s-c \.w-note--cross a/.test(css), 'css styl
 ok(/IntersectionObserver/.test(js) && /visibilitychange/.test(js), 'the loop pauses off screen and in a hidden tab');
 ok(/prefers-reduced-motion/.test(js), 'the driver checks reduced motion');
 ok(/classList\.add\('is-live'\)/.test(js), 'JS marks the stage live; without it the page is an article');
+ok(/setAttribute\('preserveAspectRatio', 'xMidYMid slice'\)[\s\S]{0,80}classList\.add\('is-live'\)|classList\.add\('is-live'\)[\s\S]{0,80}setAttribute\('preserveAspectRatio', 'xMidYMid slice'\)/.test(js), 'JS fills the stage (slice) once live; the static plate fits the whole route (meet)');
 ok(!/getBoundingClientRect\(\)[\s\S]{0,40}requestAnimationFrame/.test(js) && /function measure/.test(js), 'card positions are measured on resize, not every frame');
 ['.s-stage', '.s-map', '.s-phone', '.s-card', '.s-bubble', '.s-letter', '.ph-sc', '.s-close', '.app-store-badge'].forEach((sel) => ok(css.includes(sel), 'css styles ' + sel));
 ok(!/walkers-story/.test(fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8')) && !/WalkersStory/.test(fs.readFileSync(path.join(ROOT, 'js/main.js'), 'utf8')), 'nothing added to the shared styles.css or main.js');

@@ -97,6 +97,7 @@ if (plain) {
     ok(d.recordings.length === walk.recordings.length && d.recordings.every((r, i) => r.at === walk.recordings[i].at && r.seconds === walk.recordings[i].seconds), slug + ': recordings keep their times and lengths');
     ok(d.events.length === expectedPins(walk), slug + ': one embedded event per pin');
 
+    ok(/<svg class="s-map" viewBox="[^"]+" preserveAspectRatio="xMidYMid meet"/.test(svg), slug + ': without JS the plate is fitted whole (meet), so a tall or wide route keeps every pin on screen');
     ok(stage.includes('<p class="s-osm">Map data © OpenStreetMap contributors</p>'), slug + ': OSM attribution on the stage');
     ok(close.includes('Map data © OpenStreetMap contributors'), slug + ': OSM attribution in the close');
   });
