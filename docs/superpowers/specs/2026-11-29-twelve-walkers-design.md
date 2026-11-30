@@ -251,7 +251,7 @@ missing.
 - **This month.** The current month's branch is a little darker and marked
   *this month*. A small script reads the date on the client.
 - **Read seals.** Chapters the reader has finished show that walker's real seal,
-  stamped faintly in vermilion beside the sentence.
+  in its real colours, beside the sentence.
 - **Earned crossings.** The thread between two crossing chapters appears only
   once the reader has read both ends.
 - **First line on hover or focus.** The chapter's opening line appears in italic
