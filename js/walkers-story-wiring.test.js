@@ -14,7 +14,7 @@ const css = fs.readFileSync(path.join(ROOT, 'css/walkers-story.css'), 'utf8');
 const lives = [...js.matchAll(/(?:setText|live)\('([\w-]+)'/g)].map((m) => m[1]);
 ok(lives.length >= 10, 'the driver names its live hooks (' + lives.length + ')');
 const detailScreen = fs.readFileSync(path.join(ROOT, 'scripts/walkers/screens/detail.mjs'), 'utf8');
-const LIBRARY_ONLY = ['copy-label'];
+const LIBRARY_ONLY = [];
 lives.forEach((h) => (LIBRARY_ONLY.includes(h)
   ? ok(!page.includes(`data-live="${h}"`) && detailScreen.includes(`data-live="${h}"`), 'the driver\'s "' + h + '" is emitted by the prompt-detail screen, which no chapter shows now that every note shows the screen its path names')
   : ok(page.includes(`data-live="${h}"`), 'a story page emits data-live="' + h + '"')));

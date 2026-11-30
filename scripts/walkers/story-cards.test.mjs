@@ -51,6 +51,24 @@ let msg = ''; try { parseScreen('serach hands'); } catch (e) { msg = e.message; 
 ok(/unknown screen "serach"/.test(msg), 'a typo fails loudly: ' + msg);
 ok(parseScreen('none').id === 'none', 'none is allowed (the phone steps aside)');
 
+console.log('\n=== after AI Prompts, the prompt ===\n');
+const sarahWalk = JSON.parse(readFileSync(new URL('../../walkers/_src/sarah/walk.json', import.meta.url), 'utf8'));
+const sarahCards = buildCards(renderChapterBody(readFileSync(new URL('../../walkers/_src/sarah/chapter.html', import.meta.url), 'utf8'), sarahWalk).sections, sarahWalk);
+const homeCards = sarahCards.filter((c) => c.at === 'Home');
+const pi = homeCards.findIndex((c) => c.screen && c.screen.id === 'prompts');
+const later = homeCards.slice(pi + 1);
+ok(later.some((c) => c.screen.id === 'detail'), 'Sarah: after AI Prompts, a card without its own note shows the prompt she copies');
+ok(later.some((c) => c.screen.key === 'settings-voice:thought-threads'), 'a later note still shows the screen it names');
+const fakeWalk = { ...walk, recordings: [] };
+const fake = buildCards([{ kind: 'moment', at: 'Home', blocks: [
+  { kind: 'note', html: '', words: 0, screen: 'prompts' }, { kind: 'p', html: '<p>x</p>', words: 1 },
+] }], fakeWalk);
+ok(fake[1].screen.id === 'detail', 'the card after a prompts note shows the prompt');
+const noPrompts = buildCards([{ kind: 'moment', at: 'Home', blocks: [
+  { kind: 'note', html: '', words: 0, screen: 'voice' }, { kind: 'p', html: '<p>x</p>', words: 1 },
+] }], fakeWalk);
+ok(noPrompts[1].screen.id === 'voice', 'without AI Prompts, a card still inherits the last note\'s screen');
+
 console.log('\n=== the reply line the walker quotes ===\n');
 const reply = readFileSync(new URL('../../walkers/_src/sarah/reply.md', import.meta.url), 'utf8');
 const sarahSrc = readFileSync(new URL('../../walkers/_src/sarah/chapter.html', import.meta.url), 'utf8');

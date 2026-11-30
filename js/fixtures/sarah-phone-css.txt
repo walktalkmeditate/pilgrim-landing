@@ -105,6 +105,16 @@ ca40295ea2 .ph-pr div
 66a43e93fe .ph-pr i
 89d0b790ec .ph-pr.is-sel
 dfe453a092 .ph-pr--own .ph-ico
+9f08335b3d .ph-pd
+2c5c20eda6 .ph-pd pre
+54430c3413 .ph-pact
+fb8b7103d4 .ph-pact .ph-two
+5ce9246f5d .ph-pact .ph-two span
+f90889db25 .ph-two .ph-btn-q
+c59b1d5b33 .ph-paste
+a24ad5795d .ph-pills
+8767e3dbc2 .ph-pills span
+b5963a1e2c .ph-pills span.is-hl
 acda7f25da .ph-sc
 9d013e3396 .ph-sc.is-on
 5fab28871b .ph-rec.is-live

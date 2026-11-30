@@ -42,11 +42,18 @@ export function buildCards(sections, walk) {
       cards.push(card);
     };
     const firstOfSection = cards.length;
+    /* Once a moment has opened AI Prompts (or a style of one's own), the
+     * walker has picked a style: a later card without its own note shows that
+     * prompt, not the last note's screen. */
+    let styleChosen = false;
     for (const b of s.blocks) {
       if (!card || (b.kind === 'p' && card.words > SPLIT_WORDS && card.ps > 0)) open();
-      if (b.kind === 'note' && b.screen) { screen = parseScreen(b.screen, walk.slug); card.screen = screen; }
+      if (b.kind === 'note' && b.screen) {
+        screen = parseScreen(b.screen, walk.slug); card.screen = screen;
+        if (screen.id === 'prompts' || screen.id === 'custom') styleChosen = true;
+      }
       card.html += b.html; card.words += b.words; if (b.kind === 'p') card.ps++;
-      if (b.kind === 'note') card = null;
+      if (b.kind === 'note') { card = null; if (styleChosen) screen = parseScreen('detail', walk.slug); }
     }
     if (cards.length > firstOfSection && recs.length) Object.assign(cards[firstOfSection], { rec: recs[0], recs });
     if (si === lastClock && cards.length > firstOfSection) cards[cards.length - 1].end = true;
