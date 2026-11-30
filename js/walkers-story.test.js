@@ -176,6 +176,11 @@ if (plain) {
     ok(gz(m[1] + sample) < 2048, n + ': CSS + markup under 2 KB gz (' + gz(m[1] + sample) + ' B)');
   });
   ok(/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.s-wx[^}]*animation: none/.test(css), 'under reduced motion every weather layer is still');
+  {
+    const still = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.s-wx i[^}]*animation: none/g)].map((m) => m.index);
+    const moving = [...css.matchAll(/^\.s-wx--\w+ i \{[^}]*animation: s-/gm)].map((m) => m.index);
+    ok(still.length > 0 && moving.length > 0 && Math.max(...still) > Math.max(...moving), 'the reduced-motion stop comes after every weather animation, so the cascade lets it win (' + moving.length + ' layers)');
+  }
 })().then(() => {
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
