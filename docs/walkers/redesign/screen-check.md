@@ -102,3 +102,24 @@ No base `.ph-*` class is defined twice now. Check with `grep -o '^\.ph-[a-z0-9-]
 ## Decided: Sarah-era type is at the 0.82 scale (Ruling J)
 
 The first eight screens (`start`, `search`, `intent`, `active`, `summary` base, `voice`, `prompts`, `detail`) had set the app's point sizes as CSS px, so they read about 22% larger than every later screen. Their font sizes are now the app's size × 0.82 (timer 39, stat values 16, summary timer 36, intent sheet title 14, and so on); positions and icon sizes are unchanged. `.ph-hdr`, `.ph-done` and the status bar were already at 0.82 and were not touched.
+
+## Every chapter as a story (Plan 3 Task 8)
+
+Each chapter page was screenshotted in headless Chrome at 1440×900 and 390×844, at the hero, the midpoint card, the first Home card and the close. The phone screens each chapter shows, in card order (keys as in `data-screen`; `none` is a card where the phone steps aside; the summary after End is the walk’s own):
+
+| Chapter | Screens, in order | Fixed in Task 8 |
+|---|---|---|
+| Rosa | `settings` → `honor-mine` → `active-honor` → `none` → `active-honor` → `options-stone-new` → `options-waypoint` → `active-honor` → `summary-honor` → `keepsake-goshuin` → `keepsake-goshuin-ringed-nth:270` → `prompts` | None needed |
+| Ben | `start` → `active-greeting` → `active` → `options-whisper` → `active` → `options-stone-add` → `active` → `summary` → `summary-mark` → `custom-typed` | None needed |
+| Sarah | `start` → `search-hands` → `start` → `intent` → `active` → `summary` → `voice` → `prompts` → `detail` | Basemap re-fetched under the water rule (the St. Croix was two wedges) |
+| John | `honor-shared` → `intent` → `active-honor` → `options-stone-new` → `active-honor` → `summary-honor` → `prompts` | None needed |
+| Tomás | `honor-pilgrimage` → `honor-morning` → `honor-pilgrimage` → `settings-practice:begin-with-intention` → `active-honor` → `summary-honor` → `keepsake-etegami` → `keepsake-goshuin` → `prompts` | None needed |
+| Maya | `settings-voice-guide:guide-packs` → `start` → `active` → `meditate` → `settings-sounds:meditation` → `meditate-options-rhythm:box-voice:breeze` → `active` → `meditate-options-voice:off-rhythm:box` → `active` → `summary` → `summary-insights` → `prompts` | Home status bar 8:50 (was 8:33) |
+| Priya | `none` → `start` → `active-greeting` → `active` → `options-whisper` → `active` → `summary` → `settings-voice:auto-transcribe` → `prompts` | None needed |
+| Daniel | `settings-appearance:constellation` → `start` → `active` → `settings-practice:celestial-awareness` → `active` → `none` → `active` → `settings-practice:auto-play-whispers` → `meditate-options-rhythm:none` → `settings-sounds:soundscape` → `active` → `summary` → `prompts` | None needed |
+| Amara | `start` → `seek-duration` → `intent` → `active-seek-greeting` → `seek-map` → `active-seek-kanji` → `active` → `options-seek-anew` → `active-seek` → `seek-map` → `active-seek` → `summary-seek` → `prompts` | Home status bar 8:05 (was 6:20) |
+| Grace | `settings-practice:gather-photos` → `start` → `active` → `summary` → `summary-reliquary` → `share-photos-expires:season-on:2026-10-11` → `share-interactive-expires:season-on:2026-10-11` → `share-trim-expires:season-on:2026-10-11` → `custom-typed` | Home status bar 21:00 (was 17:20) |
+| Elijah | `start` → `active` → `summary` → `summary-mark` → `summary-elevation` → `summary` → `share-interactive-expires:moon-on:2026-11-08` → `summary-shared-expires:moon-on:2026-11-08` → `prompts` | Home status bar 4:00 (was 11:55) |
+| Walter | `none` → `start` → `intent` → `active-kanji` → `active` → `summary` → `search-road` → `custom-filled` → `settings-data:view-journey` → `settings-data:export` | None needed |
+
+Every key starts with a library screen id (the guard in `js/walkers-story.test.js` checks it on the built pages). The Simulator check stays with Stage 5.

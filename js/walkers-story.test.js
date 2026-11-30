@@ -55,6 +55,52 @@ if (plain) {
 }
 
 (async () => {
+  console.log('\n=== the spec guards, on every built page ===\n');
+  const { projector } = await import('../scripts/walkers/basemap.mjs');
+  const { SCREEN_IDS } = await import('../scripts/walkers/story-cards.mjs');
+  const published = fs.readdirSync(path.join(ROOT, 'walkers/_src')).filter((s) => fs.existsSync(path.join(ROOT, 'walkers/_src', s, 'walk.json')));
+  ok(published.length === 12 && slugs.length === 12, 'all twelve chapters are story pages (' + slugs.length + ' of ' + published.length + ')');
+  const pointsOf = (d) => [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1], +m[2]]);
+  slugs.forEach((slug) => {
+    const page = read(`walkers/${slug}/index.html`);
+    const walk = JSON.parse(read(`walkers/_src/${slug}/walk.json`));
+    const basemap = JSON.parse(read(`walkers/_src/${slug}/basemap.json`));
+    const stage = page.match(/<div class="s-stage" aria-hidden="true">[\s\S]*?<!-- \/s-phone -->/)[0];
+    const svg = stage.match(/<svg class="s-map"[\s\S]*?<\/svg>\n/)[0];
+    const close = page.match(/<section class="s-close">[\s\S]*?<\/section>/)[0];
+    const d = JSON.parse(page.match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
+
+    ok(/<defs><g id="s-base">[\s\S]*?<path class="bm-res"[\s\S]*?<\/g>/.test(svg) && svg.includes('<use href="#s-base"/>'), slug + ': the stage SVG holds the basemap and draws it');
+    const ghost = pointsOf(svg.match(/<path class="s-ghost" d="([^"]*)"/)[1]);
+    const walked = pointsOf(svg.match(/<path class="s-walk" d="([^"]*)"/)[1]);
+    ok(ghost.length === walk.route.length && walked.length === walk.route.length, slug + ': the drawn route has the walk\'s ' + walk.route.length + ' points (ghost ' + ghost.length + ', walked ' + walked.length + ')');
+    ok(pinCount(svg) === expectedPins(walk), slug + ': the stage carries ' + expectedPins(walk) + ' pins (got ' + pinCount(svg) + ')');
+
+    const notes = read(`walkers/_src/${slug}/chapter.html`).match(/<note\b[^>]*>/g) || [];
+    ok(notes.length > 0 && notes.every((n) => /\sscreen="[^"]+"/.test(n)), slug + ': every <note> has a screen= attribute (' + notes.length + ')');
+    ok(notes.every((n) => SCREEN_IDS.includes((n.match(/\sscreen="([^"]+)"/) || [, ""])[1].trim().split(/\s+/)[0])), slug + ': every <note> names a library screen or none');
+    const story = d.cards.filter((c) => !c.ghost && !c.letter);
+    ok(story.every((c) => !c.phone || (SCREEN_IDS.includes(c.screen.split('-')[0]) && stage.includes(`data-screen="${c.screen}"`))), slug + ': every phone card shows a library screen the phone carries');
+    const noneNotes = notes.filter((n) => /\sscreen="none"/.test(n)).length;
+    ok(story.some((c) => !c.phone) === noneNotes > 0, slug + ': a card steps the phone aside only under a screen="none" note (' + noneNotes + ')');
+    ok([...stage.matchAll(/data-screen="([^"]+)"/g)].every((m) => SCREEN_IDS.includes(m[1].split('-')[0]) && m[1] !== 'none'), slug + ': every screen in the phone is from the library');
+
+    const P = projector(basemap.origin);
+    ok(d.slug === walk.slug && d.distance === walk.distance && d.steps === walk.steps, slug + ': the embedded JSON carries the walk\'s slug, distance and steps');
+    ok(d.total === walk.durations.walk + walk.durations.talk + walk.durations.meditate, slug + ': the embedded total is walk + talk + meditate');
+    ok(d.imperial === (walk.locale === 'en-US'), slug + ': units follow the walk\'s locale');
+    const [hh, mm] = walk.start.match(/T(\d\d):(\d\d)/).slice(1).map(Number);
+    ok(d.startMinutes === hh * 60 + mm, slug + ': the clock starts at the walk\'s start time');
+    ok(walk.route.every((p, i) => { const [x, y] = P(p.lat, p.lon); return Math.abs(d.route[i][0] - x) < 0.06 && Math.abs(d.route[i][1] - y) < 0.06 && d.route[i][2] === p.alt; }), slug + ': every route point is the walk\'s, projected');
+    ok(ghost.every(([x, y], i) => x === d.route[i][0] && y === d.route[i][1]), slug + ': the drawn route is the embedded route');
+    ok(JSON.stringify(d.meditations) === JSON.stringify(walk.meditations.map((m) => ({ at: m.at, seconds: m.seconds }))), slug + ': meditations match walk.json');
+    ok(d.recordings.length === walk.recordings.length && d.recordings.every((r, i) => r.at === walk.recordings[i].at && r.seconds === walk.recordings[i].seconds), slug + ': recordings keep their times and lengths');
+    ok(d.events.length === expectedPins(walk), slug + ': one embedded event per pin');
+
+    ok(stage.includes('<p class="s-osm">Map data © OpenStreetMap contributors</p>'), slug + ': OSM attribution on the stage');
+    ok(close.includes('Map data © OpenStreetMap contributors'), slug + ': OSM attribution in the close');
+  });
+
   console.log('\n=== the status bar at Home ===\n');
   const HOME_CLOCK = { amara: 20 * 60 + 5, elijah: 16 * 60, grace: 21 * 60, maya: 8 * 60 + 50 };
   slugs.forEach((slug) => {
