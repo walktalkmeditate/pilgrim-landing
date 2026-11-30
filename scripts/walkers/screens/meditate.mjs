@@ -55,6 +55,7 @@ export function render({ walk }, params = []) {
   if (!isOptions) return breathing(true);
   const rhythm = pick(walk, choices, 'rhythm', RHYTHMS);
   const guide = pick(walk, choices, 'voice', GUIDES);
+  if (GUIDES[guide][1] === null) throw new Error(`${walk.slug}: meditate voice "${GUIDES[guide][0]}" is not downloaded, so it cannot be selected`);
   const behind = `<div class="ph-dimmed">${breathing(RHYTHMS[rhythm][0] !== 'None')}</div><div class="ph-dim"></div>`;
   return behind + optionsSheet(rhythm, guide, choices.some((p) => p.startsWith('rhythm:')));
 }

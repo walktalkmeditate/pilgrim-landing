@@ -103,7 +103,8 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(/Calm[\s\S]*is-sel|is-sel[\s\S]*Calm/.test(M('maya', ['options'])), 'Calm is the default rhythm');
   ok(/ph-mrow is-sel[^>]*>(?:(?!<\/div>).)*Breeze/.test(M('maya', ['options', 'voice:breeze'])), 'voice:breeze selects Breeze');
   ok(['Breeze', 'Drift', 'Dusk', 'Ember', 'River', 'Sage', 'Stone'].every((n) => M('maya', ['options']).includes('>' + n)) && /Not downloaded/.test(M('maya', ['options'])), 'all seven voice guides, the unfetched ones marked Not downloaded');
-  ok(/ph-mrow is-sel[^>]*>(?:(?!<\/div>).)*Sage/.test(M('maya', ['options', 'voice:sage'])), 'voice:sage selects a pack');
+  bad = ''; try { M('maya', ['options', 'voice:sage']); } catch (e) { bad = e.message; }
+  ok(/maya/.test(bad) && /not downloaded/.test(bad), 'a pack that is not downloaded cannot be selected');
   ok(/is-scrolled/.test(M('maya', ['options', 'rhythm:box'])) && !/is-scrolled/.test(M('maya', ['options'])), 'a chosen rhythm scrolls the list to it, as the ScrollView would')
   ok(/ph-mmore/.test(M('maya', [])), 'the ellipsis under the orb');
   ok(/Deep calm/.test(M('maya', ['options', 'rhythm:deep-calm'])), 'hyphenated rhythm names');
