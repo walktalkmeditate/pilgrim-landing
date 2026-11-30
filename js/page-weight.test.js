@@ -290,7 +290,7 @@ const BASELINE_KB = {
   'walkers/daniel/index.html':                  67.92, // +31.89 as a story page (Plan 3 Task 5): the OSM basemap is ~18 KB gz, plus the phone screens (five Settings pages), the whisper wisp and pins, the night layers and the story markup; was 36.03
   'walkers/elijah/index.html':                  35.93,
   'walkers/grace/index.html':                   36.15,
-  'walkers/priya/index.html':                   35.65,
+  'walkers/priya/index.html':                   62.39, // +26.74 as a story page (Plan 3 Task 6): the OSM basemap is ~14 KB gz, plus the phone screens (the whisper sheet, Settings Voice, AI Prompts), the whisper and voice pins, the overcast veil and the story markup; was 35.65
   // +34.98 (2026-11-30, Plan 3 Task 4): Rosa becomes a story page. Stillwater's
   // bluff streets and the St. Croix inline (23.8 KB gz of the 39.1 KB HTML),
   // plus walkers-story.css/js and the core.
