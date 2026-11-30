@@ -2,7 +2,7 @@ import { htmlText } from '../../sunpath/escape.mjs';
 import { turningForDate } from '../turnings.mjs';
 import { localDate } from '../walk-schema.mjs';
 
-const KANJI = { 'spring equinox': '春分', 'summer solstice': '夏至', 'autumn equinox': '秋分', 'winter solstice': '冬至' };
+export const KANJI = { 'spring equinox': '春分', 'summer solstice': '夏至', 'autumn equinox': '秋分', 'winter solstice': '冬至' };
 const SEEK_GREETING = {
   clear: 'A clear day for seeking', partlyCloudy: 'Seeking under shifting skies', overcast: 'Soft light on the search',
   lightRain: 'The rain joins your seeking', heavyRain: 'The sky seeks with you', thunderstorm: 'Thunder over the unknown',

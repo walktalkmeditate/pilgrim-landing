@@ -274,7 +274,7 @@ const BASELINE_KB = {
   // js/walkers-story.js (+3.92) + js/walkers-story-core.js (+1.60) are her
   // story's own assets. No longer loaded: css/walkers.css, js/main.js,
   // js/moon.js and js/store-link.js (−12.54 together).
-  'walkers/sarah/index.html':                   59.75, // +0.96 (walkers-story.css gains the Honor ways and Seek question screens; was 58.79, +1.22 for the walk-screen variants and Walk Options sheets)
+  'walkers/sarah/index.html':                   60.65, // +0.90 (walkers-story.css gains the summary sections, the etegami and the seal book; was 59.75), earlier +0.96 (walkers-story.css gains the Honor ways and Seek question screens; was 58.79, +1.22 for the walk-screen variants and Walk Options sheets)
   'walkers/tomas/index.html':                   36.52,
   'walkers/amara/index.html':                   37.22,
   'walkers/ben/index.html':                     35.88,

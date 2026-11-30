@@ -63,6 +63,6 @@ export const ROUTES = {
 
 export const MORNINGS = {
   'camino-frances': {
-    32: { theme: "Arrival", narrative: "The last day. Monte do Gozo — Mount of Joy — is where medieval pilgrims first saw the cathedral spires and wept. Today the view is partially blocked by buildings, but the emotional weight is the same. You walk through suburbs, past an airport, through parking lots. The Camino does not give you a cinematic ending. It gives you an ordinary one. And then, suddenly, you are standing in the Praza do Obradoiro, looking up at the cathedral, and everything you have walked crashes into this moment. Most pilgrims stand in the plaza and do not know what to do with themselves.", warnings: [] }
+    32: { theme: "Arrival", narrative: "The last day. Monte do Gozo — Mount of Joy — is where medieval pilgrims first saw the cathedral spires and wept. Today the view is partially blocked by buildings, but the emotional weight is the same. You walk through suburbs, past an airport, through parking lots. The Camino does not give you a cinematic ending. It gives you an ordinary one. And then, suddenly, you are standing in the Praza do Obradoiro, looking up at the cathedral, and everything you have walked crashes into this moment. Most pilgrims stand in the plaza and do not know what to do with themselves.", warnings: [], closing: "You have arrived. But have you arrived at what you were looking for?" }
   }
 };
