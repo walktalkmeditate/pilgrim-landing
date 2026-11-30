@@ -56,7 +56,8 @@ ok(ids.length > 12 && new Set(ids).size === ids.length, 'seal ids are prefixed a
 ok(seals.every((s) => /width="28"/.test(s[2])), 'seals are 28 px');
 ok(/<svg class="wi-threads" aria-hidden="true"/.test(page) && !/wi-branches/.test(page), 'one threads overlay, no fixed-geometry branches');
 ok(page.includes('These walkers are composites, written from the ways people walk with Pilgrim.'), 'the composite note');
-ok(!page.includes('NaN') && !/<script[^>]+walkers-index/.test(page), 'no NaN');
+ok(!page.includes('NaN'), 'no NaN');
+ok(page.includes('<script defer src="/js/walkers-index.js"></script>'), 'the page loads the contents behaviour, deferred');
 
 console.log('\n=== hostile strings stay inert ===\n');
 const bad = chapters.map((c) => ({ walk: JSON.parse(JSON.stringify(c.walk)) }));

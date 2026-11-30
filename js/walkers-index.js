@@ -28,11 +28,12 @@
       .map(function (t) { return t.a + '-' + t.b; });
   }
 
+  var SPINE_X = 4;
+
   function round(n) { return Math.round(n * 10) / 10; }
 
   function threadPath(from, to) {
-    var bow = Math.min(28, Math.max(10, Math.abs(to.y - from.y) * 0.12));
-    var x = Math.min(from.x, to.x) - bow;
+    var x = SPINE_X - Math.max(28, Math.abs(to.y - from.y) * 0.25);
     var third = (to.y - from.y) / 3;
     return 'M ' + round(from.x) + ',' + round(from.y)
       + ' C ' + round(x) + ',' + round(from.y + third)
@@ -40,7 +41,7 @@
       + ' ' + round(to.x) + ',' + round(to.y);
   }
 
-  var api = { readSet: readSet, currentRowState: currentRowState, threadsToShow: threadsToShow, threadPath: threadPath };
+  var api = { readSet: readSet, currentRowState: currentRowState, threadsToShow: threadsToShow, threadPath: threadPath, SPINE_X: SPINE_X };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.WalkersIndex = api;
 
@@ -76,12 +77,13 @@
     var paths = [].slice.call(svg.querySelectorAll('.wi-thread'));
     var reduced = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var drawn = {};
+    var rem = parseFloat(root.getComputedStyle(document.documentElement).fontSize) || 16;
 
     function branchEnd(slug, origin) {
       var row = document.querySelector('.wi-row[data-slug="' + slug + '"]');
       if (!row) return null;
       var r = row.getBoundingClientRect();
-      return { x: 20, y: r.top - origin.top + 0.7 * 16 };
+      return { x: SPINE_X, y: r.top - origin.top + 0.7 * rem };
     }
 
     function draw() {
@@ -93,7 +95,7 @@
         var a = branchEnd(p.dataset.a, origin), b = branchEnd(p.dataset.b, origin);
         if (!a || !b) return;
         p.setAttribute('d', threadPath(a, b));
-        p.hidden = false;
+        p.removeAttribute('hidden');
         if (reduced || drawn[key]) return;
         drawn[key] = true;
         var len = p.getTotalLength();

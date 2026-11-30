@@ -38,9 +38,21 @@ ok(W.readSet(memStore('{"a":1}')).length === 0, 'non-array storage reads as empt
 ok(JSON.stringify(W.readSet(memStore('["rosa"]'))) === '["rosa"]', 'a valid list reads back');
 
 console.log('\n=== thread curve ===\n');
-const d = W.threadPath({ x: 4, y: 20 }, { x: 4, y: 220 });
-ok(/^M 4,20 C /.test(d) && /4,220$/.test(d), 'curve runs from the first end to the second');
-ok(W.threadPath({ x: 4, y: 20 }, { x: 4, y: 220 }).split(' ').some((t) => /^-?\d/.test(t) && Number(t.split(',')[0]) < 0), 'curve bows left of the spine');
+function minCurveX(path) {
+  const n = path.match(/-?\d+(\.\d+)?/g).map(Number);
+  const [x0, y0, x1, , x2, , x3] = [n[0], n[1], n[2], n[3], n[4], n[5], n[6]];
+  let min = Infinity;
+  for (let t = 0; t <= 1; t += 0.01) {
+    const m = 1 - t;
+    min = Math.min(min, m * m * m * x0 + 3 * m * m * t * x1 + 3 * m * t * t * x2 + t * t * t * x3);
+  }
+  return min;
+}
+[170, 60].forEach((dy) => {
+  const d = W.threadPath({ x: W.SPINE_X, y: 20 }, { x: W.SPINE_X, y: 20 + dy });
+  ok(/^M 4,20 C /.test(d) && d.endsWith(',' + (20 + dy)), 'curve runs from the first end to the second (dy ' + dy + ')');
+  ok(minCurveX(d) < W.SPINE_X - 8, 'the drawn curve bows clear of the spine (dy ' + dy + ', extreme x ' + minCurveX(d).toFixed(1) + ')');
+});
 
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }

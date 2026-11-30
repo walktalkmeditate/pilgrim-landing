@@ -46,7 +46,6 @@ body.walkers-index {
   stroke: var(--w-accent);
   stroke-width: 1.4;
   stroke-linecap: round;
-  stroke-dasharray: 3 4;
 }
 
 .wi-moon { vertical-align: -2px; margin-right: 0.4rem; }
@@ -105,7 +104,8 @@ body.walkers-index {
 
 .wi-row--now .wi-sentence { color: color-mix(in srgb, var(--w-ink) 100%, #000 12%); }
 .wi-now {
-  display: block;
+  display: inline;
+  margin-left: 0.75rem;
   font-family: var(--font-ui);
   font-size: 0.75rem;
   letter-spacing: 0.06em;
