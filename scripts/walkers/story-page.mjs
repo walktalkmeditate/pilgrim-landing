@@ -12,6 +12,7 @@ import { sealSvg, headFor, storeUrls, replyParagraphs } from './template.mjs';
 import { htmlText, htmlAttr } from '../sunpath/escape.mjs';
 import { ENERGIES } from './screens/options.mjs';
 import { WISP_PATHS } from './wisp.mjs';
+import { weatherMarkup } from './weather.mjs';
 
 const spelled = (n) => NUMBERS[n][0].toUpperCase() + NUMBERS[n].slice(1);
 const MONTH = (walk) => new Intl.DateTimeFormat('en-US', { timeZone: walk.place.timeZone, month: 'long' }).format(new Date(walk.start));
@@ -110,7 +111,7 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
 <a href="/walkers" class="walkers-back">&larr; Twelve Walkers</a>
 <div class="s-stage" aria-hidden="true">
 <svg class="s-map" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"><defs><g id="s-base">${baseSvg(basemap, P)}</g>${wispSymbol}</defs><use href="#s-base"/><path class="s-ghost" d="${routeD}"/><g id="s-walked"><path class="s-walk" d="${routeD}" pathLength="1000"/><g class="s-talks">${talks}</g><g class="s-meds">${meds}</g></g><g class="s-pins">${pins}</g><circle class="s-puck-h" r="22" cx="${route[0][0]}" cy="${route[0][1]}"/><circle class="s-puck" r="9" cx="${route[0][0]}" cy="${route[0][1]}"/></svg>
-<div class="s-fog s-fog--${htmlAttr(walk.weather ? walk.weather.condition : 'clear')}"><i></i><i></i><i></i></div><div class="s-vignette"></div>
+${weatherMarkup(walk)}<div class="s-vignette"></div>
 <div class="s-bubble"><small>VOICE NOTE</small><span class="s-btext"></span></div>
 <div class="s-letter"><p class="s-letter-fr">WHAT CLAUDE WROTE BACK · ${htmlText(styleTitle.toUpperCase())}</p><p>${letter}</p></div>
 <div class="s-hud"><span class="s-clk" data-live="hud-clock">BEFORE</span><div class="s-bar"><b data-live="hud-bar"></b>${walk.recordings.map((r) => `<i style="left:${(r.at / total * 100).toFixed(1)}%"></i>`).join('')}</div><span class="s-hmeta" data-live="hud-meta"></span></div>

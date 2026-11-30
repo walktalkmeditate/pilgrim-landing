@@ -72,6 +72,39 @@ ok(/<main class="w-body">/.test(john) && !/walker-story/.test(john), 'John still
   const cd = JSON.parse(crowded.match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
   ok(cd.cards.some((c) => c.recs.length === 2 && c.recs[0] === 1 && c.recs[1] === 2), 'a Walter-shaped moment holding two recordings gets two bubbles, in order');
   ok([0, 1, 2].every((i) => cd.cards.some((c) => c.recs.includes(i))), 'and all three recordings are still reachable');
+  console.log('\n=== weather and light ===\n');
+  const zlib = require('zlib');
+  const gz = (t) => zlib.gzipSync(Buffer.from(t)).length;
+  const EXPECT = { john: ['clouds'], maya: ['clouds'], rosa: [], ben: ['snow'], daniel: ['stars'], tomas: ['fog'], walter: ['clouds'], priya: ['overcast'], elijah: [], grace: ['clouds', 'golden'], amara: ['clouds'], sarah: ['fog'] };
+  const layersOf = (html) => [...html.matchAll(/<div class="s-(?:fog|wx) s-(?:fog|wx)--(\w+)"/g)].map((m) => m[1]);
+  const render = (w, slug) => renderStoryPage({ walk: w, sourceHtml: read(`walkers/_src/${slug}/chapter.html`), replyText: read(`walkers/_src/${slug}/reply.md`).trim(), prev: null, next: null, datePublished: '2026-11-30', basemap, screens: fs.existsSync(path.join(ROOT, 'walkers/_src', slug, 'screens.json')) ? JSON.parse(read(`walkers/_src/${slug}/screens.json`)) : {} });
+  all.forEach((slug) => {
+    const w = JSON.parse(read(`walkers/_src/${slug}/walk.json`));
+    const html = render(w, slug);
+    ok(JSON.stringify(layersOf(html)) === JSON.stringify(EXPECT[slug]), slug + ': carries exactly the layers ' + JSON.stringify(EXPECT[slug]) + ' (got ' + JSON.stringify(layersOf(html)) + ')');
+    ok(html.includes('<svg class="s-moon"') === (slug === 'daniel'), slug + ': the moon is drawn for the clear night walk only');
+    ok(html === render(w, slug), slug + ': the layers are deterministic');
+  });
+  const { weatherLayers } = await import('../scripts/walkers/weather.mjs');
+  const conditions = read('scripts/walkers/walk-schema.mjs').match(/const CONDITIONS = \[([^\]]*)\]/)[1].match(/\w+/g);
+  const known = ['fog', 'snow', 'overcast', 'clouds', 'stars'];
+  conditions.forEach((c) => ['dawn', 'day', 'golden', 'dusk', 'night'].forEach((l) => {
+    const got = weatherLayers({ light: l, weather: { condition: c } });
+    ok(got.every((n) => known.concat('golden').includes(n)) && got.filter((n) => n !== 'golden').length <= 1, c + ' / ' + l + ': at most one weather layer, a known one (' + got.join('+') + ')');
+  }));
+  const tonight = JSON.parse(read('walkers/_src/daniel/walk.json'));
+  const moonOf = (iso) => render({ ...tonight, start: iso }, 'daniel').match(/<svg class="s-moon"[\s\S]*?<\/svg>/)[0];
+  ok(moonOf('2026-11-20T02:00:00Z') !== moonOf('2026-11-27T02:00:00Z'), 'the moon follows the date: a week on, a different shape');
+  const css = read('css/walkers-story.css');
+  ['fog', 'snow', 'overcast', 'clouds', 'stars', 'golden'].forEach((n) => {
+    const m = css.match(new RegExp('/\\* wx:' + n + ' \\*/([\\s\\S]*?)/\\* /wx \\*/'));
+    ok(!!m, n + ': its CSS is marked');
+    if (!m) return;
+    const sample = n === 'fog' ? read('walkers/sarah/index.html').match(/<div class="s-fog[\s\S]*?<\/div>/)[0] : (render({ ...tonight, light: n === 'golden' ? 'golden' : 'night', weather: { ...tonight.weather, condition: { snow: 'snow', overcast: 'overcast', clouds: 'partlyCloudy', stars: 'clear', golden: 'clear', fog: 'fog' }[n] } }, 'daniel').match(new RegExp('<div class="s-wx s-wx--' + n + '"[\\s\\S]*?</div>')) || [''])[0];
+    ok(sample.length > 0, n + ': its markup is on a page');
+    ok(gz(m[1] + sample) < 2048, n + ': CSS + markup under 2 KB gz (' + gz(m[1] + sample) + ' B)');
+  });
+  ok(/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.s-wx[^}]*animation: none/.test(css), 'under reduced motion every weather layer is still');
 })().then(() => {
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }

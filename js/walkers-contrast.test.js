@@ -30,6 +30,10 @@ storyBlocks.forEach(([, name, body]) => {
   ok(ratio(v('muted'), v('bg')) >= 4.5, 'story ' + name + ': muted on bg ≥ 4.5');
   ok(ratio(v('accent'), v('bg')) >= 3, 'story ' + name + ': accent on bg ≥ 3');
 });
+['dawn', 'day', 'golden', 'dusk', 'night'].forEach((l) => {
+  ok(new RegExp('body\\.walker-story--' + l + '\\s*\\{[^}]*--w-tint:').test(storyCss), 'story ' + l + ': tints the map');
+});
+ok(/\.s-vignette\s*\{[^}]*var\(--w-tint/.test(storyCss), 'the tint is laid over the map');
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);
