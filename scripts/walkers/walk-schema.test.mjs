@@ -1,6 +1,6 @@
 // Run via: node scripts/walkers/walk-schema.test.mjs
 import { readFileSync } from 'node:fs';
-import { validateWalk, localTime, localDate, localClock, walkMinutesSpelled, NUMBERS } from './walk-schema.mjs';
+import { validateWalk, localTime, localDate, localClock, NUMBERS } from './walk-schema.mjs';
 
 let passed = 0, failed = 0; const failures = [];
 const ok = (c, l) => { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; failures.push(l); console.log('  ✗ ' + l); } };
@@ -75,8 +75,6 @@ eq(localDate('2027-08-12T03:10:00Z', 'America/Chicago'), '2027-08-11', 'the loca
 eq(localClock('2027-03-14T06:40:00-05:00', 'America/Chicago'), '6:40am', 'clock reads like a person');
 
 console.log('\n=== reading time is a walk ===\n');
-eq(walkMinutesSpelled(2800), 'A fourteen-minute walk', '2,800 words at 200/min');
-eq(walkMinutesSpelled(150), 'A one-minute walk', 'never zero');
 
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }

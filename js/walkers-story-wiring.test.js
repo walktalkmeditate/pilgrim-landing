@@ -66,6 +66,9 @@ ok(/setStyle\(ghostHalo, 'opacity', card\.ghost/.test(js) && /\.s-ghost-halo \{[
 ok(/\.s-ghost-halo \{[^}]*vector-effect: non-scaling-stroke;/.test(css) && /\.s-ghost \{[^}]*vector-effect: non-scaling-stroke;/.test(narrowCss) && !/\.s-ghost \{[^}]*vector-effect/.test(css.replace(narrowCss, '')), 'the halo, and on a phone the ghost itself, keep a screen width; the desktop ghost is untouched');
 ok(/right: vw - 16 - LABEL_ROOM/.test(js), 'a phone overview leaves room right of the route for its last place name');
 
+ok(/fonts\.ready\.then\(remeasure\)/.test(js) && /function remeasure\(\) \{ bubbleMeasuredAt = -1; measure\(\); \}/.test(js), 'when the web fonts arrive, the bubbles are measured again at the same width');
+ok(/view\.w < 820 \? phone\.offsetHeight \* 0\.5/.test(js), 'on a phone, the phone\'s top comes from its untransformed height, not a mid-transition rect');
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);

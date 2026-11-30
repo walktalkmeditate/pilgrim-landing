@@ -90,7 +90,11 @@
       curRec = -1;
     }
     var pr = phone.getBoundingClientRect();
-    view.phoneLeft = pr.left; view.phoneTop = view.stageH - 56 - pr.height;
+    /* On a phone the frame sits 56px above the stage bottom at scale .5; its
+     * layout height is read untransformed, so a running transition (after a
+     * rotation) cannot skew it. */
+    view.phoneLeft = pr.left;
+    view.phoneTop = view.stageH - 56 - (view.w < 820 ? phone.offsetHeight * 0.5 : pr.height);
     var box = cards.length > 1 ? cards[1].querySelector('.s-c') : null;
     view.cardsRight = box ? box.getBoundingClientRect().right : 0;
     view.promptTravel = prompt ? Math.max(0, prompt.scrollHeight - 380) : 0;
@@ -290,8 +294,10 @@
   stage.classList.add('is-live');
   measure();
   root.addEventListener('resize', measure);
-  root.addEventListener('load', measure);
-  if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(measure);
+  /* Text sizes change when the web fonts arrive, at the same width. */
+  function remeasure() { bubbleMeasuredAt = -1; measure(); }
+  root.addEventListener('load', remeasure);
+  if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(remeasure);
   doc.addEventListener('visibilitychange', function () { if (doc.hidden) stop(); else start(); });
   if ('IntersectionObserver' in root) {
     /* One observer: the cards run the loop; the close, once in view,

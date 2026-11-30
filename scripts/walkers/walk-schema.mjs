@@ -277,7 +277,3 @@ function parts(iso, timeZone, opts) {
 export function localTime(iso, tz) { const p = parts(iso, tz, { hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }); return `${Number(p.hour)}:${p.minute}`; }
 export function localDate(iso, tz) { const p = parts(iso, tz, { year: 'numeric', month: '2-digit', day: '2-digit' }); return `${p.year}-${p.month}-${p.day}`; }
 export function localClock(iso, tz) { const p = parts(iso, tz, { hour: 'numeric', minute: '2-digit', hour12: true }); return `${p.hour}:${p.minute}${p.dayPeriod.toLowerCase()}`; }
-export function walkMinutesSpelled(words) {
-  const m = Math.max(1, Math.round(words / 200));
-  return `A ${m <= 20 ? NUMBERS[m] : m}-minute walk`;
-}

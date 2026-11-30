@@ -276,7 +276,7 @@ console.log('\n=== a chapter walked on a turning links to its Sun Path page ===\
     const w = JSON.parse(fs.readFileSync(path.join(ROOT, 'walkers/_src', slug, 'walk.json'), 'utf8'));
     const t = turningForDate(localDate(w.start, w.place.timeZone), w.place.timeZone);
     const html = fs.readFileSync(path.join(ROOT, 'walkers', slug, 'index.html'), 'utf8');
-    if (t) { turned++; ok(html.includes(`href="/sunpath/${t.key}" data-umami-event="walker-turning"`), slug + ': links to /sunpath/' + t.key); }
+    if (t) { turned++; ok(html.includes(`href="/sunpath/${t.key}" data-umami-event="walker-turning"`) && fs.existsSync(path.join(ROOT, 'sunpath', t.key, 'index.html')), slug + ': links to /sunpath/' + t.key + ', and that page exists'); }
     else ok(!html.includes('walker-turning'), slug + ': no turning link on an ordinary day');
   });
   ok(turned >= 2, 'at least two chapters fall on a turning (' + turned + ')');

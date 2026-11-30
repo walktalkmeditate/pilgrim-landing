@@ -6,10 +6,10 @@ been seen in Safari. This is the list of what to look at.
 ## Reaching the local server from the phone
 
 1. Serve the repo from any static server bound to all interfaces
-   (for example `npx serve -l tcp://0.0.0.0:5000`, or `python3 -m http.server 5000 --bind 0.0.0.0`).
+   (for example `python3 -m http.server 8080 --bind 0.0.0.0`; avoid port 5000, which macOS's AirPlay Receiver usually holds).
 2. Put the phone on the same Wi-Fi as the computer.
 3. Find the computer's local address (macOS: System Settings, Wi-Fi, Details)
-   and open `http://<that address>:5000/walkers/tomas/` in Safari.
+   and open `http://<that address>:8080/walkers/tomas/` in Safari.
 4. The analytics script is blocked or fails offline; ignore it.
 5. Fonts come from Google Fonts, so the phone needs internet too.
 
@@ -22,12 +22,19 @@ Do the pass in a normal tab first, then again from the home screen
 | --- | --- |
 | `/walkers/tomas/` | The heaviest map (about 2 400 elements) and the fog layer. |
 | `/walkers/ben/` | Snow, night, the longest drift. |
-| `/walkers/sarah/` | Fog, and the one with a turning link. |
+| `/walkers/sarah/` | Fog that whitens after sunrise; the prompt being copied near the end. |
+| `/walkers/amara/` | The Seek clearings, and a turning link (autumn equinox): tap it, then follow the Sun Path page's "Walked this day" link back. |
+| `/walkers/walter/` | Three voice notes, and the winter-solstice turning link. |
 | `/walkers/grace/` | Clouds plus golden light. |
 | `/walkers/daniel/` | Stars. |
 | `/walkers/` | The index; scroll it once. |
 
-The other seven only need a quick scroll for anything odd.
+The others only need a quick scroll for anything odd.
+
+Also:
+- **Sound.** Tap a sound button on Ben, Daniel or Maya. iOS should play it on that tap, and the button should offer stop.
+- **A cold first load.** Clear Safari's website data (or use a private tab) and open one story. The first voice bubble should fit its text, and its tail should touch the pin. If the tail floats off the bubble, the bubble was sized before the fonts arrived.
+- **Rotation.** On one story, turn the phone to landscape and back mid-walk. In landscape the desktop layout appears. Back in portrait, the small phone and the bubble should sit where they did, not 20 px off.
 
 ## Moments to look at
 
@@ -89,7 +96,8 @@ Check each one on purpose.
   every zoom. Wrong: dashes that stretch into long bars or fatten while
   zooming, or a line that disappears at some zoom.
 - **`width: max-content` on the bubble.** On a phone the bubble is
-  `max-content` capped at 220 px, and its height is measured once. Right:
+  `max-content` capped at 220 px, measured when the page loads and again
+  when the fonts arrive. Right:
   the text wraps within the bubble and the bubble does not change height as
   it moves near the edges. Wrong: words overflowing the bubble, or the tail
   detached from it.
