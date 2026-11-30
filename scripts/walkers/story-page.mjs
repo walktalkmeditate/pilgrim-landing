@@ -1,0 +1,108 @@
+import { renderChapterBody } from './chapter.mjs';
+import { buildCards, replyLineRange } from './story-cards.mjs';
+import { renderScreens, journeyQuote } from './screens/index.mjs';
+import { phoneFrame } from './screens/phone.mjs';
+import { projector } from './basemap.mjs';
+import { inkPath } from './ink-line.mjs';
+import { assemblePrompt, promptIngredients, STYLE_META } from './prompt.mjs';
+import { promptInputFromWalk } from './prompt-input.mjs';
+import { NUMBERS, localTime, localDate, localClock } from './walk-schema.mjs';
+import { parseScreen } from './story-cards.mjs';
+import { sealSvg, headFor, storeUrls } from './template.mjs';
+import { htmlText, htmlAttr } from '../sunpath/escape.mjs';
+
+const SITE = 'https://pilgrimapp.org';
+const spelled = (n) => NUMBERS[n][0].toUpperCase() + NUMBERS[n].slice(1);
+const MONTH = (walk) => new Intl.DateTimeFormat('en-US', { timeZone: walk.place.timeZone, month: 'long' }).format(new Date(walk.start));
+const OBJ = { she: 'her', he: 'him', they: 'them' };
+const r1 = (v) => Math.round(v * 10) / 10;
+
+function baseSvg(bm, P) {
+  const g = (cls, list) => list.map((d) => `<path class="${cls}" d="${d}"/>`).join('');
+  const labels = bm.labels.map((l) => { const [x, y] = P(l.lat, l.lon); return `<text class="bm-lb bm-lb--${l.kind}" x="${Math.round(x)}" y="${Math.round(y)}">${htmlText(l.text)}</text>`; }).join('');
+  return g('bm-water', bm.water) + g('bm-river', bm.river) + g('bm-res', bm.res) + g('bm-major', bm.major) + g('bm-foot', bm.foot) + labels;
+}
+
+export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, datePublished, basemap, screens = {} }) {
+  const { slug, name, sentence, description, light, place, start, care } = walk;
+  const P = projector(basemap.origin);
+  const route = walk.route.map((p) => { const [x, y] = P(p.lat, p.lon); return [r1(x), r1(y), p.alt]; });
+  const routeD = 'M' + route.map(([x, y]) => `${x} ${y}`).join('L');
+  const total = walk.durations.walk + walk.durations.talk + walk.durations.meditate;
+  const imperial = walk.locale === 'en-US';
+  const body = renderChapterBody(sourceHtml, walk);
+  const cards = buildCards(body.sections, walk);
+  const input = promptInputFromWalk(walk);
+  const prompt = assemblePrompt(input, walk.prompt.custom ? { custom: walk.prompt.custom } : walk.prompt.style);
+  const ctx = { walk, screens, prompt, imperial, journeyQuote: journeyQuote(walk) };
+  const [hh, mm] = localTime(start, place.timeZone).split(':').map(Number);
+  const startMinutes = hh * 60 + mm;
+  const seal = sealSvg(walk, { size: 220 });
+  const styleTitle = walk.prompt.custom ? walk.prompt.custom.title : STYLE_META[walk.prompt.style].title;
+
+  const at = (sec) => { const f = Math.min(1, sec / total) * (route.length - 1); const i = Math.min(route.length - 2, Math.floor(f)), k = f - i; return [route[i][0] + (route[i + 1][0] - route[i][0]) * k, route[i][1] + (route[i + 1][1] - route[i][1]) * k]; };
+  const talks = walk.recordings.map((r) => { const pts = []; for (let s = 0; s <= 8; s++) pts.push(at(r.at + r.seconds * s / 8).map(r1).join(' ')); return `<path class="s-talk" d="M${pts.join('L')}"/>`; }).join('');
+  const pins = walk.recordings.map((r, i) => { const [x, y] = at(r.at).map(r1); return `<g class="s-pin" data-rec="${i}" transform="translate(${x} ${y})"><circle class="s-pin-pulse" r="16"/><circle class="s-pin-r" r="16"/><path d="M-3.5 -7v6a3.5 3.5 0 0 0 7 0v-6a3.5 3.5 0 0 0-7 0M-6.5 -1a6.5 6.5 0 0 0 13 0M0 5.5v3"/></g>`; }).join('');
+
+  const range = replyLineRange(replyText, sourceHtml);
+  const letter = String(replyText).trim().split('\n').map((l, i) => (range && i >= range.first && i <= range.last ? `<mark>${htmlText(l)}</mark>` : htmlText(l))).join('<br>');
+
+  const xs = route.map((p) => p[0]), ys = route.map((p) => p[1]);
+  const vb = `${Math.min(...xs) - 600} ${Math.min(...ys) - 400} ${Math.max(...xs) - Math.min(...xs) + 1200} ${Math.max(...ys) - Math.min(...ys) + 800}`;
+
+  let lastSection = null;
+  const cardHtml = cards.map((c, i) => {
+    const sectionKey = c.kind + (c.at || '');
+    const k = sectionKey !== lastSection && c.kind === 'moment' ? `<p class="s-k">${htmlText(c.at === 'Before' ? 'BEFORE' : c.at === 'Home' ? 'HOME' : c.at)}</p>` : '';
+    lastSection = sectionKey;
+    return `<section class="s-card" data-card="${i + 1}"><div class="s-c">${k}${c.html}</div></section>`;
+  }).join('\n');
+  const data = {
+    slug, imperial, total, startMinutes, distance: walk.distance, steps: walk.steps, route,
+    start: route[0].slice(0, 2),
+    recordings: walk.recordings.map((r) => ({ at: r.at, seconds: r.seconds, words: r.text.split(' ') })),
+    cards: [{ time: 0, camera: 'overview', screen: null, rec: -1, end: false, letter: false, ghost: true, phone: false }]
+      .concat(cards.map((c) => ({ time: c.time, camera: c.camera, screen: c.screen && c.screen.id !== 'none' ? c.screen.key : null, rec: c.rec, end: c.end, after: c.end ? 'summary' : null, letter: false, ghost: c.kind === 'portrait', phone: !!(c.screen && c.screen.id !== 'none') })))
+      .concat([{ time: total, camera: 'overview', screen: null, rec: -1, end: false, letter: true, ghost: false, phone: false }])
+  };
+  const { appStore, googlePlay } = storeUrls();
+  const store = `data-umami-event-placement="walker-${htmlAttr(slug)}"`;
+  const turn = (x, dir) => (x ? `<a class="s-tc" href="/walkers/${htmlAttr(x.slug)}" data-umami-event="walker-${dir}" data-umami-event-walker="${htmlAttr(slug)}"><span class="s-tc-d">${dir === 'prev' ? '← ' : ''}${htmlText(x.month.toUpperCase())}${dir === 'next' ? ' →' : ''}</span><svg viewBox="0 0 220 70" aria-hidden="true"><path d="${htmlAttr(x.ink)}"/></svg><span class="s-tc-t">${htmlText(x.sentence)}</span></a>` : '');
+  const meta = `<b>${htmlText(place.name)}</b> · ${htmlText(new Intl.DateTimeFormat('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: place.timeZone }).format(new Date(start)))}, ${htmlText(localClock(start, place.timeZone))}`;
+
+  return `<!DOCTYPE html>\n<html lang="en">\n<head>\n${headFor(walk, datePublished, ['/css/styles.css', '/css/walkers-base.css', '/css/walkers-story.css'])}\n</head>
+<body class="walker walker-story walker-story--${htmlAttr(light)}" data-walker-name="${htmlAttr(name)}">
+<a href="/walkers" class="walkers-back">&larr; Twelve Walkers</a>
+<div class="s-stage" aria-hidden="true">
+<svg class="s-map" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"><defs><g id="s-base">${baseSvg(basemap, P)}</g></defs><use href="#s-base"/><path class="s-ghost" d="${routeD}"/><g id="s-walked"><path class="s-walk" d="${routeD}" pathLength="1000"/><g class="s-talks">${talks}</g></g><g class="s-pins">${pins}</g><circle class="s-puck-h" r="22" cx="${route[0][0]}" cy="${route[0][1]}"/><circle class="s-puck" r="9" cx="${route[0][0]}" cy="${route[0][1]}"/></svg>
+<div class="s-fog s-fog--${htmlAttr(walk.weather ? walk.weather.condition : 'clear')}"><i></i><i></i><i></i></div><div class="s-vignette"></div>
+<div class="s-bubble"><small>VOICE NOTE</small><span class="s-btext"></span></div>
+<div class="s-letter"><p class="s-letter-fr">WHAT CLAUDE WROTE BACK · ${htmlText(styleTitle.toUpperCase())}</p><p>${letter}</p></div>
+<div class="s-hud"><span class="s-clk" data-live="hud-clock">BEFORE</span><div class="s-bar"><b data-live="hud-bar"></b>${walk.recordings.map((r) => `<i style="left:${(r.at / total * 100).toFixed(1)}%"></i>`).join('')}</div><span class="s-hmeta" data-live="hud-meta"></span></div>
+<p class="s-osm">Map data © OpenStreetMap contributors</p>
+${phoneFrame(renderScreens(cards.concat([{ screen: parseScreen('summary') }]), ctx), { clock: `${((Math.floor(startMinutes / 60) + 11) % 12) + 1}:${String(startMinutes % 60).padStart(2, '0')}` })}
+</div>
+<main class="s-cards">
+<section class="s-card s-card--hero" data-card="0"><div class="s-c"><p class="s-k">CHAPTER ${htmlText(spelled(walk.chapter).toUpperCase())} · ${htmlText(MONTH(walk).toUpperCase())}</p><h1>${htmlText(sentence)}</h1><p class="s-meta">${meta}</p><p class="w-walk-day" data-walk-date="${htmlAttr(localDate(start, place.timeZone))}" hidden></p><p class="s-cue">Scroll to walk with ${OBJ[walk.pronoun]} ↓</p></div></section>
+${cardHtml}
+<section class="s-card s-card--letter" data-card="${cards.length + 1}"><div class="s-c"><p class="s-k">What Claude returned · ${htmlText(styleTitle)}</p></div></section>
+</main>
+<section class="w-ritual-full"><h2>The prompt</h2><ul class="w-ingredients">${promptIngredients(input).map((i) => `<li>${htmlText(i)}</li>`).join('')}</ul><details class="w-prompt-full"><summary>Read the whole prompt, as the app wrote it</summary><pre>${htmlText(prompt)}</pre></details></section>
+<section class="s-close">
+ <div class="s-seal">${seal.svg}<p>${htmlText(name)}’s seal, pressed from this walk alone.</p></div>
+ <div class="s-tom"><h2>Walk it tomorrow</h2><ol>${walk.tomorrow.map((s) => `<li>${htmlText(s)}</li>`).join('')}</ol>
+  <div class="s-badges"><a href="${appStore}" class="app-store-badge" aria-label="Download on the App Store" data-umami-event="click-app-store" ${store}><span class="app-store-badge-icon" aria-hidden="true">&#63743;</span><span class="app-store-badge-text"><span class="app-store-badge-sub">Download on the</span><span class="app-store-badge-name">App Store</span></span></a><a href="${googlePlay}" class="google-play-badge" aria-label="Get it on Google Play" data-umami-event="click-google-play" ${store}><svg class="google-play-badge-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 22V2l18 10L3 22z"/></svg><span class="google-play-badge-text"><span class="google-play-badge-sub">Get it on</span><span class="google-play-badge-name">Google Play</span></span></a></div></div>
+ <nav class="s-turn" aria-label="Twelve Walkers">${turn(prev, 'prev')}${turn(next, 'next')}<a class="s-all" href="/walkers">All twelve walkers</a></nav>
+ <p class="w-composite">${htmlText(name)} is a composite, written from the ways people walk with Pilgrim.</p>
+ ${care ? `<p class="w-care">${htmlText(care.line)} <a href="${htmlAttr(care.resource.url)}" rel="noopener">${htmlText(care.resource.name)}</a>: ${htmlText(care.resource.text)}</p>` : ''}
+ <span class="w-end" data-walker="${htmlAttr(slug)}"></span>
+ <p class="s-osm-close">Map data © OpenStreetMap contributors</p>
+</section>
+<script type="application/json" id="s-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+<script defer src="/js/walkers-story-core.js"></script>
+<script defer src="/js/walkers-story.js"></script>
+<script defer src="/js/walkers.js"></script>
+</body>
+</html>
+`;
+}

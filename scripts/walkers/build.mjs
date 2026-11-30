@@ -15,6 +15,7 @@ import { inkPath } from './ink-line.mjs';
 import { turningForDate } from './turnings.mjs';
 import { localDate } from './walk-schema.mjs';
 import { validateChapters } from './validate-chapters.mjs';
+import { monthName } from './shared.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = resolve(ROOT, 'walkers/_src');
@@ -29,8 +30,11 @@ async function loadChapters() {
     const errors = validateWalk(walk);
     if (walk.slug !== slug) errors.push(`${slug}: walk.json slug "${walk.slug}" does not match its folder`);
     if (errors.length) throw new Error('invalid walk data:\n  ' + errors.join('\n  '));
+    const basemapFile = resolve(dir, 'basemap.json'), screensFile = resolve(dir, 'screens.json');
+    const basemap = existsSync(basemapFile) ? JSON.parse(await readFile(basemapFile, 'utf8')) : null;
+    const screens = existsSync(screensFile) ? JSON.parse(await readFile(screensFile, 'utf8')) : {};
     chapters.push({ walk, sourceHtml: await readFile(resolve(dir, 'chapter.html'), 'utf8'),
-                    replyText: (await readFile(resolve(dir, 'reply.md'), 'utf8')).trim() });
+                    replyText: (await readFile(resolve(dir, 'reply.md'), 'utf8')).trim(), basemap, screens });
   }
   const errors = validateChapters(chapters);
   if (errors.length) throw new Error('invalid chapters:\n  ' + errors.join('\n  '));
@@ -47,7 +51,8 @@ const { datePublished } = JSON.parse(await readFile(resolve(SRC, 'published.json
 const chapters = await loadChapters();
 const outputs = new Map();
 chapters.forEach((c, i) => {
-  const link = (x) => (x ? { slug: x.walk.slug, sentence: x.walk.sentence, chapter: x.walk.chapter } : null);
+  const link = (x) => (x ? { slug: x.walk.slug, sentence: x.walk.sentence, chapter: x.walk.chapter,
+                            month: monthName(x.walk), ink: inkPath(x.walk.route, { width: 220, height: 70, pad: 8 }) } : null);
   outputs.set(`walkers/${c.walk.slug}/index.html`,
     renderChapterPage({ ...c, datePublished, prev: link(chapters[i - 1]), next: link(chapters[i + 1]) }));
   const card = { sentence: c.walk.sentence, d: inkPath(c.walk.route, { width: 640, height: 420 }), light: c.walk.light };

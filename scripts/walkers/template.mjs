@@ -7,6 +7,7 @@ import { promptInputFromWalk } from './prompt-input.mjs';
 import { NUMBERS, localDate, walkMinutesSpelled } from './walk-schema.mjs';
 import { htmlText, htmlAttr, jsonStr } from '../sunpath/escape.mjs';
 import { turningForDate } from './turnings.mjs';
+import { renderStoryPage } from './story-page.mjs';
 
 const require = createRequire(import.meta.url);
 const SealCore = require('../../js/seal-core.js');
@@ -49,7 +50,7 @@ export function sealSvg(walk, { idPrefix, size } = {}) {
   return { svg, moonName: moon.name };
 }
 
-function styleLine(walk) {
+export function styleLine(walk) {
   const { style, custom } = walk.prompt;
   if (custom) {
     const who = PRONOUN_POSSESSIVE[walk.pronoun];
@@ -60,12 +61,12 @@ function styleLine(walk) {
   return `<strong>${htmlText(meta.title)}</strong> — ${htmlText(meta.description)}`;
 }
 
-function replyParagraphs(replyText) {
+export function replyParagraphs(replyText) {
   return String(replyText).trim().split(/\n\s*\n/)
     .map((p) => `<p>${htmlText(p.trim())}</p>`).join('');
 }
 
-function jsonLd(walk, sentence, datePublished) {
+export function jsonLd(walk, sentence, datePublished) {
   const url = `${SITE}/walkers/${walk.slug}`;
   const image = `${SITE}/assets/og/walkers/${walk.slug}.png`;
   const org = { '@id': `${SITE}#org` };
@@ -106,32 +107,14 @@ function jsonLd(walk, sentence, datePublished) {
   };
 }
 
-export function renderChapterPage({ walk, sourceHtml, replyText, prev = null, next = null, datePublished = DEFAULT_PUBLISHED }) {
-  const { slug, name, sentence, description, light, place, start, care } = walk;
+export function headFor(walk, datePublished, stylesheets) {
+  const { slug, sentence, description } = walk;
   const url = `${SITE}/walkers/${slug}`;
   const image = `${SITE}/assets/og/walkers/${slug}.png`;
   const imageAlt = `${sentence} A chapter of Twelve Walkers, a book of composite walks.`;
-  const body = renderChapterBody(sourceHtml, walk);
-  const input = promptInputFromWalk(walk);
-  const prompt = assemblePrompt(input, walk.prompt.custom ? { custom: walk.prompt.custom } : walk.prompt.style);
-  const seal = sealSvg(walk);
   const ld = JSON.stringify(jsonLd(walk, sentence, datePublished), null, 2).replace(/</g, '\\u003c');
-  const storeAttrs = `data-umami-event-placement="walker-${htmlAttr(slug)}"`;
-
-  const nextLink = next
-    ? `<a href="/walkers/${htmlAttr(next.slug)}" data-umami-event="walker-next" data-umami-event-walker="${htmlAttr(slug)}">Chapter ${htmlText(spelled(next.chapter))}: ${htmlText(next.sentence)} →</a>`
-    : '';
-  const prevLink = prev
-    ? `<a href="/walkers/${htmlAttr(prev.slug)}" data-umami-event="walker-prev" data-umami-event-walker="${htmlAttr(slug)}">← Chapter ${htmlText(spelled(prev.chapter))}: ${htmlText(prev.sentence)}</a>`
-    : '';
-  const careBlock = care
-    ? `<p class="w-care">${htmlText(care.line)} <a href="${htmlAttr(care.resource.url)}" rel="noopener">${htmlText(care.resource.name)}</a>: ${htmlText(care.resource.text)}</p>`
-    : '';
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <script>
+  const links = stylesheets.map((href) => `  <link rel="stylesheet" href="${href}">`).join('\n');
+  return `  <script>
     (function () {
       var p = location.pathname;
       if (p.endsWith('.html') && p !== '/404.html') {
@@ -176,9 +159,36 @@ ${ld}
 
   <script defer src="https://analytics.walktalkmeditate.org/script.js" data-website-id="29086588-fb14-43db-84b6-2528fa3f47fa"></script>
 
-  <link rel="stylesheet" href="/css/styles.css">
-  <link rel="stylesheet" href="/css/walkers-base.css">
-  <link rel="stylesheet" href="/css/walkers.css">
+${links}`;
+}
+
+export function storeUrls() {
+  return { appStore: APP_STORE, googlePlay: GOOGLE_PLAY };
+}
+
+export function renderChapterPage({ walk, sourceHtml, replyText, prev = null, next = null, datePublished = DEFAULT_PUBLISHED, basemap = null, screens = {} }) {
+  if (basemap) return renderStoryPage({ walk, sourceHtml, replyText, prev, next, datePublished, basemap, screens });
+  const { slug, name, sentence, light, place, start, care } = walk;
+  const body = renderChapterBody(sourceHtml, walk);
+  const input = promptInputFromWalk(walk);
+  const prompt = assemblePrompt(input, walk.prompt.custom ? { custom: walk.prompt.custom } : walk.prompt.style);
+  const seal = sealSvg(walk);
+  const storeAttrs = `data-umami-event-placement="walker-${htmlAttr(slug)}"`;
+
+  const nextLink = next
+    ? `<a href="/walkers/${htmlAttr(next.slug)}" data-umami-event="walker-next" data-umami-event-walker="${htmlAttr(slug)}">Chapter ${htmlText(spelled(next.chapter))}: ${htmlText(next.sentence)} →</a>`
+    : '';
+  const prevLink = prev
+    ? `<a href="/walkers/${htmlAttr(prev.slug)}" data-umami-event="walker-prev" data-umami-event-walker="${htmlAttr(slug)}">← Chapter ${htmlText(spelled(prev.chapter))}: ${htmlText(prev.sentence)}</a>`
+    : '';
+  const careBlock = care
+    ? `<p class="w-care">${htmlText(care.line)} <a href="${htmlAttr(care.resource.url)}" rel="noopener">${htmlText(care.resource.name)}</a>: ${htmlText(care.resource.text)}</p>`
+    : '';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+${headFor(walk, datePublished, ['/css/styles.css', '/css/walkers-base.css', '/css/walkers.css'])}
 </head>
 <body class="walker walker--${htmlAttr(light)}" data-walker-name="${htmlAttr(name)}">
 

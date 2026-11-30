@@ -1,0 +1,48 @@
+/* Run via: node js/walkers-story.test.js — checks the BUILT pages. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.join(__dirname, '..');
+let passed = 0, failed = 0; const failures = [];
+function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; failures.push(l); console.log('  ✗ ' + l); } }
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+
+const slugs = fs.readdirSync(path.join(ROOT, 'walkers/_src')).filter((s) => fs.existsSync(path.join(ROOT, 'walkers/_src', s, 'basemap.json')));
+ok(slugs.includes('sarah'), 'Sarah is a story page');
+
+slugs.forEach((slug) => {
+  console.log('\n=== ' + slug + ' ===\n');
+  const page = read(`walkers/${slug}/index.html`);
+  const walk = JSON.parse(read(`walkers/_src/${slug}/walk.json`));
+  const data = JSON.parse(page.match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
+  ok(/<body class="walker walker-story walker-story--/.test(page), 'story body classes');
+  ok(/<g id="s-base">[\s\S]*<path class="bm-water"/.test(page) && (page.match(/class="bm-res"/g) || []).length > 50, 'the real streets and water are drawn in the page');
+  ok(data.route.length === walk.route.length, 'the route keeps every point (' + data.route.length + ')');
+  ok((page.match(/<g class="s-pin"/g) || []).length === walk.recordings.length, 'one pin per recording');
+  ok(data.recordings.every((r, i) => r.words.join(' ') === walk.recordings[i].text), 'bubble words are the recordings, verbatim');
+  ok(data.cards.length === (page.match(/<section class="s-card[ "]/g) || []).length, 'one data entry per card section');
+  ok(data.cards[0].ghost && !data.cards[0].phone, 'the hero shows the ghost route, no phone');
+  ok(data.cards[data.cards.length - 1].letter, 'the story ends on the letter');
+  ok(data.cards.some((c) => c.end && c.after === 'summary') && page.includes('data-screen="summary"'), 'pressing End brings up the walk summary, as the app does');
+  ok(data.cards.every((c) => !c.phone || page.includes(`data-screen="${c.screen}"`)), 'every card\'s screen is in the phone');
+  ok(!page.includes('NaN') && !page.includes('undefined'), 'no NaN or undefined anywhere');
+  ok(page.includes('Map data © OpenStreetMap contributors'), 'OSM attribution');
+  ok(/class="app-store-badge"[^>]*data-umami-event="click-app-store"[^>]*data-umami-event-placement="walker-/.test(page) || /class="app-store-badge"[\s\S]{0,300}placement="walker-/.test(page), 'the App Store badge, placed');
+  ok(/class="google-play-badge"[\s\S]{0,300}placement="walker-/.test(page), 'the Google Play badge, placed');
+  ok(/<span class="w-end" data-walker="/.test(page), 'chapter-end hook for reading state');
+  ok(/<details class="w-prompt-full">[\s\S]*<pre>/.test(page), 'the whole prompt is in the text, for readers and search');
+  ok(!/id="moon-toggle"/.test(page) && !/\/js\/main\.js/.test(page), 'one dark design: no theme toggle, no main.js');
+  ok(/<a href="\/walkers" class="walkers-back">/.test(page), 'the shared back link');
+  const proseWords = (s) => (s.replace(/<[^>]+>/g, ' ').match(/\S+/g) || []).length;
+  const chapterText = read(`walkers/_src/${slug}/chapter.html`).match(/<p>[\s\S]*?<\/p>/g).map((p) => p.replace(/<[^>]+>/g, '')).join(' ');
+  const cardsText = (page.match(/<main class="s-cards">([\s\S]*?)<\/main>/) || ['', ''])[1];
+  ok(proseWords(cardsText) >= proseWords(chapterText), 'every word of the prose is on the page');
+});
+
+console.log('\n=== chapters without a basemap are untouched ===\n');
+const john = read('walkers/john/index.html');
+ok(/<main class="w-body">/.test(john) && !/walker-story/.test(john), 'John still uses the article template');
+
+console.log(`\npassed: ${passed}\nfailed: ${failed}`);
+if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
+process.exit(failed ? 1 : 0);
