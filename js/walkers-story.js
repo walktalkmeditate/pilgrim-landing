@@ -27,7 +27,7 @@
     if (prop.indexOf('--') === 0) el.style.setProperty(prop, value); else el.style[prop] = value;
   };
 
-  var map = $('.s-map'), walkPath = $('.s-walk'), ghost = $('.s-ghost'), puck = $('.s-puck'), puckH = $('.s-puck-h'), sharer = $('.s-light');
+  var map = $('.s-map'), walkPath = $('.s-walk'), ghost = $('.s-ghost'), ghostHalo = $('.s-ghost-halo'), puck = $('.s-puck'), puckH = $('.s-puck-h'), sharer = $('.s-light');
   var phone = $('.s-phone'), bubble = $('.s-bubble'), btext = $('.s-btext'), letter = $('.s-letter'), hud = $('.s-hud');
   var talks = all('.s-talk'), meds = all('.s-med'), pins = all('.s-pin');
   var recPins = {};
@@ -42,12 +42,26 @@
   var txEls = D.recordings.map(function (r, i) { return doc.querySelector('[data-tx="' + i + '"]'); });
   var tbEls = D.recordings.map(function (r, i) { return doc.querySelector('[data-tb="' + i + '"]'); });
   var times = D.cards.map(function (c) { return c.time; });
+  var back = doc.querySelector('.walkers-back'), close = doc.querySelector('.s-close'), cardsEl = doc.querySelector('.s-cards');
+
+  /* Place names and waypoint tags, in map units, read once from the markup.
+   * A base-map name grows with the line scale (--r); a tag keeps its size. */
+  var labels = all('.s-labels .bm-lb').map(function (t) {
+    var size = /bm-lb--water/.test(t.getAttribute('class')) ? 26 : 14, n = t.textContent.length;
+    return { el: t, x: Number(t.getAttribute('x')), y: Number(t.getAttribute('y')), dy: -size, w: n * size * (size === 26 ? 0.5 : 0.75), h: size * 1.2, scales: true, hidden: false };
+  }).concat(pins.filter(function (p) { return p.querySelector('.s-wp-label'); }).map(function (p) {
+    var at = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(p.getAttribute('transform')) || [0, 0, 0];
+    var tag = p.querySelector('.s-wp-tag');
+    var x0 = Number(tag.getAttribute('x'));
+    return { el: p, x: Number(at[1]) + x0, y: Number(at[2]), dy: -13, w: Number(tag.getAttribute('width')), h: 26, scales: false, hidden: false };
+  }));
 
   var centers = [], tops = [], heights = [];
   var view = { w: 1, h: 1, stageW: 1, stageH: 1, cardsRight: 0, promptTravel: 0 };
   var cam = null, target = null, lastProbe = null, dirty = true;
   var running = false, visible = true, curRec = -1, curScreen = null;
-  var SETTLED = 0.5, BUBBLE_HALF = 150, GUTTER = 16;
+  var SETTLED = 0.5, BUBBLE_HALF = 150, GUTTER = 16, TIP = 34, LABEL_ROOM = 56;
+  var bubbleW = [], bubbleH = [];
 
   function cardsOn(prefix) {
     return D.cards.reduce(function (acc, c, i) { if (c.screen && c.screen.indexOf(prefix) === 0) acc.push(i); return acc; }, []);
@@ -65,7 +79,11 @@
     view.w = root.innerWidth; view.h = root.innerHeight;
     doc.documentElement.style.setProperty('--ps', String(Math.min(1, (view.h * 0.84) / 690)));
     view.stageW = stage.clientWidth || view.w; view.stageH = stage.clientHeight || view.h;
-    view.boxes = cards.map(function (c) { var b = c.querySelector('.s-c'); var r = b ? b.getBoundingClientRect() : { right: 0, height: 0 }; return { right: r.right, height: r.height }; });
+    view.boxes = cards.map(function (c) { var b = c.querySelector('.s-c'); var r = b ? b.getBoundingClientRect() : { right: 0, height: 0, bottom: 0 }; return { right: r.right, height: r.height, bottom: r.bottom + y }; });
+    /* At left 0, so the stage edge never narrows the box while it is measured. */
+    written.delete(bubble); bubble.style.left = '0px';
+    D.recordings.forEach(function (r, i) { fillWords(r.words); bubbleW[i] = bubble.offsetWidth; bubbleH[i] = bubble.offsetHeight; });
+    curRec = -1;
     var pr = phone.getBoundingClientRect();
     view.phoneLeft = pr.left; view.phoneTop = view.h - 56 - pr.height;
     var box = cards.length > 1 ? cards[1].querySelector('.s-c') : null;
@@ -113,9 +131,23 @@
   function freeRegion(index, card, narrow) {
     var box = (view.boxes || [])[index] || { right: 0, height: 0 }, vw = view.stageW, vh = view.stageH;
     if (narrow) {
-      return { left: 16, right: vw - 16, top: Math.min(vh * 0.12 + box.height + 16, vh * 0.7), bottom: card.phone ? view.phoneTop - 16 : vh - 64, vw: vw, vh: vh };
+      return { left: 16, right: vw - 16 - LABEL_ROOM, top: Math.min(vh * 0.12 + box.height + 16, vh * 0.7), bottom: card.phone ? view.phoneTop - 16 : vh - 64, vw: vw, vh: vh };
     }
     return { left: box.right + 48, right: card.phone ? view.phoneLeft - 48 : vw - 64, top: 64, bottom: vh - 64, vw: vw, vh: vh };
+  }
+
+  /* A name cut by the stage's edge fades on a phone; on a desktop, following
+   * the walker, so does one under the card column (left of colRight).
+   * Projected with the frame's camera, no reads. */
+  function fadeLabels(vb, r, on, colRight) {
+    var sc = Math.max(view.stageW / vb.w, view.stageH / vb.h);
+    var ox = (view.stageW - vb.w * sc) / 2, oy = (view.stageH - vb.h * sc) / 2;
+    for (var k = 0; k < labels.length; k++) {
+      var l = labels[k], m = l.scales ? r : 1;
+      var x0 = (l.x - vb.x) * sc + ox, y0 = (l.y + l.dy * m - vb.y) * sc + oy;
+      var hide = on && C.labelCovered(x0, y0, x0 + l.w * m * sc, y0 + l.h * m * sc, colRight, view.stageW, view.stageH);
+      if (hide !== l.hidden) { l.hidden = hide; l.el.classList.toggle('is-under', hide); }
+    }
   }
 
   function settled() {
@@ -141,6 +173,7 @@
 
     setStyle(walkPath, 'strokeDasharray', (C.drawnFraction(prep, frac) * 1000) + ' 1000');
     setStyle(ghost, 'opacity', card.ghost ? '0.55' : '0');
+    setStyle(ghostHalo, 'opacity', card.ghost ? '0.8' : '0');
     [puck, puckH].forEach(function (c) { setAttr(c, 'cx', pos.x); setAttr(c, 'cy', pos.y); setStyle(c, 'opacity', t > 0 || card.camera === 'follow' ? '1' : '0'); });
     if (sharer && D.light) {
       var lp = C.positionAt(prep, C.lightFraction(frac, D.light.pace));
@@ -163,6 +196,7 @@
     var z = C.lineScale(vb.w / view.stageW);
     setStyle(map, '--z', String(z));
     setStyle(map, '--f', String(C.lineFade(z)));
+    fadeLabels(vb, z * (1 + 2 * C.lineFade(z)), narrow || card.camera === 'follow', narrow ? 0 : view.cardsRight + GUTTER);
     live('mini').forEach(function (m) { setAttr(m, 'viewBox', (pos.x - 170) + ' ' + (pos.y - 150) + ' 340 340'); });
     live('mini-puck').forEach(function (p) { setAttr(p, 'cx', pos.x); setAttr(p, 'cy', pos.y); });
     live('seek-line').forEach(function (l) { setStyle(l, 'strokeDasharray', (C.drawnFraction(prep, frac) * 1000) + ' 1000'); });
@@ -220,9 +254,13 @@
       var shownWords = reduce ? r.words.length : C.revealCount(r.words.length, slotLocal);
       Array.prototype.forEach.call(btext.children, function (e, k) { e.classList.toggle('is-said', k < shownWords); });
       var pt = toStage(C.positionAt(prep, Math.min(1, r.at / D.total)), vb);
-      var left = narrow ? pt.x : Math.max(pt.x, view.cardsRight + GUTTER + BUBBLE_HALF);
-      var tip = Math.max(-(BUBBLE_HALF - 18), Math.min(BUBBLE_HALF - 18, pt.x - left));
-      setStyle(bubble, 'left', left + 'px'); setStyle(bubble, 'top', pt.y + 'px');
+      var half = narrow ? (bubbleW[curBubble] || 2 * BUBBLE_HALF) / 2 : BUBBLE_HALF;
+      var left = narrow ? Math.max(GUTTER + half, Math.min(view.stageW - GUTTER - half, pt.x)) : Math.max(pt.x, view.cardsRight + GUTTER + BUBBLE_HALF);
+      var tip = Math.max(-(half - 18), Math.min(half - 18, pt.x - left));
+      var box = (bubbleH[curBubble] || 0) + TIP;
+      var textBottom = narrow ? view.boxes[st.index].bottom - (probe - view.h * 0.55) + GUTTER : GUTTER;
+      var floor = narrow && card.phone ? view.phoneTop - 8 : view.stageH - 56;
+      setStyle(bubble, 'left', left + 'px'); setStyle(bubble, 'top', C.bubbleY(pt.y, textBottom, floor, box, GUTTER) + 'px');
       setStyle(bubble, '--tip', tip + 'px');
       bubble.classList.add('is-on');
     } else bubble.classList.remove('is-on');
@@ -249,10 +287,17 @@
   if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(measure);
   doc.addEventListener('visibilitychange', function () { if (doc.hidden) stop(); else start(); });
   if ('IntersectionObserver' in root) {
-    new IntersectionObserver(function (entries) {
-      visible = entries.some(function (e) { return e.isIntersecting; });
+    /* One observer: the cards run the loop; the close, once in view,
+     * sends the back link away (the close has its own link to all twelve). */
+    var watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.target === cardsEl) visible = e.isIntersecting;
+        else if (e.target === close && back) back.classList.toggle('is-away', e.isIntersecting);
+      });
       if (visible) start(); else stop();
-    }).observe(doc.querySelector('.s-cards'));
+    });
+    watch.observe(cardsEl);
+    if (close) watch.observe(close);
   }
   start();
 })(this);

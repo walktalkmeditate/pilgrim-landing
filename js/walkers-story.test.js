@@ -73,6 +73,10 @@ if (plain) {
     const d = JSON.parse(page.match(/<script type="application\/json" id="s-data">([\s\S]*?)<\/script>/)[1]);
 
     ok(/<defs><g id="s-base">[\s\S]*?<path class="bm-res"[\s\S]*?<\/g>/.test(svg) && svg.includes('<use href="#s-base"/>'), slug + ': the stage SVG holds the basemap and draws it');
+    const base = svg.match(/<g id="s-base">([\s\S]*?)<\/g>/)[1];
+    const names = (svg.match(/<g class="s-labels">([\s\S]*?)<\/g>/) || ['', ''])[1];
+    ok(!base.includes('bm-lb') && (names.match(/<text class="bm-lb/g) || []).length === basemap.labels.length, slug + ': the ' + basemap.labels.length + ' place names are on the stage map, not in #s-base, so the phone mini-map and the summary vignette carry none');
+    ok((svg.match(/<path class="s-ghost-halo" d="([^"]*)"/) || [])[1] === svg.match(/<path class="s-ghost" d="([^"]*)"/)[1] && svg.indexOf('s-ghost-halo') < svg.indexOf('class="s-ghost"'), slug + ': the ghost route has its halo, the same line, drawn underneath');
     const ghost = pointsOf(svg.match(/<path class="s-ghost" d="([^"]*)"/)[1]);
     const walked = pointsOf(svg.match(/<path class="s-walk" d="([^"]*)"/)[1]);
     ok(ghost.length === walk.route.length && walked.length === walk.route.length, slug + ': the drawn route has the walk\'s ' + walk.route.length + ' points (ghost ' + ghost.length + ', walked ' + walked.length + ')');

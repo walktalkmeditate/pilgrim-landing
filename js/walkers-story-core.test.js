@@ -109,6 +109,24 @@ ok(C.lightPace(3600, 9) === 3600 / (3600 + 540) && C.lightPace(3600, 0) === 1, '
 ok(C.lightPace(3600, -10) === 3600 / 3000, 'a sharer who arrived earlier walks faster');
 ok(C.lightPace(3600, -60) === 1 && C.lightPace(3600, NaN) === 1, 'a delay that would never end, or a bad one, keeps the walker\'s pace');
 
+console.log('\n=== the voice bubble on a phone: in the band, else on the phone ===\n');
+ok(C.bubbleY(500, 300, 600, 120, 16) === 500, 'a tip inside a roomy band stays where the route point is');
+ok(C.bubbleY(200, 300, 600, 120, 16) === 420, 'a point under the card text lifts the bubble clear of the text (its top at the card bottom)');
+ok(C.bubbleY(900, 300, 600, 120, 16) === 600, 'a point behind the phone comes down to the phone top');
+ok(C.bubbleY(400, 550, 600, 120, 16) === 600, 'no band between card and phone: it docks just above the phone');
+ok(C.bubbleY(400, -200, 600, 120, 16) === 400, 'a card scrolled away leaves the whole screen as the band');
+ok(C.bubbleY(-500, -200, 600, 120, 16) === 136, 'never off the top: the box keeps a 16 px edge');
+ok(C.bubbleY(400, 0, 60, 120, 16) === 136, 'a phone so high the dock would cross the top still keeps the bubble on screen');
+ok(C.bubbleY(NaN, 300, 600, 120, 16) === 600 && Number.isFinite(C.bubbleY(400, NaN, NaN, 120, 16)), 'non-finite input reads as a dock, never NaN');
+
+console.log('\n=== a place name under the cards or past the edge ===\n');
+ok(!C.labelCovered(600, 100, 700, 120, 500, 1440, 900), 'clear of the column and inside the stage: shown');
+ok(C.labelCovered(480, 100, 560, 120, 500, 1440, 900), 'starting under the card column: faded');
+ok(C.labelCovered(1400, 100, 1460, 120, 500, 1440, 900), 'running off the right edge: faded');
+ok(C.labelCovered(600, -4, 700, 16, 500, 1440, 900) && C.labelCovered(600, 890, 700, 910, 500, 1440, 900), 'cut by the top or the bottom: faded');
+ok(!C.labelCovered(500, 0, 1440, 900, 500, 1440, 900), 'touching the edges exactly is still inside');
+ok(C.labelCovered(NaN, 0, 10, 10, 0, 100, 100), 'a non-finite box is faded, never shown wrong');
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);

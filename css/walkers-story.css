@@ -35,6 +35,12 @@ body.walker-story a { color: inherit; }
 .bm-lb { font: 400 calc(14px * var(--r, 1)) var(--ui); fill: #5B564F; letter-spacing: .08em; text-transform: uppercase; }
 .bm-lb--water { font: italic 400 calc(26px * var(--r, 1)) var(--serif); fill: #4A575E; letter-spacing: .05em; text-transform: none; }
 .bm-lb--park { fill: #6E6A5C; }
+/* Following the walker on a desktop, a name under the cards or past the edge fades. */
+.bm-lb, .s-wp-tag, .s-wp-label { transition: opacity .3s; }
+.bm-lb.is-under, .s-pin.is-under .s-wp-tag, .s-pin.is-under .s-wp-label { opacity: 0; }
+/* A soft band of ground under the ghost route, so it reads over any street
+   grid. Screen pixels, not metres: a long route's overview would thin it away. */
+.s-ghost-halo { fill: none; stroke: #1A1815; stroke-width: 7px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .8s; }
 .s-ghost { fill: none; stroke: var(--ink); stroke-width: calc(3px * var(--r, 1)); stroke-dasharray: calc(2px * var(--r, 1)) calc(10px * var(--r, 1)); stroke-linecap: round; opacity: 0; transition: opacity .8s; }
 .s-walk { fill: none; stroke: var(--moss); stroke-width: calc(6px * var(--r, 1)); stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(149,168,136,.55)); }
 .s-talk { fill: none; stroke: var(--rust); stroke-width: 8; stroke-linecap: round; opacity: 0; transition: opacity .4s; }
@@ -359,7 +365,13 @@ body.walker .s-all:hover { color: var(--stone); }
   .s-close .s-osm-close { margin-top: 0; }
   .s-osm { bottom: auto; top: 12px; right: 16px; }
   .s-letter { left: 50%; top: 56%; padding: 26px 24px; font-size: 18px; }
-  .s-bubble { max-width: 220px; font-size: 15px; }
+  /* max-content, so its width never depends on how far from the edge it is placed (the driver measures it once). */
+  .s-bubble { width: max-content; max-width: 220px; font-size: 15px; }
+  /* A phone's overview spans many metres a pixel: the ghost keeps a screen width. */
+  .s-ghost { vector-effect: non-scaling-stroke; stroke-width: 2.5px; stroke-dasharray: 1px 6px; }
+  /* The close carries its own link to all twelve; the pill would cover its seal. */
+  body.walker-story .walkers-back { transition: opacity .4s, visibility 0s; }
+  body.walker-story .walkers-back.is-away { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s, visibility 0s .4s; }
 }
 
 @media (prefers-reduced-motion: reduce) {

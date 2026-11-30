@@ -45,6 +45,21 @@ const narrowCss = (css.match(/@media \(max-width: 819\.98px\) \{\n[\s\S]*?\n\}/)
 ok(/view\.w < 820/.test(js) && narrowCss.length > 0 && !/max-width: 820px/.test(css), 'the CSS phone layout starts exactly where the driver\'s narrow mode does (under 820 px)');
 ok(/\.s-card \{[^}]*min-height: 100svh;[^}]*padding: 12svh 16px 55svh;/.test(narrowCss), 'under 820 px each card leaves 55svh after its text (67svh to the next), sized in svh so Safari\'s toolbar never moves it');
 ok(!/\.s-c \{[^}]*(max-height|overflow-y)/.test(narrowCss), 'a long card is never a scroll box inside the page (the gap was chosen over a cap)');
+ok(/D\.recordings\.forEach\(function \(r, i\) \{ fillWords\(r\.words\); bubbleW\[i\] = bubble\.offsetWidth; bubbleH\[i\] = bubble\.offsetHeight; \}\)/.test(js.match(/function measure\(\) \{[\s\S]*?\n  \}/)[0]), 'each voice bubble is measured in measure(), never per frame');
+ok(/written\.delete\(bubble\); bubble\.style\.left = '0px';/.test(js), 'it is measured at left 0, so its wrap matches where it is drawn, and its cached writes are dropped');
+ok(/\.s-bubble \{ width: max-content; max-width: 220px;/.test(narrowCss), 'on a phone the bubble\'s width does not shrink near the edge, so the measured height holds wherever it is placed');
+ok(/C\.bubbleY\(pt\.y, textBottom, floor, box, GUTTER\)/.test(js) && /textBottom = narrow \? view\.boxes\[st\.index\]\.bottom - \(probe - view\.h \* 0\.55\)/.test(js), 'the bubble sits between the card\'s text and the phone, from cached rects and the scroll probe');
+const fade = (js.match(/function fadeLabels[\s\S]*?\n  \}/) || [''])[0];
+ok(/C\.labelCovered\(/.test(fade) && !/getBoundingClientRect|getBBox|offset(Width|Height)/.test(fade), 'labels fade by projection with the frame\'s camera, no layout read');
+ok(/if \(hide !== l\.hidden\)/.test(fade) && !/\{\s*\w+:|\[\s*\]|\bnew\b|\.map\(|\.concat\(/.test(fade), 'label writes are diffed and the loop allocates nothing');
+ok(/fadeLabels\(vb, .*, narrow \|\| card\.camera === 'follow', narrow \? 0 : view\.cardsRight \+ GUTTER\);/.test(js), 'a name cut by the edge fades on a phone; under the cards too on a desktop, but only while following (the approved desktop overviews are untouched)');
+ok(/\.bm-lb\.is-under, \.s-pin\.is-under \.s-wp-tag, \.s-pin\.is-under \.s-wp-label \{ opacity: 0; \}/.test(css), 'css fades a covered name or waypoint tag');
+ok(/watch\.observe\(cardsEl\);\s*if \(close\) watch\.observe\(close\);/.test(js) && /e\.target === close && back\) back\.classList\.toggle\('is-away', e\.isIntersecting\)/.test(js), 'the stage\'s observer also watches the close and sends the back link away');
+ok(/e\.target === cardsEl\) visible = e\.isIntersecting/.test(js), 'the loop still runs on the cards alone, whatever the close does');
+ok(/\.walkers-back\.is-away \{[^}]*opacity: 0;[^}]*visibility: hidden;/.test(narrowCss), 'on a phone the away pill fades and leaves the tab order; on a desktop it stays');
+ok(/setStyle\(ghostHalo, 'opacity', card\.ghost/.test(js) && /\.s-ghost-halo \{[^}]*stroke: #1A1815;/.test(css), 'the ghost route has a halo in the ground colour, shown with it');
+ok(/\.s-ghost-halo \{[^}]*vector-effect: non-scaling-stroke;/.test(css) && /\.s-ghost \{[^}]*vector-effect: non-scaling-stroke;/.test(narrowCss) && !/\.s-ghost \{[^}]*vector-effect/.test(css.replace(narrowCss, '')), 'the halo, and on a phone the ghost itself, keep a screen width; the desktop ghost is untouched');
+ok(/right: vw - 16 - LABEL_ROOM/.test(js), 'a phone overview leaves room right of the route for its last place name');
 
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }

@@ -110,6 +110,23 @@
     return clamp((finite(scale, 1) - 1) / 2, 0, 1);
   }
 
+  /* A voice bubble hangs above its tip: the box runs from y - box to y.
+   * The tip wants the route point (anchor); the box must sit in the band
+   * between the card's text (top) and the phone (bottom). With no room in
+   * the band it docks on the phone, and it never rises off the screen. */
+  function bubbleY(anchor, top, bottom, box, edge) {
+    var a = finite(anchor, bottom), lo = finite(top, 0) + box, hi = finite(bottom, 0);
+    var y = lo <= hi ? clamp(a, lo, hi) : hi;
+    return Math.max(y, finite(edge, 0) + box);
+  }
+
+  /* A place name is faded when any part of its screen box is under the
+   * card column (left of colRight) or past the stage's edge. */
+  function labelCovered(x0, y0, x1, y1, colRight, w, h) {
+    if (!(isFinite(x0) && isFinite(y0) && isFinite(x1) && isFinite(y1))) return true;
+    return x0 < colRight || x1 > w || y0 < 0 || y1 > h;
+  }
+
   function ease(cam, target, k) {
     cam.x += (target.x - cam.x) * k; cam.y += (target.y - cam.y) * k; cam.w += (target.w - cam.w) * k;
     return cam;
@@ -163,7 +180,7 @@
 
   var api = {
     prepare: prepare, positionAt: positionAt, drawnFraction: drawnFraction, lineScale: lineScale, lineFade: lineFade, timeFromScroll: timeFromScroll, localProgress: localProgress,
-    talkSeconds: talkSeconds, meditateSeconds: meditateSeconds, eventsBy: eventsBy, lightPace: lightPace, lightFraction: lightFraction, cameraTarget: cameraTarget, ease: ease, fmtClock: fmtClock, fmtWall: fmtWall, statusClock: statusClock,
+    talkSeconds: talkSeconds, meditateSeconds: meditateSeconds, eventsBy: eventsBy, lightPace: lightPace, lightFraction: lightFraction, cameraTarget: cameraTarget, bubbleY: bubbleY, labelCovered: labelCovered, ease: ease, fmtClock: fmtClock, fmtWall: fmtWall, statusClock: statusClock,
     fmtDistance: fmtDistance, fmtElevation: fmtElevation, revealCount: revealCount
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

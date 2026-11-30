@@ -44,8 +44,13 @@ function pinMarkup(e) {
 
 function baseSvg(bm, P) {
   const g = (cls, list) => list.map((d) => `<path class="${cls}" d="${htmlAttr(d)}"/>`).join('');
-  const labels = bm.labels.map((l) => { const [x, y] = P(l.lat, l.lon); return `<text class="bm-lb bm-lb--${l.kind}" x="${Math.round(x)}" y="${Math.round(y)}">${htmlText(l.text)}</text>`; }).join('');
-  return g('bm-water', bm.water) + g('bm-river', bm.river) + g('bm-stream', bm.stream || []) + g('bm-res', bm.res) + g('bm-major', bm.major) + g('bm-foot', bm.foot) + labels;
+  return g('bm-water', bm.water) + g('bm-river', bm.river) + g('bm-stream', bm.stream || []) + g('bm-res', bm.res) + g('bm-major', bm.major) + g('bm-foot', bm.foot);
+}
+
+// Place names are drawn on the stage map only, not in #s-base, so the
+// phone's mini-map and the summary vignette that reuse the base carry none.
+function labelSvg(bm, P) {
+  return bm.labels.map((l) => { const [x, y] = P(l.lat, l.lon); return `<text class="bm-lb bm-lb--${l.kind}" x="${Math.round(x)}" y="${Math.round(y)}">${htmlText(l.text)}</text>`; }).join('');
 }
 
 // The Honor delay comes from screens.json (Ruling N).
@@ -129,7 +134,7 @@ export function renderStoryPage({ walk, sourceHtml, replyText, prev, next, dateP
 <body class="walker walker-story walker-story--${htmlAttr(light)}" data-walker-name="${htmlAttr(name)}">
 <a href="/walkers" class="walkers-back">&larr; Twelve Walkers</a>
 <div class="s-stage" aria-hidden="true">
-<svg class="s-map" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"${plateScale > 1 ? ` style="--z:${plateScale};--f:${Core.lineFade(plateScale)}"` : ''}><defs><g id="s-base">${baseSvg(basemap, P)}</g>${wispSymbol}</defs><use href="#s-base"/><path class="s-ghost" d="${routeD}"/><g id="s-walked"><path class="s-walk" d="${routeD}" pathLength="1000"/><g class="s-talks">${talks}</g><g class="s-meds">${meds}</g></g><g class="s-pins">${pins}</g>${honorLight ? `<circle class="s-light" r="15" cx="${route[0][0]}" cy="${route[0][1]}"/>` : ''}<circle class="s-puck-h" r="22" cx="${route[0][0]}" cy="${route[0][1]}"/><circle class="s-puck" r="9" cx="${route[0][0]}" cy="${route[0][1]}"/></svg>
+<svg class="s-map" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"${plateScale > 1 ? ` style="--z:${plateScale};--f:${Core.lineFade(plateScale)}"` : ''}><defs><g id="s-base">${baseSvg(basemap, P)}</g>${wispSymbol}</defs><use href="#s-base"/><path class="s-ghost-halo" d="${routeD}"/><g class="s-labels">${labelSvg(basemap, P)}</g><path class="s-ghost" d="${routeD}"/><g id="s-walked"><path class="s-walk" d="${routeD}" pathLength="1000"/><g class="s-talks">${talks}</g><g class="s-meds">${meds}</g></g><g class="s-pins">${pins}</g>${honorLight ? `<circle class="s-light" r="15" cx="${route[0][0]}" cy="${route[0][1]}"/>` : ''}<circle class="s-puck-h" r="22" cx="${route[0][0]}" cy="${route[0][1]}"/><circle class="s-puck" r="9" cx="${route[0][0]}" cy="${route[0][1]}"/></svg>
 ${weatherMarkup(walk)}<div class="s-vignette"></div>
 <div class="s-bubble"><small>VOICE NOTE</small><span class="s-btext"></span></div>
 <div class="s-letter"><p class="s-letter-fr">WHAT CLAUDE WROTE BACK · ${htmlText(styleTitle.toUpperCase())}</p><p>${letter}</p></div>
