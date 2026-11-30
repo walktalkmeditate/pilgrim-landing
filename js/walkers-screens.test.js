@@ -16,7 +16,11 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   const IOS = path.join(ROOT, '..', 'pilgrim-ios', 'Pilgrim');
   const walk = JSON.parse(fs.readFileSync(path.join(ROOT, 'walkers/_src/sarah/walk.json'), 'utf8'));
   const screens = JSON.parse(fs.readFileSync(path.join(ROOT, 'walkers/_src/sarah/screens.json'), 'utf8'));
-  const ctx = { walk, screens, prompt: 'PROMPT TEXT', imperial: true, journeyQuote: reg.journeyQuote(walk) };
+  function ctxFor(slug, scr = {}) {
+    const w = JSON.parse(fs.readFileSync(path.join(ROOT, 'walkers/_src', slug, 'walk.json'), 'utf8'));
+    return { walk: w, screens: scr, prompt: 'PROMPT TEXT', imperial: w.locale === 'en-US', journeyQuote: reg.journeyQuote(w) };
+  }
+  const ctx = ctxFor('sarah', screens);
 
   console.log('\n=== every screen id has a module ===\n');
   SCREEN_IDS.filter((id) => id !== 'none').forEach((id) => ok(reg.SCREENS[id] && typeof reg.SCREENS[id].render === 'function', id + ' renders'));
@@ -57,6 +61,15 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   ok(lit.includes('<mark>a.b</mark> &amp; <mark>a.b</mark>') && !lit.includes('<mark>axb'), 'search: "a.b" highlights only the literal');
   let threw = false; try { reg.SCREENS.search.render(fx, ['x(']); } catch (e) { threw = true; }
   ok(!threw, 'search: a query with ( does not throw');
+
+  console.log('\n=== the gallery shows every screen ===\n');
+  const gal = await import(path.join(ROOT, 'scripts/walkers/screen-gallery.mjs'));
+  const inGallery = new Set(gal.GALLERY.map((g) => g.screen.split(/\s+/)[0]));
+  Object.keys(reg.SCREENS).forEach((id) => ok(inGallery.has(id), id + ' appears in the gallery'));
+  gal.GALLERY.forEach((g) => ok(!g.ref || fs.existsSync(path.join(ROOT, g.ref)), g.label + ': its reference screenshot exists'));
+  const html = gal.renderGallery(gal.GALLERY, { screensFor: () => ({}) });
+  ok((html.match(/class="ph-scr"/g) || []).length === gal.GALLERY.length, 'one phone per gallery entry');
+  ok(html.includes('/css/walkers-story.css') || html.includes('walkers-story.css'), 'the gallery uses the real phone CSS');
 
   console.log(`\npassed: ${passed}\nfailed: ${failed}`);
   if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }

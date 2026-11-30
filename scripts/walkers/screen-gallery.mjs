@@ -1,0 +1,53 @@
+// A developer page: every phone screen and variant, beside the app's own
+// screenshot where one exists. Not deployed; run by hand:
+//   node scripts/walkers/screen-gallery.mjs
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { SCREENS, journeyQuote } from './screens/index.mjs';
+import { phoneFrame } from './screens/phone.mjs';
+import { parseScreen } from './story-cards.mjs';
+import { htmlText } from '../sunpath/escape.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
+const load = (slug, file) => {
+  const f = path.join(ROOT, 'walkers/_src', slug, file);
+  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null;
+};
+
+export const GALLERY = [
+  { label: 'Start: Wander', slug: 'sarah', screen: 'start', ref: 'assets/screenshots/01_walk_start.png' },
+  { label: 'Search transcriptions', slug: 'sarah', screen: 'search hands', screens: { search: load('sarah', 'screens.json')?.search } },
+  { label: 'Set Your Intention', slug: 'sarah', screen: 'intent' },
+  { label: 'Active walk', slug: 'sarah', screen: 'active', ref: 'assets/screenshots/02_active_walk.png' },
+  { label: 'Walk summary', slug: 'sarah', screen: 'summary', ref: 'assets/screenshots/04_walk_summary.png' },
+  { label: 'Voice Recordings', slug: 'sarah', screen: 'voice' },
+  { label: 'AI Prompts', slug: 'sarah', screen: 'prompts' },
+  { label: 'Prompt detail', slug: 'sarah', screen: 'detail' },
+];
+
+function phone(entry, screensFor) {
+  const walk = load(entry.slug, 'walk.json');
+  const s = parseScreen(entry.screen);
+  const ctx = { walk, screens: entry.screens || screensFor(entry.slug) || {}, prompt: 'Your prompt text appears here, exactly as the app writes it.', imperial: walk.locale === 'en-US', journeyQuote: journeyQuote(walk) };
+  const body = SCREENS[s.id].render(ctx, s.params);
+  const ref = entry.ref ? `<img class="g-ref" src="/${entry.ref}" alt="App screenshot: ${htmlText(entry.label)}">` : '<p class="g-noref">No screenshot: check in the Simulator</p>';
+  return `<section class="g-item"><h2>${htmlText(entry.label)} <code>${htmlText(entry.slug)} · ${htmlText(entry.screen)}</code></h2>`
+    + `<div class="g-pair"><div class="g-slot">${phoneFrame(`<div class="ph-sc is-on" data-screen="${s.key}">${body}</div>`, { clock: '9:41' })}</div>${ref}</div></section>`;
+}
+
+export function renderGallery(entries, { screensFor = () => ({}) } = {}) {
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Phone screen gallery</title>
+<link rel="stylesheet" href="/css/styles.css"><link rel="stylesheet" href="/css/walkers-base.css"><link rel="stylesheet" href="/css/walkers-story.css">
+<style>body{background:#15130F;color:#F0EBE1;padding:32px;font-family:Lato,sans-serif}.g-item{margin:0 0 56px}.g-item h2{font:600 15px Lato,sans-serif;margin:0 0 12px}.g-item code{color:#948E88;font-weight:400}
+.g-pair{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}.g-slot{position:relative;width:322px;height:690px}.g-slot .s-phone{position:relative;right:auto;top:auto;bottom:auto;transform:none;opacity:1}.g-ref{width:300px;border-radius:24px}.g-noref{color:#948E88;font-size:13px;width:300px}</style>
+</head><body class="walker walker-story"><svg width="0" height="0" style="position:absolute"><defs><g id="s-base"></g><path id="s-walked" d=""></path></defs></svg>
+<h1>Phone screen gallery</h1>${entries.map((e) => phone(e, screensFor)).join('\n')}</body></html>\n`;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const out = path.join(ROOT, 'docs/walkers/redesign/screen-gallery.html');
+  writeFileSync(out, renderGallery(GALLERY, { screensFor: (slug) => load(slug, 'screens.json') || {} }));
+  console.log('wrote', path.relative(ROOT, out));
+}
