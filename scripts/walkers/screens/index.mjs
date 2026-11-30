@@ -1,0 +1,30 @@
+import * as start from './start.mjs';
+import * as search from './search.mjs';
+import * as intent from './intent.mjs';
+import * as active from './active.mjs';
+import * as summary from './summary.mjs';
+import * as voice from './voice.mjs';
+import * as prompts from './prompts.mjs';
+import * as detail from './detail.mjs';
+export const SCREENS = { start, search, intent, active, summary, voice, prompts, detail };
+
+export function journeyQuote(walk) {
+  const { talk, meditate } = walk.durations;
+  const km = walk.distance / 1000;
+  if (talk > 0 && meditate > 0) return 'You walked, spoke your mind, and found stillness.';
+  if (meditate > 0) {
+    if (km < 0.1) return 'A moment of stillness, right where you are.';
+    const d = walk.locale === 'en-US' ? (walk.distance / 1609.344).toFixed(2) + ' mi' : km.toFixed(2) + ' km';
+    return `A journey inward, ${d} along the way.`;
+  }
+  if (talk > 0) return 'You walked and gave voice to your thoughts.';
+  if (km > 5) return 'A long road, well traveled.';
+  if (km > 1) return 'Every step, a small arrival.';
+  return 'A quiet walk, a gentle return.';
+}
+
+export function renderScreens(cards, ctx) {
+  const seen = new Map();
+  for (const c of cards) if (c.screen && c.screen.id !== 'none' && !seen.has(c.screen.key)) seen.set(c.screen.key, c.screen);
+  return [...seen.values()].map((s) => `<div class="ph-sc" data-screen="${s.key}">${SCREENS[s.id].render(ctx, s.params)}</div>`).join('');
+}

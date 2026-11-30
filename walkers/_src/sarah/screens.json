@@ -1,0 +1,13 @@
+{
+  "search": {
+    "hands": [
+      {"date":"February 22","place":"Stillwater","length":"0:09","text":"Nell left her mittens on the bus again, cold hands all the way home—"},
+      {"date":"February 14","place":"Lift Bridge","length":"0:16","text":"cold hands, cold hands"}
+    ],
+    "door": [
+      {"date":"March 8","place":"Stillwater","length":"0:11","text":"Dave left the back door open for the cat again"},
+      {"date":"March 1","place":"Myrtle Street","length":"0:07","text":"a storm door banging somewhere on Myrtle"},
+      {"date":"February 26","place":"Stillwater","length":"0:05","text":"leave it open a crack, Nell said"}
+    ]
+  }
+}
