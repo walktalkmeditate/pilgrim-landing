@@ -62,3 +62,28 @@
    its own scene is on stage, so the two never share the crossfade. */
 .walk-story--pinned .walk-story-scene[data-scene="yours-alone"] :is(.ws-moon-halo, .ws-moon-disc, .ws-moon-lit) { transition: opacity 0.6s var(--ws-ease); }
 .walk-story--pinned .walk-story-scene[data-scene="yours-alone"]:not(.is-active) :is(.ws-moon-halo, .ws-moon-disc, .ws-moon-lit) { opacity: 0; }
+
+/* This month: a slow, moonlit blur behind its branch and sentence, and a
+   caption under the sentence. Added by js/walkers-scene.js, so none of it
+   exists without script. */
+.wf-halo { fill: none; stroke: #F6DDB0; stroke-width: 9; stroke-opacity: 1; opacity: 0.25; }
+.wf-halotxt { fill: #F6DDB0; font-family: var(--font-display); font-style: italic; font-size: 19px; dominant-baseline: central; opacity: 0.25; }
+.wf--portrait .wf-halotxt { font-size: 18px; }
+.wf-branch.wf--now { stroke-opacity: 0.85; }
+.wf-cap { fill: var(--ws-muted); font-family: var(--font-display); font-style: italic; font-size: 13px; dominant-baseline: central; transform: translateY(16px); }
+.wf--portrait .wf-cap { font-size: 11px; transform: translateY(14px); }
+
+/* Read chapters are fully inked. */
+.wf-branch.wf--read { stroke-opacity: 1; stroke-width: 1.7; }
+.wf--portrait .wf-branch.wf--read { stroke-width: 1.5; }
+
+/* The footsteps light one after another, ahead of the reader, then settle. */
+@media (prefers-reduced-motion: no-preference) {
+  .wf-halo, .wf-halotxt { animation: wf-moonglow 9s ease-in-out infinite; }
+  .wf--alive .wf-print { opacity: 0.12; animation: wf-step 7s ease-in-out infinite; animation-delay: calc(var(--i) * 0.32s); }
+}
+@keyframes wf-moonglow { 0%, 100% { opacity: 0.16; } 50% { opacity: 0.34; } }
+@keyframes wf-step { 0% { opacity: 0.12; } 6% { opacity: 0.6; } 30% { opacity: 0.22; } 100% { opacity: 0.12; } }
+@media (prefers-reduced-motion: reduce) {
+  .wf-mote { display: none; }
+}

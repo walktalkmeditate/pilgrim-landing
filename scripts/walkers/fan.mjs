@@ -3,7 +3,9 @@
 // into that walker's own route and stops at one shared edge; after it come
 // three left-aligned columns, moon · month · sentence. Written into
 // index.html by build.mjs; css/walkers-scene.css draws it with the story's
-// --hold, and js/walkers-scene.js lights this month and the read chapters.
+// --hold. js/walkers-scene.js, loaded by index.html, marks this month (halo
+// and caption, from each row's data-month and data-first), inks the
+// branches already read, and starts the whisper's mote and the footsteps.
 //
 // Two drawings of the same fan, like the story's own line: a wide one, and
 // a narrow one for phones (≤720px) whose type stays at 15px or more.
@@ -19,7 +21,7 @@ const GEOMETRIES = {
     split: [70, 250], you: true,
     top: 30, row: 40,
     curl: { x: 292, width: 84, height: 18, tolerance: 1 }, lead: 26, spread: 110, bend: 10,
-    moon: 394, moonR: 5.5, month: 408, text: 446,
+    moon: 394, moonR: 5.5, month: 408, text: 446, first: 46,
     threadBow: 22,
     prints: { to: [100, 586], count: 20, side: 4, rx: 1.7, ry: 2.7 }, yours: [0.8, 26]
   },
@@ -28,7 +30,7 @@ const GEOMETRIES = {
     split: [16, 184], you: false,
     top: 19, row: 30,
     curl: { x: 90, width: 40, height: 13, tolerance: 0.7 }, lead: 12, spread: 30, bend: 4,
-    moon: 139, moonR: 4.5, month: 150, text: 178,
+    moon: 139, moonR: 4.5, month: 150, text: 178, first: 30,
     threadBow: 10,
     prints: { to: [44, 466], count: 18, side: 3.2, rx: 1.5, ry: 2.4 }, yours: [0.9, 18]
   }
@@ -107,11 +109,15 @@ function footprints(g) {
   return `<g class="wf-yours">${prints}<text class="wf-yours-label" x="${r1(lx + g.yours[1])}" y="${r1(ly)}">and yours —</text></g>`;
 }
 
+function clamp(text, max) {
+  return text.length <= max ? text : text.slice(0, max - 1).replace(/[\s,;:.—-]+$/, '') + '…';
+}
+
 function rowMarkup(walk, i, ey, g) {
   const { slug, sentence } = walk;
   const moon = lunarPhase(new Date(walk.start));
   const hitTop = r1(ey - g.row / 2), hitX = g.moon - g.moonR - 4;
-  return `<g class="wf-row" data-slug="${htmlAttr(slug)}" data-month="${localMonth(walk)}" style="--i:${i}">`
+  return `<g class="wf-row" data-slug="${htmlAttr(slug)}" data-month="${localMonth(walk)}" data-first="${htmlAttr(clamp(walk.firstLine, g.first))}" style="--i:${i}">`
     + `<g class="wf-marks" aria-hidden="true"><g class="wf-moon"><title>${htmlText(moon.name)}</title><circle class="wf-moon-disc" cx="${g.moon}" cy="${ey}" r="${g.moonR}"/><path class="wf-moon-lit" d="${moonLitPath(moon.fraction, g.moon, ey, g.moonR)}"/></g>`
     + `<text class="wf-month" x="${g.month}" y="${ey}">${htmlText(monthName(walk, 'short').toUpperCase())}</text></g>`
     + `<a class="wf-link" href="/walkers/${htmlAttr(slug)}" data-umami-event="walkers-scene-click" data-umami-event-walker="${htmlAttr(slug)}">`
@@ -132,13 +138,14 @@ export function fanSvg(chapters, shape) {
     const ya = rowY(index(a)), yb = rowY(index(b));
     const c = threadCurve(ya, yb, g);
     const d = `M${c[0][0]} ${c[0][1]} C${c.slice(1).map(([x, y]) => `${r1(x)} ${r1(y)}`).join(' ')}`;
-    const thread = `<path class="wf-thread wf-thread--${htmlAttr(kind)}" data-a="${htmlAttr(a)}" data-b="${htmlAttr(b)}" d="${d}"/>`;
+    const thread = `<path class="wf-thread wf-thread--${htmlAttr(kind)}"${kind === 'whisper' ? ` id="wf-whisper-${shape}"` : ''} data-a="${htmlAttr(a)}" data-b="${htmlAttr(b)}" d="${d}"/>`;
     if (kind !== 'whisper') return thread;
     const [mx, my] = bezierAt(c, 0.5);
     return thread + `<circle class="wf-mote" cx="${r1(mx)}" cy="${r1(my)}" r="${r1(g.moonR * 0.4)}"/>`;
   }).join('');
   const rows = chapters.map(({ walk }, i) => rowMarkup(walk, i, rowY(i), g)).join('\n');
   return `<svg class="wf wf--${shape}" viewBox="0 0 ${g.width} ${g.height}" preserveAspectRatio="xMinYMid meet" role="group" aria-label="Twelve walkers, January to December">`
+    + `<defs aria-hidden="true"><filter id="wf-soft-${shape}" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="${shape === 'landscape' ? 5 : 3.5}"/></filter></defs>`
     + `<g class="wf-ink" aria-hidden="true">${you}${branches}<g class="wf-threads">${threads}</g>${footprints(g)}</g>\n${rows}</svg>`;
 }
 

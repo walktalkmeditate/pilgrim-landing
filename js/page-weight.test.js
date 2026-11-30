@@ -230,7 +230,12 @@ const BASELINE_KB = {
   // most of it the twelve branches curling into their real routes), its
   // stylesheet (css/walkers-scene.css +1.36), and the tenth scene's own
   // copy and rail link (index.html +0.5).
-  'index.html':                                 159.33,
+  // +2.59 (161.92): scene 09 comes alive — the halo's blur, the caption,
+  // the inked branches, the whisper's mote and the footsteps' light
+  // (js/walkers-scene.js, 1.68 gzipped; the rest of the +2.59 is the
+  // stylesheet's additions and the fan's per-row first lines, blur filters
+  // and mote path id).
+  'index.html':                                 161.92,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).
