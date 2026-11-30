@@ -7,7 +7,8 @@ import * as voice from './voice.mjs';
 import * as prompts from './prompts.mjs';
 import * as detail from './detail.mjs';
 import * as options from './options.mjs';
-export const SCREENS = { start, search, intent, active, summary, voice, prompts, detail, options };
+import * as meditate from './meditate.mjs';
+export const SCREENS = { start, search, intent, active, summary, voice, prompts, detail, options, meditate };
 
 export const STRINGS = ['You walked, spoke your mind, and found stillness.', 'A moment of stillness, right where you are.',
   'A journey inward,', 'along the way.', 'You walked and gave voice to your thoughts.', 'A long road, well traveled.',

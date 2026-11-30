@@ -92,6 +92,24 @@ function ok(c, l) { if (c) { passed++; console.log('  ✓ ' + l); } else { faile
   bad = ''; try { O('ben', ['seek-anew']); } catch (e) { bad = e.message; }
   ok(/ben/.test(bad) && /seek-anew/.test(bad), 'seek-anew on a walk that is not a Seek throws');
 
+  console.log('\n=== meditation ===\n');
+  const M = (slug, p) => reg.SCREENS.meditate.render(ctxFor(slug), p);
+  ok(/Done/.test(M('maya', [])), 'the meditation screen has Done');
+  ok(/♪ Silence/.test(M('maya', [])) && /0:00/.test(M('maya', [])), 'the meditation screen: timer and soundscape label');
+  ok(/BREATH RHYTHM/.test(M('maya', ['options'])) && /VOICE GUIDE/.test(M('maya', ['options'])), 'Meditation Options sections');
+  ok(/Meditation Options/.test(M('maya', ['options'])) && /Meditate in silence/.test(M('maya', ['options'])), 'Meditation Options title and the Off guide');
+  ok(M('daniel', ['options', 'rhythm:none']) !== M('daniel', ['options']), 'a selected rhythm changes the sheet');
+  ok(/is-sel[^>]*>(?:(?!<\/div>).)*Box/.test(M('maya', ['options', 'rhythm:box'])) && (M('maya', ['options', 'rhythm:box']).match(/ph-mrow is-sel/g) || []).length === 2, 'rhythm:box selects Box, with Off still the guide');
+  ok(/Calm[\s\S]*is-sel|is-sel[\s\S]*Calm/.test(M('maya', ['options'])), 'Calm is the default rhythm');
+  ok(/ph-mrow is-sel[^>]*>(?:(?!<\/div>).)*Breeze/.test(M('maya', ['options', 'voice:breeze'])), 'voice:breeze selects Breeze');
+  ok(/Deep calm/.test(M('maya', ['options', 'rhythm:deep-calm'])), 'hyphenated rhythm names');
+  bad = ''; try { M('maya', ['options', 'rhythm:nope']); } catch (e) { bad = e.message; }
+  ok(/maya/.test(bad) && /nope/.test(bad), 'an unknown rhythm throws');
+  bad = ''; try { M('maya', ['options', 'voice:nope']); } catch (e) { bad = e.message; }
+  ok(/nope/.test(bad), 'an unknown voice throws');
+  bad = ''; try { M('maya', ['rhythm:box']); } catch (e) { bad = e.message; }
+  ok(/rhythm:box/.test(bad), 'rhythm without options throws');
+
   console.log('\n=== the gallery shows every screen ===\n');
   const gal = await import(path.join(ROOT, 'scripts/walkers/screen-gallery.mjs'));
   const inGallery = new Set(gal.GALLERY.map((g) => g.screen.split(/\s+/)[0]));
