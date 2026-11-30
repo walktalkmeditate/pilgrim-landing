@@ -83,7 +83,7 @@ render() {
     --virtual-time-budget=5000 \
     --screenshot="$RAW" \
     "$url" >/dev/null 2>&1
-  "${CROP[@]}" "$RAW" -crop 1200x630+0+0 +repage "$out"
+  "${CROP[@]}" "$RAW" -crop 1200x630+0+0 +repage -define png:exclude-chunks=date,time "$out"
 }
 
 if [ "$INDEX" = 1 ]; then
