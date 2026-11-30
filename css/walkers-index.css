@@ -50,7 +50,7 @@ body.walkers-index {
 }
 
 .wi-moon { vertical-align: -2px; margin-right: 0.4rem; }
-.wi-moon-disc { fill: var(--w-ink); opacity: 0.3; }
+.wi-moon-disc { fill: var(--w-ink); fill-opacity: 0.22; stroke: var(--w-ink); stroke-opacity: 0.7; stroke-width: 0.8; }
 .wi-moon-lit { fill: var(--w-ink); }
 .wi-sr {
   position: absolute;
@@ -79,6 +79,12 @@ body.walkers-index {
 .wi-detail { display: block; }
 .wi-first {
   margin: 0.25rem 0 0;
+  height: 3.9rem;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   font-size: 0.875rem;
   font-style: italic;
   color: var(--w-muted);
@@ -92,6 +98,7 @@ body.walkers-index {
 .wi-close { padding-block: 2rem 3rem; }
 .wi-composite { font-family: var(--font-ui); font-size: 0.8125rem; color: var(--w-muted); }
 
+@media (min-width: 40rem) { .wi-first { height: 2.6rem; -webkit-line-clamp: 2; line-clamp: 2; } }
 @media (hover: none), (prefers-reduced-motion: reduce) {
   .wi-first { opacity: 1; transition: none; }
 }

@@ -8,7 +8,7 @@ const APP_STORE = 'https://apps.apple.com/app/pilgrim-mindful-walking/id67609210
 const GOOGLE_PLAY = 'https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim';
 const STORE_ATTRS = 'data-umami-event-placement="walkers-index"';
 
-const MOON_SIZE = 14;
+const MOON_SIZE = 16;
 const MOON_R = MOON_SIZE / 2 - 1;
 
 const tenth = (n) => String(Math.round(n * 10) / 10);
