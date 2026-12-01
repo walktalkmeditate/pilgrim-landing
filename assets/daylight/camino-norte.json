@@ -77,8 +77,8 @@
     "ianaTz": "Europe/Madrid",
     "waypoints": [
       {
-        "name": "Crucero de Rentería",
-        "kmFromStart": 24.789
+        "name": "San Bartolomé",
+        "kmFromStart": 24.837
       }
     ]
   },
@@ -102,8 +102,8 @@
     "ianaTz": "Europe/Madrid",
     "waypoints": [
       {
-        "name": "Goiuriko Andra Mari parrokia",
-        "kmFromStart": 8.917
+        "name": "Assalam meskita",
+        "kmFromStart": 9.844
       }
     ]
   },
@@ -117,8 +117,8 @@
     "ianaTz": "Europe/Madrid",
     "waypoints": [
       {
-        "name": "Hornacina de Santa Rosa",
-        "kmFromStart": 17.473
+        "name": "Hornacina de San Miguel",
+        "kmFromStart": 17.66
       }
     ]
   },
@@ -315,8 +315,8 @@
     "ianaTz": "Europe/Madrid",
     "waypoints": [
       {
-        "name": "Cruz de piedra",
-        "kmFromStart": 5.499
+        "name": "Capilla D'Animas",
+        "kmFromStart": 8.432
       }
     ]
   },
@@ -330,8 +330,8 @@
     "ianaTz": "Europe/Madrid",
     "waypoints": [
       {
-        "name": "Ermita de la Magdalena",
-        "kmFromStart": 6.76
+        "name": "Iglesia Parroquia de Santa Marina",
+        "kmFromStart": 9.256
       }
     ]
   },
@@ -462,8 +462,8 @@
         "kmFromStart": 2.734
       },
       {
-        "name": "Cristo de Vilaverde",
-        "kmFromStart": 11.467
+        "name": "O Cruceiro",
+        "kmFromStart": 14.187
       }
     ]
   },
@@ -491,8 +491,8 @@
         "kmFromStart": 0.244
       },
       {
-        "name": "O Cristo de Ver",
-        "kmFromStart": 12.791
+        "name": "Cruz do Xan Paz",
+        "kmFromStart": 15.135
       }
     ]
   },

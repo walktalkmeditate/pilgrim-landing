@@ -90,8 +90,8 @@ try {
   var fr = B.bakeRoute('camino-frances', waysRoutes);
   eq(JSON.stringify(fr[0].waypoints), '[{"name":"Church","kmFromStart":10}]',
      'a sacred site is placed at frac × the stage\'s distance, not at its waypoints.geojson km; a town is not a sacred site');
-  eq(JSON.stringify(fr[1].waypoints), '[{"name":"Chapel","kmFromStart":2}]',
-     'the 3 km thinning still applies, and a stage-end moment with no waypoint is not a site');
+  eq(JSON.stringify(fr[1].waypoints), '[{"name":"Hermitage","kmFromStart":3}]',
+     'the 3 km thinning still applies, keeping the later site the stage reaches; a stage-end moment with no waypoint is not a site');
   fs.unlinkSync(path.join(dir, 'ways', 'stage-01.json'));
   var partial = inSubprocess('B.bakeRoute("camino-frances", ' + JSON.stringify(waysRoutes) + ')');
   ok(partial.status !== 0 && /1 stage packages for 2 stages/.test(partial.stderr), 'fail-loud: a partial set of stage packages is refused');
@@ -120,4 +120,15 @@ ok(COMMITTED_META.every(function(e){ return e.darkness === fs.existsSync(path.jo
 eq(olavMeta && olavMeta.darkness, true, 'St. Olav Ways has its darkness artifact since the 2025 re-bake');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
-if (failed) { failures.forEach(function(f){console.log('  - '+f);}); process.exit(1); }
+if (failed) { failures.forEach(function(f){{
+  const D = require('./bake-daylight-routes').decimate;
+  const pt = (name, km) => ({ name, kmFromStart: km });
+  const k = D({ 3: [pt('Hosshinmon', 0), pt('Mizunomi', 2.5), pt('Fushiogami', 5.1), pt('Oyunohara', 6.9), pt('Hongu Taisha', 7.5)] })[3].map((w) => w.name);
+  ok(k[k.length - 1] === 'Hongu Taisha' && k.indexOf('Oyunohara') === -1, 'a stage keeps the site it arrives at, in place of the one just before it  (' + k.join(', ') + ')');
+  const two = D({ 0: [pt('Start', 0), pt('End', 1.2)] })[0].map((w) => w.name);
+  ok(two.join() === 'Start,End', 'a stage keeps both its opening and arriving site when they are close  (' + two.join() + ')');
+  const far = D({ 1: [pt('A', 0), pt('B', 4), pt('C', 9)] })[1].map((w) => w.name);
+  ok(far.join() === 'A,B,C', 'spaced sites are all kept');
+}
+
+console.log('  - '+f);}); process.exit(1); }

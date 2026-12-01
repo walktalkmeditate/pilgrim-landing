@@ -11,6 +11,10 @@
       {
         "name": "Takijiri-oji",
         "kmFromStart": 0
+      },
+      {
+        "name": "Nezu-oji (remains)",
+        "kmFromStart": 0.336
       }
     ]
   },
@@ -28,8 +32,8 @@
         "kmFromStart": 1.887
       },
       {
-        "name": "Oosakamoto-oji",
-        "kmFromStart": 6.93
+        "name": "Chikatsuyu-oji",
+        "kmFromStart": 9
       }
     ]
   },
@@ -47,8 +51,8 @@
         "kmFromStart": 3.467
       },
       {
-        "name": "Inohana-oji",
-        "kmFromStart": 15.223
+        "name": "Hosshinmon-oji",
+        "kmFromStart": 15.9
       }
     ]
   },
@@ -66,8 +70,8 @@
         "kmFromStart": 1.925
       },
       {
-        "name": "Oyunohara",
-        "kmFromStart": 6.891
+        "name": "Kumano Hongu Taisha",
+        "kmFromStart": 7.5
       }
     ]
   }

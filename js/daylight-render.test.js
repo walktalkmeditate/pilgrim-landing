@@ -550,15 +550,19 @@ approxTick(santiago.fractions[0], upstreamFrac('camino-frances', 32, 'wp-santiag
   'camino-frances stage 32: at the stage\'s end, not past it');
 
 // Sites waypoints.geojson put past their own stage's end now draw: Santo
-// Domingo's cathedral sat 1.2 km past stage 8, and Kumano's Inohana-oji
-// 1.5 km past its stage 2.
+// Domingo's cathedral sat 1.2 km past stage 8. Within 3 km of a stage's end,
+// the site it arrives at is the one kept: Kumano's stage 2 ends on
+// Hosshinmon-oji, not Inohana-oji a kilometre before it.
 var santoDomingo = walkTicks('camino-frances', 8);
 equal(santoDomingo.fractions.length, 1, 'camino-frances stage 8: Santo Domingo de la Calzada draws a tick');
 approxTick(santoDomingo.fractions[0], upstreamFrac('camino-frances', 8, 'wp-santo-domingo-cathedral'),
   'camino-frances stage 8: at its own frac along the stage');
-var inohana = walkTicks('kumano-kodo', 2);
-approxTick(inohana.fractions[inohana.fractions.length - 1], upstreamFrac('kumano-kodo-nakahechi', 2, 'wp-inohana-oji'),
-  'kumano-kodo stage 2: Inohana-oji draws, at its own frac along the stage');
+var hosshinmon = walkTicks('kumano-kodo', 2);
+approxTick(hosshinmon.fractions[hosshinmon.fractions.length - 1], upstreamFrac('kumano-kodo-nakahechi', 2, 'wp-hosshinmon-oji'),
+  'kumano-kodo stage 2: it ends on Hosshinmon-oji, the site it arrives at');
+var hongu = walkTicks('kumano-kodo', 3);
+approxTick(hongu.fractions[hongu.fractions.length - 1], upstreamFrac('kumano-kodo-nakahechi', 3, 'wp-hongu-taisha'),
+  'kumano-kodo stage 3: Kumano Hongu Taisha, where the route ends, draws');
 
 // North of the route, the midnight sun itself: recompute names it and the
 // bar draws nothing rather than a NaN-placed sunset.

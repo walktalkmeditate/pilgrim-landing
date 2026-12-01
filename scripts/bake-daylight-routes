@@ -181,6 +181,16 @@ function decimate(byStage) {
         lastKeptKm = wp.kmFromStart;
       }
     });
+    /* A stage's last site is usually where the walk arrives (Kumano Hongu
+       Taisha, Chikatsuyu-oji, Nidarosdomen), so it always stays: it takes
+       the place of the site kept just before it, unless that one opens the
+       stage (within half a kilometre of its start), when both stay. */
+    var last = sorted[sorted.length - 1];
+    var prev = kept[kept.length - 1];
+    if (last && prev !== last) {
+      if (prev && prev.kmFromStart < 0.5) kept.push(last);
+      else kept[kept.length - 1] = last;
+    }
     decimated[Number(idx)] = kept;
   });
   return decimated;
@@ -518,7 +528,8 @@ module.exports = {
   ROUTE_TZ: ROUTE_TZ,
   bakeRoute: bakeRoute,
   buildRouteMeta: buildRouteMeta,
-  parseOnly: parseOnly
+  parseOnly: parseOnly,
+  decimate: decimate
 };
 
 if (require.main === module) main(process.argv.slice(2));
