@@ -120,6 +120,23 @@ function nidarosArrivalsBy(routeId, annual){
   return fmt(annual.count) + ' walkers arrived at Nidaros by the ' + NIDAROS_SECTION + ' in ' + annual.year + '.';
 }
 
+/* The trail's phrases treat a name as one route ("one … complete", "walked
+   the … 3 times"), and the plural family name reads wrong there. The way the
+   figure and stages describe is the Gudbrandsdalsleden, St. Olav's Way in
+   English. */
+var DISPLAY_NAMES = { 'st-olav-ways': "St. Olav's Way" };
+
+/* /now shows "<count> <note>". St. Olav's upstream note opens with a capital
+   and repeats the count ("…: 982 of the 1,579 who arrived by any route"), so
+   it is re-said from the same note, which must still carry the total. */
+var NOTE_PHRASING = {
+  'st-olav-ways': function(annual, routeId){
+    var m = /([\d,]+) who arrived by any route/.exec(String(annual.metricNote));
+    if (!m) die('missing or invalid stats.json for "' + routeId + '" — the note must give the total who arrived by any route, got ' + JSON.stringify(annual.metricNote));
+    return 'long-distance walkers arrived at Nidaros by the ' + NIDAROS_SECTION + ', of ' + m[1] + ' by any route';
+  }
+};
+
 function companyLineFor(routeId, annual){
   if (!annual)
     die('missing or invalid stats.json for "' + routeId + '" — no annual figure, so a company sentence cannot be composed');
@@ -189,13 +206,15 @@ function bakePilgrimage(routeId, routesDir){
   return {
     id: routeId,
     kind: 'route',
-    nameEn: source.pilgrimage ? source.pilgrimage.name.en : meta.name.en.replace(/\s*\([^)]*\)\s*$/, ''),
+    nameEn: DISPLAY_NAMES[routeId] || (source.pilgrimage ? source.pilgrimage.name.en : meta.name.en.replace(/\s*\([^)]*\)\s*$/, '')),
     companyLine: companyLineFor(routeId, annual),
     km: Math.round(km),
     bestMonths: meta.overview.bestMonths || [],
     peakMonths: meta.overview.peakMonths || [],
     reflections: reflections,
-    annual: annual
+    annual: annual && NOTE_PHRASING[routeId]
+      ? Object.assign({}, annual, { metricNote: NOTE_PHRASING[routeId](annual, routeId) })
+      : annual
   };
 }
 

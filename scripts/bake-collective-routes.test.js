@@ -39,7 +39,7 @@ function writeFixture(root, opts){
         year:  opts.year != null ? opts.year : 2025,
         count: 1000 + i,
         note:  id === 'shikoku-88' ? shikokuNote
-             : id === 'st-olav-ways' ? (opts.olavNote || 'Long-distance walkers who had walked the Gudbrandsdalsleden')
+             : id === 'st-olav-ways' ? (opts.olavNote || 'Long-distance walkers who had walked the Gudbrandsdalsleden: 982 of the 1,579 who arrived by any route.')
              : 'Compostelas issued'
       } }
     }), 'utf8');
@@ -106,7 +106,11 @@ ok(/\b2025\b/.test(shikoku.companyLine), 'shikoku-88 names 2025');
 // st-olav-ways counts walkers registered on arrival at Nidaros by its walked
 // section, not completions, and not every way into Trondheim.
 var olav = asset.pilgrimages.filter(function(p){return p.id==='st-olav-ways';})[0];
-ok(olav && olav.nameEn === 'St. Olav Ways', 'st-olav-ways shows the pilgrimage\'s own name  (' + (olav && olav.nameEn) + ')');
+ok(olav && olav.nameEn === "St. Olav's Way", 'st-olav-ways shows a singular name the trail phrases can carry  (' + (olav && olav.nameEn) + ')');
+var olavPhrase = C.phraseFor(olav, olav.km * 1.2).label;
+ok(/one St\. Olav's Way complete/.test(olavPhrase), 'the trail reads "one St. Olav\'s Way complete"  (' + olavPhrase + ')');
+var olavAnnual = C.annualLineFor(olav);
+ok(olavAnnual === '982 long-distance walkers arrived at Nidaros by the Gudbrandsdalsleden, of 1,579 by any route (2024).', '/now\'s annual line reads once, in sentence case  (' + olavAnnual + ')');
 ok(olav && olav.km === 643, 'st-olav-ways km=643 (its walked section, the Gudbrandsdalsleden)');
 ok(olav && olav.reflections.length > 0, 'st-olav-ways carries its stages\' reflections');
 ok(olav && /982/.test(olav.companyLine), 'st-olav-ways companyLine has the 982 arrivals by its section');

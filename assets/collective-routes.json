@@ -1,5 +1,5 @@
 {
-  "version": "e95c8eef6e8f",
+  "version": "f159d4c4dda3",
   "pilgrimages": [
     {
       "id": "camino-frances",
@@ -321,7 +321,7 @@
     {
       "id": "st-olav-ways",
       "kind": "route",
-      "nameEn": "St. Olav Ways",
+      "nameEn": "St. Olav's Way",
       "companyLine": "982 walkers arrived at Nidaros by the Gudbrandsdalsleden in 2024.",
       "km": 643,
       "bestMonths": [
@@ -359,7 +359,7 @@
       "annual": {
         "count": 982,
         "year": 2024,
-        "metricNote": "Long-distance walkers (more than two days) registered on arrival at Nidaros Pilegrimsgård, Trondheim, who had walked the Gudbrandsdalsleden: 982 of the 1,579 who arrived by any route.",
+        "metricNote": "long-distance walkers arrived at Nidaros by the Gudbrandsdalsleden, of 1,579 by any route",
         "source": "https://www.pilegrimsleden.no/assets/images/Statistikk-2024-Pilegrimsleden.-St.Olavsvegene-til-Trondheim.pdf"
       }
     }
