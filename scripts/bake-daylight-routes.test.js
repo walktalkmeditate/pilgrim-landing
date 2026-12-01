@@ -67,6 +67,36 @@ try {
   eq(sh[4].waypoints[0] && sh[4].waypoints[0].kmFromStart, 7, 'legs: km restart with each leg — 47 km along the second leg is 7 km into its third stage');
 } finally { fs.rmSync(root, { recursive: true, force: true }); }
 
+console.log('\n=== sacred sites come from the stage packages ===\n');
+var waysRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bd-ways-'));
+try {
+  var waysRoutes = path.join(waysRoot, 'routes');
+  var dir = path.join(waysRoutes, 'camino-frances');
+  fs.mkdirSync(path.join(dir, 'ways'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'stages.json'), JSON.stringify({ schemaVersion: '1.0.0', stages: [0, 1].map(function(i){
+    return { index: i, name: { en: 's' + i }, start: { coordinates: [-2, 42, 0] }, distanceKm: 20, elevationGainMeters: 100 };
+  }) }));
+  fs.writeFileSync(path.join(dir, 'waypoints.geojson'), JSON.stringify({ type: 'FeatureCollection', features: [
+    { type: 'Feature', id: 'wp-church', properties: { type: 'sacred_site', name: 'Church', stageIndex: 0, kmFromStart: 99 } },
+    { type: 'Feature', id: 'wp-chapel', properties: { type: 'sacred_site', name: 'Chapel', stageIndex: 1, kmFromStart: 99 } },
+    { type: 'Feature', id: 'wp-hermitage', properties: { type: 'sacred_site', name: 'Hermitage', stageIndex: 1, kmFromStart: 99 } },
+    { type: 'Feature', id: 'wp-town', properties: { type: 'town', name: 'Town', stageIndex: 0, kmFromStart: 5 } }
+  ] }));
+  function pkg(i, moments){
+    fs.writeFileSync(path.join(dir, 'ways', 'stage-0' + i + '.json'), JSON.stringify({ stage: { index: i }, moments: moments }));
+  }
+  pkg(0, [{ id: 'stage-start', frac: 0 }, { id: 'wp-town', frac: 0.25 }, { id: 'wp-church', frac: 0.5 }]);
+  pkg(1, [{ id: 'wp-chapel', frac: 0.1 }, { id: 'wp-hermitage', frac: 0.15 }, { id: 'stage-end', frac: 1 }]);
+  var fr = B.bakeRoute('camino-frances', waysRoutes);
+  eq(JSON.stringify(fr[0].waypoints), '[{"name":"Church","kmFromStart":10}]',
+     'a sacred site is placed at frac × the stage\'s distance, not at its waypoints.geojson km; a town is not a sacred site');
+  eq(JSON.stringify(fr[1].waypoints), '[{"name":"Chapel","kmFromStart":2}]',
+     'the 3 km thinning still applies, and a stage-end moment with no waypoint is not a site');
+  fs.unlinkSync(path.join(dir, 'ways', 'stage-01.json'));
+  var partial = inSubprocess('B.bakeRoute("camino-frances", ' + JSON.stringify(waysRoutes) + ')');
+  ok(partial.status !== 0 && /1 stage packages for 2 stages/.test(partial.stderr), 'fail-loud: a partial set of stage packages is refused');
+} finally { fs.rmSync(waysRoot, { recursive: true, force: true }); }
+
 console.log('\n=== route-meta ===\n');
 var emptyDarkness = fs.mkdtempSync(path.join(os.tmpdir(), 'bd-dark-'));
 try {

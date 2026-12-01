@@ -35,7 +35,7 @@
     "waypoints": [
       {
         "name": "Cathedral of Santa María la Real",
-        "kmFromStart": 20.4
+        "kmFromStart": 20.39
       }
     ]
   },
@@ -100,7 +100,7 @@
     "waypoints": [
       {
         "name": "Cathedral of Santo Domingo de la Calzada",
-        "kmFromStart": 21.9
+        "kmFromStart": 20.697
       }
     ]
   },
@@ -135,7 +135,7 @@
     "waypoints": [
       {
         "name": "Burgos Cathedral",
-        "kmFromStart": 25.8
+        "kmFromStart": 25.774
       }
     ]
   },
@@ -220,7 +220,7 @@
     "waypoints": [
       {
         "name": "León Cathedral",
-        "kmFromStart": 18.4
+        "kmFromStart": 18.397
       }
     ]
   },
@@ -252,12 +252,7 @@
     "distanceKm": 25.8,
     "elevGainM": 576,
     "ianaTz": "Europe/Madrid",
-    "waypoints": [
-      {
-        "name": "Cruz de Ferro",
-        "kmFromStart": 24
-      }
-    ]
+    "waypoints": []
   },
   {
     "index": 23,
@@ -370,7 +365,7 @@
     "waypoints": [
       {
         "name": "Cathedral of Santiago de Compostela",
-        "kmFromStart": 19.4
+        "kmFromStart": 19.384
       }
     ]
   }

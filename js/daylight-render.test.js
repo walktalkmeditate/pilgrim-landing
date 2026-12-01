@@ -493,13 +493,22 @@ ok(byClass(svgNidaros, 'dl-bar-truedark').length === 0, 'Nidaros midsummer: no t
 
 console.log('\n=== renderSVG — waypoint ticks land inside a later stage, at their own fraction of it ===\n');
 
-// Upstream kmFromStart counts from the start of a route folder — for
-// Shikoku, from the start of each of its four legs. The bar draws one
-// stage from 0 to its distanceKm, so a tick read in route km fell past
-// the end of every stage but the first and was dropped. The baker now
-// rebases each site onto its own stage. Checked against upstream's own
-// figures, not the baked file's, so a baker that stopped rebasing fails
-// here.
+// Each tick sits at its own fraction of the stage. The baker reads a
+// site's place from upstream's stage package (ways/stage-NN.json), whose
+// moments carry `frac`, 0-1 along that stage's slice of the walked line.
+// waypoints.geojson's kmFromStart runs along a different line, the one
+// that bundles variants, and rebased per stage it pushed sites past their
+// own stage's end, where the bar dropped them. Checked against upstream's
+// own frac, not the baked file's km, so a baker that went back to
+// kmFromStart fails here.
+var UPSTREAM_ROUTES = path.join(__dirname, '..', '..', 'open-pilgrimages', 'routes');
+
+function upstreamFrac(section, stageNo, momentId) {
+  var file = path.join(UPSTREAM_ROUTES, section, 'ways', 'stage-' + (stageNo < 10 ? '0' : '') + stageNo + '.json');
+  var moment = JSON.parse(fs.readFileSync(file, 'utf8')).moments.filter(function (m) { return m.id === momentId; })[0];
+  return moment ? moment.frac : NaN;
+}
+
 function walkTicks(routeId, stageIndex) {
   var stages = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'daylight', routeId + '.json'), 'utf8'));
   var out = Daylight.recompute({
@@ -521,24 +530,35 @@ function approxTick(actual, expected, label) {
   ok(Math.abs(actual - expected) <= 0.001, label + '  (' + (actual === undefined ? 'no tick' : actual.toFixed(4)) + ' vs ' + expected.toFixed(4) + ')');
 }
 
-// Shikoku stage 35, the second stage of the Sanuki leg (the fourth). Its
-// stage 34 runs 38.3 km, so Jinne-in at 39.1 km along the leg sits 0.8 km
-// into a 29.3 km stage, and Konzo-ji (Temple 76) at 67.6 km is its end.
+// Shikoku stage 35, the second stage of the Sanuki leg (the fourth), so
+// upstream's stage-01 of shikoku-88-sanuki. Jinne-in sits 0.8 km into a
+// 29.3 km stage, and Konzo-ji (Temple 76) is its end.
 var sanuki = walkTicks('shikoku-88', 35);
 equal(sanuki.fractions.length, sanuki.stage.waypoints.length,
   'shikoku-88 stage 35: every one of its sites draws a tick (' + sanuki.fractions.length + ')');
-approxTick(sanuki.fractions[0], (39.1 - 38.3) / 29.3,
-  'shikoku-88 stage 35: Jinne-in ticks 0.8 km into the stage');
-approxTick(sanuki.fractions[sanuki.fractions.length - 1], 1,
+approxTick(sanuki.fractions[0], upstreamFrac('shikoku-88-sanuki', 1, 'temple-68'),
+  'shikoku-88 stage 35: Jinne-in ticks at its own frac, 0.8 km into the stage');
+approxTick(sanuki.fractions[sanuki.fractions.length - 1], upstreamFrac('shikoku-88-sanuki', 1, 'temple-76'),
   'shikoku-88 stage 35: Konzo-ji ticks at the stage\'s end, where the stage ends');
 ok(sanuki.fractions.every(function (f) { return f >= 0 && f <= 1; }),
   'shikoku-88 stage 35: every tick lands on the walk, inside the stage');
 
-// Camino Francés stage 32, the last: the cathedral is upstream's km 763.7,
-// the end of the route, and the end of the stage.
+// Camino Francés stage 32, the last: the cathedral is the stage's end.
 var santiago = walkTicks('camino-frances', 32);
 equal(santiago.fractions.length, 1, 'camino-frances stage 32: the cathedral draws a tick');
-approxTick(santiago.fractions[0], 1, 'camino-frances stage 32: at the stage\'s end, not past it');
+approxTick(santiago.fractions[0], upstreamFrac('camino-frances', 32, 'wp-santiago-cathedral'),
+  'camino-frances stage 32: at the stage\'s end, not past it');
+
+// Sites waypoints.geojson put past their own stage's end now draw: Santo
+// Domingo's cathedral sat 1.2 km past stage 8, and Kumano's Inohana-oji
+// 1.5 km past its stage 2.
+var santoDomingo = walkTicks('camino-frances', 8);
+equal(santoDomingo.fractions.length, 1, 'camino-frances stage 8: Santo Domingo de la Calzada draws a tick');
+approxTick(santoDomingo.fractions[0], upstreamFrac('camino-frances', 8, 'wp-santo-domingo-cathedral'),
+  'camino-frances stage 8: at its own frac along the stage');
+var inohana = walkTicks('kumano-kodo', 2);
+approxTick(inohana.fractions[inohana.fractions.length - 1], upstreamFrac('kumano-kodo-nakahechi', 2, 'wp-inohana-oji'),
+  'kumano-kodo stage 2: Inohana-oji draws, at its own frac along the stage');
 
 // North of the route, the midnight sun itself: recompute names it and the
 // bar draws nothing rather than a NaN-placed sunset.

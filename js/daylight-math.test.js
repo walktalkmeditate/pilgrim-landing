@@ -1316,12 +1316,13 @@ equal(shikokuPlaced[39].hiKm, shikokuCovered,
 var shikokuNights = shikokuPlaced.reduce(function (a, p) { return a + p.nights; }, 0);
 equal(shikokuNights, shikokuStages.length, 'shikoku-88: one night per published stage, 40 in all');
 
-// Kumano: the fallback. Its stage distances and its waypoint km describe
-// different lines, so it is placed by sacred sites, and its first stage
-// (one site) is not placed at all.
+// Kumano: the fallback. Its stage distances and its darkness axis describe
+// different lines, so it is placed by sacred sites, each lifted onto the
+// axis by the stages before it, and its first stage (one site after the
+// 3 km thinning) is not placed at all.
 var kumanoPlaced = D.stagePlacements(loadStages('kumano-kodo'), loadDarknessArtifact('kumano-kodo').coveredKm);
 equal(JSON.stringify(kumanoPlaced.map(function (p) { return [p.index, p.loKm, p.hiKm]; })),
-  JSON.stringify([[1, 7, 17], [2, 21, 30], [3, 33, 38]]),
+  JSON.stringify([[1, 5.487, 10.53], [2, 16.067, 27.823], [3, 30.425, 35.391]]),
   'kumano-kodo: placed by waypoint span — stages 1-3 at their first and last sites, stage 0 left out');
 
 // The block fixture (Shikoku's earlier ten-stage bake): waypoint-span
