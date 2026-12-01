@@ -839,8 +839,8 @@
   var BLOCK_KM_PER_NIGHT = 25;
 
   // How close the stage distances must sum to the darkness axis before
-  // cumulative placement is trusted. Kumano is the tightest real case at
-  // 0.5 km of slack; shikoku misses by 173.2 km.
+  // cumulative placement is trusted. St. Olav's Way is the tightest real
+  // case at 0.2 km of slack; shikoku misses by 14.6 km, kumano by 2.0.
   var TILING_TOLERANCE_KM = 1.0;
 
   // stagePlacements(stages, coveredKm) — put each stage on the darkness
@@ -852,13 +852,15 @@
   // one night (their stages are 11-40 km, which is how those routes are
   // published and how the rest of this page already treats a stage).
   //
-  // Shikoku's do not sum — distanceKm is an editorial per-stage estimate
-  // that under-counts the axis by 173.2 km — but its waypoints carry true
-  // route-cumulative positions spanning 0 to 1080.5. It places by those,
-  // and because its stages run 19-200 km they become blocks of several
-  // nights. Its clusters do not tile: 288.1 km, 27% of the route, falls
-  // between them and is deliberately left unplaced rather than
-  // interpolated over.
+  // Otherwise a stage is placed by its own sacred sites: the span from
+  // its first to its last. Waypoint km are stage-local (the baker rebases
+  // upstream's per-leg kmFromStart onto each stage), so each is lifted
+  // onto the axis by the distances of the stages before it. Shikoku's
+  // 40 stages sum to 1,140.9 km while its axis ends at Temple 88, 1,126.5
+  // km in; Kumano's 36.0 km of stages sit on a 38.0 km axis. Stretches
+  // with no two sites on one stage fall between placements and are
+  // deliberately left unplaced rather than interpolated over. A stage
+  // longer than a day becomes a block of several nights.
   //
   // Throws when neither method fits. A wrong axis would draw a strip that
   // looks right and means nothing, which is the failure this whole
@@ -887,11 +889,14 @@
     }
 
     var placements = [];
+    var stageStartKm = 0;
     for (i = 0; i < stages.length; i++) {
       var wp = stages[i].waypoints;
+      var startKm = stageStartKm;
+      stageStartKm += stages[i].distanceKm;
       if (!wp || wp.length < 2) continue;
-      var lo = wp[0].kmFromStart;
-      var hi = wp[wp.length - 1].kmFromStart;
+      var lo = Math.max(0, startKm + wp[0].kmFromStart);
+      var hi = Math.min(coveredKm, startKm + wp[wp.length - 1].kmFromStart);
       if (!(hi > lo)) continue;
       var nights = Math.max(1, Math.round((hi - lo) / BLOCK_KM_PER_NIGHT));
       placements.push({ index: i, loKm: lo, hiKm: hi, nights: nights, isBlock: nights > 1 });

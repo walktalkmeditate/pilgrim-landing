@@ -33,7 +33,7 @@
     "waypoints": [
       {
         "name": "Lourdes Txiki",
-        "kmFromStart": 27.5
+        "kmFromStart": 2.8
       }
     ]
   },
@@ -48,7 +48,7 @@
     "waypoints": [
       {
         "name": "Arritokietako bideko gurutzea",
-        "kmFromStart": 59.4
+        "kmFromStart": 12.6
       }
     ]
   },
@@ -63,7 +63,7 @@
     "waypoints": [
       {
         "name": "Apaingo ama",
-        "kmFromStart": 74.5
+        "kmFromStart": 6.7
       }
     ]
   },
@@ -78,7 +78,7 @@
     "waypoints": [
       {
         "name": "Crucero de Rentería",
-        "kmFromStart": 116.4
+        "kmFromStart": 24.6
       }
     ]
   },
@@ -103,7 +103,7 @@
     "waypoints": [
       {
         "name": "Goiuriko Andra Mari parrokia",
-        "kmFromStart": 145
+        "kmFromStart": 8
       }
     ]
   },
@@ -118,7 +118,7 @@
     "waypoints": [
       {
         "name": "Hornacina de Santa Rosa",
-        "kmFromStart": 164.9
+        "kmFromStart": 16.9
       }
     ]
   },
@@ -133,11 +133,11 @@
     "waypoints": [
       {
         "name": "Parroquia Nuestra Señora De Nazaret",
-        "kmFromStart": 167.9
+        "kmFromStart": 0.7
       },
       {
         "name": "Iglesia Evangélica",
-        "kmFromStart": 198.9
+        "kmFromStart": 31.7
       }
     ]
   },
@@ -162,11 +162,11 @@
     "waypoints": [
       {
         "name": "Capilla",
-        "kmFromStart": 245.8
+        "kmFromStart": 16
       },
       {
         "name": "Ermita de San Juan",
-        "kmFromStart": 256.8
+        "kmFromStart": 27
       }
     ]
   },
@@ -181,7 +181,7 @@
     "waypoints": [
       {
         "name": "Iglesia de Somo",
-        "kmFromStart": 274.3
+        "kmFromStart": 15.8
       }
     ]
   },
@@ -196,27 +196,27 @@
     "waypoints": [
       {
         "name": "Parroquia del Santísimo Cristo",
-        "kmFromStart": 277.2
+        "kmFromStart": 0.1
       },
       {
         "name": "Iglesia de San José",
-        "kmFromStart": 290
+        "kmFromStart": 12.9
       },
       {
         "name": "Iglesia de Santa María",
-        "kmFromStart": 293
+        "kmFromStart": 15.9
       },
       {
         "name": "Ermita de San Miguel",
-        "kmFromStart": 301.4
+        "kmFromStart": 24.3
       },
       {
         "name": "Ermita de San José Obrero",
-        "kmFromStart": 305.5
+        "kmFromStart": 28.4
       },
       {
         "name": "Ermita",
-        "kmFromStart": 309.3
+        "kmFromStart": 32.2
       }
     ]
   },
@@ -231,23 +231,23 @@
     "waypoints": [
       {
         "name": "Ermita de Nuestra Señora",
-        "kmFromStart": 316.8
+        "kmFromStart": 3.4
       },
       {
         "name": "Ermita de San Bartolomé",
-        "kmFromStart": 320
+        "kmFromStart": 6.6
       },
       {
         "name": "Ermita de San Pantaleón",
-        "kmFromStart": 323.2
+        "kmFromStart": 9.8
       },
       {
         "name": "Ermita de Santa Eulalia",
-        "kmFromStart": 328.9
+        "kmFromStart": 15.5
       },
       {
         "name": "Ermita de San Roque",
-        "kmFromStart": 332.8
+        "kmFromStart": 19.4
       }
     ]
   },
@@ -262,23 +262,23 @@
     "waypoints": [
       {
         "name": "Iglesia de San Andrés",
-        "kmFromStart": 336.5
+        "kmFromStart": 0.9
       },
       {
         "name": "Ermita de San Juan",
-        "kmFromStart": 339.6
+        "kmFromStart": 4
       },
       {
         "name": "Convento de San Luis",
-        "kmFromStart": 347.8
+        "kmFromStart": 12.2
       },
       {
         "name": "Iglesia de San José",
-        "kmFromStart": 351
+        "kmFromStart": 15.4
       },
       {
         "name": "Iglesia de San Bartolomé",
-        "kmFromStart": 355.4
+        "kmFromStart": 19.8
       }
     ]
   },
@@ -293,15 +293,15 @@
     "waypoints": [
       {
         "name": "Ermita del Santo Cristo",
-        "kmFromStart": 365.7
+        "kmFromStart": 2.1
       },
       {
         "name": "Humilladero de Santiuste",
-        "kmFromStart": 370.4
+        "kmFromStart": 6.8
       },
       {
         "name": "Santa María de la Paz",
-        "kmFromStart": 377.8
+        "kmFromStart": 14.2
       }
     ]
   },
@@ -316,11 +316,11 @@
     "waypoints": [
       {
         "name": "Cruz de piedra",
-        "kmFromStart": 394.1
+        "kmFromStart": 7.6
       },
       {
         "name": "Capilla D'Animas",
-        "kmFromStart": 398
+        "kmFromStart": 11.5
       }
     ]
   },
@@ -335,7 +335,7 @@
     "waypoints": [
       {
         "name": "Ermita de la Magdalena",
-        "kmFromStart": 421.7
+        "kmFromStart": 5.2
       }
     ]
   },
@@ -360,15 +360,15 @@
     "waypoints": [
       {
         "name": "Capilla San Xuan",
-        "kmFromStart": 456.7
+        "kmFromStart": 2.6
       },
       {
         "name": "Iglesia de Santolaya de Cabueñes",
-        "kmFromStart": 476.9
+        "kmFromStart": 22.8
       },
       {
         "name": "Crucero",
-        "kmFromStart": 482
+        "kmFromStart": 27.9
       }
     ]
   },
@@ -463,15 +463,15 @@
     "waypoints": [
       {
         "name": "Cruceiro do Bon Suceso",
-        "kmFromStart": 655.8
+        "kmFromStart": 1.5
       },
       {
         "name": "Cristo de Vilaverde",
-        "kmFromStart": 664.1
+        "kmFromStart": 9.8
       },
       {
         "name": "O Cruceiro",
-        "kmFromStart": 667.4
+        "kmFromStart": 13.1
       }
     ]
   },
@@ -496,11 +496,11 @@
     "waypoints": [
       {
         "name": "Esmoleiro de San Antonio",
-        "kmFromStart": 686.7
+        "kmFromStart": 0.2
       },
       {
         "name": "O Cristo de Ver",
-        "kmFromStart": 696.5
+        "kmFromStart": 10
       }
     ]
   },
@@ -515,7 +515,7 @@
     "waypoints": [
       {
         "name": "Ermida de San Colás",
-        "kmFromStart": 716.9
+        "kmFromStart": 9.6
       }
     ]
   },
@@ -530,15 +530,15 @@
     "waypoints": [
       {
         "name": "Calvario do Adro de Santiago de Baamonde",
-        "kmFromStart": 726.8
+        "kmFromStart": 1
       },
       {
         "name": "Cruceiro de San Alberte",
-        "kmFromStart": 730
+        "kmFromStart": 4.2
       },
       {
         "name": "Cruceiro da Vía Sacra",
-        "kmFromStart": 765.5
+        "kmFromStart": 39.7
       }
     ]
   },
@@ -553,7 +553,7 @@
     "waypoints": [
       {
         "name": "Cruceiro da Igrexa",
-        "kmFromStart": 775.4
+        "kmFromStart": 9.8
       }
     ]
   }

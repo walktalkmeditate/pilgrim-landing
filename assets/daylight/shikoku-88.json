@@ -45,15 +45,15 @@
     "waypoints": [
       {
         "name": "西麻植八幡神社",
-        "kmFromStart": 35.9
+        "kmFromStart": 7.6
       },
       {
         "name": "Choudo-An",
-        "kmFromStart": 41.1
+        "kmFromStart": 12.8
       },
       {
         "name": "Shozan-ji",
-        "kmFromStart": 49.5
+        "kmFromStart": 21.2
       }
     ]
   },
@@ -68,15 +68,15 @@
     "waypoints": [
       {
         "name": "Dainichi-ji",
-        "kmFromStart": 71.3
+        "kmFromStart": 18.7
       },
       {
         "name": "Awa Kokubun-ji",
-        "kmFromStart": 74.9
+        "kmFromStart": 22.3
       },
       {
         "name": "Ido-ji",
-        "kmFromStart": 79.4
+        "kmFromStart": 26.8
       }
     ]
   },
@@ -91,35 +91,35 @@
     "waypoints": [
       {
         "name": "Tokushima Mosque",
-        "kmFromStart": 82.2
+        "kmFromStart": 2.7
       },
       {
         "name": "お笠大名神",
-        "kmFromStart": 85.7
+        "kmFromStart": 6.2
       },
       {
         "name": "開基神社",
-        "kmFromStart": 93.4
+        "kmFromStart": 13.9
       },
       {
         "name": "Onzan-ji",
-        "kmFromStart": 97.6
+        "kmFromStart": 18.1
       },
       {
         "name": "Tatsue-ji",
-        "kmFromStart": 102
+        "kmFromStart": 22.5
       },
       {
         "name": "Kakurin-ji",
-        "kmFromStart": 115
+        "kmFromStart": 35.5
       },
       {
         "name": "Tairyu-ji",
-        "kmFromStart": 120.6
+        "kmFromStart": 41.1
       },
       {
         "name": "轟神社拝殿",
-        "kmFromStart": 131.2
+        "kmFromStart": 51.7
       }
     ]
   },
@@ -134,11 +134,11 @@
     "waypoints": [
       {
         "name": "白鳥神社",
-        "kmFromStart": 144.8
+        "kmFromStart": 12.4
       },
       {
         "name": "恵比寿神社",
-        "kmFromStart": 151.9
+        "kmFromStart": 19.5
       }
     ]
   },
@@ -172,11 +172,11 @@
     "waypoints": [
       {
         "name": "熊野神社",
-        "kmFromStart": 38
+        "kmFromStart": 5.9
       },
       {
         "name": "Meitokuji",
-        "kmFromStart": 44
+        "kmFromStart": 11.9
       }
     ]
   },
@@ -191,15 +191,15 @@
     "waypoints": [
       {
         "name": "Gosho Shrine",
-        "kmFromStart": 76.3
+        "kmFromStart": 13.4
       },
       {
         "name": "住吉神社",
-        "kmFromStart": 83.9
+        "kmFromStart": 21
       },
       {
         "name": "Kongocho-ji",
-        "kmFromStart": 88.1
+        "kmFromStart": 25.2
       }
     ]
   },
@@ -214,11 +214,11 @@
     "waypoints": [
       {
         "name": "浜辺神社",
-        "kmFromStart": 106.4
+        "kmFromStart": 18.3
       },
       {
         "name": "Konomine-ji",
-        "kmFromStart": 116.6
+        "kmFromStart": 28.5
       }
     ]
   },
@@ -233,7 +233,7 @@
     "waypoints": [
       {
         "name": "極楽寺",
-        "kmFromStart": 136.5
+        "kmFromStart": 19.9
       }
     ]
   },
@@ -248,19 +248,19 @@
     "waypoints": [
       {
         "name": "Dainichi-ji",
-        "kmFromStart": 155
+        "kmFromStart": 2.6
       },
       {
         "name": "Tosa Kokubun-ji",
-        "kmFromStart": 164.2
+        "kmFromStart": 11.8
       },
       {
         "name": "Zenraku-ji",
-        "kmFromStart": 171.3
+        "kmFromStart": 18.9
       },
       {
         "name": "Chikurin-ji",
-        "kmFromStart": 177.8
+        "kmFromStart": 25.4
       }
     ]
   },
@@ -275,19 +275,19 @@
     "waypoints": [
       {
         "name": "妙見宮星神社",
-        "kmFromStart": 178.2
+        "kmFromStart": 0.4
       },
       {
         "name": "石土神社",
-        "kmFromStart": 182.8
+        "kmFromStart": 5
       },
       {
         "name": "住吉神社",
-        "kmFromStart": 190.9
+        "kmFromStart": 13.1
       },
       {
         "name": "Tanema-ji",
-        "kmFromStart": 198.4
+        "kmFromStart": 20.6
       }
     ]
   },
@@ -302,15 +302,15 @@
     "waypoints": [
       {
         "name": "Kiyotaki-ji",
-        "kmFromStart": 208.3
+        "kmFromStart": 3
       },
       {
         "name": "正念寺",
-        "kmFromStart": 218.6
+        "kmFromStart": 13.3
       },
       {
         "name": "Shoryu-ji",
-        "kmFromStart": 222.8
+        "kmFromStart": 17.5
       }
     ]
   },
@@ -335,11 +335,11 @@
     "waypoints": [
       {
         "name": "Kure Hachimangu Shrine",
-        "kmFromStart": 260.8
+        "kmFromStart": 7.8
       },
       {
         "name": "Iwamoto-ji",
-        "kmFromStart": 280.9
+        "kmFromStart": 27.9
       }
     ]
   },
@@ -354,11 +354,11 @@
     "waypoints": [
       {
         "name": "Iyoki Tenmangu Shrine",
-        "kmFromStart": 290.2
+        "kmFromStart": 9.3
       },
       {
         "name": "Kumano Shrine",
-        "kmFromStart": 297.4
+        "kmFromStart": 16.5
       }
     ]
   },
@@ -373,7 +373,7 @@
     "waypoints": [
       {
         "name": "Kanonji Daishido",
-        "kmFromStart": 309.3
+        "kmFromStart": 0.2
       }
     ]
   },
@@ -398,7 +398,7 @@
     "waypoints": [
       {
         "name": "Kongofuku-ji",
-        "kmFromStart": 363.6
+        "kmFromStart": 0
       }
     ]
   },
@@ -413,7 +413,7 @@
     "waypoints": [
       {
         "name": "Enko-ji",
-        "kmFromStart": 418.5
+        "kmFromStart": 19.1
       }
     ]
   },
@@ -447,7 +447,7 @@
     "waypoints": [
       {
         "name": "Kanjizai-ji",
-        "kmFromStart": 27.2
+        "kmFromStart": 0
       }
     ]
   },
@@ -462,23 +462,23 @@
     "waypoints": [
       {
         "name": "宿地神社",
-        "kmFromStart": 61.2
+        "kmFromStart": 7.4
       },
       {
         "name": "金勢神社",
-        "kmFromStart": 64.8
+        "kmFromStart": 11
       },
       {
         "name": "赤染神社",
-        "kmFromStart": 68.1
+        "kmFromStart": 14.3
       },
       {
         "name": "若宮神社",
-        "kmFromStart": 75.1
+        "kmFromStart": 21.3
       },
       {
         "name": "祇園様",
-        "kmFromStart": 79.3
+        "kmFromStart": 25.5
       }
     ]
   },
@@ -493,39 +493,39 @@
     "waypoints": [
       {
         "name": "熊野神社",
-        "kmFromStart": 80.3
+        "kmFromStart": 0.4
       },
       {
         "name": "Long tooth Jizo Bodhisattva Hall",
-        "kmFromStart": 84.7
+        "kmFromStart": 4.8
       },
       {
         "name": "道中安全見守大師",
-        "kmFromStart": 87.7
+        "kmFromStart": 7.8
       },
       {
         "name": "坪ヶ内新四国四十二番",
-        "kmFromStart": 90.8
+        "kmFromStart": 10.9
       },
       {
         "name": "春日神社",
-        "kmFromStart": 94.1
+        "kmFromStart": 14.2
       },
       {
         "name": "実連寺",
-        "kmFromStart": 97.7
+        "kmFromStart": 17.8
       },
       {
         "name": "Nittenja",
-        "kmFromStart": 103.7
+        "kmFromStart": 23.8
       },
       {
         "name": "高神様",
-        "kmFromStart": 107.3
+        "kmFromStart": 27.4
       },
       {
         "name": "大洲神社",
-        "kmFromStart": 111.9
+        "kmFromStart": 32
       }
     ]
   },
@@ -540,19 +540,19 @@
     "waypoints": [
       {
         "name": "毘沙門天王社",
-        "kmFromStart": 126
+        "kmFromStart": 13.6
       },
       {
         "name": "海津見神社",
-        "kmFromStart": 129.3
+        "kmFromStart": 16.9
       },
       {
         "name": "掛木阿弥陀堂",
-        "kmFromStart": 133.2
+        "kmFromStart": 20.8
       },
       {
         "name": "Senninjuku Daishido",
-        "kmFromStart": 137.8
+        "kmFromStart": 25.4
       }
     ]
   },
@@ -567,11 +567,11 @@
     "waypoints": [
       {
         "name": "福城寺",
-        "kmFromStart": 155.1
+        "kmFromStart": 16.2
       },
       {
         "name": "Daiho-ji",
-        "kmFromStart": 161.2
+        "kmFromStart": 22.3
       }
     ]
   },
@@ -586,7 +586,7 @@
     "waypoints": [
       {
         "name": "Iwaya Temple Okunoin Hakusan Gyojo",
-        "kmFromStart": 171.4
+        "kmFromStart": 6.4
       }
     ]
   },
@@ -601,23 +601,23 @@
     "waypoints": [
       {
         "name": "Amikakeishidaishi",
-        "kmFromStart": 193.6
+        "kmFromStart": 11.1
       },
       {
         "name": "Joruri-ji",
-        "kmFromStart": 197.1
+        "kmFromStart": 14.6
       },
       {
         "name": "Sairin-ji",
-        "kmFromStart": 202.4
+        "kmFromStart": 19.9
       },
       {
         "name": "極楽寺",
-        "kmFromStart": 205.6
+        "kmFromStart": 23.1
       },
       {
         "name": "大山積神社",
-        "kmFromStart": 210.2
+        "kmFromStart": 27.7
       }
     ]
   },
@@ -632,11 +632,11 @@
     "waypoints": [
       {
         "name": "Hogonji Temple",
-        "kmFromStart": 211.1
+        "kmFromStart": 0.7
       },
       {
         "name": "Taisan-ji",
-        "kmFromStart": 221.4
+        "kmFromStart": 11
       }
     ]
   },
@@ -651,23 +651,23 @@
     "waypoints": [
       {
         "name": "Yogoin",
-        "kmFromStart": 235.7
+        "kmFromStart": 1.3
       },
       {
         "name": "Asanami Daishidō",
-        "kmFromStart": 240.2
+        "kmFromStart": 5.8
       },
       {
         "name": "Aokijizodo",
-        "kmFromStart": 248.3
+        "kmFromStart": 13.9
       },
       {
         "name": "大井八幡大神社",
-        "kmFromStart": 254.9
+        "kmFromStart": 20.5
       },
       {
         "name": "Enmei-ji",
-        "kmFromStart": 259
+        "kmFromStart": 24.6
       }
     ]
   },
@@ -682,27 +682,27 @@
     "waypoints": [
       {
         "name": "Nankobo",
-        "kmFromStart": 262.6
+        "kmFromStart": -0.1
       },
       {
         "name": "Taisan-ji",
-        "kmFromStart": 265.7
+        "kmFromStart": 3
       },
       {
         "name": "Eifuku-ji",
-        "kmFromStart": 268.7
+        "kmFromStart": 6
       },
       {
         "name": "Iyo Kokubun-ji",
-        "kmFromStart": 277.3
+        "kmFromStart": 14.6
       },
       {
         "name": "Komyoji",
-        "kmFromStart": 287.4
+        "kmFromStart": 24.7
       },
       {
         "name": "遍照寺",
-        "kmFromStart": 293.4
+        "kmFromStart": 30.7
       }
     ]
   },
@@ -717,19 +717,19 @@
     "waypoints": [
       {
         "name": "Yokomine-ji",
-        "kmFromStart": 305
+        "kmFromStart": 10.7
       },
       {
         "name": "Kouonji Okuno-in",
-        "kmFromStart": 311.4
+        "kmFromStart": 17.1
       },
       {
         "name": "Hoju-ji",
-        "kmFromStart": 315.2
+        "kmFromStart": 20.9
       },
       {
         "name": "Maegami-ji",
-        "kmFromStart": 319.9
+        "kmFromStart": 25.6
       }
     ]
   },
@@ -744,19 +744,19 @@
     "waypoints": [
       {
         "name": "Jizoharajizoan",
-        "kmFromStart": 326.3
+        "kmFromStart": 6.3
       },
       {
         "name": "萩生寺",
-        "kmFromStart": 332.9
+        "kmFromStart": 12.9
       },
       {
         "name": "毘沙門堂",
-        "kmFromStart": 336
+        "kmFromStart": 16
       },
       {
         "name": "Bekkaku12 Enmei-ji",
-        "kmFromStart": 347.8
+        "kmFromStart": 27.8
       }
     ]
   },
@@ -771,7 +771,7 @@
     "waypoints": [
       {
         "name": "Sankaku-ji",
-        "kmFromStart": 365.7
+        "kmFromStart": 12.9
       }
     ]
   },
@@ -813,27 +813,27 @@
     "waypoints": [
       {
         "name": "Jinne-in",
-        "kmFromStart": 39.1
+        "kmFromStart": 0.8
       },
       {
         "name": "加麻良神社",
-        "kmFromStart": 42.2
+        "kmFromStart": 3.9
       },
       {
         "name": "8-chome Daishido",
-        "kmFromStart": 54.7
+        "kmFromStart": 16.4
       },
       {
         "name": "Shusshaka-ji",
-        "kmFromStart": 59.7
+        "kmFromStart": 21.4
       },
       {
         "name": "五智院",
-        "kmFromStart": 63.8
+        "kmFromStart": 25.5
       },
       {
         "name": "Konzo-ji",
-        "kmFromStart": 67.6
+        "kmFromStart": 29.3
       }
     ]
   },
@@ -848,11 +848,11 @@
     "waypoints": [
       {
         "name": "Doryu-ji",
-        "kmFromStart": 71.7
+        "kmFromStart": 4.1
       },
       {
         "name": "Gosho-ji",
-        "kmFromStart": 78.8
+        "kmFromStart": 11.2
       }
     ]
   },
@@ -867,39 +867,39 @@
     "waypoints": [
       {
         "name": "Tenno-ji",
-        "kmFromStart": 84.7
+        "kmFromStart": 2.2
       },
       {
         "name": "蓮光寺",
-        "kmFromStart": 91.4
+        "kmFromStart": 8.9
       },
       {
         "name": "Shiromine-ji",
-        "kmFromStart": 98.5
+        "kmFromStart": 16
       },
       {
         "name": "Negoro-ji",
-        "kmFromStart": 103.4
+        "kmFromStart": 20.9
       },
       {
         "name": "Ichinomiya-ji",
-        "kmFromStart": 115.8
+        "kmFromStart": 33.3
       },
       {
         "name": "伏石神社",
-        "kmFromStart": 120.6
+        "kmFromStart": 38.1
       },
       {
         "name": "Kajisui",
-        "kmFromStart": 129.2
+        "kmFromStart": 46.7
       },
       {
         "name": "Yakuri-ji",
-        "kmFromStart": 135.9
+        "kmFromStart": 53.4
       },
       {
         "name": "塩竃神社",
-        "kmFromStart": 139.8
+        "kmFromStart": 57.3
       }
     ]
   },
@@ -914,19 +914,19 @@
     "waypoints": [
       {
         "name": "Shido-ji",
-        "kmFromStart": 142.8
+        "kmFromStart": 0.7
       },
       {
         "name": "Nagao-ji",
-        "kmFromStart": 149.7
+        "kmFromStart": 7.6
       },
       {
         "name": "Oishi Shrine",
-        "kmFromStart": 153.7
+        "kmFromStart": 11.6
       },
       {
         "name": "Okubo-ji",
-        "kmFromStart": 162.4
+        "kmFromStart": 20.3
       }
     ]
   },
@@ -941,7 +941,7 @@
     "waypoints": [
       {
         "name": "Kosaka Shrine",
-        "kmFromStart": 187.8
+        "kmFromStart": 25.4
       }
     ]
   }

@@ -145,15 +145,19 @@ function loadAndDecimateWaypoints(routeId, routeDir) {
     return {};
   }
 
-  /* Group by stageIndex */
+  /* Group by stageIndex. A site upstream has not placed on the line (no
+     kmFromStart) is left out rather than drawn at km 0: Kumano files two
+     such sites on its last stage, and a 0 would put them at its start. */
   var byStage = {};
   sacredSites.forEach(function (f) {
     var idx = f.properties.stageIndex;
     if (idx === undefined || idx === null) return;
+    var km = f.properties.kmFromStart;
+    if (typeof km !== 'number' || !isFinite(km)) return;
     if (!byStage[idx]) byStage[idx] = [];
     byStage[idx].push({
       name:        String(f.properties.name || ''),
-      kmFromStart: Number(f.properties.kmFromStart) || 0
+      kmFromStart: km
     });
   });
 
@@ -175,6 +179,30 @@ function loadAndDecimateWaypoints(routeId, routeDir) {
   });
 
   return decimated;
+}
+
+/* Upstream measures kmFromStart along the whole walked line of a route
+   folder (one leg, for a pilgrimage of legs), but the daylight bar draws one
+   stage, from 0 to its distanceKm. So each waypoint is rebased onto its own
+   stage here: less the distances of the stages before it in the same
+   folder. This is the one layer that still knows where a leg begins — the
+   baked file numbers a pilgrimage's stages as one sequence. Rounded to the
+   metre to drop subtraction noise. */
+function toStageLocalKm(waypointsByStage, stages) {
+  var startKm = {};
+  var cursor = 0;
+  stages.slice().sort(function (a, b) { return a.index - b.index; }).forEach(function (stage) {
+    startKm[stage.index] = cursor;
+    cursor += stage.distanceKm;
+  });
+  var local = {};
+  Object.keys(waypointsByStage).forEach(function (idx) {
+    var offset = startKm[idx] || 0;
+    local[idx] = waypointsByStage[idx].map(function (wp) {
+      return { name: wp.name, kmFromStart: Math.round((wp.kmFromStart - offset) * 1000) / 1000 };
+    });
+  });
+  return local;
 }
 
 /* --- Validation --- */
@@ -273,7 +301,7 @@ function bakeRoute(routeId, routesDir) {
       die('missing or invalid ' + stagesPath + ' — "stages" must be a non-empty array');
     }
 
-    var waypointsByStage = loadAndDecimateWaypoints(routeId, dir);
+    var waypointsByStage = toStageLocalKm(loadAndDecimateWaypoints(routeId, dir), stagesData.stages);
 
     stagesData.stages.forEach(function (stage) {
       var record = bakeStage(stage, null, stagesPath, waypointsByStage);

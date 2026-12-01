@@ -491,6 +491,55 @@ ok(svgNidaros.children.length > 0, 'Nidaros midsummer: the bar draws');
 equal(nonFiniteAttrs(svgNidaros).join(', '), '', 'Nidaros midsummer: no NaN, Infinity or undefined in any drawn attribute');
 ok(byClass(svgNidaros, 'dl-bar-truedark').length === 0, 'Nidaros midsummer: no true-dark segment');
 
+console.log('\n=== renderSVG — waypoint ticks land inside a later stage, at their own fraction of it ===\n');
+
+// Upstream kmFromStart counts from the start of a route folder — for
+// Shikoku, from the start of each of its four legs. The bar draws one
+// stage from 0 to its distanceKm, so a tick read in route km fell past
+// the end of every stage but the first and was dropped. The baker now
+// rebases each site onto its own stage. Checked against upstream's own
+// figures, not the baked file's, so a baker that stopped rebasing fails
+// here.
+function walkTicks(routeId, stageIndex) {
+  var stages = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'daylight', routeId + '.json'), 'utf8'));
+  var out = Daylight.recompute({
+    route: routeId, stage: stages[stageIndex],
+    date: '2026-09-22', paceKey: 'standard', startTimeMin: 7 * 60, mode: 'forward'
+  });
+  var svg = makeNode('svg');
+  Daylight.renderSVG(out, svg, null, '24h');
+  var walk = oneByClass(svg, 'dl-bar-walk');
+  return {
+    stage: stages[stageIndex],
+    fractions: byClass(svg, 'dl-bar-waypoint').map(function (t) {
+      return (t.attrs.x1 - walk.attrs.x1) / (walk.attrs.x2 - walk.attrs.x1);
+    })
+  };
+}
+
+function approxTick(actual, expected, label) {
+  ok(Math.abs(actual - expected) <= 0.001, label + '  (' + (actual === undefined ? 'no tick' : actual.toFixed(4)) + ' vs ' + expected.toFixed(4) + ')');
+}
+
+// Shikoku stage 35, the second stage of the Sanuki leg (the fourth). Its
+// stage 34 runs 38.3 km, so Jinne-in at 39.1 km along the leg sits 0.8 km
+// into a 29.3 km stage, and Konzo-ji (Temple 76) at 67.6 km is its end.
+var sanuki = walkTicks('shikoku-88', 35);
+equal(sanuki.fractions.length, sanuki.stage.waypoints.length,
+  'shikoku-88 stage 35: every one of its sites draws a tick (' + sanuki.fractions.length + ')');
+approxTick(sanuki.fractions[0], (39.1 - 38.3) / 29.3,
+  'shikoku-88 stage 35: Jinne-in ticks 0.8 km into the stage');
+approxTick(sanuki.fractions[sanuki.fractions.length - 1], 1,
+  'shikoku-88 stage 35: Konzo-ji ticks at the stage\'s end, where the stage ends');
+ok(sanuki.fractions.every(function (f) { return f >= 0 && f <= 1; }),
+  'shikoku-88 stage 35: every tick lands on the walk, inside the stage');
+
+// Camino Francés stage 32, the last: the cathedral is upstream's km 763.7,
+// the end of the route, and the end of the stage.
+var santiago = walkTicks('camino-frances', 32);
+equal(santiago.fractions.length, 1, 'camino-frances stage 32: the cathedral draws a tick');
+approxTick(santiago.fractions[0], 1, 'camino-frances stage 32: at the stage\'s end, not past it');
+
 // North of the route, the midnight sun itself: recompute names it and the
 // bar draws nothing rather than a NaN-placed sunset.
 var midnightSunOut = Daylight.recompute({
@@ -1257,22 +1306,22 @@ ok(allBanded, 'camino-frances: every cell carries a moon band class 0-4');
 ok(francesLines.every(function (l) { return l.attrs.class.indexOf('dl-ribbon-band') === -1; }),
   'camino-frances: no cell carries a darkness-ribbon class');
 
-// Shikoku: the unplaced quarter is absent, not zero-width. Its cells
-// never abut (the 288 km of gaps between temple clusters sit between
-// every pair), so coalescing has nothing to merge and all ten survive —
+// Shikoku: the unplaced stretches are absent, not zero-width. Its cells
+// never abut (546.6 km of gaps between placed stages sit between every
+// pair), so coalescing has nothing to merge and all thirty survive —
 // which is the point: the merge closes false seams without closing a
 // single real gap.
 var moonShikoku = renderMoonInto('shikoku-88');
 var shikokuLines = moonLinesOf(moonShikoku.svg);
-equal(shikokuLines.length, 10, 'shikoku-88: ten spans, one per placed stage — no real gap was merged away');
+equal(shikokuLines.length, 30, 'shikoku-88: thirty spans, one per placed stage — no real gap was merged away');
 
 var zeroWidth = shikokuLines.filter(function (l) {
   return Math.abs(Number(l.attrs.x2) - Number(l.attrs.x1)) < 1e-9;
 }).length;
 equal(zeroWidth, 0, 'shikoku-88: no zero-width cell — a gap is an absent element, not a hairline');
 
-// The gaps are not merely present, they are the whole 288.1 km spec D4
-// audited — measured back off the drawn geometry, so a coalescer that
+// The gaps are not merely present, they are the whole 546.6 km
+// js/daylight-math.test.js pins — measured back off the drawn geometry, so a coalescer that
 // quietly swallowed one would show up as a shortfall here rather than as
 // a strip nobody re-counted.
 function xToKm(x, coveredKm) { return (Number(x) - 48) / (552 - 48) * coveredKm; }
@@ -1283,8 +1332,8 @@ for (var si = 1; si < shikokuLines.length; si++) {
     xToKm(shikokuLines[si].attrs.x1, moonShikoku.coveredKm)
     - xToKm(shikokuLines[si - 1].attrs.x2, moonShikoku.coveredKm));
 }
-ok(Math.abs(shikokuGapDrawnKm - 288.1) < 0.5,
-  'shikoku-88: 288.1 km of real gaps between temple clusters survive the merge (drawn: '
+ok(Math.abs(shikokuGapDrawnKm - 546.6) < 0.5,
+  'shikoku-88: 546.6 km of real gaps between placed stages survive the merge (drawn: '
     + shikokuGapDrawnKm.toFixed(1) + ' km)');
 
 // Blocks are visually distinct from single nights (D5, AC #6).

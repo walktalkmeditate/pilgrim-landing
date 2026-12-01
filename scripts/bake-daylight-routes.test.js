@@ -44,24 +44,27 @@ console.log('\n=== a pilgrimage of legs is one numbered sequence ===\n');
 var root = fs.mkdtempSync(path.join(os.tmpdir(), 'bd-'));
 try {
   var routes = path.join(root, 'routes');
-  function leg(id, stageNames, siteStage){
+  function leg(id, stageNames, siteStage, siteKm){
     var dir = path.join(routes, id); fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'stages.json'), JSON.stringify({ schemaVersion: '1.0.0', stages: stageNames.map(function(n, i){
       return { index: i, name: { en: n }, start: { coordinates: [133 + i, 33, 0] }, distanceKm: 20, elevationGainMeters: 100 };
     }) }));
     fs.writeFileSync(path.join(dir, 'waypoints.geojson'), JSON.stringify({ type: 'FeatureCollection', features: [
-      { type: 'Feature', properties: { type: 'sacred_site', name: id + ' temple', stageIndex: siteStage, kmFromStart: 5 } }
+      { type: 'Feature', properties: { type: 'sacred_site', name: id + ' temple', stageIndex: siteStage, kmFromStart: siteKm } },
+      { type: 'Feature', properties: { type: 'sacred_site', name: id + ' unplaced shrine', stageIndex: siteStage } }
     ] }));
   }
-  leg('shikoku-88-awa', ['a0', 'a1'], 1);
-  leg('shikoku-88-tosa', ['t0', 't1', 't2'], 0);
+  leg('shikoku-88-awa', ['a0', 'a1'], 1, 25);
+  leg('shikoku-88-tosa', ['t0', 't1', 't2'], 2, 47);
   fs.writeFileSync(path.join(root, 'index.json'), JSON.stringify({ pilgrimages: [
     { id: 'shikoku-88', name: { en: 'Shikoku 88' }, kind: 'legs', sections: ['shikoku-88-awa', 'shikoku-88-tosa'], distanceKm: 100 }
   ] }));
   var sh = B.bakeRoute('shikoku-88', routes);
   eq(sh.map(function(s){ return s.index + ':' + s.nameEn; }).join(' '), '0:a0 1:a1 2:t0 3:t1 4:t2', 'legs: stages run on from leg to leg');
-  eq(sh[1].waypoints.length + ':' + sh[2].waypoints.length, '1:1', 'legs: each leg\'s sites stay on its own stages');
-  eq(sh[2].waypoints[0] && sh[2].waypoints[0].name, 'shikoku-88-tosa temple', 'legs: the second leg\'s first stage keeps its site');
+  eq(sh[1].waypoints.length + ':' + sh[4].waypoints.length, '1:1', 'legs: each leg\'s sites stay on its own stages, and a site with no kmFromStart is left out');
+  eq(sh[4].waypoints[0] && sh[4].waypoints[0].name, 'shikoku-88-tosa temple', 'legs: the second leg\'s last stage keeps its site');
+  eq(sh[1].waypoints[0] && sh[1].waypoints[0].kmFromStart, 5, 'legs: a site 25 km along its leg is 5 km into that leg\'s second 20 km stage');
+  eq(sh[4].waypoints[0] && sh[4].waypoints[0].kmFromStart, 7, 'legs: km restart with each leg — 47 km along the second leg is 7 km into its third stage');
 } finally { fs.rmSync(root, { recursive: true, force: true }); }
 
 console.log('\n=== route-meta ===\n');

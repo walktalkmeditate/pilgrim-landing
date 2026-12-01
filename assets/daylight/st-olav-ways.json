@@ -43,11 +43,11 @@
     "waypoints": [
       {
         "name": "Hole kirke",
-        "kmFromStart": 61
+        "kmFromStart": 12.7
       },
       {
         "name": "Norderhov kirke",
-        "kmFromStart": 68
+        "kmFromStart": 19.7
       }
     ]
   },
@@ -62,15 +62,15 @@
     "waypoints": [
       {
         "name": "Haug kirke",
-        "kmFromStart": 73.9
+        "kmFromStart": 0.7
       },
       {
         "name": "Jevnaker kirke",
-        "kmFromStart": 86.8
+        "kmFromStart": 13.6
       },
       {
         "name": "Mariakirken",
-        "kmFromStart": 104.4
+        "kmFromStart": 31.2
       }
     ]
   },
@@ -85,15 +85,15 @@
     "waypoints": [
       {
         "name": "Nikolaikirken",
-        "kmFromStart": 104.5
+        "kmFromStart": 0
       },
       {
         "name": "Tingelstad gamle kirke",
-        "kmFromStart": 107.9
+        "kmFromStart": 3.4
       },
       {
         "name": "Kolbu kirke",
-        "kmFromStart": 145
+        "kmFromStart": 40.5
       }
     ]
   },
@@ -108,15 +108,15 @@
     "waypoints": [
       {
         "name": "Hoff kirke",
-        "kmFromStart": 155.3
+        "kmFromStart": 1.2
       },
       {
         "name": "Kapp kirke",
-        "kmFromStart": 159.4
+        "kmFromStart": 5.3
       },
       {
         "name": "Filadelfia",
-        "kmFromStart": 178.3
+        "kmFromStart": 24.2
       }
     ]
   },
@@ -141,11 +141,11 @@
     "waypoints": [
       {
         "name": "Biri kirke",
-        "kmFromStart": 202.3
+        "kmFromStart": 1.1
       },
       {
         "name": "Vingrom kirke",
-        "kmFromStart": 222.6
+        "kmFromStart": 21.4
       }
     ]
   },
@@ -160,7 +160,7 @@
     "waypoints": [
       {
         "name": "Lillehammer kirke",
-        "kmFromStart": 228
+        "kmFromStart": 1.4
       }
     ]
   },
@@ -185,7 +185,7 @@
     "waypoints": [
       {
         "name": "Ringebu stavkyrkje",
-        "kmFromStart": 290.6
+        "kmFromStart": 13.9
       }
     ]
   },
@@ -220,11 +220,11 @@
     "waypoints": [
       {
         "name": "Sel kirke",
-        "kmFromStart": 356.6
+        "kmFromStart": 0
       },
       {
         "name": "Nord-Sel kirke",
-        "kmFromStart": 367.3
+        "kmFromStart": 10.7
       }
     ]
   },
@@ -239,7 +239,7 @@
     "waypoints": [
       {
         "name": "Dovre kyrkje",
-        "kmFromStart": 389.8
+        "kmFromStart": 8
       }
     ]
   },
@@ -264,7 +264,7 @@
     "waypoints": [
       {
         "name": "Eysteinkyrkja",
-        "kmFromStart": 431.9
+        "kmFromStart": 0.9
       }
     ]
   },
@@ -279,11 +279,11 @@
     "waypoints": [
       {
         "name": "St. Michaels kapell",
-        "kmFromStart": 477.6
+        "kmFromStart": 12.4
       },
       {
         "name": "Oppdal kirke",
-        "kmFromStart": 490.3
+        "kmFromStart": 25.1
       }
     ]
   },
@@ -318,11 +318,11 @@
     "waypoints": [
       {
         "name": "Rennebu kirke",
-        "kmFromStart": 541.7
+        "kmFromStart": 0.3
       },
       {
         "name": "Meldal kirke",
-        "kmFromStart": 565.3
+        "kmFromStart": 23.9
       }
     ]
   },
@@ -347,7 +347,7 @@
     "waypoints": [
       {
         "name": "Skaun kirke",
-        "kmFromStart": 603.8
+        "kmFromStart": 18.9
       }
     ]
   },
@@ -362,11 +362,11 @@
     "waypoints": [
       {
         "name": "Haltdalen stavkirke",
-        "kmFromStart": 638.6
+        "kmFromStart": 19.1
       },
       {
         "name": "Ilen kirke",
-        "kmFromStart": 641.6
+        "kmFromStart": 22.1
       }
     ]
   }

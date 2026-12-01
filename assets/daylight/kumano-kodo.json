@@ -25,15 +25,15 @@
     "waypoints": [
       {
         "name": "Daimon-oji",
-        "kmFromStart": 7
+        "kmFromStart": 3.4
       },
       {
         "name": "Oosakamoto-oji",
-        "kmFromStart": 12
+        "kmFromStart": 8.4
       },
       {
         "name": "Chikatsuyu-oji",
-        "kmFromStart": 17
+        "kmFromStart": 13.4
       }
     ]
   },
@@ -48,15 +48,15 @@
     "waypoints": [
       {
         "name": "Tsugizakura-oji",
-        "kmFromStart": 21
+        "kmFromStart": 8.4
       },
       {
         "name": "Kobiro-oji",
-        "kmFromStart": 24
+        "kmFromStart": 11.4
       },
       {
         "name": "Inohana-oji",
-        "kmFromStart": 30
+        "kmFromStart": 17.4
       }
     ]
   },
@@ -70,16 +70,12 @@
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
-        "name": "Oyunohara",
-        "kmFromStart": 0
-      },
-      {
         "name": "Mizunomi-oji",
-        "kmFromStart": 33
+        "kmFromStart": 4.5
       },
       {
         "name": "Kumano Hongu Taisha",
-        "kmFromStart": 38
+        "kmFromStart": 9.5
       }
     ]
   }

@@ -494,8 +494,21 @@ console.log('\n=== darknessBandCounts — measured distribution across all 8 rea
 
 var DARKNESS_DIR = path.join(__dirname, '..', 'assets', 'darkness');
 
+// Shikoku as it was baked before open-pilgrimages split it into four legs:
+// ten coarse stages of 19-200 km over a 1,080.5 km axis, so most of them
+// are multi-night blocks. Real Shikoku now has 40 day-sized stages, and at
+// most a two-night block, so the moon strip's block paths (a phase range,
+// plural agreement, a quarter of the strip unplaced) are exercised on this
+// frozen copy. Its waypoint km are stored stage-local, as the baker now
+// writes them, so it places exactly where the old bake did.
+var BLOCK_FIXTURE = 'shikoku-88-blocks';
+var FIXTURE_DIR = path.join(__dirname, 'fixtures');
+
 function loadDarknessArtifact(routeId) {
-  return JSON.parse(fs.readFileSync(path.join(DARKNESS_DIR, routeId + '.json'), 'utf8'));
+  var file = routeId === BLOCK_FIXTURE
+    ? path.join(FIXTURE_DIR, BLOCK_FIXTURE + '-darkness.json')
+    : path.join(DARKNESS_DIR, routeId + '.json');
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
 // The exact percentage table from spec D1 (docs/specs/2026-08-12-darkness-ribbon.md),
@@ -1209,7 +1222,10 @@ console.log('\n=== stagePlacements — placement method, extents and nights (D3,
 var DAYLIGHT_DIR = path.join(__dirname, '..', 'assets', 'daylight');
 
 function loadStages(routeId) {
-  var raw = JSON.parse(fs.readFileSync(path.join(DAYLIGHT_DIR, routeId + '.json'), 'utf8'));
+  var file = routeId === BLOCK_FIXTURE
+    ? path.join(FIXTURE_DIR, BLOCK_FIXTURE + '-stages.json')
+    : path.join(DAYLIGHT_DIR, routeId + '.json');
+  var raw = JSON.parse(fs.readFileSync(file, 'utf8'));
   return Object.keys(raw).map(function (k) { return raw[k]; });
 }
 
@@ -1258,32 +1274,45 @@ CUMULATIVE_ROUTES.concat(['shikoku-88', 'kumano-kodo']).forEach(function (routeI
   equal(overrun, 0, routeId + ': no placement runs outside [0, coveredKm]');
 });
 
-// Shikoku: waypoint-span placement, multi-night blocks, and real gaps.
+// Real Shikoku: 40 day-sized stages over four legs, placed by waypoint
+// span because their 1,140.9 km run 14.6 km past the axis's end at Temple
+// 88. Upstream counts kmFromStart from each LEG's start; the baker rebases
+// every site onto its own stage, and stagePlacements lifts it back onto
+// the axis by the stages before it. Read as route km, every leg after the
+// first folded back onto the first 420 km of the axis.
 var shikokuStages = loadStages('shikoku-88');
 var shikokuCovered = loadDarknessArtifact('shikoku-88').coveredKm;
 var shikokuPlaced = D.stagePlacements(shikokuStages, shikokuCovered);
 
-equal(shikokuPlaced.length, 10, 'shikoku-88: ten placements');
+equal(shikokuPlaced.length, 30, 'shikoku-88: 30 placements — the ten stages with fewer than two sites are not placed');
 approx(shikokuPlaced[0].loKm, 0, 0.05, 'shikoku-88: first stage starts at the first temple, km 0');
-approx(shikokuPlaced[9].hiKm, 1080.5, 0.05, 'shikoku-88: last stage ends at the darkness axis end, 1080.5');
+
+// Each leg's first stage opens on its leg's first temple, where the
+// darkness bake starts that leg on the axis: the sum of the earlier legs'
+// stated distances (154.5, 573.0, 938.7 km).
+function placementOf(placed, stageIndex) {
+  return placed.filter(function (p) { return p.index === stageIndex; })[0];
+}
+[[5, 154.5], [20, 573.0], [34, 938.7]].forEach(function (pair) {
+  var p = placementOf(shikokuPlaced, pair[0]);
+  ok(p && Math.abs(p.loKm - pair[1]) <= 0.5,
+    'shikoku-88: stage ' + pair[0] + ', the first of its leg, is placed at the leg\'s start on the axis, km '
+      + pair[1] + ' (got ' + (p && p.loKm.toFixed(1)) + ')');
+});
+approx(shikokuPlaced[shikokuPlaced.length - 1].hiKm, 1101.3, 0.05,
+  'shikoku-88: the last placed stage, 38, ends at its last site, km 1101.3');
 
 var shikokuGapKm = 0;
 for (var sp = 1; sp < shikokuPlaced.length; sp++) {
   shikokuGapKm += Math.max(0, shikokuPlaced[sp].loKm - shikokuPlaced[sp - 1].hiKm);
 }
-approx(shikokuGapKm, 288.1, 0.2,
-  'shikoku-88: 288.1 km between temple clusters is NOT placed (27% of the route, spec D4)');
+approx(shikokuGapKm, 546.6, 0.2,
+  'shikoku-88: 546.6 km between placed stages is NOT placed (spec D4: gaps are left, not interpolated)');
 
 var shikokuNights = shikokuPlaced.reduce(function (a, p) { return a + p.nights; }, 0);
 equal(shikokuNights, 32, 'shikoku-88: 32 nights in total at 25 km/day');
-
-var blockMin = Infinity, blockMax = 0;
-shikokuPlaced.forEach(function (p) {
-  if (p.nights < blockMin) blockMin = p.nights;
-  if (p.nights > blockMax) blockMax = p.nights;
-});
-equal(blockMin, 1, 'shikoku-88: smallest block is 1 night');
-equal(blockMax, 7, 'shikoku-88: largest block is 7 nights');
+equal(Math.max.apply(null, shikokuPlaced.map(function (p) { return p.nights; })), 2,
+  'shikoku-88: day-sized stages — the longest is a two-night block');
 
 // Every placement must lie inside the axis it is placed on — a stage
 // running past coveredKm would draw outside the strip.
@@ -1292,6 +1321,33 @@ shikokuPlaced.forEach(function (p) {
   if (p.loKm < 0 || p.hiKm > shikokuCovered + 1e-6 || p.hiKm <= p.loKm) allInBounds = false;
 });
 ok(allInBounds, 'shikoku-88: every placement is within [0, coveredKm] and has positive width');
+
+// The block fixture (Shikoku's earlier ten-stage bake): waypoint-span
+// placement, multi-night blocks, and real gaps.
+var blockStages = loadStages(BLOCK_FIXTURE);
+var blockCovered = loadDarknessArtifact(BLOCK_FIXTURE).coveredKm;
+var blockPlaced = D.stagePlacements(blockStages, blockCovered);
+
+equal(blockPlaced.length, 10, BLOCK_FIXTURE + ': ten placements');
+approx(blockPlaced[0].loKm, 0, 0.05, BLOCK_FIXTURE + ': first stage starts at the first temple, km 0');
+approx(blockPlaced[9].hiKm, 1080.5, 0.05, BLOCK_FIXTURE + ': last stage ends at the darkness axis end, 1080.5');
+
+var blockGapKm = 0;
+for (var bp = 1; bp < blockPlaced.length; bp++) {
+  blockGapKm += Math.max(0, blockPlaced[bp].loKm - blockPlaced[bp - 1].hiKm);
+}
+approx(blockGapKm, 288.1, 0.2,
+  BLOCK_FIXTURE + ': 288.1 km between temple clusters is NOT placed (27% of the route, spec D4)');
+equal(blockPlaced.reduce(function (a, p) { return a + p.nights; }, 0), 32,
+  BLOCK_FIXTURE + ': 32 nights in total at 25 km/day');
+
+var blockMin = Infinity, blockMax = 0;
+blockPlaced.forEach(function (p) {
+  if (p.nights < blockMin) blockMin = p.nights;
+  if (p.nights > blockMax) blockMax = p.nights;
+});
+equal(blockMin, 1, BLOCK_FIXTURE + ': smallest block is 1 night');
+equal(blockMax, 7, BLOCK_FIXTURE + ': largest block is 7 nights');
 
 // Neither method fits -> refuse, rather than silently drawing a wrong axis.
 var unplaceable = [
@@ -1351,18 +1407,19 @@ equal(francesSchedule[0].dates[0].toISOString().slice(0, 10), '2026-10-12',
 equal(francesSchedule[14].dates[0].toISOString().slice(0, 10), '2026-10-26',
   'camino-frances: night 15 is 14 days after the start');
 
-// Shikoku: blocks, and the night index accumulates across them.
+// Shikoku's earlier ten-stage bake (the block fixture): blocks, and the
+// night index accumulates across them.
 var shikokuSchedule = D.nightSchedule(
-  D.stagePlacements(loadStages('shikoku-88'), loadDarknessArtifact('shikoku-88').coveredKm),
+  D.stagePlacements(loadStages(BLOCK_FIXTURE), loadDarknessArtifact(BLOCK_FIXTURE).coveredKm),
   WALK_START);
 
-equal(shikokuSchedule.length, 10, 'shikoku-88: ten cells');
+equal(shikokuSchedule.length, 10, BLOCK_FIXTURE + ': ten cells');
 equal(shikokuSchedule.reduce(function (a, c) { return a + c.nights; }, 0), 32,
-  'shikoku-88: 32 nights across ten cells');
-equal(shikokuSchedule[3].nights, 6, 'shikoku-88: the Temples 36-38 block is 6 nights');
-equal(shikokuSchedule[3].dates.length, 6, 'shikoku-88: a 6-night block carries 6 dates');
-ok(shikokuSchedule[3].isBlock, 'shikoku-88: a multi-night cell is flagged as a block');
-ok(shikokuSchedule[5].isBlock === false, 'shikoku-88: a 1-night cell is not a block');
+  BLOCK_FIXTURE + ': 32 nights across ten cells');
+equal(shikokuSchedule[3].nights, 6, BLOCK_FIXTURE + ': the Temples 36-38 block is 6 nights');
+equal(shikokuSchedule[3].dates.length, 6, BLOCK_FIXTURE + ': a 6-night block carries 6 dates');
+ok(shikokuSchedule[3].isBlock, BLOCK_FIXTURE + ': a multi-night cell is flagged as a block');
+ok(shikokuSchedule[5].isBlock === false, BLOCK_FIXTURE + ': a 1-night cell is not a block');
 
 // Night numbering runs continuously through the blocks: 2,3,5,6,7,1,2,1,1,4
 // nights per cell means the cells start at nights 1,3,6,11,17,24,25,27,28,29.
@@ -1370,7 +1427,7 @@ var EXPECTED_FIRST_NIGHT = [1, 3, 6, 11, 17, 24, 25, 27, 28, 29];
 var firstNightsOk = shikokuSchedule.every(function (c, i) {
   return c.firstNight === EXPECTED_FIRST_NIGHT[i];
 });
-ok(firstNightsOk, 'shikoku-88: night numbering accumulates continuously across blocks');
+ok(firstNightsOk, BLOCK_FIXTURE + ': night numbering accumulates continuously across blocks');
 
 console.log('\n=== nightMoonLux — moonlight across astronomical night, not phase (D2) ===\n');
 
@@ -1547,11 +1604,11 @@ equal(oneNight.lantern, null, 'a one-night walk names no lantern night');
 // stand in for AC #6, and they were the reason phaseFirst/phaseLast were
 // computed on every cell for three commits and read by nothing a reader
 // could see.
-var shikokuCells = cellsFor('shikoku-88', WALK_START);
+var shikokuCells = cellsFor(BLOCK_FIXTURE, WALK_START);
 var block = shikokuCells[3];
-ok(block.isBlock, 'shikoku-88: cell 3 is a block');
+ok(block.isBlock, BLOCK_FIXTURE + ': cell 3 is a block');
 ok(Math.abs(block.phaseLast - block.phaseFirst) > 0.1,
-  'shikoku-88: the 6-night block spans a real stretch of the lunation');
+  BLOCK_FIXTURE + ': the 6-night block spans a real stretch of the lunation');
 
 /* =============================================
    Slice 3, Task 4 — nightSummarySentence (spec D5, D7, D10; AC #13)
@@ -1589,11 +1646,11 @@ ok(francesSent.text.indexOf('Night 15 holds') !== -1,
   'camino-frances: names night 15 as the lantern night, with singular agreement');
 
 // A block is plural, and the prose has to agree with itself.
-var shikokuLanternSent = sentenceFor('shikoku-88', WALK_START).text;
+var shikokuLanternSent = sentenceFor(BLOCK_FIXTURE, WALK_START).text;
 ok(shikokuLanternSent.indexOf('hold usable moonlight') !== -1,
-  'shikoku-88: a multi-night block reads "Nights 11 to 16 hold", not "holds"');
+  BLOCK_FIXTURE + ': a multi-night block reads "Nights 11 to 16 hold", not "holds"');
 ok(shikokuLanternSent.indexOf('holds usable') === -1,
-  'shikoku-88: no singular verb on a plural block');
+  BLOCK_FIXTURE + ': no singular verb on a plural block');
 
 // The prose-vs-SCHEDULE check. Read every night number back out of the
 // prose and demand a cell that spans it.
@@ -1619,7 +1676,7 @@ function namedNights(text) {
   return out;
 }
 
-var ALL_ROUTES = CUMULATIVE_ROUTES.concat(['shikoku-88', 'kumano-kodo']);
+var ALL_ROUTES = CUMULATIVE_ROUTES.concat(['shikoku-88', 'kumano-kodo', BLOCK_FIXTURE]);
 ALL_ROUTES.forEach(function (routeId) {
   var s = sentenceFor(routeId, WALK_START);
   ok(s.text.length > 0, routeId + ': produces a sentence');
@@ -1666,7 +1723,10 @@ ALL_ROUTES.forEach(function (routeId) {
 var kumanoSent = sentenceFor('kumano-kodo', WALK_START);
 ok(kumanoSent.text.indexOf('Darkest sky') === -1,
   'kumano-kodo: the prose contains no darkest-sky claim');
-ok(kumanoSent.text.indexOf('4 nights') !== -1, 'kumano-kodo: still states its length');
+// Three, not four: the Nakahechi's 36.0 km of stages no longer tile its
+// 38.0 km darkness axis, so it places by sacred sites, and its first
+// stage has only one.
+ok(kumanoSent.text.indexOf('3 nights') !== -1, 'kumano-kodo: still states its length, as placed');
 
 // camino-ingles: no lantern clause in the prose.
 var inglesSent = sentenceFor('camino-ingles', WALK_START);
@@ -1677,14 +1737,14 @@ ok(inglesSent.text.indexOf('Darkest sky') !== -1,
 
 // shikoku-88: blocks read as ranges, and the unplaced quarter is stated
 // rather than left for the reader to notice as a gap-riddled strip.
-var shikokuSent = sentenceFor('shikoku-88', WALK_START);
+var shikokuSent = sentenceFor(BLOCK_FIXTURE, WALK_START);
 ok(/nights \d+ to \d+/.test(shikokuSent.text),
-  'shikoku-88: a multi-night block is named as a range, not a single night');
+  BLOCK_FIXTURE + ': a multi-night block is named as a range, not a single night');
 ok(/No stage is placed on 27% of the route/.test(shikokuSent.text),
-  'shikoku-88: the prose says a quarter of the strip is empty, and states it as the placement fact it is');
+  BLOCK_FIXTURE + ': the prose says a quarter of the strip is empty, and states it as the placement fact it is');
 ok(shikokuSent.text.indexOf('temple clusters') === -1,
-  'shikoku-88: and no longer explains it with geography hardcoded into a clause every route shares');
-ok(shikokuSent.text.indexOf('32 nights') !== -1, 'shikoku-88: states 32 nights');
+  BLOCK_FIXTURE + ': and no longer explains it with geography hardcoded into a clause every route shares');
+ok(shikokuSent.text.indexOf('32 nights') !== -1, BLOCK_FIXTURE + ': states 32 nights');
 
 var t1 = sentenceFor('camino-frances', WALK_START).text;
 var t2 = sentenceFor('camino-frances', WALK_START).text;
@@ -1704,11 +1764,11 @@ console.log('\n=== a named block states the phase its nights span (D5, AC #6) ==
 var PHASE_WORDS = /(new moon|waxing crescent|first quarter|waxing gibbous|full moon|waning gibbous|last quarter|waning crescent)/;
 
 ok(PHASE_WORDS.test(shikokuSent.text),
-  'shikoku-88: the sentence names a moon phase for its blocks: ' + JSON.stringify(shikokuSent.text));
+  BLOCK_FIXTURE + ': the sentence names a moon phase for its blocks: ' + JSON.stringify(shikokuSent.text));
 ok(/Nights 11 to 16 hold usable moonlight for most of the night, under a moon going from waxing gibbous to full\./.test(shikokuSent.text),
-  'shikoku-88: the lantern block states the stretch of lunation it spans, inside its own clause');
+  BLOCK_FIXTURE + ': the lantern block states the stretch of lunation it spans, inside its own clause');
 ok(/Darkest sky on nights 3 to 5, [^,]+, under a waxing crescent moon, with/.test(shikokuSent.text),
-  'shikoku-88: the sky block states its phase too — a block whose first and last night share an eighth states that one name');
+  BLOCK_FIXTURE + ': the sky block states its phase too — a block whose first and last night share an eighth states that one name');
 
 // The invariant, not one pinned date: a named night states a phase when
 // and only when it is a block. A single night is one phase, and saying
@@ -1810,9 +1870,11 @@ console.log('\n=== the sky superlative carries a validation caveat where the rib
 
 var CAVEAT = 'on darkness no ground reading has checked';
 
-ok(shikokuSent.text.indexOf(CAVEAT) !== -1,
+var realShikokuSent = sentenceFor('shikoku-88', WALK_START);
+ok(realShikokuSent.notable.sky !== null, 'shikoku-88: fixture sanity — this start date names a sky night');
+ok(realShikokuSent.text.indexOf(CAVEAT) !== -1,
   'shikoku-88: the sky clause is qualified — its darkness has no held-out validation');
-ok(shikokuSent.text.indexOf('Not checked against a ground reading here') === -1,
+ok(realShikokuSent.text.indexOf('Not checked against a ground reading here') === -1,
   'shikoku-88: one clause, not a second copy of the ribbon\'s whole sentence');
 
 CUMULATIVE_ROUTES.forEach(function (routeId) {
@@ -1950,7 +2012,7 @@ equal(gapSentence(96).indexOf('% of the route'), -1,
 // Shikoku is what the clause exists for, and it is genuinely unplaced:
 // 288.1 km, 27% of the route, between temple clusters (D4).
 ok(shikokuSent.text.indexOf('No stage is placed on 27% of the route') !== -1,
-  'shikoku-88 still reports its own 27%');
+  BLOCK_FIXTURE + ' still reports its own 27%');
 
 /* =============================================
    G6 — the phase range and the moon band are two claims, and the
@@ -2015,7 +2077,7 @@ ok(tightPairs > 0,
 // One of them, read in full, so the wording is judged and not merely counted.
 var tightExample = null;
 for (var g6d = 0; g6d < 366 && !tightExample; g6d++) {
-  var g6s = sentenceFor('shikoku-88', new Date(Date.UTC(2026, 0, 1, 12) + g6d * 86400000));
+  var g6s = sentenceFor(BLOCK_FIXTURE, new Date(Date.UTC(2026, 0, 1, 12) + g6d * 86400000));
   if (g6s.notable.sky && g6s.notable.sky.isBlock && g6s.notable.sky.moonBand === 1
       && /quarter/.test(g6s.text)) tightExample = g6s.text;
 }
