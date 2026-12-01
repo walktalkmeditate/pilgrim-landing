@@ -38,7 +38,9 @@ function writeFixture(root, opts){
       annualPilgrims: { latest: {
         year:  opts.year != null ? opts.year : 2025,
         count: 1000 + i,
-        note:  id === 'shikoku-88' ? shikokuNote : 'Compostelas issued'
+        note:  id === 'shikoku-88' ? shikokuNote
+             : id === 'st-olav-ways' ? (opts.olavNote || 'Long-distance walkers who had walked the Gudbrandsdalsleden')
+             : 'Compostelas issued'
       } }
     }), 'utf8');
   });
@@ -56,7 +58,7 @@ function bakeInSubprocess(siblingRoot){
 
 console.log('\n=== build ===\n');
 var asset = B.buildAsset();
-ok(asset.pilgrimages.length === 7, '7 pilgrimages');
+ok(asset.pilgrimages.length === 8, '8 pilgrimages');
 ok(asset.horizons.length === 3, '3 horizons');
 var kumano = asset.pilgrimages.filter(function(p){return p.id==='kumano-kodo';})[0];
 ok(kumano && kumano.km === 36, 'kumano km=36 (its walked section, the Nakahechi)');
@@ -84,7 +86,7 @@ eq(C.weightFor(sun, 10), 1, 'cosmic weighting unchanged');
 
 console.log('\n=== company lines ===\n');
 var allEntries = asset.pilgrimages.concat(asset.horizons);
-eq(allEntries.length, 10, '10 entries total');
+eq(allEntries.length, 11, '11 entries total');
 ok(allEntries.every(function(e){ return typeof e.companyLine === 'string' && e.companyLine.trim() !== ''; }),
    'every entry has a non-empty companyLine');
 // Routes compose from the upstream annual figures, with grouping separators and an explicit year.
@@ -101,6 +103,18 @@ ok(!/completed|walked/i.test(kumano.companyLine), 'kumano-kodo companyLine does 
 ok(/150,000/.test(shikoku.companyLine), 'shikoku-88 companyLine has its grouped all-modes estimate (150,000)');
 ok(/1,622/.test(shikoku.companyLine), 'shikoku-88 companyLine breaks out the 1,622 walking completions');
 ok(/\b2025\b/.test(shikoku.companyLine), 'shikoku-88 names 2025');
+// st-olav-ways counts walkers registered on arrival at Nidaros by its walked
+// section, not completions, and not every way into Trondheim.
+var olav = asset.pilgrimages.filter(function(p){return p.id==='st-olav-ways';})[0];
+ok(olav && olav.nameEn === 'St. Olav Ways', 'st-olav-ways shows the pilgrimage\'s own name  (' + (olav && olav.nameEn) + ')');
+ok(olav && olav.km === 643, 'st-olav-ways km=643 (its walked section, the Gudbrandsdalsleden)');
+ok(olav && olav.reflections.length > 0, 'st-olav-ways carries its stages\' reflections');
+ok(olav && /982/.test(olav.companyLine), 'st-olav-ways companyLine has the 982 arrivals by its section');
+ok(olav && /\b2024\b/.test(olav.companyLine), 'st-olav-ways names 2024, its figure\'s year');
+ok(olav && /arrived at Nidaros/.test(olav.companyLine), 'st-olav-ways companyLine says arrived at Nidaros');
+ok(olav && /Gudbrandsdalsleden/.test(olav.companyLine), 'st-olav-ways companyLine names the way the 982 walked, not all of the St. Olav Ways');
+ok(olav && !/completed|pilgrims/i.test(olav.companyLine), 'st-olav-ways companyLine does not claim completions');
+eq(olav && olav.companyLine, '982 walkers arrived at Nidaros by the Gudbrandsdalsleden in 2024.', 'st-olav-ways companyLine');
 // Horizons have no annual data at all and still produce a sentence.
 var byId = {};
 allEntries.forEach(function(e){ byId[e.id] = e; });
@@ -229,6 +243,12 @@ withFixture({ shikokuNote: 'Estimated total (all modes). Walking completions: 4,
   ok(!/1,622/.test(line), 'the previous walking figure is not transcribed into the script');
 });
 
+withFixture({ olavNote: 'Long-distance walkers registered at Nidaros, all routes.' }, function(root){
+  var run = bakeInSubprocess(root);
+  ok(run.status !== 0, 'fail-loud: a St. Olav note that no longer names its section exits non-zero');
+  ok(/st-olav-ways/.test(run.stderr) && /Gudbrandsdalsleden/.test(run.stderr), 'fail-loud: it names the entry and the section the sentence claims');
+});
+
 console.log('\n=== version ===\n');
 ok(typeof asset.version === 'string' && asset.version.length > 0, 'asset carries a non-empty version string');
 eq(B.buildAsset().version, B.buildAsset().version, 'version is stable across identical runs');
@@ -244,12 +264,18 @@ withFixture({}, function(a){
 });
 
 console.log('\n=== web module still reads the artifact ===\n');
-// Pinned against the artifact as it stood before companyLine/kind/version were added.
+// Pinned against the artifact as it stood before companyLine/kind/version were
+// added, so read over the seven routes it had then: a new route rightly moves
+// the daily pick, the new fields must not.
+var sevenRouteAsset = { horizons: asset.horizons,
+  pilgrimages: asset.pilgrimages.filter(function(p){ return p.id !== 'st-olav-ways'; }) };
 [['2026-01-15','camino-portugues'], ['2026-04-01','camino-primitivo'], ['2026-07-18','to-the-sun'],
  ['2026-10-07','camino-primitivo'], ['2026-12-25','camino-norte']].forEach(function(pair){
-  eq(C.chooseEntry(new Date(pair[0] + 'T00:00:00Z'), asset).id, pair[1],
+  eq(C.chooseEntry(new Date(pair[0] + 'T00:00:00Z'), sevenRouteAsset).id, pair[1],
      'selection unchanged by the new fields (' + pair[0] + ')');
 });
+eq(C.chooseEntry(new Date('2026-02-12T00:00:00Z'), asset).id, 'st-olav-ways', 'the trail can pick St. Olav Ways (2026-02-12)');
+eq(C.daylightHrefFor(olav), '/daylight/?route=st-olav-ways', 'St. Olav Ways links to its daylight page');
 var full = C.select(694.5, new Date('2026-10-07T00:00:00Z'), asset);
 eq(JSON.stringify(Object.keys(full).sort()),
    JSON.stringify(['annualLine','daylightHref','entry','label','phase','reflection','seasonLine','times']),

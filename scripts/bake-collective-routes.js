@@ -12,7 +12,8 @@ var REQUIRED_SCHEMA_VERSION = '1.0.0';
 
 var ROUTE_IDS = [
   'camino-frances', 'camino-ingles', 'camino-norte',
-  'camino-portugues', 'camino-primitivo', 'kumano-kodo', 'shikoku-88'
+  'camino-portugues', 'camino-primitivo', 'kumano-kodo', 'shikoku-88',
+  'st-olav-ways'
 ];
 
 /* Both render surfaces are caption-sized with tight line limits. The longest
@@ -90,8 +91,8 @@ function walkingCompletions(routeId, annual){
   return n;
 }
 
-/* The seven routes do not share a metric, so one generic sentence would be
-   false for two of them. Each names its figure's explicit year, because the
+/* The routes do not share a metric, so one generic sentence would be
+   false for three of them. Each names its figure's explicit year, because the
    annual data carries mixed vintages and nothing schedules a re-bake. */
 var COMPANY_PHRASING = {
   /* 44,540 counts foreign overnight visitors in the Hongu area, not walkers. */
@@ -102,8 +103,22 @@ var COMPANY_PHRASING = {
   'shikoku-88': function(annual, routeId){
     return 'About ' + fmt(annual.count) + ' made the circuit in ' + annual.year +
            '; ' + fmt(walkingCompletions(routeId, annual)) + ' on foot.';
-  }
+  },
+  /* 982 is long-distance walkers registered on arrival at Nidaros, not
+     completions, and not those who came by the other St. Olav Ways. */
+  'st-olav-ways': function(annual, routeId){ return nidarosArrivalsBy(routeId, annual); }
 };
+
+/* The entry shows the pilgrimage's name, St. Olav Ways, but its figure counts
+   only the arrivals who had walked its first section, so the sentence names
+   that section. A reworded upstream note stops the bake rather than letting
+   the sentence describe a figure it no longer matches. */
+var NIDAROS_SECTION = 'Gudbrandsdalsleden';
+function nidarosArrivalsBy(routeId, annual){
+  if (String(annual.metricNote).indexOf(NIDAROS_SECTION) === -1)
+    die('missing or invalid stats.json for "' + routeId + '" — the note must say its figure counts walkers of the ' + NIDAROS_SECTION + ', got ' + JSON.stringify(annual.metricNote));
+  return fmt(annual.count) + ' walkers arrived at Nidaros by the ' + NIDAROS_SECTION + ' in ' + annual.year + '.';
+}
 
 function companyLineFor(routeId, annual){
   if (!annual)
