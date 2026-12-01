@@ -367,6 +367,7 @@ body.walker .s-all:hover { color: var(--stone); }
   .s-hud .s-hmeta { display: none; }
   .s-close { grid-template-columns: 1fr; padding: 70px 20px 50px; }
   .s-close .s-osm-close { margin-top: 0; }
+  .s-seal { justify-self: center; text-align: center; }
   .s-osm { bottom: auto; top: 12px; right: 16px; }
   .s-letter { left: 50%; top: 56%; padding: 26px 24px; font-size: 18px; }
   /* max-content, so its width never depends on how far from the edge it is placed (the driver measures it once). */
