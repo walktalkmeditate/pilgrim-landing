@@ -308,7 +308,7 @@ ok(ribbonSummary.textContent.indexOf('of its') === -1, 'step 4: no Shikoku-shape
 // stale PAINT, not the write. A third visit to shikoku-88 should now be
 // instant (cache hit), and render shikoku-88’s own data correctly.
 selectRoute('shikoku-88');
-ok(bandCount() > 1, 'step 5: re-selecting shikoku-88 now renders from cache (multiple coarse runs), proving the stale response was still cached');
+ok(bandCount() > 1, 'step 5: re-selecting shikoku-88 now renders from cache (multiple runs), proving the stale response was still cached');
 equal(ribbonWrap.hidden, false, 'step 5: ribbon visible, now genuinely showing shikoku-88');
 ok(ribbonSummary.textContent.indexOf('sampled') !== -1, 'step 5: shikoku-88’s own "N of its M km sampled" text is present now that it is actually selected');
 
@@ -321,7 +321,7 @@ console.log('\n=== Finding 4 — a failed fetch leaves the ribbon hidden, not sh
 
 // camino-frances is already reachable from the fixtures directory; use it
 // as "the route that was showing before" — distinct shape from
-// kumano-kodo/shikoku-88 above (128 unaggregated runs, solid).
+// kumano-kodo/shikoku-88 above (107 runs, solid).
 selectRoute('camino-frances');
 resolveDarkness('camino-frances', darknessFixtureText('camino-frances'));
 ok(bandCount() > 1, 'fixture sanity: camino-frances rendered many runs');
@@ -397,7 +397,7 @@ var francesBandsOnScreen = bandCount();
 var francesSentenceOnScreen = ribbonSummary.textContent;
 ok(francesBandsOnScreen > 1, 'camino-frances renders instantly from cache while camino-ingles is still in flight');
 equal(ribbonWrap.hidden, false, 'camino-frances’ ribbon is visible before the stale failure lands');
-ok(francesSentenceOnScreen.indexOf('763.7') !== -1, 'the visible summary is camino-frances’ own');
+ok(francesSentenceOnScreen.indexOf('762.5') !== -1, 'the visible summary is camino-frances’ own');
 
 failDarkness('camino-ingles');
 

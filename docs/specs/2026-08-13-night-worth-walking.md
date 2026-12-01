@@ -86,6 +86,8 @@ from its own extent on shikoku, where the two disagree by 173.2 km.
 
 ### D4 — Stage placement on the km axis: sum where it tiles, waypoints where it does not
 
+> **Since 2026-11-30 every route tiles.** Darkness is sampled along the walked line the stages are cut from (see the darkness README), so each route's stage distances sum to its axis within the 2% tolerance: kumano-kodo 36.0 on 35.3 km, shikoku-88 1,140.9 on 1,132.4, st-olav-ways 643.0 on 638.7, camino-frances 763.7 on 762.5, camino-norte 787.6 on 793.0, and the three waypoint-axis routes exactly. Every stage is one night, placed cumulatively, and nothing is unplaced. Waypoint-span placement is kept for an axis that does not tile, and exercised on the frozen ten-stage Shikoku fixture. The table below is the original audit.
+
 Audited across all seven routes:
 
 | route | Σ distanceKm | darkness coveredKm | placement |

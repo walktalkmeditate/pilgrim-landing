@@ -841,11 +841,10 @@
   // How close the stage distances must sum to the darkness axis before
   // cumulative placement is trusted: 2% of the axis, never under 1 km.
   // Below that, the stages and the axis describe one line, and the slack
-  // is the walk running on past the axis's last sampled site — Shikoku's
-  // 40 stages run 14.6 km (1.3%) past Temple 88, its return to Temple 1.
-  // Above it they do not: Kumano's 36.0 km of stages against its 38.0 km
-  // axis (5.3%) disagree with its own waypoint km by kilometres, and the
-  // earlier ten-stage Shikoku bake under-counted its axis by 16%.
+  // is stated distance against measured: Shikoku's 40 stages state 1,140.9
+  // km of a 1,132.4 km walked line (0.75%). Above it they do not: Kumano's
+  // 36.0 km of stages against the 38.0 km of its waypoint km (5.3%), and
+  // the earlier ten-stage Shikoku bake under-counted its axis by 16%.
   var TILING_TOLERANCE_KM = 1.0;
   var TILING_TOLERANCE_FRACTION = 0.02;
 
@@ -860,8 +859,8 @@
   // the rest of this page already treats a stage).
   //
   // Otherwise a stage is placed by its own sacred sites: the span from
-  // its first to its last. Waypoint km are stage-local (the baker rebases
-  // upstream's per-leg kmFromStart onto each stage), so each is lifted
+  // its first to its last. Waypoint km are stage-local (the baker reads
+  // each site's place along its own stage), so each is lifted
   // onto the axis by the distances of the stages before it. Stretches
   // with no two sites on one stage fall between placements and are
   // deliberately left unplaced rather than interpolated over. A stage

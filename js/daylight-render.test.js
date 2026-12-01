@@ -800,7 +800,7 @@ var svgFrancesRibbon = makeNode('svg');
 var summaryFrances   = makeNode('p');
 Daylight.renderRibbon(francesArtifact, svgFrancesRibbon, 'km', STATED_DISTANCE_KM['camino-frances'], summaryFrances);
 var francesRuns = elementsWithClassPrefix(svgFrancesRibbon, 'dl-ribbon-band-');
-equal(francesRuns.length, 94, 'real camino-frances (withinInterpolationLimit true): 94 runs after sub-pixel absorption and the same-band coalescing it makes necessary (128 raw band-change points, 20 narrower than one drawn pixel at desktop, then 14 same-band adjacencies merged) — matches js/daylight-math.test.js exactly');
+equal(francesRuns.length, 107, 'real camino-frances (withinInterpolationLimit true): 107 runs after sub-pixel absorption and the same-band coalescing it makes necessary (135 raw band-change points, 15 narrower than one drawn pixel at desktop, then 13 same-band adjacencies merged) — matches js/daylight-math.test.js exactly');
 ok(francesRuns.every(onRibbonRow), 'camino-frances: every run sits on the ribbon\'s own y row (y1=y2=' + RIBBON_Y + '), not just correct on x');
 
 var svgKumanoRibbon = makeNode('svg');
@@ -819,8 +819,17 @@ var svgShikokuRibbon = makeNode('svg');
 var summaryShikoku   = makeNode('p');
 Daylight.renderRibbon(shikokuArtifact, svgShikokuRibbon, 'km', STATED_DISTANCE_KM['shikoku-88'], summaryShikoku);
 var shikokuRuns = elementsWithClassPrefix(svgShikokuRibbon, 'dl-ribbon-band-');
-equal(shikokuRuns.length, 23, 'real shikoku-88 (withinInterpolationLimit FALSE): coarsens to 57 windows of 20 km, which merge to 23 runs — matches js/daylight-math.test.js exactly');
+// Real Shikoku is sampled along its walked line since that re-bake, within
+// the interpolation limit, so it is drawn per kilometre like the others.
+// The coarsening is checked on real data through the block fixture, the
+// earlier bake along its temples, which exceeded the limit.
+equal(shikokuRuns.length, 66, 'real shikoku-88 (withinInterpolationLimit true since the walked-line re-bake): 66 runs, unaggregated — matches js/daylight-math.test.js exactly');
 ok(shikokuRuns.every(onRibbonRow), 'shikoku-88: every run sits on the ribbon\'s own y row, not just correct on x');
+
+var svgBlockRibbon = makeNode('svg');
+Daylight.renderRibbon(loadDarknessArtifact(BLOCK_FIXTURE), svgBlockRibbon, 'km', STATED_DISTANCE_KM['shikoku-88'], makeNode('p'));
+equal(elementsWithClassPrefix(svgBlockRibbon, 'dl-ribbon-band-').length, 8,
+  BLOCK_FIXTURE + ' (withinInterpolationLimit FALSE): coarsens to 28 windows of 40 km, which merge to 8 runs — matches js/daylight-math.test.js exactly');
 
 var svgCoarseRibbon = makeNode('svg');
 Daylight.renderRibbon(coarseFixture, svgCoarseRibbon, 'km');
@@ -851,8 +860,8 @@ ok(francesRuns.every(function (r) { return r.attrs['stroke-dasharray'] === undef
 
 // Each dashed run's dash is fitted to its own drawn length (a whole number
 // of periods), so a run shorter than the nominal 6-unit dash is not painted
-// solid. Shikoku's last run is 6.5 km, about 2.9 units: the case that drew
-// solid under one fixed pattern and read as the band beside it.
+// solid: the case that drew solid under one fixed pattern and read as the
+// band beside it. Shikoku's shortest run is the one checked.
 function dashedRunFitsWholePeriods(run) {
   var parts = String(run.attrs['stroke-dasharray'] || '').split(' ').map(Number);
   if (parts.length !== 2 || !(parts[0] > 0) || !(parts[1] > 0)) return false;
@@ -863,10 +872,12 @@ function dashedRunFitsWholePeriods(run) {
 }
 ok(shikokuRuns.length > 0 && shikokuRuns.every(dashedRunFitsWholePeriods),
   'real shikoku-88: every dashed run carries a 3:1 dash that fits its own length in whole periods');
-var shikokuLastRun = shikokuRuns[shikokuRuns.length - 1];
-ok(shikokuLastRun && (shikokuLastRun.attrs.x2 - shikokuLastRun.attrs.x1) < 6 && dashedRunFitsWholePeriods(shikokuLastRun),
-  'real shikoku-88: the closing run, shorter than one nominal dash, still gets a dash and a gap ('
-    + (shikokuLastRun && shikokuLastRun.attrs['stroke-dasharray']) + ')');
+var shikokuShortestRun = shikokuRuns.reduce(function (a, r) {
+  return (r.attrs.x2 - r.attrs.x1) < (a.attrs.x2 - a.attrs.x1) ? r : a;
+}, shikokuRuns[0]);
+ok(shikokuShortestRun && (shikokuShortestRun.attrs.x2 - shikokuShortestRun.attrs.x1) < 6 && dashedRunFitsWholePeriods(shikokuShortestRun),
+  'real shikoku-88: its shortest run, shorter than one nominal dash, still gets a dash and a gap ('
+    + (shikokuShortestRun && shikokuShortestRun.attrs['stroke-dasharray']) + ')');
 ok(coarseRuns.every(function (r) { return hasClassToken(r, 'dl-ribbon-unvalidated'); }),
   'synthetic "test-coarse-route" (heldOutValidation forced false, NOT named shikoku/kumano): dashed anyway — field-driven, not id-driven');
 
@@ -952,7 +963,7 @@ console.log('\n=== renderRibbon — AC #5: text-readable equivalence (aria-label
 // neither route's gap against route-meta's stated distanceKm is wide
 // enough to earn Shikoku's "of its M" discrepancy framing instead.
 var D10_SENTENCE_PRIMITIVO = '262.9\u00A0km sampled. Mostly as it was (52%) and open dark (34%), with some countryside (8%) and edge of town (6%). Darkest through the middle stretch.';
-var D10_SENTENCE_KUMANO    = '38.0\u00A0km sampled. As it was, the whole way. Not checked against a ground reading here, the way the five Camino routes are.';
+var D10_SENTENCE_KUMANO    = '35.3\u00A0km sampled. As it was, the whole way. Not checked against a ground reading here, the way the five Camino routes are.';
 
 var svgPrimitivo     = makeNode('svg');
 var summaryPrimitivo = makeNode('p');
@@ -977,10 +988,10 @@ ok(svgKumanoRibbon.attrs['aria-label'] === summaryKumano.textContent,
 
 // Finding 6, one more route: camino-frances (rendered earlier under AC #2)
 // used to get no distance clause at all — its gap against route-meta's
-// stated distanceKm (764 vs 763.7) is nowhere near Shikoku's discrepancy
+// stated distanceKm (764 vs 762.5) is nowhere near Shikoku's discrepancy
 // gate. It must still state its own covered distance now.
-ok(summaryFrances.textContent.indexOf('763.7') !== -1,
-  'camino-frances: summary sentence states its covered distance (763.7 km) even with no stated-length discrepancy');
+ok(summaryFrances.textContent.indexOf('762.5') !== -1,
+  'camino-frances: summary sentence states its covered distance (762.5 km) even with no stated-length discrepancy');
 ok(summaryFrances.textContent.indexOf('of its') === -1,
   'camino-frances: no "of its M" discrepancy framing — the gap is not wide enough to earn it (that is Shikoku\'s alone)');
 
@@ -1071,7 +1082,7 @@ var francesLabels = byClass(svgFrancesRibbon, 'dl-ribbon-label');
 equal(francesLabels.length, 2, 'camino-frances: exactly two end-distance labels');
 if (francesLabels.length === 2) {
   equal(francesLabels[0].textContent, '0.0' + NBSP + 'km', 'camino-frances: left label is the route start');
-  equal(francesLabels[1].textContent, '763.7' + NBSP + 'km', 'camino-frances: right label is coveredKm (763.7), not route-meta\'s stated distanceKm');
+  equal(francesLabels[1].textContent, '762.5' + NBSP + 'km', 'camino-frances: right label is coveredKm (762.5), not route-meta\'s stated distanceKm');
   equal(francesLabels[0].attrs.y, RIBBON_LABEL_Y, 'camino-frances: left label sits on the ribbon\'s label row, not the band row');
   equal(francesLabels[1].attrs.y, RIBBON_LABEL_Y, 'camino-frances: right label sits on the ribbon\'s label row, not the band row');
 }
@@ -1080,10 +1091,10 @@ var shikokuLabels = byClass(svgShikokuRibbon, 'dl-ribbon-label');
 equal(shikokuLabels.length, 2, 'shikoku-88: exactly two end-distance labels');
 if (shikokuLabels.length === 2) {
   // Thousands separator (D10's fmtDistance side-finding, Slice 5):
-  // 1080.5 (now 1126.5) was the first value this page ever handed fmtDistance
+  // 1080.5 (now 1132.4) was the first value this page ever handed fmtDistance
   // that crosses four digits, so this literal gained a comma this slice
   // — see js/daylight.js's fmtDistanceNumber.
-  equal(shikokuLabels[1].textContent, '1,126.5' + NBSP + 'km', 'shikoku-88: right label is coveredKm (1126.5), never the stated 1,140.9 km (D3)');
+  equal(shikokuLabels[1].textContent, '1,132.4' + NBSP + 'km', 'shikoku-88: right label is coveredKm (1132.4), never the stated 1,140.9 km (D3)');
   equal(shikokuLabels[1].attrs.y, RIBBON_LABEL_Y, 'shikoku-88: right label sits on the ribbon\'s label row, not the band row');
 }
 

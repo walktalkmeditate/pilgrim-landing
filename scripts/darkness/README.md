@@ -32,7 +32,7 @@ Register free at <https://urs.earthdata.nasa.gov/>, generate a token, then:
 `bake_darkness.py` and `fetch_tiles.py` both need a sibling
 `../open-pilgrimages` checkout — the same convention `bake-daylight-routes`
 and `bake-collective-routes` use at the repo root. `bake_darkness.py`
-reads route waypoints from there and records the checkout's commit SHA
+reads route geometry from there and records the checkout's commit SHA
 as `geometryCommit` in `meta.json`, so the artifact always names the
 exact geometry it was baked from. `fetch_tiles.py` needs it too: it
 derives its tile list from the same route and reference-site geometry
@@ -74,8 +74,30 @@ Trondheim, with the kernel margin reaching past 10°E and 60°N). Roughly
 
 Routes are named by their public id. A pilgrimage that open-pilgrimages
 groups into sections (Kumano Kodō, Shikoku 88, St. Olav Ways) is resolved
-through its `index.json` by `route_geojson()`, the Python mirror of
-`scripts/open-pilgrimages-source.js`.
+through its `index.json` by `route_sections()`, the Python mirror of
+`scripts/open-pilgrimages-source.js`: the first section of "alternatives",
+every section of "legs", in order.
+
+## Geometry: the walked line
+
+Each route is sampled every kilometre along its **walked line**: the
+`route` slice of every `ways/stage-NN.json` stage package upstream cuts
+from `route.main.geojson`, joined in stage order, and a pilgrimage of legs
+in leg order (`walked_lines()`, `geometry.walked_polyline()`). The
+kilometre axis is that line's own length, so `coveredKm` is the walked
+line's length and the daylight stages, cut from the same line, tile it:
+each is placed cumulatively on the moon strip, one night per stage.
+`positionalConfidence` measures gaps between the line's own vertices
+(never more than 3.8 km apart on any walked line), so a long straight run still
+counts as interpolated.
+
+`route.geojson` is never used — it bundles variants. Nor, where stage
+packages exist, is `waypoints.geojson`: its `kmFromStart` is measured
+along `route.geojson`, so Kumano's Hongu Taisha sits at 38 km of a 36 km
+walk. A route whose stages fail upstream's gate has no stage packages
+(Camino Inglés, Portugués, Primitivo today), and falls back to the
+waypoint polyline (`route_geojson()`, `geometry.route_polyline()`,
+`WAYPOINT_TYPES`). The bake prints which source each route used.
 
 St. Olav Ways is in `REGIONS` but has no artifact yet: its first bake needs
 the four Norway tiles above (`fetch_tiles.py` derives them from `REGIONS`).
