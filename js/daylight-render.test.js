@@ -443,6 +443,68 @@ ok(titleStockholm.indexOf('true dark') === -1,
 ok(titleStockholm.indexOf('eyes adjust') === -1,
   'Stockholm: titleText omits "eyes adjust" — astronomicalDusk is null, no adaptation mark was drawn');
 
+console.log('\n=== St. Olav Ways at midsummer: a white night, not a dark one ===\n');
+
+// The last stage starts in Trondheim, 63.3°N. On 2026-06-21 the sun dips
+// only about 3° below the horizon at midnight: it sets and rises, but civil
+// twilight never ends, so there is no civil, nautical or astronomical dusk
+// at all. Every rung of barDomainUTC's fallback chain is null except
+// sunrise/sunset themselves, which is the edge Stockholm (above) stops one
+// rung short of.
+function nonFiniteAttrs(svgEl) {
+  var bad = [];
+  (function walk(n) {
+    Object.keys(n.attrs).forEach(function (k) {
+      if (/NaN|Infinity|undefined/.test(String(n.attrs[k]))) bad.push(n.tag + '.' + k + '=' + n.attrs[k]);
+    });
+    n.children.forEach(walk);
+  })(svgEl);
+  return bad;
+}
+var olavStages = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'daylight', 'st-olav-ways.json'), 'utf8'));
+var nidarosStage = olavStages[olavStages.length - 1];
+ok(nidarosStage.startLat > 63 && nidarosStage.ianaTz === 'Europe/Oslo',
+  'fixture sanity: the last St. Olav stage starts above 63°N on Oslo time');
+var nidarosOut = Daylight.recompute({
+  route: 'st-olav-ways', stage: nidarosStage,
+  date: '2026-06-21', paceKey: 'standard', startTimeMin: 9 * 60, mode: 'forward'
+});
+ok(!nidarosOut.error, 'Nidaros midsummer: recompute returns no error');
+ok(!nidarosOut.isPolarDay && !nidarosOut.isPolarNight, 'Nidaros midsummer: not polar day — the sun does set at 63.3°N');
+ok(nidarosOut.sunriseUTC instanceof Date && isFinite(nidarosOut.sunriseUTC.getTime()) &&
+   nidarosOut.sunsetUTC instanceof Date && isFinite(nidarosOut.sunsetUTC.getTime()),
+  'Nidaros midsummer: sunrise and sunset are real instants');
+ok(nidarosOut.civilDusk === null && nidarosOut.nauticalDusk === null && nidarosOut.astronomicalDusk === null,
+  'Nidaros midsummer: no dusk of any kind — twilight lasts all night');
+ok(isFinite(nidarosOut.walkMin) && isFinite(nidarosOut.cushionMin), 'Nidaros midsummer: walk time and cushion are finite');
+equal(nidarosOut.moonBrightnessAtAdapt, null, 'Nidaros midsummer: no dark-adaptation instant to sample the moon at');
+ok(nidarosOut.annotations.every(function (a) { return a.text.indexOf('True dark') === -1; }),
+  'Nidaros midsummer: no true-dark annotation claimed');
+
+var nidarosDomain = DaylightMath.barDomainUTC(nidarosOut);
+equal(nidarosDomain.startUTC.getTime(), nidarosOut.sunriseUTC.getTime(), 'Nidaros midsummer: bar starts at sunrise — the last rung left');
+equal(nidarosDomain.endUTC.getTime(), nidarosOut.sunsetUTC.getTime(), 'Nidaros midsummer: bar ends at sunset — the last rung left');
+
+var svgNidaros = makeNode('svg');
+Daylight.renderSVG(nidarosOut, svgNidaros, null, '24h');
+ok(svgNidaros.children.length > 0, 'Nidaros midsummer: the bar draws');
+equal(nonFiniteAttrs(svgNidaros).join(', '), '', 'Nidaros midsummer: no NaN, Infinity or undefined in any drawn attribute');
+ok(byClass(svgNidaros, 'dl-bar-truedark').length === 0, 'Nidaros midsummer: no true-dark segment');
+
+// North of the route, the midnight sun itself: recompute names it and the
+// bar draws nothing rather than a NaN-placed sunset.
+var midnightSunOut = Daylight.recompute({
+  route: 'custom', customLat: '69.65', customLon: '18.96',
+  customDistance: '20', customElevGain: '0',
+  date: '2026-06-21', paceKey: 'standard', startTimeMin: 9 * 60, mode: 'forward'
+});
+ok(midnightSunOut.isPolarDay, 'Tromsø 69.65°N midsummer: polar day');
+ok(midnightSunOut.annotations.some(function (a) { return a.text === 'Polar day — sun does not set on this date.'; }),
+  'Tromsø midsummer: says the sun does not set');
+var svgMidnightSun = makeNode('svg');
+Daylight.renderSVG(midnightSunOut, svgMidnightSun, null, '24h');
+equal(nonFiniteAttrs(svgMidnightSun).join(', '), '', 'Tromsø midsummer: no NaN drawn');
+
 console.log('\n=== recompute — night facts exist as text, not just SVG geometry (Finding 5) ===\n');
 
 // Burgos 2026-09-15 (fixture above): moon has set (19:12Z) before

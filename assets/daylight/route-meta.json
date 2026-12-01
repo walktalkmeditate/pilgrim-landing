@@ -4,48 +4,63 @@
     "nameEn": "Shikoku 88 Temple Pilgrimage",
     "distanceKm": 1200,
     "country": "JP",
-    "ianaTz": "Asia/Tokyo"
+    "ianaTz": "Asia/Tokyo",
+    "darkness": true
   },
   {
     "id": "kumano-kodo",
     "nameEn": "Kumano Kodo",
     "distanceKm": 39,
     "country": "JP",
-    "ianaTz": "Asia/Tokyo"
+    "ianaTz": "Asia/Tokyo",
+    "darkness": true
   },
   {
     "id": "camino-frances",
     "nameEn": "Camino de Santiago (Frances)",
     "distanceKm": 764,
     "country": "FR/ES",
-    "ianaTz": "Europe/Madrid"
+    "ianaTz": "Europe/Madrid",
+    "darkness": true
   },
   {
     "id": "camino-ingles",
     "nameEn": "Camino Inglés (English Way)",
     "distanceKm": 112,
     "country": "ES",
-    "ianaTz": "Europe/Madrid"
+    "ianaTz": "Europe/Madrid",
+    "darkness": true
   },
   {
     "id": "camino-norte",
     "nameEn": "Camino del Norte (Northern Way)",
     "distanceKm": 784,
     "country": "ES",
-    "ianaTz": "Europe/Madrid"
+    "ianaTz": "Europe/Madrid",
+    "darkness": true
   },
   {
     "id": "camino-portugues",
     "nameEn": "Camino Portugués (Central)",
     "distanceKm": 243,
     "country": "PT/ES",
-    "ianaTz": "Europe/Lisbon"
+    "ianaTz": "Europe/Lisbon",
+    "darkness": true
   },
   {
     "id": "camino-primitivo",
     "nameEn": "Camino Primitivo (Original Way)",
     "distanceKm": 263,
     "country": "ES",
-    "ianaTz": "Europe/Madrid"
+    "ianaTz": "Europe/Madrid",
+    "darkness": true
+  },
+  {
+    "id": "st-olav-ways",
+    "nameEn": "St. Olav Ways",
+    "distanceKm": 643,
+    "country": "NO",
+    "ianaTz": "Europe/Oslo",
+    "darkness": false
   }
 ]

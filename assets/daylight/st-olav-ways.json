@@ -1,0 +1,373 @@
+[
+  {
+    "index": 0,
+    "nameEn": "Mariakirken to Sæteren gård",
+    "startLat": 59.9034732,
+    "startLon": 10.7617508,
+    "distanceKm": 23.4,
+    "elevGainM": 300,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "Mariakirken",
+        "kmFromStart": 0
+      },
+      {
+        "name": "Gamle Aker kirke",
+        "kmFromStart": 4.5
+      },
+      {
+        "name": "Det Serbiske Ortodokse Kirkesamfund",
+        "kmFromStart": 7.6
+      }
+    ]
+  },
+  {
+    "index": 1,
+    "nameEn": "Sæteren gård to Sundvollen",
+    "startLat": 59.9478038,
+    "startLon": 10.5621885,
+    "distanceKm": 24.9,
+    "elevGainM": 460,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": []
+  },
+  {
+    "index": 2,
+    "nameEn": "Sundvollen to Klekken",
+    "startLat": 60.062583,
+    "startLon": 10.3071438,
+    "distanceKm": 24.9,
+    "elevGainM": 310,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "Hole kirke",
+        "kmFromStart": 61
+      },
+      {
+        "name": "Norderhov kirke",
+        "kmFromStart": 68
+      }
+    ]
+  },
+  {
+    "index": 3,
+    "nameEn": "Klekken to Granavollen",
+    "startLat": 60.1649375,
+    "startLon": 10.3180985,
+    "distanceKm": 31.3,
+    "elevGainM": 600,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "Haug kirke",
+        "kmFromStart": 73.9
+      },
+      {
+        "name": "Jevnaker kirke",
+        "kmFromStart": 86.8
+      },
+      {
+        "name": "Mariakirken",
+        "kmFromStart": 104.4
+      }
+    ]
+  },
+  {
+    "index": 4,
+    "nameEn": "Granavollen to Alstad",
+    "startLat": 60.366825,
+    "startLon": 10.5286056,
+    "distanceKm": 49.6,
+    "elevGainM": 700,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "Nikolaikirken",
+        "kmFromStart": 104.5
+      },
+      {
+        "name": "Tingelstad gamle kirke",
+        "kmFromStart": 107.9
+      },
+      {
+        "name": "Kolbu kirke",
+        "kmFromStart": 145
+      }
+    ]
+  },
+  {
+    "index": 5,
+    "nameEn": "Alstad to Gjøvik",
+    "startLat": 60.6811228,
+    "startLon": 10.8203049,
+    "distanceKm": 24.4,
+    "elevGainM": 170,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "Hoff kirke",
+        "kmFromStart": 155.3
+      },
+      {
+        "name": "Kapp kirke",
+        "kmFromStart": 159.4
+      },
+      {
+        "name": "Filadelfia",
+        "kmFromStart": 178.3
+      }
+    ]
+  },
+  {
+    "index": 6,
+    "nameEn": "Gjøvik to Biri",
+    "startLat": 60.796633,
+    "startLon": 10.6934904,
+    "distanceKm": 22.7,
+    "elevGainM": 520,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": []
+  },
+  {
+    "index": 7,
+    "nameEn": "Biri to Vingnes",
+    "startLat": 60.9565725,
+    "startLon": 10.6094855,
+    "distanceKm": 25.4,
+    "elevGainM": 250,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "Biri kirke",
+        "kmFromStart": 202.3
+      },
+      {
+        "name": "Vingrom kirke",
+        "kmFromStart": 222.6
+      }
+    ]
+  },
+  {
+    "index": 8,
+    "nameEn": "Vingnes to Kruke",
+    "startLat": 61.1053344,
+    "startLon": 10.4444687,
+    "distanceKm": 25.2,
+    "elevGainM": 660,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "Lillehammer kirke",
+        "kmFromStart": 228
+      }
+    ]
+  },
+  {
+    "index": 9,
+    "nameEn": "Kruke to Sletring",
+    "startLat": 61.2763732,
+    "startLon": 10.4221119,
+    "distanceKm": 24.9,
+    "elevGainM": 660,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": []
+  },
+  {
+    "index": 10,
+    "nameEn": "Sletring to Frya",
+    "startLat": 61.4125389,
+    "startLon": 10.2409167,
+    "distanceKm": 24.7,
+    "elevGainM": 390,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "Ringebu stavkyrkje",
+        "kmFromStart": 290.6
+      }
+    ]
+  },
+  {
+    "index": 11,
+    "nameEn": "Frya to Klomstad",
+    "startLat": 61.5488438,
+    "startLon": 10.0452592,
+    "distanceKm": 29.8,
+    "elevGainM": 860,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": []
+  },
+  {
+    "index": 12,
+    "nameEn": "Klomstad to Rukin",
+    "startLat": 61.6677341,
+    "startLon": 9.7096326,
+    "distanceKm": 25.4,
+    "elevGainM": 720,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": []
+  },
+  {
+    "index": 13,
+    "nameEn": "Rukin to Rindal",
+    "startLat": 61.8035597,
+    "startLon": 9.561868,
+    "distanceKm": 25.2,
+    "elevGainM": 580,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "Sel kirke",
+        "kmFromStart": 356.6
+      },
+      {
+        "name": "Nord-Sel kirke",
+        "kmFromStart": 367.3
+      }
+    ]
+  },
+  {
+    "index": 14,
+    "nameEn": "Rindal to Fokstugu fjellstue",
+    "startLat": 61.9351626,
+    "startLon": 9.3228182,
+    "distanceKm": 24.7,
+    "elevGainM": 840,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "Dovre kyrkje",
+        "kmFromStart": 389.8
+      }
+    ]
+  },
+  {
+    "index": 15,
+    "nameEn": "Fokstugu fjellstue to Hjerkinn fjellstue",
+    "startLat": 62.1142695,
+    "startLon": 9.287377,
+    "distanceKm": 24.5,
+    "elevGainM": 340,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": []
+  },
+  {
+    "index": 16,
+    "nameEn": "Hjerkinn fjellstue to Ryphusan",
+    "startLat": 62.2220862,
+    "startLon": 9.5771009,
+    "distanceKm": 34.2,
+    "elevGainM": 1120,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "Eysteinkyrkja",
+        "kmFromStart": 431.9
+      }
+    ]
+  },
+  {
+    "index": 17,
+    "nameEn": "Ryphusan to Aungrenda",
+    "startLat": 62.4209351,
+    "startLon": 9.7026187,
+    "distanceKm": 27,
+    "elevGainM": 230,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "St. Michaels kapell",
+        "kmFromStart": 477.6
+      },
+      {
+        "name": "Oppdal kirke",
+        "kmFromStart": 490.3
+      }
+    ]
+  },
+  {
+    "index": 18,
+    "nameEn": "Aungrenda to Hæverstølen",
+    "startLat": 62.6011914,
+    "startLon": 9.6743148,
+    "distanceKm": 24.2,
+    "elevGainM": 230,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": []
+  },
+  {
+    "index": 19,
+    "nameEn": "Hæverstølen to Voll",
+    "startLat": 62.7432385,
+    "startLon": 9.9541148,
+    "distanceKm": 25,
+    "elevGainM": 540,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": []
+  },
+  {
+    "index": 20,
+    "nameEn": "Voll to Løkken Verk",
+    "startLat": 62.8770516,
+    "startLon": 9.8394461,
+    "distanceKm": 34.6,
+    "elevGainM": 380,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "Rennebu kirke",
+        "kmFromStart": 541.7
+      },
+      {
+        "name": "Meldal kirke",
+        "kmFromStart": 565.3
+      }
+    ]
+  },
+  {
+    "index": 21,
+    "nameEn": "Løkken Verk to Hongslo",
+    "startLat": 63.1257479,
+    "startLon": 9.7053282,
+    "distanceKm": 8.9,
+    "elevGainM": 140,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": []
+  },
+  {
+    "index": 22,
+    "nameEn": "Hongslo to Heggen",
+    "startLat": 63.1802353,
+    "startLon": 9.7881193,
+    "distanceKm": 34.6,
+    "elevGainM": 640,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "Skaun kirke",
+        "kmFromStart": 603.8
+      }
+    ]
+  },
+  {
+    "index": 23,
+    "nameEn": "Heggen to Nidarosdomen",
+    "startLat": 63.3275208,
+    "startLon": 10.2173179,
+    "distanceKm": 23.5,
+    "elevGainM": 320,
+    "ianaTz": "Europe/Oslo",
+    "waypoints": [
+      {
+        "name": "Haltdalen stavkirke",
+        "kmFromStart": 638.6
+      },
+      {
+        "name": "Ilen kirke",
+        "kmFromStart": 641.6
+      }
+    ]
+  }
+]

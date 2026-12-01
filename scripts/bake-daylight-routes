@@ -10,17 +10,25 @@
 
    Usage:
      node scripts/bake-daylight-routes
-     ./scripts/bake-daylight-routes
+     node scripts/bake-daylight-routes --only st-olav-ways[,other-id]
+
+   --only bakes the named routes and leaves every other route's stage file
+   and route-meta entry exactly as committed. The darkness ribbon is laid
+   out per kilometre on the geometry it was baked from, and a darkness bake
+   needs a NASA Earthdata token, so a daylight re-bake of a route whose
+   darkness was not re-baked with it would slide the two strips apart.
+   Every entry's `darkness` flag is refreshed either way.
 
    Output:
      assets/daylight/<route-id>.json   — array of stage records (with waypoints)
-     assets/daylight/route-meta.json   — summary for all 7 routes
+     assets/daylight/route-meta.json   — summary for every route in ROUTE_IDS
    ============================================= */
 
 'use strict';
 
 var fs   = require('fs');
 var path = require('path');
+var OpenPilgrimages = require('./open-pilgrimages-source.js');
 
 /* --- Constants --- */
 
@@ -28,6 +36,7 @@ var REPO_ROOT     = path.resolve(__dirname, '..');
 var SIBLING_ROOT  = path.resolve(REPO_ROOT, '..', 'open-pilgrimages');
 var ROUTES_DIR    = path.join(SIBLING_ROOT, 'routes');
 var OUT_DIR       = path.join(REPO_ROOT, 'assets', 'daylight');
+var DARKNESS_DIR  = path.join(REPO_ROOT, 'assets', 'darkness');
 
 /* Ordered list of routes to bake. Order is canonical — do not rely on
    object key enumeration anywhere below. */
@@ -38,7 +47,8 @@ var ROUTE_IDS = [
   'camino-ingles',
   'camino-norte',
   'camino-portugues',
-  'camino-primitivo'
+  'camino-primitivo',
+  'st-olav-ways'
 ];
 
 /* IANA timezone per route, with per-stage overrides for routes that cross
@@ -50,7 +60,8 @@ var ROUTE_TZ = {
   'camino-ingles':   'Europe/Madrid',
   'camino-norte':    'Europe/Madrid',
   'camino-portugues':'Europe/Lisbon',
-  'camino-primitivo':'Europe/Madrid'
+  'camino-primitivo':'Europe/Madrid',
+  'st-olav-ways':    'Europe/Oslo'
 };
 
 /* Per-stage tz overrides for routes whose stages cross IANA zone boundaries.
@@ -100,8 +111,8 @@ function die(reason) {
      contains zero sacred_site features. The data for several Camino routes
      currently has no sacred_sites — dying here would break the bake entirely
      for routes that are otherwise valid. */
-function loadAndDecimateWaypoints(routeId) {
-  var wpPath = path.join(ROUTES_DIR, routeId, 'waypoints.geojson');
+function loadAndDecimateWaypoints(routeId, routeDir) {
+  var wpPath = path.join(routeDir, 'waypoints.geojson');
   if (!fs.existsSync(wpPath)) {
     die('missing or invalid ' + wpPath + ' — waypoints.geojson not found for ' + routeId);
   }
@@ -240,88 +251,136 @@ function bakeStage(stage, ianaTz, stagesPath, waypointsByStage) {
 
 /* --- Per-route bake --- */
 
-function bakeRoute(routeId) {
-  var ianaTz = ROUTE_TZ[routeId];
-  if (!ianaTz) {
+/* A pilgrimage of legs (Shikoku 88) is every leg's stages in order, and each
+   leg numbers its own stages from 0, so a leg's stages and its waypoints are
+   shifted by the stages before it. A single folder is shifted by nothing. */
+function bakeRoute(routeId, routesDir) {
+  if (!ROUTE_TZ[routeId]) {
     die('missing or invalid route "' + routeId + '" — no entry in ROUTE_TZ table');
   }
 
-  var stagesPath = path.join(ROUTES_DIR, routeId, 'stages.json');
-  var stagesData = readJson(stagesPath, 'stages.json for ' + routeId);
+  var source = OpenPilgrimages.sourceFor(routeId, routesDir, die);
+  var baked = [];
+  source.stageDirs.forEach(function (dir) {
+    var offset = baked.length;
+    var stagesPath = path.join(dir, 'stages.json');
+    var stagesData = readJson(stagesPath, 'stages.json for ' + routeId);
 
-  assertSchemaVersion(stagesData, stagesPath);
-  assertField(stagesData.stages, 'stages', stagesPath);
+    assertSchemaVersion(stagesData, stagesPath);
+    assertField(stagesData.stages, 'stages', stagesPath);
 
-  if (!Array.isArray(stagesData.stages) || stagesData.stages.length === 0) {
-    die('missing or invalid ' + stagesPath + ' — "stages" must be a non-empty array');
-  }
-
-  /* Load waypoints for this route */
-  var waypointsByStage = loadAndDecimateWaypoints(routeId);
-
-  var baked = stagesData.stages.map(function (stage) {
-    var stageTz = getStageTz(routeId, stage.index);
-    if (!stageTz) {
-      die('missing or invalid ' + stagesPath + ' — could not resolve ianaTz for stage ' + stage.index);
+    if (!Array.isArray(stagesData.stages) || stagesData.stages.length === 0) {
+      die('missing or invalid ' + stagesPath + ' — "stages" must be a non-empty array');
     }
-    return bakeStage(stage, stageTz, stagesPath, waypointsByStage);
+
+    var waypointsByStage = loadAndDecimateWaypoints(routeId, dir);
+
+    stagesData.stages.forEach(function (stage) {
+      var record = bakeStage(stage, null, stagesPath, waypointsByStage);
+      record.index += offset;
+      record.ianaTz = getStageTz(routeId, record.index);
+      if (!record.ianaTz) {
+        die('missing or invalid ' + stagesPath + ' — could not resolve ianaTz for stage ' + record.index);
+      }
+      baked.push(record);
+    });
   });
-
-  var outPath = path.join(OUT_DIR, routeId + '.json');
-  try {
-    fs.writeFileSync(outPath, JSON.stringify(baked, null, 2) + '\n', 'utf8');
-  } catch (e) {
-    die('could not write ' + outPath + ': ' + e.message);
-  }
-
-  return { stageCount: baked.length };
+  return baked;
 }
 
 /* --- Route-meta bake --- */
 
-function bakeRouteMeta() {
-  var meta = ROUTE_IDS.map(function (routeId) {
-    var metaPath = path.join(ROUTES_DIR, routeId, 'metadata.json');
-    var data     = readJson(metaPath, 'metadata.json for ' + routeId);
+/* The entry keeps the public id and, for a pilgrimage, its own name, as the
+   collective trail does. A pilgrimage of legs states the whole circuit's
+   distance; alternatives state the section walked. */
+function routeMetaEntry(routeId, routesDir, darknessDir) {
+  var source   = OpenPilgrimages.sourceFor(routeId, routesDir, die);
+  var metaPath = path.join(source.metaDir, 'metadata.json');
+  var data     = readJson(metaPath, 'metadata.json for ' + routeId);
 
-    assertSchemaVersion(data, metaPath);
-    assertField(data.id,       'id',       metaPath);
-    assertField(data.name,     'name',     metaPath);
-    assertField(data.name.en,  'name.en',  metaPath);
-    assertField(data.overview, 'overview', metaPath);
+  assertSchemaVersion(data, metaPath);
+  assertField(data.id,       'id',       metaPath);
+  assertField(data.name,     'name',     metaPath);
+  assertField(data.name.en,  'name.en',  metaPath);
+  assertField(data.overview, 'overview', metaPath);
 
-    var distanceKm = data.overview.distanceKm;
-    assertField(distanceKm, 'overview.distanceKm', metaPath);
+  var legs = source.pilgrimage && source.pilgrimage.kind === 'legs';
+  var distanceKm = legs ? source.pilgrimage.distanceKm : data.overview.distanceKm;
+  assertField(distanceKm, legs ? 'distanceKm' : 'overview.distanceKm', legs ? 'index.json pilgrimage ' + routeId : metaPath);
 
-    /* country: use overview.countries array (ISO-2); join with '/' for
-       multi-country routes so the field stays a plain string */
-    var countries = data.overview.countries;
-    assertField(countries, 'overview.countries', metaPath);
-    if (!Array.isArray(countries) || countries.length === 0) {
-      die('missing or invalid ' + metaPath + ' — overview.countries must be a non-empty array');
+  /* country: use overview.countries array (ISO-2); join with '/' for
+     multi-country routes so the field stays a plain string */
+  var countries = data.overview.countries;
+  assertField(countries, 'overview.countries', metaPath);
+  if (!Array.isArray(countries) || countries.length === 0) {
+    die('missing or invalid ' + metaPath + ' — overview.countries must be a non-empty array');
+  }
+
+  return {
+    id:         routeId,
+    nameEn:     source.pilgrimage ? source.pilgrimage.name.en : data.name.en,
+    distanceKm: distanceKm,
+    country:    countries.join('/'),
+    ianaTz:     ROUTE_TZ[routeId],
+    darkness:   hasDarkness(routeId, darknessDir)
+  };
+}
+
+/* Whether assets/darkness/<id>.json exists at bake time. js/daylight.js
+   skips the darkness fetch for a route marked false, rather than asking for
+   a file it knows is not there and reading the 404 as "no ribbon". */
+function hasDarkness(routeId, darknessDir) {
+  return fs.existsSync(path.join(darknessDir, routeId + '.json'));
+}
+
+/* `only` null bakes every entry afresh. Otherwise an unnamed route keeps its
+   committed entry field for field, and only its darkness flag is refreshed. */
+function buildRouteMeta(opts) {
+  var byId = {};
+  (opts.existing || []).forEach(function (entry) { byId[entry.id] = entry; });
+  return ROUTE_IDS.map(function (routeId) {
+    if (!opts.only || opts.only.indexOf(routeId) !== -1) {
+      return routeMetaEntry(routeId, opts.routesDir, opts.darknessDir);
     }
-    var country = countries.join('/');
-
-    return {
-      id:         data.id,
-      nameEn:     data.name.en,
-      distanceKm: distanceKm,
-      country:    country,
-      ianaTz:     ROUTE_TZ[routeId]
-    };
+    var kept = byId[routeId];
+    if (!kept) {
+      die('missing or invalid ' + opts.metaPath + ' — no committed entry for "' + routeId + '" to keep; bake it with --only ' + routeId);
+    }
+    var entry = {};
+    Object.keys(kept).forEach(function (k) { if (k !== 'darkness') entry[k] = kept[k]; });
+    entry.darkness = hasDarkness(routeId, opts.darknessDir);
+    return entry;
   });
+}
 
-  var outPath = path.join(OUT_DIR, 'route-meta.json');
+/* --- Arguments --- */
+
+function parseOnly(argv) {
+  var i = argv.indexOf('--only');
+  if (i === -1) return null;
+  var ids = String(argv[i + 1] || '').split(',').filter(Boolean);
+  if (!ids.length) die('--only needs a route id, e.g. --only st-olav-ways');
+  ids.forEach(function (id) {
+    if (ROUTE_IDS.indexOf(id) === -1) {
+      die('--only "' + id + '" is not one of ROUTE_IDS: ' + ROUTE_IDS.join(', '));
+    }
+  });
+  return ids;
+}
+
+/* --- Entry point --- */
+
+function writeJson(outPath, value) {
   try {
-    fs.writeFileSync(outPath, JSON.stringify(meta, null, 2) + '\n', 'utf8');
+    fs.writeFileSync(outPath, JSON.stringify(value, null, 2) + '\n', 'utf8');
   } catch (e) {
     die('could not write ' + outPath + ': ' + e.message);
   }
 }
 
-/* --- Entry point --- */
+function main(argv) {
+  var only = parseOnly(argv || []);
 
-function main() {
   /* Validate sibling repo exists */
   if (!fs.existsSync(SIBLING_ROOT)) {
     die('missing or invalid ' + SIBLING_ROOT + ' — sibling repo not found');
@@ -336,14 +395,28 @@ function main() {
   }
 
   /* Bake each route — JSON pass */
-  ROUTE_IDS.forEach(function (routeId) {
-    var result = bakeRoute(routeId);
-    process.stdout.write('  ' + routeId + ' — ' + result.stageCount + ' stages\n');
+  (only || ROUTE_IDS).forEach(function (routeId) {
+    var baked = bakeRoute(routeId, ROUTES_DIR);
+    writeJson(path.join(OUT_DIR, routeId + '.json'), baked);
+    process.stdout.write('  ' + routeId + ' — ' + baked.length + ' stages\n');
   });
 
   /* Bake route-meta */
-  bakeRouteMeta();
+  var metaPath = path.join(OUT_DIR, 'route-meta.json');
+  var existing = (only && fs.existsSync(metaPath)) ? readJson(metaPath, 'route-meta.json') : [];
+  writeJson(metaPath, buildRouteMeta({
+    only: only, existing: existing, metaPath: metaPath,
+    routesDir: ROUTES_DIR, darknessDir: DARKNESS_DIR
+  }));
   process.stdout.write('  route-meta.json written\n');
 }
 
-main();
+module.exports = {
+  ROUTE_IDS: ROUTE_IDS,
+  ROUTE_TZ: ROUTE_TZ,
+  bakeRoute: bakeRoute,
+  buildRouteMeta: buildRouteMeta,
+  parseOnly: parseOnly
+};
+
+if (require.main === module) main(process.argv.slice(2));
