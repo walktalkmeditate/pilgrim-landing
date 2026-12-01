@@ -2014,6 +2014,18 @@
     return match.length ? match[0].distanceKm : null;
   }
 
+  // routeHasDarkness(routeId) — false only when route-meta.json says so.
+  // The baker sets `darkness` from whether assets/darkness/<id>.json
+  // existed at bake time, so a route baked for daylight before its
+  // darkness (St. Olav Ways) is never asked for a file that would 404.
+  // An entry without the field, or meta not yet loaded, still fetches:
+  // the ribbon's own guards already handle a missing artifact.
+  function routeHasDarkness(routeId) {
+    if (!_routeMeta) return true;
+    var match = _routeMeta.filter(function (r) { return r.id === routeId; });
+    return !(match.length && match[0].darkness === false);
+  }
+
   // renderDarknessRibbon(routeId, data) — the DOM half of D12: shows or
   // hides dl-ribbon-wrap based on ribbonSectionHidden's own verdict
   // (custom/unselected routes, and Gate 0 §7's unit guard, both already
@@ -2162,6 +2174,7 @@
     clearRibbonDisplay(dom.ribbonSvg, dom.ribbonSummary);
     hideMoonStrip();
     if (!routeId || routeId === 'custom') return;
+    if (!routeHasDarkness(routeId)) return;
     loadDarknessData(routeId);
     renderMoonStripForRoute(routeId);
   }
