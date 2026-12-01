@@ -346,7 +346,7 @@ function routeMetaEntry(routeId, routesDir, darknessDir) {
 
   return {
     id:         routeId,
-    nameEn:     source.pilgrimage ? source.pilgrimage.name.en : data.name.en,
+    nameEn:     OpenPilgrimages.displayName(routeId) || (source.pilgrimage ? source.pilgrimage.name.en : data.name.en),
     distanceKm: distanceKm,
     country:    countries.join('/'),
     ianaTz:     ROUTE_TZ[routeId],

@@ -41,4 +41,15 @@ function readIndex(indexPath, fail){
   catch (e) { return fail('missing or invalid ' + indexPath + ' — invalid JSON: ' + e.message); }
 }
 
-module.exports = { sourceFor: sourceFor };
+/* The name the site shows for a public id, where it differs from upstream's.
+   The site's phrases treat a name as one route ("one … complete", "walked
+   the … 3 times"), and St. Olav Ways' plural family name reads wrong there;
+   the way its figure and stages describe is the Gudbrandsdalsleden, St.
+   Olav's Way in English. Shared so the trail and /daylight say the same. */
+var DISPLAY_NAMES = { 'st-olav-ways': "St. Olav's Way" };
+
+function displayName(routeId){
+  return Object.prototype.hasOwnProperty.call(DISPLAY_NAMES, routeId) ? DISPLAY_NAMES[routeId] : null;
+}
+
+module.exports = { sourceFor: sourceFor, displayName: displayName };

@@ -83,7 +83,7 @@ try {
 } finally { fs.rmSync(emptyDarkness, { recursive: true, force: true }); }
 
 var olavMeta = COMMITTED_META.filter(function(e){ return e.id === 'st-olav-ways'; })[0];
-ok(olavMeta && olavMeta.nameEn === 'St. Olav Ways' && olavMeta.distanceKm === 643 && olavMeta.country === 'NO' && olavMeta.ianaTz === 'Europe/Oslo',
+ok(olavMeta && olavMeta.nameEn === "St. Olav's Way" && olavMeta.distanceKm === 643 && olavMeta.country === 'NO' && olavMeta.ianaTz === 'Europe/Oslo',
    'committed route-meta carries St. Olav Ways  (' + JSON.stringify(olavMeta) + ')');
 ok(COMMITTED_META.every(function(e){ return e.darkness === fs.existsSync(path.join(DARKNESS, e.id + '.json')); }),
    'committed route-meta marks darkness exactly where assets/darkness/<id>.json exists');
