@@ -3,6 +3,7 @@
 var crypto = require('crypto');
 var fs = require('fs');
 var path = require('path');
+var OpenPilgrimages = require('./open-pilgrimages-source.js');
 
 var REPO_ROOT    = path.resolve(__dirname, '..');
 var SIBLING_ROOT = path.resolve(REPO_ROOT, '..', 'open-pilgrimages');
@@ -121,30 +122,7 @@ function contentVersion(entries){
   return crypto.createHash('sha256').update(JSON.stringify(entries)).digest('hex').slice(0, 12);
 }
 
-/* A public id names a route folder, or (since open-pilgrimages grouped routes
-   into pilgrimages) a pilgrimage in index.json. The site keeps the public id,
-   so its links and its baked darkness and daylight assets never move.
-   - "alternatives" (Kumano Kodō): different ways to the same shrines; the
-     first section is the route walked, so it is the whole entry.
-   - "legs" (Shikoku 88): consecutive parts of one circuit; the pilgrimage is
-     all of them, so its distance and figures are the pilgrimage's own, and
-     every leg's stages give reflections.
-   Either way the pilgrimage's own name is the one shown. */
-function sourceFor(routeId, routesDir){
-  var own = path.join(routesDir, routeId);
-  if (fs.existsSync(own)) return { metaDir: own, stageDirs: [own], statsDir: own, pilgrimage: null };
-  var indexPath = path.join(routesDir, '..', 'index.json');
-  if (!fs.existsSync(indexPath)) die('missing or invalid ' + own + ' — no such route, and no index.json to find it as a pilgrimage');
-  var index = readJson(indexPath, 'index.json');
-  var pilgrimage = (index.pilgrimages || []).filter(function(p){ return p.id === routeId; })[0];
-  if (!pilgrimage || !Array.isArray(pilgrimage.sections) || !pilgrimage.sections.length)
-    die('missing or invalid ' + own + ' — "' + routeId + '" is neither a route folder nor a pilgrimage with sections in ' + indexPath);
-  assertField(pilgrimage.name && pilgrimage.name.en, 'name.en', indexPath + ' (pilgrimage ' + routeId + ')');
-  var dirs = pilgrimage.sections.map(function(id){ return path.join(routesDir, id); });
-  if (pilgrimage.kind === 'alternatives') return { metaDir: dirs[0], stageDirs: [dirs[0]], statsDir: dirs[0], pilgrimage: pilgrimage };
-  if (pilgrimage.kind === 'legs') return { metaDir: dirs[0], stageDirs: dirs, statsDir: null, pilgrimage: pilgrimage };
-  die('missing or invalid ' + indexPath + ' — pilgrimage "' + routeId + '" has kind ' + JSON.stringify(pilgrimage.kind) + '; only "alternatives" and "legs" are understood');
-}
+function sourceFor(routeId, routesDir){ return OpenPilgrimages.sourceFor(routeId, routesDir, die); }
 
 function annualFrom(stats){
   if (!stats) return null;
