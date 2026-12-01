@@ -44,6 +44,7 @@ REGIONS = {
     'iberia': ['camino-frances', 'camino-ingles', 'camino-norte',
                'camino-portugues', 'camino-primitivo'],
     'japan': ['shikoku-88', 'kumano-kodo'],
+    'norway': ['st-olav-ways'],
 }
 
 # REGIONS here and geometry.WAYPOINT_TYPES are two independent route
@@ -102,6 +103,64 @@ def geometry_commit():
     return sha
 
 
+def _read_json(path):
+    try:
+        with open(path) as handle:
+            return json.load(handle)
+    except (OSError, ValueError) as exc:
+        sys.exit('missing or invalid %s — %s' % (path, exc))
+
+
+def route_geojson(route_id, pilgrimages_dir=PILGRIMAGES):
+    """The waypoints a route's darkness is sampled along, by public id.
+
+    Mirrors scripts/open-pilgrimages-source.js, which both node bakers
+    share: a public id names a route folder, or a pilgrimage in
+    index.json. "alternatives" (Kumano Kodō, St. Olav Ways) are different
+    ways to the same shrine, and the first section is the route walked.
+    "legs" (Shikoku 88) are consecutive parts of one circuit, each with its
+    own kmFromStart from 0, so each leg is shifted by the stated distances
+    of the legs before it to make one kilometre axis.
+    """
+    routes_dir = os.path.join(pilgrimages_dir, 'routes')
+    own = os.path.join(routes_dir, route_id)
+    if os.path.isdir(own):
+        return _read_json(os.path.join(own, 'waypoints.geojson'))
+
+    index_path = os.path.join(pilgrimages_dir, 'index.json')
+    if not os.path.exists(index_path):
+        sys.exit('missing or invalid %s — no such route, and no index.json '
+                 'to find it as a pilgrimage' % own)
+    matches = [p for p in _read_json(index_path).get('pilgrimages', [])
+               if p.get('id') == route_id]
+    if not matches or not matches[0].get('sections'):
+        sys.exit('missing or invalid %s — "%s" is neither a route folder nor '
+                 'a pilgrimage with sections in %s' % (own, route_id, index_path))
+    pilgrimage = matches[0]
+    dirs = [os.path.join(routes_dir, s) for s in pilgrimage['sections']]
+
+    if pilgrimage.get('kind') == 'alternatives':
+        return _read_json(os.path.join(dirs[0], 'waypoints.geojson'))
+    if pilgrimage.get('kind') == 'legs':
+        features = []
+        offset = 0.0
+        for leg in dirs:
+            for feature in _read_json(os.path.join(leg, 'waypoints.geojson')).get('features', []):
+                props = dict(feature.get('properties', {}))
+                if props.get('kmFromStart') is not None:
+                    props['kmFromStart'] = round(offset + float(props['kmFromStart']), 6)
+                features.append(dict(feature, properties=props))
+            overview = _read_json(os.path.join(leg, 'metadata.json')).get('overview', {})
+            if not isinstance(overview.get('distanceKm'), (int, float)):
+                sys.exit('missing or invalid %s — overview.distanceKm is needed to '
+                         'place the next leg' % os.path.join(leg, 'metadata.json'))
+            offset += overview['distanceKm']
+        return {'type': 'FeatureCollection', 'features': features}
+    sys.exit('missing or invalid %s — pilgrimage "%s" has kind %s; only '
+             '"alternatives" and "legs" are understood'
+             % (index_path, route_id, json.dumps(pilgrimage.get('kind'))))
+
+
 def load_points():
     """Resample every route. Returns (points, covered_km, geometry_stats) keyed by route.
 
@@ -118,10 +177,7 @@ def load_points():
     geometry_stats = {}
     for region, ids in REGIONS.items():
         for route_id in ids:
-            path = os.path.join(PILGRIMAGES, 'routes', route_id,
-                                'waypoints.geojson')
-            with open(path) as handle:
-                geojson = json.load(handle)
+            geojson = route_geojson(route_id)
             polyline = G.route_polyline(geojson, G.WAYPOINT_TYPES[route_id])
             ratio = G.validate_polyline(polyline)
             points[route_id] = G.resample_polyline(polyline, STEP_KM)
@@ -152,7 +208,7 @@ def region_bbox(lats, lons):
 def tiles_needed(points):
     """Every Black Marble tile a real bake over these route points will open.
 
-    Covers both the seven routes' regions and the five calibration sites
+    Covers both the routes' regions and the five calibration sites
     (sites.REFERENCE_SITES) -- the latter's tiles fall inside the
     former's for every region that currently has reference sites, but
     this asks tiles_for() directly rather than assuming that stays true.
@@ -180,15 +236,17 @@ def tiles_needed(points):
 
 
 def region_of(lat, lon):
-    return 'japan' if lon > 60.0 else 'iberia'
+    if lon > 60.0:
+        return 'japan'
+    return 'norway' if lat > 55.0 else 'iberia'
 
 
 def region_has_held_out_site(region):
     """Whether any REFERENCE_SITES member falls in this region.
 
-    True for iberia (five Galician sites), false for japan. Derived from
-    the sites themselves rather than a hardcoded route list, so adding or
-    removing a reference site updates every affected route's
+    True for iberia (five Galician sites), false for japan and norway.
+    Derived from the sites themselves rather than a hardcoded route list,
+    so adding or removing a reference site updates every affected route's
     heldOutValidation automatically instead of needing a second edit here.
     """
     return any(region_of(s['lat'], s['lon']) == region for s in S.REFERENCE_SITES)
@@ -561,8 +619,8 @@ def main():
         # not just in the console log load_points() printed it to.
         'geometry': geometry_stats,
         # Per-route: does this route's region contain any leave-one-out
-        # reference site? True for the five Caminos, false for Shikoku
-        # and Kumano -- see region_has_held_out_site(). Japan's
+        # reference site? True for the five Caminos, false for Shikoku,
+        # Kumano and St. Olav -- see region_has_held_out_site(). Japan's
         # conversion rests on the same physics but was never scored
         # against a held-out Japanese reading.
         'heldOutValidation': {route_id: held_out_by_region[region]

@@ -157,17 +157,23 @@ for lat, lon in [(39.3, 109.7), (42.15, 112.85)]:
           'point (%.2f, %.2f) samples the same from the crop as from the full mosaic' % (lat, lon))
 
 print('')
-print('region_of — both branches')
+print('region_of — every branch')
 ok(BD.region_of(33.7, 133.5) == 'japan', 'Shikoku (lon 133.5, east of the 60 degree split) is japan')
 ok(BD.region_of(42.88, -8.52) == 'iberia', 'Santiago (lon -8.52, west of the split) is iberia')
 ok(BD.region_of(0.0, 60.0) == 'iberia', 'lon=60.0 exactly is not > 60, so it falls to iberia')
 ok(BD.region_of(0.0, 60.001) == 'japan', 'just past the 60 degree split is japan')
+ok(BD.region_of(63.43, 10.40) == 'norway', 'Trondheim (lat 63.43, north of 55) is norway')
+ok(BD.region_of(59.90, 10.76) == 'norway', 'Oslo, where the St. Olav Ways begin, is norway')
+ok(BD.region_of(55.0, 10.0) == 'iberia', 'lat=55.0 exactly is not > 55, so it falls to iberia')
+ok(not BD.region_has_held_out_site('norway'),
+   'norway has no reference site of its own, so St. Olav ships without held-out validation')
+ok('st-olav-ways' in BD.REGIONS['norway'], 'St. Olav Ways is baked in the norway region')
 
 print('')
 print('roster identity — REGIONS and WAYPOINT_TYPES name the same routes')
 regions_route_ids = sorted(rid for ids in BD.REGIONS.values() for rid in ids)
 ok(regions_route_ids == sorted(G.WAYPOINT_TYPES),
-   'bake_darkness.REGIONS and geometry.WAYPOINT_TYPES name the same seven routes '
+   'bake_darkness.REGIONS and geometry.WAYPOINT_TYPES name the same routes '
    '(also enforced at import time -- see the module-level assertion in bake_darkness.py)')
 
 print('')
@@ -223,6 +229,62 @@ try:
 finally:
     BD.blurred_region = _real_blurred
     R.sample_bilinear = _real_sample
+
+print('')
+print('route_geojson — a public id resolves through index.json, like the node bakers')
+import json as _json
+import tempfile as _tempfile
+
+
+def _feature(km, lat, lon, kind='sacred_site'):
+    return {'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [lon, lat]},
+            'properties': {'kmFromStart': km, 'type': kind}}
+
+
+def _section(routes, section_id, features, distance_km=None):
+    os.makedirs(os.path.join(routes, section_id))
+    with open(os.path.join(routes, section_id, 'waypoints.geojson'), 'w') as handle:
+        _json.dump({'type': 'FeatureCollection', 'features': features}, handle)
+    if distance_km is not None:
+        with open(os.path.join(routes, section_id, 'metadata.json'), 'w') as handle:
+            _json.dump({'overview': {'distanceKm': distance_km}}, handle)
+
+
+with _tempfile.TemporaryDirectory() as root:
+    routes = os.path.join(root, 'routes')
+    os.makedirs(routes)
+    _section(routes, 'camino-ingles', [_feature(0, 43.4, -8.2), _feature(10, 43.3, -8.3)])
+    _section(routes, 'kumano-kodo-nakahechi', [_feature(0, 33.8, 135.5), _feature(36, 33.8, 135.7)])
+    _section(routes, 'kumano-kodo-iseji', [_feature(0, 34.4, 136.7), _feature(170, 33.7, 136.0)])
+    _section(routes, 'shikoku-88-awa', [_feature(0, 34.1, 134.5), _feature(150, 34.0, 134.3)], 154.5)
+    _section(routes, 'shikoku-88-tosa', [_feature(0, 33.9, 134.3), _feature(400, 33.5, 133.5)], 418.5)
+    with open(os.path.join(root, 'index.json'), 'w') as handle:
+        _json.dump({'pilgrimages': [
+            {'id': 'kumano-kodo', 'kind': 'alternatives',
+             'sections': ['kumano-kodo-nakahechi', 'kumano-kodo-iseji']},
+            {'id': 'shikoku-88', 'kind': 'legs',
+             'sections': ['shikoku-88-awa', 'shikoku-88-tosa']},
+            {'id': 'loop-way', 'kind': 'loop', 'sections': ['camino-ingles']},
+        ]}, handle)
+
+    def kms(geojson):
+        return [f['properties']['kmFromStart'] for f in geojson['features']]
+
+    ok(kms(BD.route_geojson('camino-ingles', root)) == [0, 10],
+       'a route folder reads its own waypoints')
+    ok(kms(BD.route_geojson('kumano-kodo', root)) == [0, 36],
+       'alternatives: only the first section is the route walked')
+    ok(kms(BD.route_geojson('shikoku-88', root)) == [0, 150, 154.5, 554.5],
+       'legs: each leg runs on from the end of the one before, by its stated distance')
+    shikoku = BD.route_geojson('shikoku-88', root)
+    ok(G.route_polyline(shikoku, ('sacred_site',))[-1][0] == 554.5,
+       'legs: the merged waypoints make one polyline across the circuit')
+    for bad, expect in (('loop-way', '"loop"'), ('no-such-way', 'no-such-way')):
+        try:
+            BD.route_geojson(bad, root)
+            ok(False, 'an unresolvable id (%s) is refused' % bad)
+        except SystemExit as exc:
+            ok(expect in str(exc), 'an unresolvable id (%s) is refused, naming it  (%s)' % (bad, exc))
 
 print('')
 print('%d passed, %d failed' % (passed, failed))

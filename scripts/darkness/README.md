@@ -66,6 +66,19 @@ nothing drifted.
 
 ## Data
 
-NASA Black Marble VNP46A4 v002, CC0. Three 10-degree tiles cover all seven
-routes: `h17v04` and `h17v05` for Iberia, `h31v05` for Shikoku and Kumano.
-Roughly 90 MB each, gitignored.
+NASA Black Marble VNP46A4 v002, CC0. Seven 10-degree tiles cover all eight
+routes: `h17v04` and `h17v05` for Iberia, `h31v05` for Shikoku and Kumano,
+and `h18v02`, `h18v03`, `h19v02`, `h19v03` for the St. Olav Ways (Oslo to
+Trondheim, with the kernel margin reaching past 10°E and 60°N). Roughly
+90 MB each, gitignored.
+
+Routes are named by their public id. A pilgrimage that open-pilgrimages
+groups into sections (Kumano Kodō, Shikoku 88, St. Olav Ways) is resolved
+through its `index.json` by `route_geojson()`, the Python mirror of
+`scripts/open-pilgrimages-source.js`.
+
+St. Olav Ways is in `REGIONS` but has no artifact yet: its first bake needs
+the four Norway tiles above (`fetch_tiles.py` derives them from `REGIONS`).
+After a bake, re-run `node scripts/bake-daylight-routes` for every route
+whose darkness moved, so the daylight stages and the darkness ribbon are
+read off the same geometry, and so route-meta's `darkness` flags turn true.
