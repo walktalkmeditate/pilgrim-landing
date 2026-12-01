@@ -308,7 +308,7 @@ const BASELINE_KB = {
   // seals, plus css/walkers-index.css and js/walkers-index.js. -1.86 against the
   // moon-row page (was 37.69): the page loads no styles.css, walkers.css,
   // main.js or moon.js any more, and the threads and spine are gone.
-  'walkers/index.html':                         35.69 // -0.14 (final review: the index seals are bare, no tooltip strings or seal-el classes, which gzip had mostly folded already; footpaths now share the plate budget, and the focus ring and screen-reader text add a few lines of CSS; was 35.83. Raw 159,055 -> 144,789 B)
+  'walkers/index.html':                         36.36 // +0.67 (on a touch screen each plate draws its route as it scrolls into view: js/walkers-index.js and css/walkers-index.css; plus the reduced-motion scroll rule walkers-base.css gained in Plan 5, never charged here; was 35.69), earlier -0.14 (final review: the index seals are bare, no tooltip strings or seal-el classes, which gzip had mostly folded already; footpaths now share the plate budget, and the focus ring and screen-reader text add a few lines of CSS; was 35.83. Raw 159,055 -> 144,789 B)
 };
 
 // Tight on purpose. gzip is deterministic — the same bytes always give the
