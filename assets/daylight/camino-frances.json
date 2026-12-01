@@ -262,7 +262,12 @@
     "distanceKm": 26.8,
     "elevGainM": 232,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Cruz de Ferro",
+        "kmFromStart": 1.915
+      }
+    ]
   },
   {
     "index": 24,
