@@ -1229,15 +1229,16 @@ function loadStages(routeId) {
   return Object.keys(raw).map(function (k) { return raw[k]; });
 }
 
-// Six routes tile the darkness axis; shikoku and kumano do not. Audited in
-// spec D4 directly from the committed artifacts, and re-derived here so the
+// Seven routes tile the darkness axis; kumano does not. Audited in spec D4
+// directly from the committed artifacts, and re-derived here so the
 // assertion cannot drift from what ships. Kumano tiled until the 2025
 // re-bake: its stages became the Nakahechi's 36.0 km while its darkness
-// axis stayed 38.0 km, so it now places by waypoints. St. Olav's Way took
-// its place as the route with real slack (643.0 km of stages on a 643.2 km
-// axis).
+// axis stayed 38.0 km (5.3% apart, past the 2% tolerance), so it places by
+// waypoints. Shikoku joined: its 40 day-sized stages run 14.6 km (1.3%)
+// past Temple 88, where its axis ends.
 var CUMULATIVE_ROUTES = ['camino-frances', 'camino-ingles', 'camino-norte',
-                         'camino-portugues', 'camino-primitivo', 'st-olav-ways'];
+                         'camino-portugues', 'camino-primitivo', 'st-olav-ways',
+                         'shikoku-88'];
 
 CUMULATIVE_ROUTES.forEach(function (routeId) {
   var stages = loadStages(routeId);
@@ -1263,7 +1264,7 @@ CUMULATIVE_ROUTES.forEach(function (routeId) {
 // 0.5 km beyond the data and draw past the strip's right edge — the same
 // shape as every other bug this page has shipped where correct arithmetic
 // rendered somewhere a reader could not see it.
-CUMULATIVE_ROUTES.concat(['shikoku-88', 'kumano-kodo']).forEach(function (routeId) {
+CUMULATIVE_ROUTES.concat(['kumano-kodo']).forEach(function (routeId) {
   var covered = loadDarknessArtifact(routeId).coveredKm;
   var placed  = D.stagePlacements(loadStages(routeId), covered);
   var overrun = 0;
@@ -1274,22 +1275,31 @@ CUMULATIVE_ROUTES.concat(['shikoku-88', 'kumano-kodo']).forEach(function (routeI
   equal(overrun, 0, routeId + ': no placement runs outside [0, coveredKm]');
 });
 
-// Real Shikoku: 40 day-sized stages over four legs, placed by waypoint
-// span because their 1,140.9 km run 14.6 km past the axis's end at Temple
-// 88. Upstream counts kmFromStart from each LEG's start; the baker rebases
-// every site onto its own stage, and stagePlacements lifts it back onto
-// the axis by the stages before it. Read as route km, every leg after the
-// first folded back onto the first 420 km of the axis.
+// Real Shikoku: 40 day-sized stages over four legs, placed cumulatively and
+// clamped at Temple 88. Its stage sum (1,140.9 km) and axis (1,126.5 km)
+// are measured from the same legs: the darkness bake starts each leg at
+// the sum of the earlier legs' distances, and so does the stage cursor.
 var shikokuStages = loadStages('shikoku-88');
 var shikokuCovered = loadDarknessArtifact('shikoku-88').coveredKm;
 var shikokuPlaced = D.stagePlacements(shikokuStages, shikokuCovered);
 
-equal(shikokuPlaced.length, 30, 'shikoku-88: 30 placements — the ten stages with fewer than two sites are not placed');
-approx(shikokuPlaced[0].loKm, 0, 0.05, 'shikoku-88: first stage starts at the first temple, km 0');
+equal(shikokuPlaced.length, 40, 'shikoku-88: every one of its 40 stages is placed');
 
-// Each leg's first stage opens on its leg's first temple, where the
-// darkness bake starts that leg on the axis: the sum of the earlier legs'
-// stated distances (154.5, 573.0, 938.7 km).
+var shikokuUnplacedKm = shikokuPlaced[0].loKm + (shikokuCovered - shikokuPlaced[shikokuPlaced.length - 1].hiKm);
+for (var sp = 1; sp < shikokuPlaced.length; sp++) {
+  shikokuUnplacedKm += Math.max(0, shikokuPlaced[sp].loKm - shikokuPlaced[sp - 1].hiKm);
+}
+ok(shikokuUnplacedKm / shikokuCovered < 0.001,
+  'shikoku-88: under 0.1% of the axis is unplaced (' + shikokuUnplacedKm.toFixed(2) + ' km) — it was 51% placed by waypoint span');
+
+var shikokuInOrder = shikokuPlaced.every(function (p, k) {
+  return p.index === k && (k === 0 || p.loKm === shikokuPlaced[k - 1].hiKm);
+});
+ok(shikokuInOrder, 'shikoku-88: placements run in stage order, each starting where the last ended');
+
+// Each leg's first stage opens where the darkness bake starts that leg on
+// the axis: the sum of the earlier legs' stated distances (154.5, 573.0,
+// 938.7 km). The stage cursor agrees to within 0.2 km.
 function placementOf(placed, stageIndex) {
   return placed.filter(function (p) { return p.index === stageIndex; })[0];
 }
@@ -1299,28 +1309,20 @@ function placementOf(placed, stageIndex) {
     'shikoku-88: stage ' + pair[0] + ', the first of its leg, is placed at the leg\'s start on the axis, km '
       + pair[1] + ' (got ' + (p && p.loKm.toFixed(1)) + ')');
 });
-approx(shikokuPlaced[shikokuPlaced.length - 1].hiKm, 1101.3, 0.05,
-  'shikoku-88: the last placed stage, 38, ends at its last site, km 1101.3');
-
-var shikokuGapKm = 0;
-for (var sp = 1; sp < shikokuPlaced.length; sp++) {
-  shikokuGapKm += Math.max(0, shikokuPlaced[sp].loKm - shikokuPlaced[sp - 1].hiKm);
-}
-approx(shikokuGapKm, 546.6, 0.2,
-  'shikoku-88: 546.6 km between placed stages is NOT placed (spec D4: gaps are left, not interpolated)');
+approx(shikokuPlaced[39].loKm, 1101.3, 0.05, 'shikoku-88: the last stage starts at its cumulative km, 1101.3');
+equal(shikokuPlaced[39].hiKm, shikokuCovered,
+  'shikoku-88: and is clamped at the axis end, Temple 88 — its last 14.6 km, the return to Temple 1, has no darkness to share');
 
 var shikokuNights = shikokuPlaced.reduce(function (a, p) { return a + p.nights; }, 0);
-equal(shikokuNights, 32, 'shikoku-88: 32 nights in total at 25 km/day');
-equal(Math.max.apply(null, shikokuPlaced.map(function (p) { return p.nights; })), 2,
-  'shikoku-88: day-sized stages — the longest is a two-night block');
+equal(shikokuNights, shikokuStages.length, 'shikoku-88: one night per published stage, 40 in all');
 
-// Every placement must lie inside the axis it is placed on — a stage
-// running past coveredKm would draw outside the strip.
-var allInBounds = true;
-shikokuPlaced.forEach(function (p) {
-  if (p.loKm < 0 || p.hiKm > shikokuCovered + 1e-6 || p.hiKm <= p.loKm) allInBounds = false;
-});
-ok(allInBounds, 'shikoku-88: every placement is within [0, coveredKm] and has positive width');
+// Kumano: the fallback. Its stage distances and its waypoint km describe
+// different lines, so it is placed by sacred sites, and its first stage
+// (one site) is not placed at all.
+var kumanoPlaced = D.stagePlacements(loadStages('kumano-kodo'), loadDarknessArtifact('kumano-kodo').coveredKm);
+equal(JSON.stringify(kumanoPlaced.map(function (p) { return [p.index, p.loKm, p.hiKm]; })),
+  JSON.stringify([[1, 7, 17], [2, 21, 30], [3, 33, 38]]),
+  'kumano-kodo: placed by waypoint span — stages 1-3 at their first and last sites, stage 0 left out');
 
 // The block fixture (Shikoku's earlier ten-stage bake): waypoint-span
 // placement, multi-night blocks, and real gaps.
@@ -1676,7 +1678,7 @@ function namedNights(text) {
   return out;
 }
 
-var ALL_ROUTES = CUMULATIVE_ROUTES.concat(['shikoku-88', 'kumano-kodo', BLOCK_FIXTURE]);
+var ALL_ROUTES = CUMULATIVE_ROUTES.concat(['kumano-kodo', BLOCK_FIXTURE]);
 ALL_ROUTES.forEach(function (routeId) {
   var s = sentenceFor(routeId, WALK_START);
   ok(s.text.length > 0, routeId + ': produces a sentence');

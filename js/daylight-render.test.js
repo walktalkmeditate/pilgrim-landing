@@ -680,8 +680,17 @@ function onRibbonRow(el) {
 }
 
 var DARKNESS_DIR = path.join(__dirname, '..', 'assets', 'darkness');
+// Shikoku's earlier ten-stage bake, frozen (see js/daylight-math.test.js):
+// the only shape left that exercises the moon strip's unplaced gaps and
+// multi-night blocks, now that real Shikoku's day-sized stages tile.
+var BLOCK_FIXTURE = 'shikoku-88-blocks';
+var FIXTURE_DIR = path.join(__dirname, 'fixtures');
+
 function loadDarknessArtifact(routeId) {
-  return JSON.parse(fs.readFileSync(path.join(DARKNESS_DIR, routeId + '.json'), 'utf8'));
+  var file = routeId === BLOCK_FIXTURE
+    ? path.join(FIXTURE_DIR, BLOCK_FIXTURE + '-darkness.json')
+    : path.join(DARKNESS_DIR, routeId + '.json');
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
 // AC #2/#3(b) — a fixture route under a name that is NOT "shikoku-88" or
@@ -1218,7 +1227,10 @@ var MOON_START = new Date('2026-10-12T12:00:00Z');
 var DAYLIGHT_STAGE_DIR = path.join(__dirname, '..', 'assets', 'daylight');
 
 function stagesFor(routeId) {
-  var raw = JSON.parse(fs.readFileSync(path.join(DAYLIGHT_STAGE_DIR, routeId + '.json'), 'utf8'));
+  var file = routeId === BLOCK_FIXTURE
+    ? path.join(FIXTURE_DIR, BLOCK_FIXTURE + '-stages.json')
+    : path.join(DAYLIGHT_STAGE_DIR, routeId + '.json');
+  var raw = JSON.parse(fs.readFileSync(file, 'utf8'));
   return Object.keys(raw).map(function (k) { return raw[k]; });
 }
 
@@ -1306,22 +1318,36 @@ ok(allBanded, 'camino-frances: every cell carries a moon band class 0-4');
 ok(francesLines.every(function (l) { return l.attrs.class.indexOf('dl-ribbon-band') === -1; }),
   'camino-frances: no cell carries a darkness-ribbon class');
 
-// Shikoku: the unplaced stretches are absent, not zero-width. Its cells
-// never abut (546.6 km of gaps between placed stages sit between every
-// pair), so coalescing has nothing to merge and all thirty survive —
+// Real Shikoku: 40 day-sized stages tile its axis, clamped at Temple 88,
+// so the strip runs edge to edge with no unplaced stretch.
+var moonRealShikoku = renderMoonInto('shikoku-88');
+var realShikokuLines = moonLinesOf(moonRealShikoku.svg);
+equal(Number(realShikokuLines[0].attrs.x1), 48, 'shikoku-88: first span starts at the ribbon inset x=48');
+equal(Number(realShikokuLines[realShikokuLines.length - 1].attrs.x2), 552, 'shikoku-88: last span ends at the ribbon inset x=552');
+var realShikokuTiles = true;
+for (var rsi = 1; rsi < realShikokuLines.length; rsi++) {
+  if (Math.abs(Number(realShikokuLines[rsi].attrs.x1) - Number(realShikokuLines[rsi - 1].attrs.x2)) > 1e-6) realShikokuTiles = false;
+}
+ok(realShikokuTiles, 'shikoku-88: spans tile with no gaps — no stretch of the route is left unplaced');
+equal(byClass(moonRealShikoku.svg, 'dl-moon-label')[1].textContent, 'night 40',
+  'shikoku-88: the right label is night 40, one night per published stage');
+
+// The block fixture: the unplaced stretches are absent, not zero-width. Its
+// cells never abut (the 288 km of gaps between temple clusters sit between
+// every pair), so coalescing has nothing to merge and all ten survive —
 // which is the point: the merge closes false seams without closing a
 // single real gap.
-var moonShikoku = renderMoonInto('shikoku-88');
+var moonShikoku = renderMoonInto(BLOCK_FIXTURE);
 var shikokuLines = moonLinesOf(moonShikoku.svg);
-equal(shikokuLines.length, 30, 'shikoku-88: thirty spans, one per placed stage — no real gap was merged away');
+equal(shikokuLines.length, 10, BLOCK_FIXTURE + ': ten spans, one per placed stage — no real gap was merged away');
 
 var zeroWidth = shikokuLines.filter(function (l) {
   return Math.abs(Number(l.attrs.x2) - Number(l.attrs.x1)) < 1e-9;
 }).length;
-equal(zeroWidth, 0, 'shikoku-88: no zero-width cell — a gap is an absent element, not a hairline');
+equal(zeroWidth, 0, BLOCK_FIXTURE + ': no zero-width cell — a gap is an absent element, not a hairline');
 
-// The gaps are not merely present, they are the whole 546.6 km
-// js/daylight-math.test.js pins — measured back off the drawn geometry, so a coalescer that
+// The gaps are not merely present, they are the whole 288.1 km spec D4
+// audited — measured back off the drawn geometry, so a coalescer that
 // quietly swallowed one would show up as a shortfall here rather than as
 // a strip nobody re-counted.
 function xToKm(x, coveredKm) { return (Number(x) - 48) / (552 - 48) * coveredKm; }
@@ -1332,16 +1358,16 @@ for (var si = 1; si < shikokuLines.length; si++) {
     xToKm(shikokuLines[si].attrs.x1, moonShikoku.coveredKm)
     - xToKm(shikokuLines[si - 1].attrs.x2, moonShikoku.coveredKm));
 }
-ok(Math.abs(shikokuGapDrawnKm - 546.6) < 0.5,
-  'shikoku-88: 546.6 km of real gaps between placed stages survive the merge (drawn: '
+ok(Math.abs(shikokuGapDrawnKm - 288.1) < 0.5,
+  BLOCK_FIXTURE + ': 288.1 km of real gaps between temple clusters survive the merge (drawn: '
     + shikokuGapDrawnKm.toFixed(1) + ' km)');
 
 // Blocks are visually distinct from single nights (D5, AC #6).
 var blockLines = shikokuLines.filter(function (l) { return /dl-moon-block/.test(l.attrs.class); });
-ok(blockLines.length > 0, 'shikoku-88: multi-night blocks carry a distinguishing class');
+ok(blockLines.length > 0, BLOCK_FIXTURE + ': multi-night blocks carry a distinguishing class');
 equal(blockLines.length,
   moonShikoku.cells.filter(function (c) { return c.isBlock; }).length,
-  'shikoku-88: exactly the block cells are marked as blocks');
+  BLOCK_FIXTURE + ': exactly the block cells are marked as blocks');
 ok(francesLines.every(function (l) { return /dl-moon-block/.test(l.attrs.class) === false; }),
   'camino-frances: no cell is marked a block — every stage is one night');
 
@@ -1366,17 +1392,17 @@ equal(francesMoonLabels[1].textContent, 'night 33', 'camino-frances: right label
 
 var shikokuMoonLabels = byClass(moonShikoku.svg, 'dl-moon-label');
 equal(shikokuMoonLabels[1].textContent, 'night 32',
-  'shikoku-88: the right label is night 32 — the last night of its last block, not its cell count');
+  BLOCK_FIXTURE + ': the right label is night 32 — the last night of its last block, not its cell count');
 
 // The validation caveat reaches the aria-label too, not just the pure
 // sentence — a screen-reader user hears the same qualification a sighted
 // reader sees (F9, D10).
-var shikokuLabel = moonShikoku.svg.attrs['aria-label'];
+var shikokuLabel = moonRealShikoku.svg.attrs['aria-label'];
 ok(shikokuLabel.indexOf('on darkness no ground reading has checked') !== -1,
   'shikoku-88: the aria-label carries the sky clause\'s validation caveat');
 ok(moonLabel.indexOf('on darkness no ground reading has checked') === -1,
   'camino-frances: a validated route\'s label carries no caveat');
-equal(shikokuLabel, moonShikoku.summary.textContent,
+equal(shikokuLabel, moonRealShikoku.summary.textContent,
   'shikoku-88: aria-label and visible summary are still the same sentence, caveat included');
 
 /* =============================================
