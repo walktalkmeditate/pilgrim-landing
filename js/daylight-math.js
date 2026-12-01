@@ -244,6 +244,22 @@
   // computation rather than two that happen to match most of the time.
   var DARKNESS_RIBBON_WIDTH = 504;
 
+  // darknessRibbonDashArray(lengthUnits) — the [on, off] dash for one
+  // unvalidated run: the nominal 6-2 stretched so the run holds a whole
+  // number of periods. stroke-dasharray restarts per <line>, so a fixed
+  // pattern paints a short run up to solid and its band reads darker than
+  // it is (Shikoku's 2.9-unit closing run did). Fitted, every run is
+  // painted exactly 3/4, the share the band alphas are tuned for.
+  var DARKNESS_RIBBON_DASH = { on: 6, off: 2 };
+
+  function darknessRibbonDashArray(lengthUnits) {
+    var nominal = DARKNESS_RIBBON_DASH.on + DARKNESS_RIBBON_DASH.off;
+    var periods = Math.max(1, Math.round(lengthUnits / nominal));
+    var period = lengthUnits / periods;
+    var on = period * DARKNESS_RIBBON_DASH.on / nominal;
+    return [Math.round(on * 1000) / 1000, Math.round((period - on) * 1000) / 1000];
+  }
+
   /*
    * ribbonFracForKm(kmFromStart, coveredKm) — where a kilometre lands on
    * the ribbon's axis, as a clamped 0..1 fraction of its drawable width.
@@ -928,6 +944,8 @@
     DARKNESS_BAND_BOUNDS:        DARKNESS_BAND_BOUNDS,
     DARKNESS_BAND_NAMES:         DARKNESS_BAND_NAMES,
     DARKNESS_RIBBON_WIDTH:       DARKNESS_RIBBON_WIDTH,
+    DARKNESS_RIBBON_DASH:        DARKNESS_RIBBON_DASH,
+    darknessRibbonDashArray:     darknessRibbonDashArray,
     ribbonFracForKm:             ribbonFracForKm,
     darknessBandForValue:        darknessBandForValue,
     darknessBandCounts:          darknessBandCounts,

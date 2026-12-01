@@ -428,28 +428,41 @@ const RIBBON_BACKGROUNDS = {
   ]
 };
 
-// The dash pattern, read from the stylesheet's own stroke-dasharray rather
-// than hardcoded — so a future retuning of the dash can't silently desync
-// this test's math from what ships.
-function ribbonDashPattern() {
-  const decls = ruleDeclarations(daylightCss, '.dl-ribbon-unvalidated');
-  assert.ok(decls, 'expected .dl-ribbon-unvalidated in css/daylight.css');
-  const m = decls.match(/stroke-dasharray:\s*([\d.]+)\s+([\d.]+)/);
-  assert.ok(m, '.dl-ribbon-unvalidated has no stroke-dasharray: <on> <off> declaration');
-  const on = parseFloat(m[1]), off = parseFloat(m[2]);
-  return { on: on, off: off, period: on + off };
+// The dash is not in the stylesheet: renderRibbon writes each unvalidated
+// run's own stroke-dasharray attribute, from the same
+// DaylightMath.darknessRibbonDashArray this file calls below. A CSS
+// stroke-dasharray on these runs would override that attribute and put
+// every run back on one fixed pattern, so this fails loudly if one appears.
+test('css/daylight.css sets no stroke-dasharray on the ribbon runs, so each run\'s own dash attribute is what paints', function () {
+  const rules = /(^|\n)([^{}\n]*\.dl-ribbon-[^{}]*)\{([^}]*)\}/g;
+  let m;
+  while ((m = rules.exec(daylightCss)) !== null) {
+    assert.ok(!/stroke-dasharray/.test(m[3]),
+      m[2].trim() + ' declares stroke-dasharray, which would override the per-run dash renderRibbon writes');
+  }
+});
+
+// The fraction of a run of length `lengthUnits` that is actually painted,
+// under the dash renderRibbon emits for it. Phase restarts per <line> (one
+// element per run, and stroke-dashoffset is never set), so every run opens
+// on a dash and closes wherever its own length lands in its own period:
+// (floor(L/p)×on + min(L mod p, on)) / L. Kept general rather than assumed
+// to be 0.75, so a dash helper that stopped fitting whole periods would
+// show up here as a duty spread, not pass on the assumption.
+function dashFor(lengthUnits) {
+  const pattern = DaylightMath.darknessRibbonDashArray(lengthUnits);
+  return { on: pattern[0], off: pattern[1], period: pattern[0] + pattern[1] };
 }
 
-const DASH = ribbonDashPattern();
-
-// The fraction of a run of length `lengthUnits` that is actually painted.
-// Phase restarts per <line> (one element per run, and stroke-dashoffset is
-// never set), so every run opens on a dash and closes on a partial period.
 function dashDutyFor(lengthUnits) {
-  const wholePeriods = Math.floor(lengthUnits / DASH.period);
-  const remainder = lengthUnits - wholePeriods * DASH.period;
-  return (wholePeriods * DASH.on + Math.min(remainder, DASH.on)) / lengthUnits;
+  const dash = dashFor(lengthUnits);
+  const wholePeriods = Math.floor(lengthUnits / dash.period + 1e-9);
+  const remainder = Math.max(0, lengthUnits - wholePeriods * dash.period);
+  return (wholePeriods * dash.on + Math.min(remainder, dash.on)) / lengthUnits;
 }
+
+const NOMINAL_DUTY = DaylightMath.DARKNESS_RIBBON_DASH.on
+  / (DaylightMath.DARKNESS_RIBBON_DASH.on + DaylightMath.DARKNESS_RIBBON_DASH.off);
 
 function ribbonBandColor(index, mode, dashed) {
   const base = RIBBON_MODE_SELECTOR_PREFIX[mode] + '.dl-ribbon-band-' + index;
@@ -597,23 +610,36 @@ test('dashed bands stay distinguishable on the runs the ribbon actually draws, e
   });
 });
 
-/* A run shorter than one dash renders fully painted — duty 1.0 — because
-   the phase starts on a dash. Nothing ships that short today (Shikoku's
-   narrowest is 18.66u), but it is one re-bake away, and it inverts bands
-   rather than merely dimming them: a short dashed band-1 run at full duty
-   composites darker than a long dashed band-2 run at 0.75, so the reader
-   reads the wrong band entirely. The sweep above would catch it only if
-   the two happened to end up adjacent; this catches the shape itself. */
-test('no dashed run is short enough to render fully solid (Finding 6)', function () {
+/* A run no longer than one dash of a fixed pattern renders fully
+   painted — duty 1.0 — because the phase starts on a dash. That inverts
+   bands rather than merely dimming them: a short dashed band-3 run at
+   full duty composites as dark as a long dashed band-4 run at 0.75, so
+   the reader reads the wrong band entirely. Shikoku's 2025 re-bake
+   shipped exactly that shape (a 2.91-unit closing run). Each run's dash
+   is now fitted to its own length; this holds every real run, of every
+   length, to a visible gap and the nominal duty. */
+test('no dashed run renders solid, or at any duty but the nominal one (Finding 6)', function () {
   DASHED_ROUTES.forEach(function (route) {
     route.runs.forEach(function (run, i) {
-      assert.ok(
-        run.lengthUnits > DASH.on,
+      const dash = dashFor(run.lengthUnits);
+      assert.ok(dash.off > 0 && dash.on < run.lengthUnits,
         route.id + ' run ' + i + ' (band-' + run.band + ') is ' + run.lengthUnits.toFixed(2)
-          + ' units long, not longer than the ' + DASH.on + '-unit dash — it renders fully solid (duty '
-          + run.duty.toFixed(3) + ') and can read as a darker band than it is'
-      );
+          + ' units long under a ' + dash.on + ' ' + dash.off + ' dash — it renders fully solid');
+      assert.ok(Math.abs(run.duty - NOMINAL_DUTY) < 0.002,
+        route.id + ' run ' + i + ' (band-' + run.band + ', ' + run.lengthUnits.toFixed(2) + ' units) is painted '
+          + run.duty.toFixed(4) + ' of its length, not the nominal ' + NOMINAL_DUTY
+          + ' — its band reads lighter or darker than the band alphas were tuned for');
     });
+  });
+});
+
+test('a run shorter than one nominal dash still gets a dash and a gap (Finding 6)', function () {
+  [0.5, 2.91, 5.99, 6, 7.5, 9.3, 18.66, 186.58].forEach(function (lengthUnits) {
+    const dash = dashFor(lengthUnits);
+    assert.ok(dash.off > 0 && dash.on < lengthUnits,
+      lengthUnits + '-unit run gets ' + dash.on + ' ' + dash.off + ', which paints it solid');
+    assert.ok(Math.abs(dashDutyFor(lengthUnits) - NOMINAL_DUTY) < 0.002,
+      lengthUnits + '-unit run is painted ' + dashDutyFor(lengthUnits).toFixed(4) + ' of its length');
   });
 });
 
@@ -622,7 +648,9 @@ test('no dashed run is short enough to render fully solid (Finding 6)', function
    This closes the rest of the ramp against the duty spread those real
    runs establish: every adjacent pair is measured with the brighter band
    at the highest duty any real run reaches and the darker band at the
-   dash's nominal floor, which is the worst pairing the spread permits.
+   lower of the nominal duty and the lowest real one, which is the worst
+   pairing the spread permits. With each run's dash fitted to its length
+   that spread is a rounding error wide; this keeps it measured anyway.
    The duty numbers are the real ones, not a flat model — that flat model
    is precisely what reported 1.318:1 for a pair sitting at 1.239:1. */
 test('the whole dashed ramp holds its floors across the duty spread the real runs exhibit (Finding 6)', function () {
@@ -630,8 +658,7 @@ test('the whole dashed ramp holds its floors across the duty spread the real run
     return all.concat(route.runs.map(function (run) { return run.duty; }));
   }, []);
   const dutyCeiling = Math.max.apply(null, duties);
-  const dutyFloor = DASH.on / DASH.period;
-  assert.ok(dutyCeiling >= dutyFloor, 'a real run cannot be painted less than the nominal duty');
+  const dutyFloor = Math.min(NOMINAL_DUTY, Math.min.apply(null, duties));
 
   ['light', 'dark'].forEach(function (mode) {
     const colors = [];

@@ -768,6 +768,27 @@ ok(shikokuRuns.every(function (r) { return hasClassToken(r, 'dl-ribbon-unvalidat
   'real shikoku-88 (heldOutValidation false): every run carries the dashed/unvalidated class');
 ok(francesRuns.every(function (r) { return !hasClassToken(r, 'dl-ribbon-unvalidated'); }),
   'real camino-frances (heldOutValidation true): no run carries the dashed/unvalidated class');
+ok(francesRuns.every(function (r) { return r.attrs['stroke-dasharray'] === undefined; }),
+  'real camino-frances (validated): no run carries a dash attribute');
+
+// Each dashed run's dash is fitted to its own drawn length (a whole number
+// of periods), so a run shorter than the nominal 6-unit dash is not painted
+// solid. Shikoku's last run is 6.5 km, about 2.9 units: the case that drew
+// solid under one fixed pattern and read as the band beside it.
+function dashedRunFitsWholePeriods(run) {
+  var parts = String(run.attrs['stroke-dasharray'] || '').split(' ').map(Number);
+  if (parts.length !== 2 || !(parts[0] > 0) || !(parts[1] > 0)) return false;
+  var length = run.attrs.x2 - run.attrs.x1;
+  var periods = length / (parts[0] + parts[1]);
+  return Math.abs(periods - Math.round(periods)) < 0.01 && Math.round(periods) >= 1
+    && Math.abs(parts[0] / (parts[0] + parts[1]) - 0.75) < 0.001;
+}
+ok(shikokuRuns.length > 0 && shikokuRuns.every(dashedRunFitsWholePeriods),
+  'real shikoku-88: every dashed run carries a 3:1 dash that fits its own length in whole periods');
+var shikokuLastRun = shikokuRuns[shikokuRuns.length - 1];
+ok(shikokuLastRun && (shikokuLastRun.attrs.x2 - shikokuLastRun.attrs.x1) < 6 && dashedRunFitsWholePeriods(shikokuLastRun),
+  'real shikoku-88: the closing run, shorter than one nominal dash, still gets a dash and a gap ('
+    + (shikokuLastRun && shikokuLastRun.attrs['stroke-dasharray']) + ')');
 ok(coarseRuns.every(function (r) { return hasClassToken(r, 'dl-ribbon-unvalidated'); }),
   'synthetic "test-coarse-route" (heldOutValidation forced false, NOT named shikoku/kumano): dashed anyway — field-driven, not id-driven');
 

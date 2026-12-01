@@ -1168,11 +1168,17 @@
     var dashed    = darknessData.heldOutValidation !== true;
 
     runs.forEach(function (run) {
-      svgEl.appendChild(makeSVGEl('line', {
+      var x1 = kmToRibbonX(run.startKm, coveredKm);
+      var x2 = kmToRibbonX(run.endKm,   coveredKm);
+      var attrs = {
         class: 'dl-ribbon-band-' + run.band + (dashed ? ' dl-ribbon-unvalidated' : ''),
-        x1: kmToRibbonX(run.startKm, coveredKm), y1: RIBBON_Y,
-        x2: kmToRibbonX(run.endKm,   coveredKm), y2: RIBBON_Y
-      }));
+        x1: x1, y1: RIBBON_Y,
+        x2: x2, y2: RIBBON_Y
+      };
+      // A presentation attribute, so css/daylight.css must not also set
+      // stroke-dasharray on these runs: any CSS rule would override it.
+      if (dashed) attrs['stroke-dasharray'] = DaylightMath.darknessRibbonDashArray(x2 - x1).join(' ');
+      svgEl.appendChild(makeSVGEl('line', attrs));
     });
 
     var sentence = DaylightMath.darknessSummarySentence(darknessData, statedDistanceKm, unitSystem);
