@@ -1217,6 +1217,34 @@ document._listeners['DOMContentLoaded'] = savedReady;
 dateInput.value = '2026-12-04';
 
 /* ==========================================
+   A route route-meta marks `darkness: false` has no artifact to fetch.
+   St. Olav Ways was baked for daylight before anyone could bake its
+   darkness (that needs a NASA Earthdata token). Asking for the file
+   anyway gave a 404 on every selection, and a console warning that read
+   as a fault rather than a route with no ribbon yet.
+   ========================================== */
+
+console.log('\n=== darkness: false — no fetch for an artifact route-meta says is not there ===\n');
+
+var routeMetaEntries = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'daylight', 'route-meta.json'), 'utf8'));
+var olavEntry = routeMetaEntries.filter(function (r) { return r.id === 'st-olav-ways'; })[0];
+ok(olavEntry && olavEntry.darkness === false, 'fixture sanity: route-meta marks st-olav-ways darkness: false');
+
+var warningsBeforeOlav = warnings.length;
+selectRoute('st-olav-ways');
+equal(pendingXHR('/assets/darkness/st-olav-ways.json'), null, 'st-olav-ways: no darkness request is made');
+ok(pendingXHR('/assets/daylight/st-olav-ways.json') !== null, 'st-olav-ways: its stages are still fetched');
+equal(ribbonWrap.hidden, true, 'st-olav-ways: the ribbon stays hidden');
+equal(bandCount(), 0, 'st-olav-ways: nothing of the previous route\'s ribbon is left drawn');
+equal(elementsById['dl-moon-wrap'].hidden, true, 'st-olav-ways: the moon strip, which needs darkness, stays hidden');
+equal(warnings.length, warningsBeforeOlav, 'st-olav-ways: no darkness warning in the console');
+
+var darknessRequestsBefore = (xhrByUrl['/assets/darkness/camino-ingles.json'] || []).length;
+selectRoute('camino-ingles');
+equal((xhrByUrl['/assets/darkness/camino-ingles.json'] || []).length, darknessRequestsBefore + 1,
+  'a route marked darkness: true still fetches its artifact');
+
+/* ==========================================
    Finding 9 — the two hide paths disagreed about which nodes have to
    exist. renderDarknessRibbon guards both dl-ribbon-wrap and
    dl-ribbon-svg; updateRibbonForRoute guarded only the wrap, then handed

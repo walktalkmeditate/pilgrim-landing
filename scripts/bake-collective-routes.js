@@ -3,6 +3,7 @@
 var crypto = require('crypto');
 var fs = require('fs');
 var path = require('path');
+var OpenPilgrimages = require('./open-pilgrimages-source.js');
 
 var REPO_ROOT    = path.resolve(__dirname, '..');
 var SIBLING_ROOT = path.resolve(REPO_ROOT, '..', 'open-pilgrimages');
@@ -11,7 +12,8 @@ var REQUIRED_SCHEMA_VERSION = '1.0.0';
 
 var ROUTE_IDS = [
   'camino-frances', 'camino-ingles', 'camino-norte',
-  'camino-portugues', 'camino-primitivo', 'kumano-kodo', 'shikoku-88'
+  'camino-portugues', 'camino-primitivo', 'kumano-kodo', 'shikoku-88',
+  'st-olav-ways'
 ];
 
 /* Both render surfaces are caption-sized with tight line limits. The longest
@@ -89,8 +91,8 @@ function walkingCompletions(routeId, annual){
   return n;
 }
 
-/* The seven routes do not share a metric, so one generic sentence would be
-   false for two of them. Each names its figure's explicit year, because the
+/* The routes do not share a metric, so one generic sentence would be
+   false for three of them. Each names its figure's explicit year, because the
    annual data carries mixed vintages and nothing schedules a re-bake. */
 var COMPANY_PHRASING = {
   /* 44,540 counts foreign overnight visitors in the Hongu area, not walkers. */
@@ -101,6 +103,37 @@ var COMPANY_PHRASING = {
   'shikoku-88': function(annual, routeId){
     return 'About ' + fmt(annual.count) + ' made the circuit in ' + annual.year +
            '; ' + fmt(walkingCompletions(routeId, annual)) + ' on foot.';
+  },
+  /* 982 is long-distance walkers registered on arrival at Nidaros, not
+     completions, and not those who came by the other St. Olav Ways. */
+  'st-olav-ways': function(annual, routeId){ return nidarosArrivalsBy(routeId, annual); }
+};
+
+/* The entry shows the pilgrimage's name, St. Olav Ways, but its figure counts
+   only the arrivals who had walked its first section, so the sentence names
+   that section. A reworded upstream note stops the bake rather than letting
+   the sentence describe a figure it no longer matches. */
+var NIDAROS_SECTION = 'Gudbrandsdalsleden';
+function nidarosArrivalsBy(routeId, annual){
+  if (String(annual.metricNote).indexOf(NIDAROS_SECTION) === -1)
+    die('missing or invalid stats.json for "' + routeId + '" — the note must say its figure counts walkers of the ' + NIDAROS_SECTION + ', got ' + JSON.stringify(annual.metricNote));
+  return fmt(annual.count) + ' walkers arrived at Nidaros by the ' + NIDAROS_SECTION + ' in ' + annual.year + '.';
+}
+
+/* The trail's phrases treat a name as one route ("one … complete", "walked
+   the … 3 times"), and the plural family name reads wrong there. The way the
+   figure and stages describe is the Gudbrandsdalsleden, St. Olav's Way in
+   English. */
+var DISPLAY_NAMES = { 'st-olav-ways': "St. Olav's Way" };
+
+/* /now shows "<count> <note>". St. Olav's upstream note opens with a capital
+   and repeats the count ("…: 982 of the 1,579 who arrived by any route"), so
+   it is re-said from the same note, which must still carry the total. */
+var NOTE_PHRASING = {
+  'st-olav-ways': function(annual, routeId){
+    var m = /([\d,]+) who arrived by any route/.exec(String(annual.metricNote));
+    if (!m) die('missing or invalid stats.json for "' + routeId + '" — the note must give the total who arrived by any route, got ' + JSON.stringify(annual.metricNote));
+    return 'long-distance walkers arrived at Nidaros by the ' + NIDAROS_SECTION + ', of ' + m[1] + ' by any route';
   }
 };
 
@@ -121,30 +154,7 @@ function contentVersion(entries){
   return crypto.createHash('sha256').update(JSON.stringify(entries)).digest('hex').slice(0, 12);
 }
 
-/* A public id names a route folder, or (since open-pilgrimages grouped routes
-   into pilgrimages) a pilgrimage in index.json. The site keeps the public id,
-   so its links and its baked darkness and daylight assets never move.
-   - "alternatives" (Kumano Kodō): different ways to the same shrines; the
-     first section is the route walked, so it is the whole entry.
-   - "legs" (Shikoku 88): consecutive parts of one circuit; the pilgrimage is
-     all of them, so its distance and figures are the pilgrimage's own, and
-     every leg's stages give reflections.
-   Either way the pilgrimage's own name is the one shown. */
-function sourceFor(routeId, routesDir){
-  var own = path.join(routesDir, routeId);
-  if (fs.existsSync(own)) return { metaDir: own, stageDirs: [own], statsDir: own, pilgrimage: null };
-  var indexPath = path.join(routesDir, '..', 'index.json');
-  if (!fs.existsSync(indexPath)) die('missing or invalid ' + own + ' — no such route, and no index.json to find it as a pilgrimage');
-  var index = readJson(indexPath, 'index.json');
-  var pilgrimage = (index.pilgrimages || []).filter(function(p){ return p.id === routeId; })[0];
-  if (!pilgrimage || !Array.isArray(pilgrimage.sections) || !pilgrimage.sections.length)
-    die('missing or invalid ' + own + ' — "' + routeId + '" is neither a route folder nor a pilgrimage with sections in ' + indexPath);
-  assertField(pilgrimage.name && pilgrimage.name.en, 'name.en', indexPath + ' (pilgrimage ' + routeId + ')');
-  var dirs = pilgrimage.sections.map(function(id){ return path.join(routesDir, id); });
-  if (pilgrimage.kind === 'alternatives') return { metaDir: dirs[0], stageDirs: [dirs[0]], statsDir: dirs[0], pilgrimage: pilgrimage };
-  if (pilgrimage.kind === 'legs') return { metaDir: dirs[0], stageDirs: dirs, statsDir: null, pilgrimage: pilgrimage };
-  die('missing or invalid ' + indexPath + ' — pilgrimage "' + routeId + '" has kind ' + JSON.stringify(pilgrimage.kind) + '; only "alternatives" and "legs" are understood');
-}
+function sourceFor(routeId, routesDir){ return OpenPilgrimages.sourceFor(routeId, routesDir, die); }
 
 function annualFrom(stats){
   if (!stats) return null;
@@ -196,13 +206,15 @@ function bakePilgrimage(routeId, routesDir){
   return {
     id: routeId,
     kind: 'route',
-    nameEn: source.pilgrimage ? source.pilgrimage.name.en : meta.name.en.replace(/\s*\([^)]*\)\s*$/, ''),
+    nameEn: DISPLAY_NAMES[routeId] || (source.pilgrimage ? source.pilgrimage.name.en : meta.name.en.replace(/\s*\([^)]*\)\s*$/, '')),
     companyLine: companyLineFor(routeId, annual),
     km: Math.round(km),
     bestMonths: meta.overview.bestMonths || [],
     peakMonths: meta.overview.peakMonths || [],
     reflections: reflections,
-    annual: annual
+    annual: annual && NOTE_PHRASING[routeId]
+      ? Object.assign({}, annual, { metricNote: NOTE_PHRASING[routeId](annual, routeId) })
+      : annual
   };
 }
 

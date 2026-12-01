@@ -2183,6 +2183,7 @@
   <script src="js/reliquary.js" defer></script>
   <script src="js/home-sunpath-teaser.js" defer></script>
   <script src="js/collective-routes.js"></script>
+  <script src="js/collective-trail.js"></script>
   <script src="js/traces-glyphs.js" defer></script>
   <script src="js/traces-cairn.js" defer></script>
   <script src="js/clearing-core.js" defer></script>
@@ -2239,46 +2240,23 @@
       function drawTrail(km, isWalkingNow) {
         if (trailObserver) { trailObserver.disconnect(); trailObserver = null; }
 
-        var maxKm = Math.max(km * 1.5, 200);
-        var w = 1000, h = 180, pad = 40;
-        var progress = Math.min(km / maxKm, 0.92);
-        if (progress < 0.08) progress = 0.08;
-
-        var pts = [];
-        var segs = 10;
-        for (var i = 0; i <= segs; i++) {
-          var x = pad + (i / segs) * (w - pad * 2) * progress;
-          var y = h / 2 + Math.sin(i * 0.9 + 0.3) * 35 + Math.cos(i * 1.7) * 15;
-          pts.push([x, y]);
-        }
+        var geo = CollectiveTrail.trailGeometry(km);
+        var pts = geo.pts;
 
         while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-        var d = 'M ' + pts[0][0] + ' ' + pts[0][1];
-        for (var j = 1; j < pts.length; j++) {
-          var cx = (pts[j-1][0] + pts[j][0]) / 2;
-          d += ' C ' + cx + ' ' + pts[j-1][1] + ', ' + cx + ' ' + pts[j][1] + ', ' + pts[j][0] + ' ' + pts[j][1];
-        }
-
         var pathEl = document.createElementNS(NS, 'path');
-        pathEl.setAttribute('d', d);
+        pathEl.setAttribute('d', geo.d);
         pathEl.setAttribute('class', 'trail-path');
         svg.appendChild(pathEl);
 
         var totalLen = pathEl.getTotalLength();
+        var last = pts[pts.length - 1];
 
-        // Real route lengths cluster (Camino Portugués 260km, Primitivo 263km),
-        // so labels centered on near-identical positions overlap. Collect the
-        // reached routes first, then stack any labels that would collide into
-        // rows above the trail instead of letting them pile up.
-        var reached = [];
-        (COLLECTIVE ? COLLECTIVE.pilgrimages : []).forEach(function(route) {
-          if (route.km > km || route.km > maxKm) return;
-          var frac = Math.min(route.km / maxKm, progress) / progress;
-          var pt = pointOnPath(pathEl, frac);
-          reached.push({ x: pt.x, y: pt.y, name: route.nameEn });
+        var reached = CollectiveTrail.reachedRoutes(COLLECTIVE, km, geo).map(function(route) {
+          var pt = pointOnPath(pathEl, route.frac);
+          return { x: pt.x, y: pt.y, name: route.name };
         });
-        reached.sort(function(a, b) { return a.x - b.x; });
 
         reached.forEach(function(m) {
           var marker = document.createElementNS(NS, 'circle');
@@ -2289,27 +2267,27 @@
           svg.appendChild(marker);
         });
 
-        var placedLabels = [];
-        reached.forEach(function(m) {
+        // Close route lengths put labels on top of one another; the layout
+        // (js/collective-trail.js) moves each to a free spot above or below
+        // its marker, clear of the others and of the trail's line and head.
+        var labels = reached.map(function(m) {
           var label = document.createElementNS(NS, 'text');
           label.setAttribute('x', m.x);
           label.setAttribute('text-anchor', 'middle');
           label.setAttribute('class', 'trail-marker-label');
           label.textContent = m.name;
           svg.appendChild(label);
-          var halfW;
-          try { halfW = label.getBBox().width / 2; } catch (e) { halfW = m.name.length * 2.4; }
-          var row = 0;
-          while (placedLabels.some(function(p) {
-            return p.row === row && Math.abs(p.x - m.x) < (p.halfW + halfW + 6);
-          })) row++;
-          var ly = m.y - 9 - row * 11;
-          if (ly < 8) ly = m.y + 15 + row * 11;
-          label.setAttribute('y', ly);
-          placedLabels.push({ x: m.x, halfW: halfW, row: row });
+          try { m.width = label.getBBox().width; } catch (e) { m.width = m.name.length * 4.8; }
+          return label;
+        });
+        // The head's ripples grow to five times its radius as they fade;
+        // a label keeps clear of the part still visible.
+        var headBox = { x0: last[0] - 12, x1: last[0] + 12, y0: last[1] - 12, y1: last[1] + 12 };
+        var obstacles = [headBox].concat(CollectiveTrail.trailLineBoxes(geo));
+        CollectiveTrail.layoutTrailLabels(reached, obstacles).forEach(function(p, i) {
+          labels[i].setAttribute('y', p.y);
         });
 
-        var last = pts[pts.length - 1];
         var head = document.createElementNS(NS, 'circle');
         head.setAttribute('cx', last[0]);
         head.setAttribute('cy', last[1]);

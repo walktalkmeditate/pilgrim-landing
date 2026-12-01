@@ -1,0 +1,90 @@
+'use strict';
+var fs = require('fs');
+var os = require('os');
+var path = require('path');
+var spawnSync = require('child_process').spawnSync;
+var B = require('./bake-daylight-routes');
+var passed = 0, failed = 0, failures = [];
+function ok(c, label){ if(c){passed++;console.log('  ✓ '+label);} else {failed++;failures.push(label);console.log('  ✗ '+label);} }
+function eq(a, e, label){ ok(a === e, label + '  (' + JSON.stringify(a) + ' vs ' + JSON.stringify(e) + ')'); }
+
+var BAKER       = path.resolve(__dirname, 'bake-daylight-routes');
+var REPO        = path.resolve(__dirname, '..');
+var ROUTES_DIR  = path.resolve(REPO, '..', 'open-pilgrimages', 'routes');
+var DAYLIGHT    = path.join(REPO, 'assets', 'daylight');
+var DARKNESS    = path.join(REPO, 'assets', 'darkness');
+var COMMITTED_META = JSON.parse(fs.readFileSync(path.join(DAYLIGHT, 'route-meta.json'), 'utf8'));
+
+function inSubprocess(code){
+  return spawnSync(process.execPath, ['-e', 'var B = require(' + JSON.stringify(BAKER) + '); ' + code], { encoding: 'utf8' });
+}
+
+console.log('\n=== --only ===\n');
+eq(B.parseOnly([]), null, 'no --only bakes every route');
+eq(JSON.stringify(B.parseOnly(['--only', 'st-olav-ways'])), '["st-olav-ways"]', '--only names one route');
+eq(JSON.stringify(B.parseOnly(['--only', 'st-olav-ways,camino-ingles'])), '["st-olav-ways","camino-ingles"]', '--only takes a comma list');
+var unknown = inSubprocess("B.parseOnly(['--only', 'camino-nowhere'])");
+ok(unknown.status !== 0 && /camino-nowhere/.test(unknown.stderr), 'fail-loud: --only with an unknown id names it');
+var bare = inSubprocess("B.parseOnly(['--only'])");
+ok(bare.status !== 0 && /--only needs a route id/.test(bare.stderr), 'fail-loud: --only with no id says so');
+
+console.log('\n=== St. Olav Ways ===\n');
+ok(B.ROUTE_IDS.indexOf('st-olav-ways') !== -1, 'st-olav-ways is a daylight route');
+eq(B.ROUTE_TZ['st-olav-ways'], 'Europe/Oslo', 'st-olav-ways keeps Oslo time');
+var olav = B.bakeRoute('st-olav-ways', ROUTES_DIR);
+eq(olav.length, 24, 'st-olav-ways resolves through index.json to its 24 Gudbrandsdalsleden stages');
+ok(olav.every(function(s, i){ return s.index === i && s.ianaTz === 'Europe/Oslo'; }), 'every stage numbered in order, on Oslo time');
+eq(olav[23].nameEn, 'Heggen to Nidarosdomen', 'the last stage ends at Nidaros Cathedral');
+ok(olav[23].startLat > 63, 'the last stage starts above 63°N  (' + olav[23].startLat + ')');
+ok(olav.some(function(s){ return s.waypoints.length > 0; }), 'its sacred sites are on the stages');
+eq(fs.readFileSync(path.join(DAYLIGHT, 'st-olav-ways.json'), 'utf8'), JSON.stringify(olav, null, 2) + '\n',
+   'committed st-olav-ways.json is byte-identical to a fresh bake');
+
+console.log('\n=== a pilgrimage of legs is one numbered sequence ===\n');
+var root = fs.mkdtempSync(path.join(os.tmpdir(), 'bd-'));
+try {
+  var routes = path.join(root, 'routes');
+  function leg(id, stageNames, siteStage){
+    var dir = path.join(routes, id); fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'stages.json'), JSON.stringify({ schemaVersion: '1.0.0', stages: stageNames.map(function(n, i){
+      return { index: i, name: { en: n }, start: { coordinates: [133 + i, 33, 0] }, distanceKm: 20, elevationGainMeters: 100 };
+    }) }));
+    fs.writeFileSync(path.join(dir, 'waypoints.geojson'), JSON.stringify({ type: 'FeatureCollection', features: [
+      { type: 'Feature', properties: { type: 'sacred_site', name: id + ' temple', stageIndex: siteStage, kmFromStart: 5 } }
+    ] }));
+  }
+  leg('shikoku-88-awa', ['a0', 'a1'], 1);
+  leg('shikoku-88-tosa', ['t0', 't1', 't2'], 0);
+  fs.writeFileSync(path.join(root, 'index.json'), JSON.stringify({ pilgrimages: [
+    { id: 'shikoku-88', name: { en: 'Shikoku 88' }, kind: 'legs', sections: ['shikoku-88-awa', 'shikoku-88-tosa'], distanceKm: 100 }
+  ] }));
+  var sh = B.bakeRoute('shikoku-88', routes);
+  eq(sh.map(function(s){ return s.index + ':' + s.nameEn; }).join(' '), '0:a0 1:a1 2:t0 3:t1 4:t2', 'legs: stages run on from leg to leg');
+  eq(sh[1].waypoints.length + ':' + sh[2].waypoints.length, '1:1', 'legs: each leg\'s sites stay on its own stages');
+  eq(sh[2].waypoints[0] && sh[2].waypoints[0].name, 'shikoku-88-tosa temple', 'legs: the second leg\'s first stage keeps its site');
+} finally { fs.rmSync(root, { recursive: true, force: true }); }
+
+console.log('\n=== route-meta ===\n');
+var emptyDarkness = fs.mkdtempSync(path.join(os.tmpdir(), 'bd-dark-'));
+try {
+  var kept = B.buildRouteMeta({ only: ['st-olav-ways'], existing: COMMITTED_META, metaPath: 'route-meta.json',
+                                routesDir: ROUTES_DIR, darknessDir: emptyDarkness });
+  eq(kept.length, B.ROUTE_IDS.length, 'one entry per route');
+  ok(kept.every(function(e){ return e.darkness === false; }), 'darkness is refreshed for every entry, the kept ones too');
+  var stripped = kept.filter(function(e){ return e.id !== 'st-olav-ways'; }).map(function(e){ var c = Object.assign({}, e); delete c.darkness; return c; });
+  var committedStripped = COMMITTED_META.filter(function(e){ return e.id !== 'st-olav-ways'; }).map(function(e){ var c = Object.assign({}, e); delete c.darkness; return c; });
+  eq(JSON.stringify(stripped), JSON.stringify(committedStripped), '--only keeps every other entry exactly as committed');
+  var missing = inSubprocess("B.buildRouteMeta({ only: ['st-olav-ways'], existing: [], metaPath: 'route-meta.json', routesDir: " +
+                             JSON.stringify(ROUTES_DIR) + ", darknessDir: " + JSON.stringify(emptyDarkness) + " })");
+  ok(missing.status !== 0 && /shikoku-88/.test(missing.stderr), 'fail-loud: an entry --only would keep but cannot find names itself');
+} finally { fs.rmSync(emptyDarkness, { recursive: true, force: true }); }
+
+var olavMeta = COMMITTED_META.filter(function(e){ return e.id === 'st-olav-ways'; })[0];
+ok(olavMeta && olavMeta.nameEn === 'St. Olav Ways' && olavMeta.distanceKm === 643 && olavMeta.country === 'NO' && olavMeta.ianaTz === 'Europe/Oslo',
+   'committed route-meta carries St. Olav Ways  (' + JSON.stringify(olavMeta) + ')');
+ok(COMMITTED_META.every(function(e){ return e.darkness === fs.existsSync(path.join(DARKNESS, e.id + '.json')); }),
+   'committed route-meta marks darkness exactly where assets/darkness/<id>.json exists');
+eq(olavMeta && olavMeta.darkness, false, 'St. Olav Ways has no darkness artifact yet');
+
+console.log('\n' + passed + ' passed, ' + failed + ' failed');
+if (failed) { failures.forEach(function(f){console.log('  - '+f);}); process.exit(1); }

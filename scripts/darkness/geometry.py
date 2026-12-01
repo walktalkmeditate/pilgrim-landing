@@ -29,6 +29,10 @@ WAYPOINT_TYPES = {
     'camino-norte': None,
     'camino-portugues': None,
     'camino-primitivo': None,
+    # Like the Caminos, its amenities sit on the trail: every type gives a
+    # 643 km span at ratio 0.94 with 6.7% interpolated; sacred sites alone
+    # leave 64% interpolated, with a 66 km gap.
+    'st-olav-ways': None,
 }
 
 # Several waypoints often share a kilometre. Their centroid stands in for the
