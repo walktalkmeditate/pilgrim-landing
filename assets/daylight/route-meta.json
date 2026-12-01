@@ -2,15 +2,15 @@
   {
     "id": "shikoku-88",
     "nameEn": "Shikoku 88 Temple Pilgrimage",
-    "distanceKm": 1200,
+    "distanceKm": 1140.9,
     "country": "JP",
     "ianaTz": "Asia/Tokyo",
     "darkness": true
   },
   {
     "id": "kumano-kodo",
-    "nameEn": "Kumano Kodo",
-    "distanceKm": 39,
+    "nameEn": "Kumano Kodō",
+    "distanceKm": 36,
     "country": "JP",
     "ianaTz": "Asia/Tokyo",
     "darkness": true
@@ -34,7 +34,7 @@
   {
     "id": "camino-norte",
     "nameEn": "Camino del Norte (Northern Way)",
-    "distanceKm": 784,
+    "distanceKm": 788,
     "country": "ES",
     "ianaTz": "Europe/Madrid",
     "darkness": true
@@ -61,6 +61,6 @@
     "distanceKm": 643,
     "country": "NO",
     "ianaTz": "Europe/Oslo",
-    "darkness": false
+    "darkness": true
   }
 ]

@@ -1,11 +1,11 @@
 [
   {
     "index": 0,
-    "nameEn": "Ryōzen-ji to Shōzan-ji (Temples 1-12)",
+    "nameEn": "Ryōzen-ji (Temple 1) to Kirihata-ji (Temple 10)",
     "startLat": 34.16,
     "startLon": 134.503,
-    "distanceKm": 53,
-    "elevGainM": 1200,
+    "distanceKm": 28.3,
+    "elevGainM": 290,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
@@ -18,7 +18,7 @@
       },
       {
         "name": "Dainichi-ji",
-        "kmFromStart": 9
+        "kmFromStart": 9.1
       },
       {
         "name": "Anraku-ji",
@@ -30,374 +30,918 @@
       },
       {
         "name": "Kirihata-ji",
-        "kmFromStart": 27.9
-      },
-      {
-        "name": "Fujii-dera",
-        "kmFromStart": 37.2
-      },
-      {
-        "name": "Shozan-ji",
-        "kmFromStart": 50.1
+        "kmFromStart": 28.3
       }
     ]
   },
   {
     "index": 1,
-    "nameEn": "Dainichi-ji to Yakuō-ji (Temples 13-23)",
-    "startLat": 34.038,
-    "startLon": 134.463,
-    "distanceKm": 100,
-    "elevGainM": 2500,
+    "nameEn": "Kirihata-ji (Temple 10) to Sudachi-an",
+    "startLat": 34.108,
+    "startLon": 134.304,
+    "distanceKm": 24.3,
+    "elevGainM": 1120,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
-        "name": "Dainichi-ji",
-        "kmFromStart": 70.9
+        "name": "西麻植八幡神社",
+        "kmFromStart": 35.9
       },
       {
-        "name": "Awa Kokubun-ji",
-        "kmFromStart": 74
+        "name": "Choudo-An",
+        "kmFromStart": 41.1
       },
       {
-        "name": "Ido-ji",
-        "kmFromStart": 78.6
-      },
-      {
-        "name": "Onzan-ji",
-        "kmFromStart": 95.4
-      },
-      {
-        "name": "Tatsue-ji",
-        "kmFromStart": 99.4
-      },
-      {
-        "name": "Kakurin-ji",
-        "kmFromStart": 112.5
-      },
-      {
-        "name": "Tairyu-ji",
-        "kmFromStart": 119.2
-      },
-      {
-        "name": "Byodo-ji",
-        "kmFromStart": 130.1
-      },
-      {
-        "name": "Yakuo-ji",
-        "kmFromStart": 149.8
+        "name": "Shozan-ji",
+        "kmFromStart": 49.5
       }
     ]
   },
   {
     "index": 2,
-    "nameEn": "Hotsumisaki-ji to Kiyotaki-ji (Temples 24-35)",
-    "startLat": 33.249,
-    "startLon": 134.176,
-    "distanceKm": 200,
-    "elevGainM": 3000,
+    "nameEn": "Sudachi-an to Ido-ji (Temple 17)",
+    "startLat": 33.9870093,
+    "startLon": 134.3266188,
+    "distanceKm": 26.9,
+    "elevGainM": 290,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
-        "name": "Hotsumisaki-ji",
-        "kmFromStart": 225.2
-      },
-      {
-        "name": "Shinsho-ji",
-        "kmFromStart": 231.7
-      },
-      {
-        "name": "Kongocho-ji",
-        "kmFromStart": 235.5
-      },
-      {
-        "name": "Konomine-ji",
-        "kmFromStart": 263
-      },
-      {
         "name": "Dainichi-ji",
-        "kmFromStart": 300.5
+        "kmFromStart": 71.3
       },
       {
-        "name": "Tosa Kokubun-ji",
-        "kmFromStart": 309.7
+        "name": "Awa Kokubun-ji",
+        "kmFromStart": 74.9
       },
       {
-        "name": "Zenraku-ji",
-        "kmFromStart": 316.6
-      },
-      {
-        "name": "Chikurin-ji",
-        "kmFromStart": 322.3
-      },
-      {
-        "name": "Zenjibu-ji",
-        "kmFromStart": 328
-      },
-      {
-        "name": "Sekkei-ji",
-        "kmFromStart": 335.5
-      },
-      {
-        "name": "Tanema-ji",
-        "kmFromStart": 341.8
-      },
-      {
-        "name": "Kiyotaki-ji",
-        "kmFromStart": 351.6
+        "name": "Ido-ji",
+        "kmFromStart": 79.4
       }
     ]
   },
   {
     "index": 3,
-    "nameEn": "Shōryū-ji to Kongōfuku-ji (Temples 36-38)",
-    "startLat": 33.426,
-    "startLon": 133.451,
-    "distanceKm": 140,
-    "elevGainM": 1500,
+    "nameEn": "Ido-ji (Temple 17) to GuestHouse & Cafe Green House",
+    "startLat": 34.085,
+    "startLon": 134.485,
+    "distanceKm": 52.9,
+    "elevGainM": 1140,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
-        "name": "Shoryu-ji",
-        "kmFromStart": 365.5
+        "name": "Tokushima Mosque",
+        "kmFromStart": 82.2
       },
       {
-        "name": "Iwamoto-ji",
-        "kmFromStart": 424
+        "name": "お笠大名神",
+        "kmFromStart": 85.7
       },
       {
-        "name": "Kongofuku-ji",
-        "kmFromStart": 504.7
+        "name": "開基神社",
+        "kmFromStart": 93.4
+      },
+      {
+        "name": "Onzan-ji",
+        "kmFromStart": 97.6
+      },
+      {
+        "name": "Tatsue-ji",
+        "kmFromStart": 102
+      },
+      {
+        "name": "Kakurin-ji",
+        "kmFromStart": 115
+      },
+      {
+        "name": "Tairyu-ji",
+        "kmFromStart": 120.6
+      },
+      {
+        "name": "轟神社拝殿",
+        "kmFromStart": 131.2
       }
     ]
   },
   {
     "index": 4,
-    "nameEn": "Enkō-ji to Iwaya-ji (Temples 39-45)",
-    "startLat": 32.961,
-    "startLon": 132.774,
-    "distanceKm": 140,
-    "elevGainM": 3030,
+    "nameEn": "GuestHouse & Cafe Green House to Yakuō-ji (Temple 23)",
+    "startLat": 33.8483688,
+    "startLon": 134.5864013,
+    "distanceKm": 22.1,
+    "elevGainM": 440,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
-        "name": "Enko-ji",
-        "kmFromStart": 557.8
+        "name": "白鳥神社",
+        "kmFromStart": 144.8
       },
       {
-        "name": "Kanjizai-ji",
-        "kmFromStart": 583.6
-      },
-      {
-        "name": "Ryuko-ji",
-        "kmFromStart": 633.8
-      },
-      {
-        "name": "Meiseki-ji",
-        "kmFromStart": 647
-      },
-      {
-        "name": "Daiho-ji",
-        "kmFromStart": 714.2
-      },
-      {
-        "name": "Iwaya-ji",
-        "kmFromStart": 722.6
+        "name": "恵比寿神社",
+        "kmFromStart": 151.9
       }
     ]
   },
   {
     "index": 5,
-    "nameEn": "Jōruri-ji to Enmyō-ji (Temples 46-53)",
-    "startLat": 33.754,
-    "startLon": 132.819,
-    "distanceKm": 35,
-    "elevGainM": 400,
+    "nameEn": "Yakuō-ji (Temple 23) to Haryugetu Guesthouse",
+    "startLat": 33.732,
+    "startLon": 134.528,
+    "distanceKm": 32.1,
+    "elevGainM": 270,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
-        "name": "Joruri-ji",
-        "kmFromStart": 752.1
+        "name": "23 Yakuo-ji",
+        "kmFromStart": 0
       },
       {
-        "name": "Sairin-ji",
-        "kmFromStart": 757.4
-      },
-      {
-        "name": "Jodo-ji",
-        "kmFromStart": 760.6
-      },
-      {
-        "name": "Ishite-ji",
-        "kmFromStart": 765.2
-      },
-      {
-        "name": "Taisan-ji",
-        "kmFromStart": 776.4
+        "name": "打越寺",
+        "kmFromStart": 5.7
       }
     ]
   },
   {
     "index": 6,
-    "nameEn": "Enmei-ji to Maegami-ji (Temples 54-64)",
-    "startLat": 34.067,
-    "startLon": 132.964,
-    "distanceKm": 60,
-    "elevGainM": 1800,
+    "nameEn": "Haryugetu Guesthouse to Tokumasu Minshuku",
+    "startLat": 33.582208,
+    "startLon": 134.325783,
+    "distanceKm": 30.8,
+    "elevGainM": 150,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
-        "name": "Enmei-ji",
-        "kmFromStart": 813.3
+        "name": "熊野神社",
+        "kmFromStart": 38
       },
       {
-        "name": "Nankobo",
-        "kmFromStart": 816.7
-      },
-      {
-        "name": "Taisan-ji",
-        "kmFromStart": 819.7
-      },
-      {
-        "name": "Eifuku-ji",
-        "kmFromStart": 822.8
-      },
-      {
-        "name": "Iyo Kokubun-ji",
-        "kmFromStart": 831.3
-      },
-      {
-        "name": "Yokomine-ji",
-        "kmFromStart": 858.3
-      },
-      {
-        "name": "Koon-ji",
-        "kmFromStart": 867.9
-      },
-      {
-        "name": "Maegami-ji",
-        "kmFromStart": 873.8
+        "name": "Meitokuji",
+        "kmFromStart": 44
       }
     ]
   },
   {
     "index": 7,
-    "nameEn": "Sankaku-ji to Unpen-ji (Temples 65-66)",
-    "startLat": 33.968,
-    "startLon": 133.587,
-    "distanceKm": 19.3,
-    "elevGainM": 750,
+    "nameEn": "Tokumasu Minshuku to Kongocho-ji (Temple 26)",
+    "startLat": 33.3655675,
+    "startLon": 134.2045341,
+    "distanceKm": 25.2,
+    "elevGainM": 330,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
-        "name": "Sankaku-ji",
-        "kmFromStart": 919
+        "name": "Gosho Shrine",
+        "kmFromStart": 76.3
       },
       {
-        "name": "Unpen-ji",
-        "kmFromStart": 938.3
+        "name": "住吉神社",
+        "kmFromStart": 83.9
+      },
+      {
+        "name": "Kongocho-ji",
+        "kmFromStart": 88.1
       }
     ]
   },
   {
     "index": 8,
-    "nameEn": "Daikō-ji to Zentsū-ji (Temples 67-75)",
-    "startLat": 34.102,
-    "startLon": 133.719,
-    "distanceKm": 50,
-    "elevGainM": 600,
+    "nameEn": "Kongocho-ji (Temple 26) to Konomine-ji (Temple 27)",
+    "startLat": 33.307,
+    "startLon": 134.123,
+    "distanceKm": 28.5,
+    "elevGainM": 480,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
-        "name": "Daiko-ji",
-        "kmFromStart": 947.7
+        "name": "浜辺神社",
+        "kmFromStart": 106.4
       },
       {
-        "name": "Jinne-in",
-        "kmFromStart": 956.4
-      },
-      {
-        "name": "Motoyama-ji",
-        "kmFromStart": 960.9
-      },
-      {
-        "name": "Iyadani-ji",
-        "kmFromStart": 972.2
-      },
-      {
-        "name": "Mandara-ji",
-        "kmFromStart": 976.3
-      },
-      {
-        "name": "Koyama-ji",
-        "kmFromStart": 980.6
-      },
-      {
-        "name": "Zentsu-ji",
-        "kmFromStart": 984.4
+        "name": "Konomine-ji",
+        "kmFromStart": 116.6
       }
     ]
   },
   {
     "index": 9,
-    "nameEn": "Konzō-ji to Ōkubo-ji (Temples 76-88)",
-    "startLat": 34.25,
-    "startLon": 133.781,
-    "distanceKm": 110,
-    "elevGainM": 2000,
+    "nameEn": "Konomine-ji (Temple 27) to 黒潮温泉ホテル",
+    "startLat": 33.468,
+    "startLon": 133.975,
+    "distanceKm": 35.8,
+    "elevGainM": 70,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
-        "name": "Konzo-ji",
-        "kmFromStart": 988.3
+        "name": "極楽寺",
+        "kmFromStart": 136.5
+      }
+    ]
+  },
+  {
+    "index": 10,
+    "nameEn": "黒潮温泉ホテル to Chikurin-ji (Temple 31)",
+    "startLat": 33.5584009,
+    "startLon": 133.7050083,
+    "distanceKm": 25.4,
+    "elevGainM": 220,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Dainichi-ji",
+        "kmFromStart": 155
       },
       {
+        "name": "Tosa Kokubun-ji",
+        "kmFromStart": 164.2
+      },
+      {
+        "name": "Zenraku-ji",
+        "kmFromStart": 171.3
+      },
+      {
+        "name": "Chikurin-ji",
+        "kmFromStart": 177.8
+      }
+    ]
+  },
+  {
+    "index": 11,
+    "nameEn": "Chikurin-ji (Temple 31) to Tosa",
+    "startLat": 33.547,
+    "startLon": 133.577,
+    "distanceKm": 27.5,
+    "elevGainM": 60,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "妙見宮星神社",
+        "kmFromStart": 178.2
+      },
+      {
+        "name": "石土神社",
+        "kmFromStart": 182.8
+      },
+      {
+        "name": "住吉神社",
+        "kmFromStart": 190.9
+      },
+      {
+        "name": "Tanema-ji",
+        "kmFromStart": 198.4
+      }
+    ]
+  },
+  {
+    "index": 12,
+    "nameEn": "Tosa to Ohenro Guest House Lilian",
+    "startLat": 33.4960168,
+    "startLon": 133.425544,
+    "distanceKm": 21.1,
+    "elevGainM": 340,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Kiyotaki-ji",
+        "kmFromStart": 208.3
+      },
+      {
+        "name": "正念寺",
+        "kmFromStart": 218.6
+      },
+      {
+        "name": "Shoryu-ji",
+        "kmFromStart": 222.8
+      }
+    ]
+  },
+  {
+    "index": 13,
+    "nameEn": "Ohenro Guest House Lilian to 民宿あわの里",
+    "startLat": 33.4388003,
+    "startLon": 133.4356326,
+    "distanceKm": 26.6,
+    "elevGainM": 370,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": []
+  },
+  {
+    "index": 14,
+    "nameEn": "民宿あわの里 to Iwamoto-ji (Temple 37)",
+    "startLat": 33.3635277,
+    "startLon": 133.2575734,
+    "distanceKm": 27.9,
+    "elevGainM": 560,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Kure Hachimangu Shrine",
+        "kmFromStart": 260.8
+      },
+      {
+        "name": "Iwamoto-ji",
+        "kmFromStart": 280.9
+      }
+    ]
+  },
+  {
+    "index": 15,
+    "nameEn": "Iwamoto-ji (Temple 37) to Henro House Maaru",
+    "startLat": 33.208,
+    "startLon": 133.135,
+    "distanceKm": 28.2,
+    "elevGainM": 230,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Iyoki Tenmangu Shrine",
+        "kmFromStart": 290.2
+      },
+      {
+        "name": "Kumano Shrine",
+        "kmFromStart": 297.4
+      }
+    ]
+  },
+  {
+    "index": 16,
+    "nameEn": "Henro House Maaru to 民宿いさりび",
+    "startLat": 33.0357481,
+    "startLon": 133.0764324,
+    "distanceKm": 33.6,
+    "elevGainM": 340,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Kanonji Daishido",
+        "kmFromStart": 309.3
+      }
+    ]
+  },
+  {
+    "index": 17,
+    "nameEn": "民宿いさりび to 金剛福寺宿坊",
+    "startLat": 32.846256,
+    "startLon": 132.9546005,
+    "distanceKm": 20.9,
+    "elevGainM": 160,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": []
+  },
+  {
+    "index": 18,
+    "nameEn": "金剛福寺宿坊 to Ocean, River, Mountain Retreat",
+    "startLat": 32.724986,
+    "startLon": 133.0172427,
+    "distanceKm": 35.8,
+    "elevGainM": 320,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Kongofuku-ji",
+        "kmFromStart": 363.6
+      }
+    ]
+  },
+  {
+    "index": 19,
+    "nameEn": "Ocean, River, Mountain Retreat to Enkō-ji (Temple 39)",
+    "startLat": 32.8921798,
+    "startLon": 132.8920954,
+    "distanceKm": 19.2,
+    "elevGainM": 200,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Enko-ji",
+        "kmFromStart": 418.5
+      }
+    ]
+  },
+  {
+    "index": 20,
+    "nameEn": "Enkō-ji (Temple 39) to Kanjizai-ji (Temple 40)",
+    "startLat": 32.961,
+    "startLon": 132.774,
+    "distanceKm": 27.2,
+    "elevGainM": 460,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "39 Enko-ji",
+        "kmFromStart": 0
+      },
+      {
+        "name": "日本キリスト改革派",
+        "kmFromStart": 6.5
+      }
+    ]
+  },
+  {
+    "index": 21,
+    "nameEn": "Kanjizai-ji (Temple 40) to Hotel Ailin",
+    "startLat": 32.965,
+    "startLon": 132.564,
+    "distanceKm": 26.6,
+    "elevGainM": 550,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Kanjizai-ji",
+        "kmFromStart": 27.2
+      }
+    ]
+  },
+  {
+    "index": 22,
+    "nameEn": "Hotel Ailin to Butsumoku-ji (Temple 42)",
+    "startLat": 33.132053,
+    "startLon": 132.5244295,
+    "distanceKm": 26.1,
+    "elevGainM": 440,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "宿地神社",
+        "kmFromStart": 61.2
+      },
+      {
+        "name": "金勢神社",
+        "kmFromStart": 64.8
+      },
+      {
+        "name": "赤染神社",
+        "kmFromStart": 68.1
+      },
+      {
+        "name": "若宮神社",
+        "kmFromStart": 75.1
+      },
+      {
+        "name": "祇園様",
+        "kmFromStart": 79.3
+      }
+    ]
+  },
+  {
+    "index": 23,
+    "nameEn": "Butsumoku-ji (Temple 42) to Ozu",
+    "startLat": 33.311,
+    "startLon": 132.581,
+    "distanceKm": 32.5,
+    "elevGainM": 660,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "熊野神社",
+        "kmFromStart": 80.3
+      },
+      {
+        "name": "Long tooth Jizo Bodhisattva Hall",
+        "kmFromStart": 84.7
+      },
+      {
+        "name": "道中安全見守大師",
+        "kmFromStart": 87.7
+      },
+      {
+        "name": "坪ヶ内新四国四十二番",
+        "kmFromStart": 90.8
+      },
+      {
+        "name": "春日神社",
+        "kmFromStart": 94.1
+      },
+      {
+        "name": "実連寺",
+        "kmFromStart": 97.7
+      },
+      {
+        "name": "Nittenja",
+        "kmFromStart": 103.7
+      },
+      {
+        "name": "高神様",
+        "kmFromStart": 107.3
+      },
+      {
+        "name": "大洲神社",
+        "kmFromStart": 111.9
+      }
+    ]
+  },
+  {
+    "index": 24,
+    "nameEn": "Ozu to Rairakuku",
+    "startLat": 33.506488,
+    "startLon": 132.5446842,
+    "distanceKm": 26.5,
+    "elevGainM": 370,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "毘沙門天王社",
+        "kmFromStart": 126
+      },
+      {
+        "name": "海津見神社",
+        "kmFromStart": 129.3
+      },
+      {
+        "name": "掛木阿弥陀堂",
+        "kmFromStart": 133.2
+      },
+      {
+        "name": "Senninjuku Daishido",
+        "kmFromStart": 137.8
+      }
+    ]
+  },
+  {
+    "index": 25,
+    "nameEn": "Rairakuku to Karibaen",
+    "startLat": 33.5852172,
+    "startLon": 132.7538917,
+    "distanceKm": 26.1,
+    "elevGainM": 980,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "福城寺",
+        "kmFromStart": 155.1
+      },
+      {
+        "name": "Daiho-ji",
+        "kmFromStart": 161.2
+      }
+    ]
+  },
+  {
+    "index": 26,
+    "nameEn": "Karibaen to Ichiriki",
+    "startLat": 33.6699367,
+    "startLon": 132.9378852,
+    "distanceKm": 17.5,
+    "elevGainM": 490,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Iwaya Temple Okunoin Hakusan Gyojo",
+        "kmFromStart": 171.4
+      }
+    ]
+  },
+  {
+    "index": 27,
+    "nameEn": "Ichiriki to Ishite-ji (Temple 51)",
+    "startLat": 33.6627716,
+    "startLon": 132.8982921,
+    "distanceKm": 27.9,
+    "elevGainM": 240,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Amikakeishidaishi",
+        "kmFromStart": 193.6
+      },
+      {
+        "name": "Joruri-ji",
+        "kmFromStart": 197.1
+      },
+      {
+        "name": "Sairin-ji",
+        "kmFromStart": 202.4
+      },
+      {
+        "name": "極楽寺",
+        "kmFromStart": 205.6
+      },
+      {
+        "name": "大山積神社",
+        "kmFromStart": 210.2
+      }
+    ]
+  },
+  {
+    "index": 28,
+    "nameEn": "Ishite-ji (Temple 51) to Hōjō Suigun Youth Hostel",
+    "startLat": 33.848,
+    "startLon": 132.796,
+    "distanceKm": 24,
+    "elevGainM": 90,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Hogonji Temple",
+        "kmFromStart": 211.1
+      },
+      {
+        "name": "Taisan-ji",
+        "kmFromStart": 221.4
+      }
+    ]
+  },
+  {
+    "index": 29,
+    "nameEn": "Hōjō Suigun Youth Hostel to Nankobo (Temple 55)",
+    "startLat": 33.9689834,
+    "startLon": 132.7722368,
+    "distanceKm": 28.3,
+    "elevGainM": 110,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Yogoin",
+        "kmFromStart": 235.7
+      },
+      {
+        "name": "Asanami Daishidō",
+        "kmFromStart": 240.2
+      },
+      {
+        "name": "Aokijizodo",
+        "kmFromStart": 248.3
+      },
+      {
+        "name": "大井八幡大神社",
+        "kmFromStart": 254.9
+      },
+      {
+        "name": "Enmei-ji",
+        "kmFromStart": 259
+      }
+    ]
+  },
+  {
+    "index": 30,
+    "nameEn": "Nankobo (Temple 55) to ゲストハウス BEKKU",
+    "startLat": 34.069,
+    "startLon": 132.996,
+    "distanceKm": 31.6,
+    "elevGainM": 290,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Nankobo",
+        "kmFromStart": 262.6
+      },
+      {
+        "name": "Taisan-ji",
+        "kmFromStart": 265.7
+      },
+      {
+        "name": "Eifuku-ji",
+        "kmFromStart": 268.7
+      },
+      {
+        "name": "Iyo Kokubun-ji",
+        "kmFromStart": 277.3
+      },
+      {
+        "name": "Komyoji",
+        "kmFromStart": 287.4
+      },
+      {
+        "name": "遍照寺",
+        "kmFromStart": 293.4
+      }
+    ]
+  },
+  {
+    "index": 31,
+    "nameEn": "ゲストハウス BEKKU to Maegami-ji (Temple 64)",
+    "startLat": 33.9004435,
+    "startLon": 133.0597474,
+    "distanceKm": 25.7,
+    "elevGainM": 880,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Yokomine-ji",
+        "kmFromStart": 305
+      },
+      {
+        "name": "Kouonji Okuno-in",
+        "kmFromStart": 311.4
+      },
+      {
+        "name": "Hoju-ji",
+        "kmFromStart": 315.2
+      },
+      {
+        "name": "Maegami-ji",
+        "kmFromStart": 319.9
+      }
+    ]
+  },
+  {
+    "index": 32,
+    "nameEn": "Maegami-ji (Temple 64) to HOTEL AZ 愛媛土居インター店",
+    "startLat": 33.89,
+    "startLon": 133.161,
+    "distanceKm": 32.8,
+    "elevGainM": 150,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Jizoharajizoan",
+        "kmFromStart": 326.3
+      },
+      {
+        "name": "萩生寺",
+        "kmFromStart": 332.9
+      },
+      {
+        "name": "毘沙門堂",
+        "kmFromStart": 336
+      },
+      {
+        "name": "Bekkaku12 Enmei-ji",
+        "kmFromStart": 347.8
+      }
+    ]
+  },
+  {
+    "index": 33,
+    "nameEn": "HOTEL AZ 愛媛土居インター店 to Sankaku-ji (Temple 65)",
+    "startLat": 33.9666556,
+    "startLon": 133.4692511,
+    "distanceKm": 13,
+    "elevGainM": 320,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Sankaku-ji",
+        "kmFromStart": 365.7
+      }
+    ]
+  },
+  {
+    "index": 34,
+    "nameEn": "Sankaku-ji (Temple 65) to Fujikawa Ryokan",
+    "startLat": 33.968,
+    "startLon": 133.587,
+    "distanceKm": 38.3,
+    "elevGainM": 880,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Sankaku-ji",
+        "kmFromStart": 0
+      },
+      {
+        "name": "Bekkaku14 Tsubaki-do",
+        "kmFromStart": 6.6
+      },
+      {
+        "name": "Unpen-ji",
+        "kmFromStart": 20.5
+      },
+      {
+        "name": "地神宮",
+        "kmFromStart": 28.3
+      }
+    ]
+  },
+  {
+    "index": 35,
+    "nameEn": "Fujikawa Ryokan to Konzo-ji (Temple 76)",
+    "startLat": 34.1292863,
+    "startLon": 133.6511866,
+    "distanceKm": 29.3,
+    "elevGainM": 290,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Jinne-in",
+        "kmFromStart": 39.1
+      },
+      {
+        "name": "加麻良神社",
+        "kmFromStart": 42.2
+      },
+      {
+        "name": "8-chome Daishido",
+        "kmFromStart": 54.7
+      },
+      {
+        "name": "Shusshaka-ji",
+        "kmFromStart": 59.7
+      },
+      {
+        "name": "五智院",
+        "kmFromStart": 63.8
+      },
+      {
+        "name": "Konzo-ji",
+        "kmFromStart": 67.6
+      }
+    ]
+  },
+  {
+    "index": 36,
+    "nameEn": "Konzo-ji (Temple 76) to Sakaide",
+    "startLat": 34.25,
+    "startLon": 133.781,
+    "distanceKm": 14.9,
+    "elevGainM": 0,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
         "name": "Doryu-ji",
-        "kmFromStart": 992.2
+        "kmFromStart": 71.7
       },
       {
         "name": "Gosho-ji",
-        "kmFromStart": 999.4
-      },
+        "kmFromStart": 78.8
+      }
+    ]
+  },
+  {
+    "index": 37,
+    "nameEn": "Sakaide to Sanuki",
+    "startLat": 34.3166804,
+    "startLon": 133.8604011,
+    "distanceKm": 59.6,
+    "elevGainM": 1110,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
       {
         "name": "Tenno-ji",
-        "kmFromStart": 1005.3
+        "kmFromStart": 84.7
       },
       {
-        "name": "Sanuki Kokubun-ji",
-        "kmFromStart": 1012.2
+        "name": "蓮光寺",
+        "kmFromStart": 91.4
       },
       {
         "name": "Shiromine-ji",
-        "kmFromStart": 1018.7
+        "kmFromStart": 98.5
       },
       {
         "name": "Negoro-ji",
-        "kmFromStart": 1023.7
+        "kmFromStart": 103.4
       },
       {
         "name": "Ichinomiya-ji",
-        "kmFromStart": 1035.2
+        "kmFromStart": 115.8
       },
       {
-        "name": "Yashima-ji",
-        "kmFromStart": 1049.3
+        "name": "伏石神社",
+        "kmFromStart": 120.6
+      },
+      {
+        "name": "Kajisui",
+        "kmFromStart": 129.2
       },
       {
         "name": "Yakuri-ji",
-        "kmFromStart": 1054.7
+        "kmFromStart": 135.9
       },
       {
+        "name": "塩竃神社",
+        "kmFromStart": 139.8
+      }
+    ]
+  },
+  {
+    "index": 38,
+    "nameEn": "Sanuki to Okubo-ji (Temple 88)",
+    "startLat": 34.3250182,
+    "startLon": 134.1720191,
+    "distanceKm": 20.3,
+    "elevGainM": 770,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
         "name": "Shido-ji",
-        "kmFromStart": 1061.2
+        "kmFromStart": 142.8
       },
       {
         "name": "Nagao-ji",
-        "kmFromStart": 1068.2
+        "kmFromStart": 149.7
+      },
+      {
+        "name": "Oishi Shrine",
+        "kmFromStart": 153.7
       },
       {
         "name": "Okubo-ji",
-        "kmFromStart": 1080.5
+        "kmFromStart": 162.4
+      }
+    ]
+  },
+  {
+    "index": 39,
+    "nameEn": "Okubo-ji (Temple 88) to Ryōzen-ji (Temple 1)",
+    "startLat": 34.191,
+    "startLon": 134.207,
+    "distanceKm": 39.8,
+    "elevGainM": 590,
+    "ianaTz": "Asia/Tokyo",
+    "waypoints": [
+      {
+        "name": "Kosaka Shrine",
+        "kmFromStart": 187.8
       }
     ]
   }

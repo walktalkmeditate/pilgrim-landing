@@ -4,7 +4,7 @@
     "nameEn": "Takijiri-oji to Takahara",
     "startLat": 33.776,
     "startLon": 135.504,
-    "distanceKm": 4,
+    "distanceKm": 3.6,
     "elevGainM": 430,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
@@ -17,9 +17,9 @@
   {
     "index": 1,
     "nameEn": "Takahara to Chikatsuyu-oji",
-    "startLat": 33.793,
-    "startLon": 135.519,
-    "distanceKm": 13,
+    "startLat": 33.7942677,
+    "startLon": 135.5293252,
+    "distanceKm": 9,
     "elevGainM": 830,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
@@ -42,7 +42,7 @@
     "nameEn": "Chikatsuyu-oji to Hosshinmon-oji",
     "startLat": 33.814,
     "startLon": 135.606,
-    "distanceKm": 14,
+    "distanceKm": 15.9,
     "elevGainM": 780,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [

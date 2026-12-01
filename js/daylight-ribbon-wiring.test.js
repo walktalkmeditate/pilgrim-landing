@@ -220,8 +220,16 @@ domReady[0]();
 // observed here — a gap in the harness, not a real page condition.
 var routeMetaXhr = pendingXHR('/assets/daylight/route-meta.json');
 ok(routeMetaXhr !== null, 'fixture sanity: loadRouteMeta issued its own XHR during DOMContentLoaded setup');
+// Every real route has a darkness artifact since the 2025 re-bake, so the
+// `darkness: false` path (tested near the end of this file) needs an entry
+// of its own. It is appended to the real meta, so every real route is still
+// read exactly as committed.
+var NO_DARKNESS_ROUTE = 'fixture-no-darkness';
+var servedRouteMeta = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'daylight', 'route-meta.json'), 'utf8'))
+  .concat([{ id: NO_DARKNESS_ROUTE, nameEn: 'Fixture route with no darkness', distanceKm: 100,
+             country: 'NO', ianaTz: 'Europe/Oslo', darkness: false }]);
 routeMetaXhr.status = 200;
-routeMetaXhr.responseText = fs.readFileSync(path.join(__dirname, '..', 'assets', 'daylight', 'route-meta.json'), 'utf8');
+routeMetaXhr.responseText = JSON.stringify(servedRouteMeta);
 routeMetaXhr.onload();
 
 var routeSel = elementsById['dl-route'];
@@ -1221,23 +1229,29 @@ dateInput.value = '2026-12-04';
    St. Olav Ways was baked for daylight before anyone could bake its
    darkness (that needs a NASA Earthdata token). Asking for the file
    anyway gave a 404 on every selection, and a console warning that read
-   as a fault rather than a route with no ribbon yet.
+   as a fault rather than a route with no ribbon yet. Every real route
+   has darkness now, so this runs on the fixture entry appended to the
+   served route-meta at setup.
    ========================================== */
 
 console.log('\n=== darkness: false — no fetch for an artifact route-meta says is not there ===\n');
 
-var routeMetaEntries = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'daylight', 'route-meta.json'), 'utf8'));
-var olavEntry = routeMetaEntries.filter(function (r) { return r.id === 'st-olav-ways'; })[0];
-ok(olavEntry && olavEntry.darkness === false, 'fixture sanity: route-meta marks st-olav-ways darkness: false');
+var noDarknessEntry = servedRouteMeta.filter(function (r) { return r.id === NO_DARKNESS_ROUTE; })[0];
+ok(noDarknessEntry && noDarknessEntry.darkness === false, 'fixture sanity: the served route-meta marks ' + NO_DARKNESS_ROUTE + ' darkness: false');
 
-var warningsBeforeOlav = warnings.length;
+var warningsBeforeNoDarkness = warnings.length;
+selectRoute(NO_DARKNESS_ROUTE);
+equal(pendingXHR('/assets/darkness/' + NO_DARKNESS_ROUTE + '.json'), null, NO_DARKNESS_ROUTE + ': no darkness request is made');
+ok(pendingXHR('/assets/daylight/' + NO_DARKNESS_ROUTE + '.json') !== null, NO_DARKNESS_ROUTE + ': its stages are still fetched');
+equal(ribbonWrap.hidden, true, NO_DARKNESS_ROUTE + ': the ribbon stays hidden');
+equal(bandCount(), 0, NO_DARKNESS_ROUTE + ': nothing of the previous route\'s ribbon is left drawn');
+equal(elementsById['dl-moon-wrap'].hidden, true, NO_DARKNESS_ROUTE + ': the moon strip, which needs darkness, stays hidden');
+equal(warnings.length, warningsBeforeNoDarkness, NO_DARKNESS_ROUTE + ': no darkness warning in the console');
+
+var olavEntry = servedRouteMeta.filter(function (r) { return r.id === 'st-olav-ways'; })[0];
+ok(olavEntry && olavEntry.darkness === true, 'st-olav-ways is marked darkness: true now its artifact exists');
 selectRoute('st-olav-ways');
-equal(pendingXHR('/assets/darkness/st-olav-ways.json'), null, 'st-olav-ways: no darkness request is made');
-ok(pendingXHR('/assets/daylight/st-olav-ways.json') !== null, 'st-olav-ways: its stages are still fetched');
-equal(ribbonWrap.hidden, true, 'st-olav-ways: the ribbon stays hidden');
-equal(bandCount(), 0, 'st-olav-ways: nothing of the previous route\'s ribbon is left drawn');
-equal(elementsById['dl-moon-wrap'].hidden, true, 'st-olav-ways: the moon strip, which needs darkness, stays hidden');
-equal(warnings.length, warningsBeforeOlav, 'st-olav-ways: no darkness warning in the console');
+ok(pendingXHR('/assets/darkness/st-olav-ways.json') !== null, 'st-olav-ways: its darkness artifact is requested');
 
 var darknessRequestsBefore = (xhrByUrl['/assets/darkness/camino-ingles.json'] || []).length;
 selectRoute('camino-ingles');

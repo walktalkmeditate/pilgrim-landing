@@ -27,8 +27,8 @@
   {
     "index": 2,
     "nameEn": "Zubiri to Pamplona",
-    "startLat": 42.929,
-    "startLon": -1.51,
+    "startLat": 42.931,
+    "startLon": -1.504,
     "distanceKm": 20.4,
     "elevGainM": 314,
     "ianaTz": "Europe/Madrid",
@@ -100,15 +100,15 @@
     "waypoints": [
       {
         "name": "Cathedral of Santo Domingo de la Calzada",
-        "kmFromStart": 209.6
+        "kmFromStart": 210.8
       }
     ]
   },
   {
     "index": 9,
     "nameEn": "Santo Domingo de la Calzada to Belorado",
-    "startLat": 42.43,
-    "startLon": -2.955,
+    "startLat": 42.441,
+    "startLon": -2.954,
     "distanceKm": 22,
     "elevGainM": 328,
     "ianaTz": "Europe/Madrid",
@@ -192,8 +192,8 @@
   {
     "index": 17,
     "nameEn": "Terradillos de los Templarios to Bercianos del Real Camino",
-    "startLat": 42.355,
-    "startLon": -4.866,
+    "startLat": 42.363,
+    "startLon": -4.891,
     "distanceKm": 23.2,
     "elevGainM": 119,
     "ianaTz": "Europe/Madrid",
@@ -202,8 +202,8 @@
   {
     "index": 18,
     "nameEn": "Bercianos del Real Camino to Mansilla de las Mulas",
-    "startLat": 42.433,
-    "startLon": -5.153,
+    "startLat": 42.388,
+    "startLon": -5.145,
     "distanceKm": 26.3,
     "elevGainM": 31,
     "ianaTz": "Europe/Madrid",
@@ -237,8 +237,8 @@
   {
     "index": 21,
     "nameEn": "San Martín del Camino to Astorga",
-    "startLat": 42.457,
-    "startLon": -5.838,
+    "startLat": 42.495,
+    "startLon": -5.809,
     "distanceKm": 23.7,
     "elevGainM": 190,
     "ianaTz": "Europe/Madrid",
@@ -262,8 +262,8 @@
   {
     "index": 23,
     "nameEn": "Foncebadón to Ponferrada",
-    "startLat": 42.482,
-    "startLon": -6.385,
+    "startLat": 42.491,
+    "startLon": -6.342,
     "distanceKm": 26.8,
     "elevGainM": 232,
     "ianaTz": "Europe/Madrid",

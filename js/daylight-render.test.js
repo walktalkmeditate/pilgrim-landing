@@ -701,8 +701,8 @@ var wrongUnitFixture = buildWrongUnitRoute();
 var STATED_DISTANCE_KM = {
   'camino-frances':   764,
   'camino-primitivo': 263,
-  'kumano-kodo':      39,
-  'shikoku-88':       1200
+  'kumano-kodo':      36,
+  'shikoku-88':       1140.9
 };
 
 console.log('\n=== renderRibbon — smoke: draws something for a real route (this is where Slice 3 goes red) ===\n');
@@ -741,7 +741,7 @@ var svgShikokuRibbon = makeNode('svg');
 var summaryShikoku   = makeNode('p');
 Daylight.renderRibbon(shikokuArtifact, svgShikokuRibbon, 'km', STATED_DISTANCE_KM['shikoku-88'], summaryShikoku);
 var shikokuRuns = elementsWithClassPrefix(svgShikokuRibbon, 'dl-ribbon-band-');
-equal(shikokuRuns.length, 8, 'real shikoku-88 (withinInterpolationLimit FALSE): coarsens to 9 windows, then 8 runs after its 0.5 km trailing window is absorbed into its predecessor — matches js/daylight-math.test.js exactly');
+equal(shikokuRuns.length, 23, 'real shikoku-88 (withinInterpolationLimit FALSE): coarsens to 57 windows of 20 km, which merge to 23 runs — matches js/daylight-math.test.js exactly');
 ok(shikokuRuns.every(onRibbonRow), 'shikoku-88: every run sits on the ribbon\'s own y row, not just correct on x');
 
 var svgCoarseRibbon = makeNode('svg');
@@ -981,10 +981,10 @@ var shikokuLabels = byClass(svgShikokuRibbon, 'dl-ribbon-label');
 equal(shikokuLabels.length, 2, 'shikoku-88: exactly two end-distance labels');
 if (shikokuLabels.length === 2) {
   // Thousands separator (D10's fmtDistance side-finding, Slice 5):
-  // 1080.5 is the first value this page has ever handed fmtDistance
+  // 1080.5 (now 1126.5) was the first value this page ever handed fmtDistance
   // that crosses four digits, so this literal gained a comma this slice
   // — see js/daylight.js's fmtDistanceNumber.
-  equal(shikokuLabels[1].textContent, '1,080.5' + NBSP + 'km', 'shikoku-88: right label is coveredKm (1080.5), never the stated 1,200 km (D3)');
+  equal(shikokuLabels[1].textContent, '1,126.5' + NBSP + 'km', 'shikoku-88: right label is coveredKm (1126.5), never the stated 1,140.9 km (D3)');
   equal(shikokuLabels[1].attrs.y, RIBBON_LABEL_Y, 'shikoku-88: right label sits on the ribbon\'s label row, not the band row');
 }
 

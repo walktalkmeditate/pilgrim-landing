@@ -84,7 +84,7 @@ ok(olavMeta && olavMeta.nameEn === 'St. Olav Ways' && olavMeta.distanceKm === 64
    'committed route-meta carries St. Olav Ways  (' + JSON.stringify(olavMeta) + ')');
 ok(COMMITTED_META.every(function(e){ return e.darkness === fs.existsSync(path.join(DARKNESS, e.id + '.json')); }),
    'committed route-meta marks darkness exactly where assets/darkness/<id>.json exists');
-eq(olavMeta && olavMeta.darkness, false, 'St. Olav Ways has no darkness artifact yet');
+eq(olavMeta && olavMeta.darkness, true, 'St. Olav Ways has its darkness artifact since the 2025 re-bake');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { failures.forEach(function(f){console.log('  - '+f);}); process.exit(1); }

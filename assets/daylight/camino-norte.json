@@ -7,7 +7,20 @@
     "distanceKm": 24.7,
     "elevGainM": 720,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Iglesia evangélica",
+        "kmFromStart": 0
+      },
+      {
+        "name": "Las Doce Tribus",
+        "kmFromStart": 20.8
+      },
+      {
+        "name": "Santa Teresa monasterioa",
+        "kmFromStart": 24.4
+      }
+    ]
   },
   {
     "index": 1,
@@ -17,7 +30,12 @@
     "distanceKm": 22.1,
     "elevGainM": 620,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Lourdes Txiki",
+        "kmFromStart": 27.5
+      }
+    ]
   },
   {
     "index": 2,
@@ -27,7 +45,12 @@
     "distanceKm": 21,
     "elevGainM": 540,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Arritokietako bideko gurutzea",
+        "kmFromStart": 59.4
+      }
+    ]
   },
   {
     "index": 3,
@@ -37,7 +60,12 @@
     "distanceKm": 24,
     "elevGainM": 820,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Apaingo ama",
+        "kmFromStart": 74.5
+      }
+    ]
   },
   {
     "index": 4,
@@ -47,7 +75,12 @@
     "distanceKm": 25.4,
     "elevGainM": 620,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Crucero de Rentería",
+        "kmFromStart": 116.4
+      }
+    ]
   },
   {
     "index": 5,
@@ -67,7 +100,12 @@
     "distanceKm": 11,
     "elevGainM": 280,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Goiuriko Andra Mari parrokia",
+        "kmFromStart": 145
+      }
+    ]
   },
   {
     "index": 7,
@@ -77,7 +115,12 @@
     "distanceKm": 19.2,
     "elevGainM": 430,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Hornacina de Santa Rosa",
+        "kmFromStart": 164.9
+      }
+    ]
   },
   {
     "index": 8,
@@ -87,7 +130,16 @@
     "distanceKm": 32.1,
     "elevGainM": 640,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Parroquia Nuestra Señora De Nazaret",
+        "kmFromStart": 167.9
+      },
+      {
+        "name": "Iglesia Evangélica",
+        "kmFromStart": 198.9
+      }
+    ]
   },
   {
     "index": 9,
@@ -107,17 +159,31 @@
     "distanceKm": 28.7,
     "elevGainM": 540,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Capilla",
+        "kmFromStart": 245.8
+      },
+      {
+        "name": "Ermita de San Juan",
+        "kmFromStart": 256.8
+      }
+    ]
   },
   {
     "index": 11,
     "nameEn": "Güemes to Santander",
     "startLat": 43.4558,
     "startLon": -3.6348,
-    "distanceKm": 15.3,
+    "distanceKm": 18.6,
     "elevGainM": 210,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Iglesia de Somo",
+        "kmFromStart": 274.3
+      }
+    ]
   },
   {
     "index": 12,
@@ -127,7 +193,32 @@
     "distanceKm": 36.3,
     "elevGainM": 540,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Parroquia del Santísimo Cristo",
+        "kmFromStart": 277.2
+      },
+      {
+        "name": "Iglesia de San José",
+        "kmFromStart": 290
+      },
+      {
+        "name": "Iglesia de Santa María",
+        "kmFromStart": 293
+      },
+      {
+        "name": "Ermita de San Miguel",
+        "kmFromStart": 301.4
+      },
+      {
+        "name": "Ermita de San José Obrero",
+        "kmFromStart": 305.5
+      },
+      {
+        "name": "Ermita",
+        "kmFromStart": 309.3
+      }
+    ]
   },
   {
     "index": 13,
@@ -137,7 +228,28 @@
     "distanceKm": 22.2,
     "elevGainM": 380,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Ermita de Nuestra Señora",
+        "kmFromStart": 316.8
+      },
+      {
+        "name": "Ermita de San Bartolomé",
+        "kmFromStart": 320
+      },
+      {
+        "name": "Ermita de San Pantaleón",
+        "kmFromStart": 323.2
+      },
+      {
+        "name": "Ermita de Santa Eulalia",
+        "kmFromStart": 328.9
+      },
+      {
+        "name": "Ermita de San Roque",
+        "kmFromStart": 332.8
+      }
+    ]
   },
   {
     "index": 14,
@@ -147,7 +259,28 @@
     "distanceKm": 28,
     "elevGainM": 530,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Iglesia de San Andrés",
+        "kmFromStart": 336.5
+      },
+      {
+        "name": "Ermita de San Juan",
+        "kmFromStart": 339.6
+      },
+      {
+        "name": "Convento de San Luis",
+        "kmFromStart": 347.8
+      },
+      {
+        "name": "Iglesia de San José",
+        "kmFromStart": 351
+      },
+      {
+        "name": "Iglesia de San Bartolomé",
+        "kmFromStart": 355.4
+      }
+    ]
   },
   {
     "index": 15,
@@ -157,7 +290,20 @@
     "distanceKm": 22.9,
     "elevGainM": 380,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Ermita del Santo Cristo",
+        "kmFromStart": 365.7
+      },
+      {
+        "name": "Humilladero de Santiuste",
+        "kmFromStart": 370.4
+      },
+      {
+        "name": "Santa María de la Paz",
+        "kmFromStart": 377.8
+      }
+    ]
   },
   {
     "index": 16,
@@ -167,7 +313,16 @@
     "distanceKm": 30,
     "elevGainM": 490,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Cruz de piedra",
+        "kmFromStart": 394.1
+      },
+      {
+        "name": "Capilla D'Animas",
+        "kmFromStart": 398
+      }
+    ]
   },
   {
     "index": 17,
@@ -177,7 +332,12 @@
     "distanceKm": 20.1,
     "elevGainM": 350,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Ermita de la Magdalena",
+        "kmFromStart": 421.7
+      }
+    ]
   },
   {
     "index": 18,
@@ -197,7 +357,20 @@
     "distanceKm": 29.8,
     "elevGainM": 560,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Capilla San Xuan",
+        "kmFromStart": 456.7
+      },
+      {
+        "name": "Iglesia de Santolaya de Cabueñes",
+        "kmFromStart": 476.9
+      },
+      {
+        "name": "Crucero",
+        "kmFromStart": 482
+      }
+    ]
   },
   {
     "index": 20,
@@ -287,7 +460,20 @@
     "distanceKm": 15.6,
     "elevGainM": 340,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Cruceiro do Bon Suceso",
+        "kmFromStart": 655.8
+      },
+      {
+        "name": "Cristo de Vilaverde",
+        "kmFromStart": 664.1
+      },
+      {
+        "name": "O Cruceiro",
+        "kmFromStart": 667.4
+      }
+    ]
   },
   {
     "index": 29,
@@ -307,7 +493,16 @@
     "distanceKm": 20.8,
     "elevGainM": 280,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Esmoleiro de San Antonio",
+        "kmFromStart": 686.7
+      },
+      {
+        "name": "O Cristo de Ver",
+        "kmFromStart": 696.5
+      }
+    ]
   },
   {
     "index": 31,
@@ -317,7 +512,12 @@
     "distanceKm": 18.5,
     "elevGainM": 240,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Ermida de San Colás",
+        "kmFromStart": 716.9
+      }
+    ]
   },
   {
     "index": 32,
@@ -327,7 +527,20 @@
     "distanceKm": 39.8,
     "elevGainM": 760,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Calvario do Adro de Santiago de Baamonde",
+        "kmFromStart": 726.8
+      },
+      {
+        "name": "Cruceiro de San Alberte",
+        "kmFromStart": 730
+      },
+      {
+        "name": "Cruceiro da Vía Sacra",
+        "kmFromStart": 765.5
+      }
+    ]
   },
   {
     "index": 33,
@@ -337,6 +550,11 @@
     "distanceKm": 22,
     "elevGainM": 350,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Cruceiro da Igrexa",
+        "kmFromStart": 775.4
+      }
+    ]
   }
 ]

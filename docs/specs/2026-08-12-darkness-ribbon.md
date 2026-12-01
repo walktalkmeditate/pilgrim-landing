@@ -47,13 +47,16 @@ The distribution below was independently recomputed for this spec directly from 
 
 | route | <18.5 | 18.5–19.5 | 19.5–20.5 | 20.5–21.3 | >21.3 |
 |---|---|---|---|---|---|
-| camino-frances | 3% | 8% | 21% | 39% | 30% |
+| camino-frances | 3% | 8% | 21% | 39% | 29% |
 | camino-ingles | 2% | 18% | 46% | 34% | 0% |
-| camino-norte | 3% | 14% | 34% | 43% | 7% |
+| camino-norte | 3% | 14% | 33% | 43% | 7% |
 | camino-portugues | 5% | 20% | 66% | 10% | 0% |
 | camino-primitivo | 0% | 6% | 8% | 34% | 52% |
-| shikoku-88 | 0% | 1% | 17% | 32% | 51% |
+| shikoku-88 | 0% | 2% | 17% | 36% | 44% |
 | kumano-kodo | 0% | 0% | 0% | 0% | 100% |
+| st-olav-ways | 1% | 5% | 14% | 46% | 34% |
+
+*Updated 2026-11-30 for the 2025 re-bake against regrouped open-pilgrimages geometry (3,981 `values[]` entries across eight artifacts). Francés and Norte moved by one point in a single band; Shikoku moved most, because its geometry is now far more complete (1,126.5 km sampled, up from 1,080.5); St. Olav's Way joined with its first darkness artifact. `js/daylight-math.test.js` pins this table.*
 
 The bands discriminate: the Primitivo and Kumano are genuinely dark, the Portugués essentially never is. That the same five boundaries, applied uniformly across seven routes shaped by entirely different geography, still separate them this cleanly is the evidence the banding works — a coarser or finer boundary set would either flatten this contrast or manufacture noise the data can't back.
 
@@ -142,7 +145,7 @@ Worked, from the verified D1 table (route label, `fmtDistance(coveredKm)`, then 
 
 These three are the composition-sentence fragment in isolation, not the full rendered sentence — `darknessSummarySentence` always wraps it in the distance lead-in described above, and, orthogonally, a later addition (`darknessPositionalClause`, Finding 3, not otherwise described in this spec) appends a fourth, independent clause — *" Darkest near the start."* / *"... through the middle stretch."* / *"... near the end."* — when a route's darkest and brightest thirds both have real texture and genuinely different dominant bands. It fires for Camino Primitivo above (real rendered sentence ends "... edge of town (6%). Darkest through the middle stretch.") and does not for Kumano (a single run has nothing to compare) or, since this pass's own sub-pixel absorption guard (D7's carried-forward correction), for Camino Francés either — see "Result" for why.
 
-For Shikoku, D3 and D4 both attach, and Finding 3 fires too: *"Shikoku 88 Temple Pilgrimage — 1,080.5 km of its 1,200 km sampled. Mostly as it was (52%) and open dark (37%), with some countryside (11%). Darkest through the middle stretch. Not checked against a ground reading here, the way the five Camino routes are."* (Corrected, third fix wave: this previously read 51%/32%/17% here, a raw per-kilometre tally rather than the km-weighted share of the merged runs the strip actually draws — `js/daylight-math.test.js` pins the real, current output, 52/37/11, verified below.) The "N of M km sampled" lead-in (rather than the plain "— N km." form the other six routes use) fires only when `coveredKm` and `route-meta.json`'s stated `distanceKm` differ by more than 5 km — comfortably separating Shikoku's genuine 120 km gap from the five-Caminos-plus-Kumano's sub-1 km rounding at their last sample (verified below), so the callout never fires where it would just be noise.
+For Shikoku, D3 and D4 both attach, and Finding 3 fires too: *"Shikoku 88 Temple Pilgrimage — 1,126.5 km of its 1,141 km sampled. Mostly as it was (46%) and open dark (36%), with some countryside (18%). Darkest through the middle stretch. Not checked against a ground reading here, the way the five Camino routes are."* (Corrected, third fix wave: this previously read 51%/32%/17% here, a raw per-kilometre tally rather than the km-weighted share of the merged runs the strip actually draws. Updated again 2026-11-30 for the 2025 re-bake, which read 1,080.5 of 1,200 km at 52/37/11 before it; the circuit is now 1,140.9 km and the axis ends at Temple 88, 14.4 km before the last stage does. `js/daylight-math.test.js` pins the real, current output, 46/36/18.) The "N of M km sampled" lead-in (rather than the plain "— N km." form the other six routes use) fires only when `coveredKm` and `route-meta.json`'s stated `distanceKm` differ by more than 5 km — comfortably separating Shikoku's genuine 120 km gap from the five-Caminos-plus-Kumano's sub-1 km rounding at their last sample (verified below), so the callout never fires where it would just be noise.
 
 **A small, honest side-finding.** `fmtDistance` (`js/daylight.js`) formats km as `km.toFixed(1) + ' km'` with no thousands separator — never a problem before, because no value it has ever formatted exceeded 112–784 km. Shikoku's `coveredKm` (1,080.5) and stated length (1,200) are the first inputs this page will ever hand it that cross 1,000. This slice should extend `fmtDistance` itself to add a thousands separator at ≥1,000 rather than special-case it locally in the ribbon's own text-building — one shared helper behaving consistently everywhere it's called, and since no existing call site has ever reached four digits, the change is invisible everywhere except the one new place that needs it.
 
