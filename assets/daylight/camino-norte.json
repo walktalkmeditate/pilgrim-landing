@@ -7,7 +7,20 @@
     "distanceKm": 24.7,
     "elevGainM": 720,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Iglesia evangélica",
+        "kmFromStart": 0
+      },
+      {
+        "name": "Las Doce Tribus",
+        "kmFromStart": 20.471
+      },
+      {
+        "name": "Santa Teresa monasterioa",
+        "kmFromStart": 24.501
+      }
+    ]
   },
   {
     "index": 1,
@@ -17,7 +30,12 @@
     "distanceKm": 22.1,
     "elevGainM": 620,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Lourdes Txiki",
+        "kmFromStart": 3.311
+      }
+    ]
   },
   {
     "index": 2,
@@ -27,7 +45,12 @@
     "distanceKm": 21,
     "elevGainM": 540,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Arritokietako bideko gurutzea",
+        "kmFromStart": 9.503
+      }
+    ]
   },
   {
     "index": 3,
@@ -37,7 +60,12 @@
     "distanceKm": 24,
     "elevGainM": 820,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Apaingo ama",
+        "kmFromStart": 5.659
+      }
+    ]
   },
   {
     "index": 4,
@@ -47,7 +75,12 @@
     "distanceKm": 25.4,
     "elevGainM": 620,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "San Bartolomé",
+        "kmFromStart": 24.837
+      }
+    ]
   },
   {
     "index": 5,
@@ -67,7 +100,12 @@
     "distanceKm": 11,
     "elevGainM": 280,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Assalam meskita",
+        "kmFromStart": 9.844
+      }
+    ]
   },
   {
     "index": 7,
@@ -77,7 +115,12 @@
     "distanceKm": 19.2,
     "elevGainM": 430,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Hornacina de San Miguel",
+        "kmFromStart": 17.66
+      }
+    ]
   },
   {
     "index": 8,
@@ -87,7 +130,16 @@
     "distanceKm": 32.1,
     "elevGainM": 640,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Parroquia Nuestra Señora De Nazaret",
+        "kmFromStart": 0.311
+      },
+      {
+        "name": "Iglesia Evangélica",
+        "kmFromStart": 31.739
+      }
+    ]
   },
   {
     "index": 9,
@@ -107,17 +159,31 @@
     "distanceKm": 28.7,
     "elevGainM": 540,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Capilla",
+        "kmFromStart": 14.234
+      },
+      {
+        "name": "Ermita de San Juan",
+        "kmFromStart": 26.374
+      }
+    ]
   },
   {
     "index": 11,
     "nameEn": "Güemes to Santander",
     "startLat": 43.4558,
     "startLon": -3.6348,
-    "distanceKm": 15.3,
+    "distanceKm": 18.6,
     "elevGainM": 210,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Iglesia de Somo",
+        "kmFromStart": 12.926
+      }
+    ]
   },
   {
     "index": 12,
@@ -127,7 +193,32 @@
     "distanceKm": 36.3,
     "elevGainM": 540,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Parroquia del Santísimo Cristo",
+        "kmFromStart": 0.193
+      },
+      {
+        "name": "Iglesia de San José",
+        "kmFromStart": 13.253
+      },
+      {
+        "name": "Iglesia de Santa María",
+        "kmFromStart": 16.691
+      },
+      {
+        "name": "Ermita de San Miguel",
+        "kmFromStart": 24.791
+      },
+      {
+        "name": "Ermita de San José Obrero",
+        "kmFromStart": 28.635
+      },
+      {
+        "name": "Ermita",
+        "kmFromStart": 31.89
+      }
+    ]
   },
   {
     "index": 13,
@@ -137,7 +228,32 @@
     "distanceKm": 22.2,
     "elevGainM": 380,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Ermita de Nuestra Señora",
+        "kmFromStart": 2.731
+      },
+      {
+        "name": "Ermita de San Bartolomé",
+        "kmFromStart": 6.087
+      },
+      {
+        "name": "Iglesia de San Martín de Tours",
+        "kmFromStart": 9.216
+      },
+      {
+        "name": "Ermita de San Felices",
+        "kmFromStart": 12.501
+      },
+      {
+        "name": "Ermita de San Pantaleón",
+        "kmFromStart": 17.112
+      },
+      {
+        "name": "Ermita de la Virgen del Carmen",
+        "kmFromStart": 20.171
+      }
+    ]
   },
   {
     "index": 14,
@@ -147,7 +263,24 @@
     "distanceKm": 28,
     "elevGainM": 530,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Ermita de Santa María",
+        "kmFromStart": 4.368
+      },
+      {
+        "name": "Ermita de San Pedro",
+        "kmFromStart": 7.476
+      },
+      {
+        "name": "Convento de San Luis",
+        "kmFromStart": 11.309
+      },
+      {
+        "name": "Iglesia de San Bartolomé",
+        "kmFromStart": 18.109
+      }
+    ]
   },
   {
     "index": 15,
@@ -157,7 +290,20 @@
     "distanceKm": 22.9,
     "elevGainM": 380,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Ermita del Santo Cristo",
+        "kmFromStart": 1.309
+      },
+      {
+        "name": "Humilladero de Santiuste",
+        "kmFromStart": 6.22
+      },
+      {
+        "name": "Santa María de la Paz",
+        "kmFromStart": 12.694
+      }
+    ]
   },
   {
     "index": 16,
@@ -167,7 +313,12 @@
     "distanceKm": 30,
     "elevGainM": 490,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Capilla D'Animas",
+        "kmFromStart": 8.432
+      }
+    ]
   },
   {
     "index": 17,
@@ -177,7 +328,12 @@
     "distanceKm": 20.1,
     "elevGainM": 350,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Iglesia Parroquia de Santa Marina",
+        "kmFromStart": 9.256
+      }
+    ]
   },
   {
     "index": 18,
@@ -197,7 +353,20 @@
     "distanceKm": 29.8,
     "elevGainM": 560,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Capilla San Xuan",
+        "kmFromStart": 2.469
+      },
+      {
+        "name": "Iglesia de Santolaya de Cabueñes",
+        "kmFromStart": 23.451
+      },
+      {
+        "name": "Crucero",
+        "kmFromStart": 27.989
+      }
+    ]
   },
   {
     "index": 20,
@@ -287,7 +456,16 @@
     "distanceKm": 15.6,
     "elevGainM": 340,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Cruceiro do Bon Suceso",
+        "kmFromStart": 2.734
+      },
+      {
+        "name": "O Cruceiro",
+        "kmFromStart": 14.187
+      }
+    ]
   },
   {
     "index": 29,
@@ -307,7 +485,16 @@
     "distanceKm": 20.8,
     "elevGainM": 280,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Esmoleiro de San Antonio",
+        "kmFromStart": 0.244
+      },
+      {
+        "name": "Cruz do Xan Paz",
+        "kmFromStart": 15.135
+      }
+    ]
   },
   {
     "index": 31,
@@ -317,7 +504,12 @@
     "distanceKm": 18.5,
     "elevGainM": 240,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Ermida de San Colás",
+        "kmFromStart": 7.798
+      }
+    ]
   },
   {
     "index": 32,
@@ -327,7 +519,20 @@
     "distanceKm": 39.8,
     "elevGainM": 760,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Calvario do Adro de Santiago de Baamonde",
+        "kmFromStart": 0.311
+      },
+      {
+        "name": "Cruceiro de San Alberte",
+        "kmFromStart": 3.311
+      },
+      {
+        "name": "Cruceiro da Vía Sacra",
+        "kmFromStart": 39.743
+      }
+    ]
   },
   {
     "index": 33,
@@ -337,6 +542,11 @@
     "distanceKm": 22,
     "elevGainM": 350,
     "ianaTz": "Europe/Madrid",
-    "waypoints": []
+    "waypoints": [
+      {
+        "name": "Cruceiro da Igrexa",
+        "kmFromStart": 9.928
+      }
+    ]
   }
 ]

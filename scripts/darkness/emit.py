@@ -27,10 +27,11 @@ def route_artifact(route_id, epoch, step_km, unit, values, covered_km,
     """One route's darkness profile.
 
     values is the authoritative sample count for the route; coveredKm is
-    descriptive only. coveredKm is the kilometre span the waypoints
-    actually reach, which is not always the route's published length —
-    Shikoku's waypoints cover 1080 of its 1200 km. Recording it keeps a
-    short ribbon legible as a known limit rather than a mystery.
+    descriptive only. coveredKm is the length of the line sampled — the
+    walked line, or on the waypoint fallback the span the waypoints
+    reach — which is not always the route's published length: Shikoku's
+    walked line is 1132.4 km against 1140.9 km of stages. Recording it
+    keeps a short ribbon legible as a known limit rather than a mystery.
 
     coveredKm is rounded to a fixed one decimal place, not significant
     figures. Significant-figure rounding drops to zero decimal places
@@ -39,7 +40,7 @@ def route_artifact(route_id, epoch, step_km, unit, values, covered_km,
     instead of a stable, predictable value. The assertion below is what
     actually keeps coveredKm and values honest against each other:
     resample_polyline() never places a sample past the last whole
-    step_km within the waypoints' span, so floor(coveredKm / stepKm) + 1
+    step_km within the polyline's span, so floor(coveredKm / stepKm) + 1
     must equal len(values) — a relationship a consumer holding only this
     file can check for itself.
 

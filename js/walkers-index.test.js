@@ -31,6 +31,14 @@ ok(W.readSet(memStore('{not json')).length === 0, 'corrupt storage reads as empt
 ok(W.readSet(memStore('{"a":1}')).length === 0, 'non-array storage reads as empty');
 ok(JSON.stringify(W.readSet(memStore('["rosa"]'))) === '["rosa"]', 'a valid list reads back');
 
+ok(W.drawsOnView({ hoverNone: true, hasObserver: true, reducedMotion: false }) === true, 'a touch screen draws each route as its plate comes into view');
+ok(W.drawsOnView({ hoverNone: false, hasObserver: true, reducedMotion: false }) === false, 'a hover screen keeps the redraw on hover');
+ok(W.drawsOnView({ hoverNone: true, hasObserver: true, reducedMotion: true }) === false, 'reduced motion: no draw on view');
+ok(W.drawsOnView({ hoverNone: true, hasObserver: false, reducedMotion: false }) === false, 'without IntersectionObserver, nothing is observed');
+const idxCss = require('fs').readFileSync(require('path').join(__dirname, '..', 'css/walkers-index.css'), 'utf8');
+ok(/\.plate\.is-drawing \.rt \{ animation: draw/.test(idxCss), 'the in-view class runs the same draw');
+ok(/prefers-reduced-motion[\s\S]*\.plate\.is-drawing \.rt[^}]*animation: none/.test(idxCss), 'and reduced motion stills it');
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 if (failures.length) { console.log('\nfailures:'); failures.forEach((f) => console.log('  - ' + f)); }
 process.exit(failed ? 1 : 0);

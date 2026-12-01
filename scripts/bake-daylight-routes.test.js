@@ -44,25 +44,58 @@ console.log('\n=== a pilgrimage of legs is one numbered sequence ===\n');
 var root = fs.mkdtempSync(path.join(os.tmpdir(), 'bd-'));
 try {
   var routes = path.join(root, 'routes');
-  function leg(id, stageNames, siteStage){
+  function leg(id, stageNames, siteStage, siteKm){
     var dir = path.join(routes, id); fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'stages.json'), JSON.stringify({ schemaVersion: '1.0.0', stages: stageNames.map(function(n, i){
       return { index: i, name: { en: n }, start: { coordinates: [133 + i, 33, 0] }, distanceKm: 20, elevationGainMeters: 100 };
     }) }));
     fs.writeFileSync(path.join(dir, 'waypoints.geojson'), JSON.stringify({ type: 'FeatureCollection', features: [
-      { type: 'Feature', properties: { type: 'sacred_site', name: id + ' temple', stageIndex: siteStage, kmFromStart: 5 } }
+      { type: 'Feature', properties: { type: 'sacred_site', name: id + ' temple', stageIndex: siteStage, kmFromStart: siteKm } },
+      { type: 'Feature', properties: { type: 'sacred_site', name: id + ' unplaced shrine', stageIndex: siteStage } }
     ] }));
   }
-  leg('shikoku-88-awa', ['a0', 'a1'], 1);
-  leg('shikoku-88-tosa', ['t0', 't1', 't2'], 0);
+  leg('shikoku-88-awa', ['a0', 'a1'], 1, 25);
+  leg('shikoku-88-tosa', ['t0', 't1', 't2'], 2, 47);
   fs.writeFileSync(path.join(root, 'index.json'), JSON.stringify({ pilgrimages: [
     { id: 'shikoku-88', name: { en: 'Shikoku 88' }, kind: 'legs', sections: ['shikoku-88-awa', 'shikoku-88-tosa'], distanceKm: 100 }
   ] }));
   var sh = B.bakeRoute('shikoku-88', routes);
   eq(sh.map(function(s){ return s.index + ':' + s.nameEn; }).join(' '), '0:a0 1:a1 2:t0 3:t1 4:t2', 'legs: stages run on from leg to leg');
-  eq(sh[1].waypoints.length + ':' + sh[2].waypoints.length, '1:1', 'legs: each leg\'s sites stay on its own stages');
-  eq(sh[2].waypoints[0] && sh[2].waypoints[0].name, 'shikoku-88-tosa temple', 'legs: the second leg\'s first stage keeps its site');
+  eq(sh[1].waypoints.length + ':' + sh[4].waypoints.length, '1:1', 'legs: each leg\'s sites stay on its own stages, and a site with no kmFromStart is left out');
+  eq(sh[4].waypoints[0] && sh[4].waypoints[0].name, 'shikoku-88-tosa temple', 'legs: the second leg\'s last stage keeps its site');
+  eq(sh[1].waypoints[0] && sh[1].waypoints[0].kmFromStart, 5, 'legs: a site 25 km along its leg is 5 km into that leg\'s second 20 km stage');
+  eq(sh[4].waypoints[0] && sh[4].waypoints[0].kmFromStart, 7, 'legs: km restart with each leg — 47 km along the second leg is 7 km into its third stage');
 } finally { fs.rmSync(root, { recursive: true, force: true }); }
+
+console.log('\n=== sacred sites come from the stage packages ===\n');
+var waysRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bd-ways-'));
+try {
+  var waysRoutes = path.join(waysRoot, 'routes');
+  var dir = path.join(waysRoutes, 'camino-frances');
+  fs.mkdirSync(path.join(dir, 'ways'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'stages.json'), JSON.stringify({ schemaVersion: '1.0.0', stages: [0, 1].map(function(i){
+    return { index: i, name: { en: 's' + i }, start: { coordinates: [-2, 42, 0] }, distanceKm: 20, elevationGainMeters: 100 };
+  }) }));
+  fs.writeFileSync(path.join(dir, 'waypoints.geojson'), JSON.stringify({ type: 'FeatureCollection', features: [
+    { type: 'Feature', id: 'wp-church', properties: { type: 'sacred_site', name: 'Church', stageIndex: 0, kmFromStart: 99 } },
+    { type: 'Feature', id: 'wp-chapel', properties: { type: 'sacred_site', name: 'Chapel', stageIndex: 1, kmFromStart: 99 } },
+    { type: 'Feature', id: 'wp-hermitage', properties: { type: 'sacred_site', name: 'Hermitage', stageIndex: 1, kmFromStart: 99 } },
+    { type: 'Feature', id: 'wp-town', properties: { type: 'town', name: 'Town', stageIndex: 0, kmFromStart: 5 } }
+  ] }));
+  function pkg(i, moments){
+    fs.writeFileSync(path.join(dir, 'ways', 'stage-0' + i + '.json'), JSON.stringify({ stage: { index: i }, moments: moments }));
+  }
+  pkg(0, [{ id: 'stage-start', frac: 0 }, { id: 'wp-town', frac: 0.25 }, { id: 'wp-church', frac: 0.5 }]);
+  pkg(1, [{ id: 'wp-chapel', frac: 0.1 }, { id: 'wp-hermitage', frac: 0.15 }, { id: 'stage-end', frac: 1 }]);
+  var fr = B.bakeRoute('camino-frances', waysRoutes);
+  eq(JSON.stringify(fr[0].waypoints), '[{"name":"Church","kmFromStart":10}]',
+     'a sacred site is placed at frac × the stage\'s distance, not at its waypoints.geojson km; a town is not a sacred site');
+  eq(JSON.stringify(fr[1].waypoints), '[{"name":"Hermitage","kmFromStart":3}]',
+     'the 3 km thinning still applies, keeping the later site the stage reaches; a stage-end moment with no waypoint is not a site');
+  fs.unlinkSync(path.join(dir, 'ways', 'stage-01.json'));
+  var partial = inSubprocess('B.bakeRoute("camino-frances", ' + JSON.stringify(waysRoutes) + ')');
+  ok(partial.status !== 0 && /1 stage packages for 2 stages/.test(partial.stderr), 'fail-loud: a partial set of stage packages is refused');
+} finally { fs.rmSync(waysRoot, { recursive: true, force: true }); }
 
 console.log('\n=== route-meta ===\n');
 var emptyDarkness = fs.mkdtempSync(path.join(os.tmpdir(), 'bd-dark-'));
@@ -80,11 +113,22 @@ try {
 } finally { fs.rmSync(emptyDarkness, { recursive: true, force: true }); }
 
 var olavMeta = COMMITTED_META.filter(function(e){ return e.id === 'st-olav-ways'; })[0];
-ok(olavMeta && olavMeta.nameEn === 'St. Olav Ways' && olavMeta.distanceKm === 643 && olavMeta.country === 'NO' && olavMeta.ianaTz === 'Europe/Oslo',
+ok(olavMeta && olavMeta.nameEn === "St. Olav's Way" && olavMeta.distanceKm === 643 && olavMeta.country === 'NO' && olavMeta.ianaTz === 'Europe/Oslo',
    'committed route-meta carries St. Olav Ways  (' + JSON.stringify(olavMeta) + ')');
 ok(COMMITTED_META.every(function(e){ return e.darkness === fs.existsSync(path.join(DARKNESS, e.id + '.json')); }),
    'committed route-meta marks darkness exactly where assets/darkness/<id>.json exists');
-eq(olavMeta && olavMeta.darkness, false, 'St. Olav Ways has no darkness artifact yet');
+eq(olavMeta && olavMeta.darkness, true, 'St. Olav Ways has its darkness artifact since the 2025 re-bake');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
-if (failed) { failures.forEach(function(f){console.log('  - '+f);}); process.exit(1); }
+if (failed) { failures.forEach(function(f){{
+  const D = require('./bake-daylight-routes').decimate;
+  const pt = (name, km) => ({ name, kmFromStart: km });
+  const k = D({ 3: [pt('Hosshinmon', 0), pt('Mizunomi', 2.5), pt('Fushiogami', 5.1), pt('Oyunohara', 6.9), pt('Hongu Taisha', 7.5)] })[3].map((w) => w.name);
+  ok(k[k.length - 1] === 'Hongu Taisha' && k.indexOf('Oyunohara') === -1, 'a stage keeps the site it arrives at, in place of the one just before it  (' + k.join(', ') + ')');
+  const two = D({ 0: [pt('Start', 0), pt('End', 1.2)] })[0].map((w) => w.name);
+  ok(two.join() === 'Start,End', 'a stage keeps both its opening and arriving site when they are close  (' + two.join() + ')');
+  const far = D({ 1: [pt('A', 0), pt('B', 4), pt('C', 9)] })[1].map((w) => w.name);
+  ok(far.join() === 'A,B,C', 'spaced sites are all kept');
+}
+
+console.log('  - '+f);}); process.exit(1); }

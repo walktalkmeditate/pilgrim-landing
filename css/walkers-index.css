@@ -57,6 +57,7 @@ body.walkers-index *, body.walkers-index *::before, body.walkers-index *::after 
 .rt { fill: none; stroke: var(--t); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 0; }
 .st { fill: var(--t); }
 .plate:hover .rt, .plate:focus-visible .rt { animation: draw 2.4s cubic-bezier(.4, 0, .2, 1); }
+.plate.is-drawing .rt { animation: draw 2.4s cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .plate:not(.read):not(.now) .rt { opacity: .8; }
 
@@ -99,5 +100,5 @@ body.walkers-index *, body.walkers-index *::before, body.walkers-index *::after 
 @media (max-width: 480px) { .yr { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) {
   .plate, .plate:hover, .plate:focus-visible { transition: none; transform: none; }
-  .plate:hover .rt, .plate:focus-visible .rt { animation: none; }
+  .plate:hover .rt, .plate:focus-visible .rt, .plate.is-drawing .rt { animation: none; }
 }

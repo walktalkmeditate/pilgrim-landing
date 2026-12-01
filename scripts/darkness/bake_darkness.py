@@ -111,21 +111,22 @@ def _read_json(path):
         sys.exit('missing or invalid %s — %s' % (path, exc))
 
 
-def route_geojson(route_id, pilgrimages_dir=PILGRIMAGES):
-    """The waypoints a route's darkness is sampled along, by public id.
+def route_sections(route_id, pilgrimages_dir=PILGRIMAGES):
+    """The section folders a route's darkness is sampled along, by public id.
 
-    Mirrors scripts/open-pilgrimages-source.js, which both node bakers
-    share: a public id names a route folder, or a pilgrimage in
-    index.json. "alternatives" (Kumano Kodō, St. Olav Ways) are different
-    ways to the same shrine, and the first section is the route walked.
-    "legs" (Shikoku 88) are consecutive parts of one circuit, each with its
-    own kmFromStart from 0, so each leg is shifted by the stated distances
-    of the legs before it to make one kilometre axis.
+    Returns (kind, dirs): kind is 'route' for a route folder of its own,
+    else the pilgrimage's kind. Mirrors sourceFor() in
+    scripts/open-pilgrimages-source.js, which both node bakers share, and
+    dirs is its stageDirs: a public id names a route folder, or a
+    pilgrimage in index.json. "alternatives" (Kumano Kodō, St. Olav Ways)
+    are different ways to the same shrine, and the first section is the
+    route walked. "legs" (Shikoku 88) are consecutive parts of one circuit,
+    every one of them in order.
     """
     routes_dir = os.path.join(pilgrimages_dir, 'routes')
     own = os.path.join(routes_dir, route_id)
     if os.path.isdir(own):
-        return _read_json(os.path.join(own, 'waypoints.geojson'))
+        return 'route', [own]
 
     index_path = os.path.join(pilgrimages_dir, 'index.json')
     if not os.path.exists(index_path):
@@ -140,25 +141,107 @@ def route_geojson(route_id, pilgrimages_dir=PILGRIMAGES):
     dirs = [os.path.join(routes_dir, s) for s in pilgrimage['sections']]
 
     if pilgrimage.get('kind') == 'alternatives':
-        return _read_json(os.path.join(dirs[0], 'waypoints.geojson'))
+        return 'alternatives', dirs[:1]
     if pilgrimage.get('kind') == 'legs':
-        features = []
-        offset = 0.0
-        for leg in dirs:
-            for feature in _read_json(os.path.join(leg, 'waypoints.geojson')).get('features', []):
-                props = dict(feature.get('properties', {}))
-                if props.get('kmFromStart') is not None:
-                    props['kmFromStart'] = round(offset + float(props['kmFromStart']), 6)
-                features.append(dict(feature, properties=props))
-            overview = _read_json(os.path.join(leg, 'metadata.json')).get('overview', {})
-            if not isinstance(overview.get('distanceKm'), (int, float)):
-                sys.exit('missing or invalid %s — overview.distanceKm is needed to '
-                         'place the next leg' % os.path.join(leg, 'metadata.json'))
-            offset += overview['distanceKm']
-        return {'type': 'FeatureCollection', 'features': features}
+        return 'legs', dirs
     sys.exit('missing or invalid %s — pilgrimage "%s" has kind %s; only '
              '"alternatives" and "legs" are understood'
              % (index_path, route_id, json.dumps(pilgrimage.get('kind'))))
+
+
+def stage_package_lines(section_dir):
+    """One section's walked line, as its stage packages cut it.
+
+    open-pilgrimages writes ways/stage-NN.json per stage, each carrying
+    `route`, that stage's slice of the walked line (route.main.geojson where
+    the section has one) as [{lat, lon, t}]. Returns the slices in stage
+    order as lists of (lat, lon), or None when the section has no stage
+    packages: upstream writes none for a section whose stages fail its gate
+    (Inglés, Portugués, Primitivo). A set that skips a stage is refused,
+    since the line would silently jump the gap.
+    """
+    ways = os.path.join(section_dir, 'ways')
+    names = sorted(n for n in (os.listdir(ways) if os.path.isdir(ways) else [])
+                   if n.startswith('stage-') and n.endswith('.json'))
+    if not names:
+        return None
+    lines = []
+    for expected, name in enumerate(names):
+        path = os.path.join(ways, name)
+        package = _read_json(path)
+        index = (package.get('stage') or {}).get('index')
+        if index != expected:
+            sys.exit('missing or invalid %s — stage.index %s where stage %d '
+                     'was expected; the stage packages skip a stage'
+                     % (path, json.dumps(index), expected))
+        route = package.get('route')
+        if not isinstance(route, list) or len(route) < 2:
+            sys.exit('missing or invalid %s — "route" must list at least '
+                     'two points' % path)
+        lines.append([(float(pt['lat']), float(pt['lon'])) for pt in route])
+    return lines
+
+
+def walked_lines(route_id, pilgrimages_dir=PILGRIMAGES):
+    """Every stage slice of the line a route is walked along, in order.
+
+    A pilgrimage of legs concatenates its legs in leg order, each leg's
+    stages in stage order — the same sequence bake-daylight-routes numbers
+    them in. Returns None when no section has stage packages, so the caller
+    falls back to route_geojson(); a pilgrimage where only some legs have
+    them is refused rather than half-measured.
+    """
+    _, dirs = route_sections(route_id, pilgrimages_dir)
+    per_section = [stage_package_lines(d) for d in dirs]
+    if all(lines is None for lines in per_section):
+        return None
+    if any(lines is None for lines in per_section):
+        missing = [d for d, lines in zip(dirs, per_section) if lines is None]
+        sys.exit('missing or invalid %s — no stage packages, while the other '
+                 'sections of "%s" have them' % (', '.join(missing), route_id))
+    return [line for lines in per_section for line in lines]
+
+
+def route_geojson(route_id, pilgrimages_dir=PILGRIMAGES):
+    """The waypoints a route without stage packages is sampled along.
+
+    The fallback to walked_lines(). A pilgrimage of legs gives each leg its
+    own kmFromStart from 0, so each leg is shifted by the stated distances
+    of the legs before it to make one kilometre axis.
+    """
+    kind, dirs = route_sections(route_id, pilgrimages_dir)
+    if kind != 'legs':
+        return _read_json(os.path.join(dirs[0], 'waypoints.geojson'))
+    features = []
+    offset = 0.0
+    for leg in dirs:
+        for feature in _read_json(os.path.join(leg, 'waypoints.geojson')).get('features', []):
+            props = dict(feature.get('properties', {}))
+            if props.get('kmFromStart') is not None:
+                props['kmFromStart'] = round(offset + float(props['kmFromStart']), 6)
+            features.append(dict(feature, properties=props))
+        overview = _read_json(os.path.join(leg, 'metadata.json')).get('overview', {})
+        if not isinstance(overview.get('distanceKm'), (int, float)):
+            sys.exit('missing or invalid %s — overview.distanceKm is needed to '
+                     'place the next leg' % os.path.join(leg, 'metadata.json'))
+        offset += overview['distanceKm']
+    return {'type': 'FeatureCollection', 'features': features}
+
+
+def route_line(route_id, pilgrimages_dir=PILGRIMAGES):
+    """(polyline, source) for a route: its walked line where upstream cut
+    stage packages from one, else its waypoints.
+
+    The walked line is what the daylight stages are cut from, so its
+    kilometre axis is theirs: Kumano's stages sum to 36.0 km on a 35.3 km
+    line, where waypoints.geojson's kmFromStart, measured along the
+    variant-bundling route.geojson, put Hongu Taisha at 38.
+    """
+    lines = walked_lines(route_id, pilgrimages_dir)
+    if lines is not None:
+        return G.walked_polyline(lines), 'walked line'
+    return (G.route_polyline(route_geojson(route_id, pilgrimages_dir),
+                             G.WAYPOINT_TYPES[route_id]), 'waypoints')
 
 
 def load_points():
@@ -177,8 +260,7 @@ def load_points():
     geometry_stats = {}
     for region, ids in REGIONS.items():
         for route_id in ids:
-            geojson = route_geojson(route_id)
-            polyline = G.route_polyline(geojson, G.WAYPOINT_TYPES[route_id])
+            polyline, source = route_line(route_id)
             ratio = G.validate_polyline(polyline)
             points[route_id] = G.resample_polyline(polyline, STEP_KM)
             covered[route_id] = polyline[-1][0] - polyline[0][0]
@@ -190,10 +272,10 @@ def load_points():
             flag = ('' if within else
                    '  *** exceeds MAX_INTERPOLATED_FRACTION=%.2f ***'
                    % G.MAX_INTERPOLATED_FRACTION)
-            print('  %-18s %5d samples  covers %4.0f km  ratio %.2f  '
+            print('  %-18s %-11s %5d samples  covers %6.1f km  ratio %.2f  '
                   'interpolated %4.1f%%  maxGap %5.1f km  p90Gap %5.1f km  '
                   'meanGap %4.1f km%s'
-                  % (route_id, len(points[route_id]), covered[route_id], ratio,
+                  % (route_id, source, len(points[route_id]), covered[route_id], ratio,
                      stats['interpolatedFraction'] * 100.0, stats['maxGapKm'],
                      stats['p90GapKm'], stats['meanGapKm'], flag))
     return points, covered, geometry_stats

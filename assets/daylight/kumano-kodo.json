@@ -4,36 +4,36 @@
     "nameEn": "Takijiri-oji to Takahara",
     "startLat": 33.776,
     "startLon": 135.504,
-    "distanceKm": 4,
+    "distanceKm": 3.6,
     "elevGainM": 430,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
         "name": "Takijiri-oji",
         "kmFromStart": 0
+      },
+      {
+        "name": "Nezu-oji (remains)",
+        "kmFromStart": 0.336
       }
     ]
   },
   {
     "index": 1,
     "nameEn": "Takahara to Chikatsuyu-oji",
-    "startLat": 33.793,
-    "startLon": 135.519,
-    "distanceKm": 13,
+    "startLat": 33.7942677,
+    "startLon": 135.5293252,
+    "distanceKm": 9,
     "elevGainM": 830,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
         "name": "Daimon-oji",
-        "kmFromStart": 7
-      },
-      {
-        "name": "Oosakamoto-oji",
-        "kmFromStart": 12
+        "kmFromStart": 1.887
       },
       {
         "name": "Chikatsuyu-oji",
-        "kmFromStart": 17
+        "kmFromStart": 9
       }
     ]
   },
@@ -42,21 +42,17 @@
     "nameEn": "Chikatsuyu-oji to Hosshinmon-oji",
     "startLat": 33.814,
     "startLon": 135.606,
-    "distanceKm": 14,
+    "distanceKm": 15.9,
     "elevGainM": 780,
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
         "name": "Tsugizakura-oji",
-        "kmFromStart": 21
+        "kmFromStart": 3.467
       },
       {
-        "name": "Kobiro-oji",
-        "kmFromStart": 24
-      },
-      {
-        "name": "Inohana-oji",
-        "kmFromStart": 30
+        "name": "Hosshinmon-oji",
+        "kmFromStart": 15.9
       }
     ]
   },
@@ -70,16 +66,12 @@
     "ianaTz": "Asia/Tokyo",
     "waypoints": [
       {
-        "name": "Oyunohara",
-        "kmFromStart": 0
-      },
-      {
         "name": "Mizunomi-oji",
-        "kmFromStart": 33
+        "kmFromStart": 1.925
       },
       {
         "name": "Kumano Hongu Taisha",
-        "kmFromStart": 38
+        "kmFromStart": 7.5
       }
     ]
   }

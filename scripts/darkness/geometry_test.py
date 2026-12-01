@@ -216,6 +216,27 @@ ok(G.WAYPOINT_TYPES['camino-frances'] is None, 'the caminos use every type')
 ok(G.WAYPOINT_TYPES['st-olav-ways'] is None, 'st olav uses every type, like the caminos')
 ok(len(G.WAYPOINT_TYPES) == 8, 'all eight routes are configured')
 
+print('walked_polyline')
+slices = [[(0.0, 0.0), (0.0, KM_DEG), (0.0, 2 * KM_DEG)],
+          [(0.0, 2 * KM_DEG), (0.0, 3 * KM_DEG)]]
+walked = G.walked_polyline(slices)
+ok(len(walked) == 4, 'a slice opening where the last closed does not repeat its first point')
+approx(walked[-1][0], 3.0, 1e-6, 'km is measured along the joined slices from 0')
+approx(G.polyline_ratio(walked), 1.0, 1e-9, 'a walked line runs exactly its own kilometre span')
+stepped = G.walked_polyline([[(0.0, 0.0), (0.0, KM_DEG)], [(0.0, 1.5 * KM_DEG), (0.0, 2.5 * KM_DEG)]])
+approx(stepped[2][0], 1.5, 1e-6, 'a slice opening elsewhere is joined by the straight step to it, and that step counts')
+ok([p[0] for p in G.walked_polyline([[(0.0, 0.0), (0.0, 0.0), (0.0, KM_DEG)]])] == [0.0, G.haversine_km(0, 0, 0, KM_DEG)],
+   'a repeated point is dropped, so km always advances')
+try:
+    G.walked_polyline([[(1.0, 1.0), (1.0, 1.0)]])
+    ok(False, 'a walked line of one distinct point is refused')
+except ValueError:
+    ok(True, 'a walked line of one distinct point is refused')
+gappy = G.walked_polyline([[(0.0, 0.0), (0.0, KM_DEG), (0.0, 13 * KM_DEG)]])
+gappy_stats = G.interpolated_fraction(gappy, 1.0)
+approx(gappy_stats['maxGapKm'], 12.0, 1e-6, 'on a walked line, a gap is the spacing between its vertices')
+ok(gappy_stats['interpolatedFraction'] > 0, 'a long straight run between two vertices still counts as interpolated')
+
 print('interpolated_fraction')
 ok(G.INTERPOLATION_HORIZON_KM == 5.0, 'the interpolation horizon is 5 km')
 ok(G.MAX_INTERPOLATED_FRACTION == 0.25, 'the interpolated-fraction limit is 0.25')

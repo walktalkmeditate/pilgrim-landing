@@ -491,6 +491,79 @@ ok(svgNidaros.children.length > 0, 'Nidaros midsummer: the bar draws');
 equal(nonFiniteAttrs(svgNidaros).join(', '), '', 'Nidaros midsummer: no NaN, Infinity or undefined in any drawn attribute');
 ok(byClass(svgNidaros, 'dl-bar-truedark').length === 0, 'Nidaros midsummer: no true-dark segment');
 
+console.log('\n=== renderSVG — waypoint ticks land inside a later stage, at their own fraction of it ===\n');
+
+// Each tick sits at its own fraction of the stage. The baker reads a
+// site's place from upstream's stage package (ways/stage-NN.json), whose
+// moments carry `frac`, 0-1 along that stage's slice of the walked line.
+// waypoints.geojson's kmFromStart runs along a different line, the one
+// that bundles variants, and rebased per stage it pushed sites past their
+// own stage's end, where the bar dropped them. Checked against upstream's
+// own frac, not the baked file's km, so a baker that went back to
+// kmFromStart fails here.
+var UPSTREAM_ROUTES = path.join(__dirname, '..', '..', 'open-pilgrimages', 'routes');
+
+function upstreamFrac(section, stageNo, momentId) {
+  var file = path.join(UPSTREAM_ROUTES, section, 'ways', 'stage-' + (stageNo < 10 ? '0' : '') + stageNo + '.json');
+  var moment = JSON.parse(fs.readFileSync(file, 'utf8')).moments.filter(function (m) { return m.id === momentId; })[0];
+  return moment ? moment.frac : NaN;
+}
+
+function walkTicks(routeId, stageIndex) {
+  var stages = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'daylight', routeId + '.json'), 'utf8'));
+  var out = Daylight.recompute({
+    route: routeId, stage: stages[stageIndex],
+    date: '2026-09-22', paceKey: 'standard', startTimeMin: 7 * 60, mode: 'forward'
+  });
+  var svg = makeNode('svg');
+  Daylight.renderSVG(out, svg, null, '24h');
+  var walk = oneByClass(svg, 'dl-bar-walk');
+  return {
+    stage: stages[stageIndex],
+    fractions: byClass(svg, 'dl-bar-waypoint').map(function (t) {
+      return (t.attrs.x1 - walk.attrs.x1) / (walk.attrs.x2 - walk.attrs.x1);
+    })
+  };
+}
+
+function approxTick(actual, expected, label) {
+  ok(Math.abs(actual - expected) <= 0.001, label + '  (' + (actual === undefined ? 'no tick' : actual.toFixed(4)) + ' vs ' + expected.toFixed(4) + ')');
+}
+
+// Shikoku stage 35, the second stage of the Sanuki leg (the fourth), so
+// upstream's stage-01 of shikoku-88-sanuki. Jinne-in sits 0.8 km into a
+// 29.3 km stage, and Konzo-ji (Temple 76) is its end.
+var sanuki = walkTicks('shikoku-88', 35);
+equal(sanuki.fractions.length, sanuki.stage.waypoints.length,
+  'shikoku-88 stage 35: every one of its sites draws a tick (' + sanuki.fractions.length + ')');
+approxTick(sanuki.fractions[0], upstreamFrac('shikoku-88-sanuki', 1, 'temple-68'),
+  'shikoku-88 stage 35: Jinne-in ticks at its own frac, 0.8 km into the stage');
+approxTick(sanuki.fractions[sanuki.fractions.length - 1], upstreamFrac('shikoku-88-sanuki', 1, 'temple-76'),
+  'shikoku-88 stage 35: Konzo-ji ticks at the stage\'s end, where the stage ends');
+ok(sanuki.fractions.every(function (f) { return f >= 0 && f <= 1; }),
+  'shikoku-88 stage 35: every tick lands on the walk, inside the stage');
+
+// Camino Francés stage 32, the last: the cathedral is the stage's end.
+var santiago = walkTicks('camino-frances', 32);
+equal(santiago.fractions.length, 1, 'camino-frances stage 32: the cathedral draws a tick');
+approxTick(santiago.fractions[0], upstreamFrac('camino-frances', 32, 'wp-santiago-cathedral'),
+  'camino-frances stage 32: at the stage\'s end, not past it');
+
+// Sites waypoints.geojson put past their own stage's end now draw: Santo
+// Domingo's cathedral sat 1.2 km past stage 8. Within 3 km of a stage's end,
+// the site it arrives at is the one kept: Kumano's stage 2 ends on
+// Hosshinmon-oji, not Inohana-oji a kilometre before it.
+var santoDomingo = walkTicks('camino-frances', 8);
+equal(santoDomingo.fractions.length, 1, 'camino-frances stage 8: Santo Domingo de la Calzada draws a tick');
+approxTick(santoDomingo.fractions[0], upstreamFrac('camino-frances', 8, 'wp-santo-domingo-cathedral'),
+  'camino-frances stage 8: at its own frac along the stage');
+var hosshinmon = walkTicks('kumano-kodo', 2);
+approxTick(hosshinmon.fractions[hosshinmon.fractions.length - 1], upstreamFrac('kumano-kodo-nakahechi', 2, 'wp-hosshinmon-oji'),
+  'kumano-kodo stage 2: it ends on Hosshinmon-oji, the site it arrives at');
+var hongu = walkTicks('kumano-kodo', 3);
+approxTick(hongu.fractions[hongu.fractions.length - 1], upstreamFrac('kumano-kodo-nakahechi', 3, 'wp-hongu-taisha'),
+  'kumano-kodo stage 3: Kumano Hongu Taisha, where the route ends, draws');
+
 // North of the route, the midnight sun itself: recompute names it and the
 // bar draws nothing rather than a NaN-placed sunset.
 var midnightSunOut = Daylight.recompute({
@@ -631,8 +704,17 @@ function onRibbonRow(el) {
 }
 
 var DARKNESS_DIR = path.join(__dirname, '..', 'assets', 'darkness');
+// Shikoku's earlier ten-stage bake, frozen (see js/daylight-math.test.js):
+// the only shape left that exercises the moon strip's unplaced gaps and
+// multi-night blocks, now that real Shikoku's day-sized stages tile.
+var BLOCK_FIXTURE = 'shikoku-88-blocks';
+var FIXTURE_DIR = path.join(__dirname, 'fixtures');
+
 function loadDarknessArtifact(routeId) {
-  return JSON.parse(fs.readFileSync(path.join(DARKNESS_DIR, routeId + '.json'), 'utf8'));
+  var file = routeId === BLOCK_FIXTURE
+    ? path.join(FIXTURE_DIR, BLOCK_FIXTURE + '-darkness.json')
+    : path.join(DARKNESS_DIR, routeId + '.json');
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
 // AC #2/#3(b) — a fixture route under a name that is NOT "shikoku-88" or
@@ -701,8 +783,8 @@ var wrongUnitFixture = buildWrongUnitRoute();
 var STATED_DISTANCE_KM = {
   'camino-frances':   764,
   'camino-primitivo': 263,
-  'kumano-kodo':      39,
-  'shikoku-88':       1200
+  'kumano-kodo':      36,
+  'shikoku-88':       1140.9
 };
 
 console.log('\n=== renderRibbon — smoke: draws something for a real route (this is where Slice 3 goes red) ===\n');
@@ -722,7 +804,7 @@ var svgFrancesRibbon = makeNode('svg');
 var summaryFrances   = makeNode('p');
 Daylight.renderRibbon(francesArtifact, svgFrancesRibbon, 'km', STATED_DISTANCE_KM['camino-frances'], summaryFrances);
 var francesRuns = elementsWithClassPrefix(svgFrancesRibbon, 'dl-ribbon-band-');
-equal(francesRuns.length, 94, 'real camino-frances (withinInterpolationLimit true): 94 runs after sub-pixel absorption and the same-band coalescing it makes necessary (128 raw band-change points, 20 narrower than one drawn pixel at desktop, then 14 same-band adjacencies merged) — matches js/daylight-math.test.js exactly');
+equal(francesRuns.length, 107, 'real camino-frances (withinInterpolationLimit true): 107 runs after sub-pixel absorption and the same-band coalescing it makes necessary (135 raw band-change points, 15 narrower than one drawn pixel at desktop, then 13 same-band adjacencies merged) — matches js/daylight-math.test.js exactly');
 ok(francesRuns.every(onRibbonRow), 'camino-frances: every run sits on the ribbon\'s own y row (y1=y2=' + RIBBON_Y + '), not just correct on x');
 
 var svgKumanoRibbon = makeNode('svg');
@@ -741,8 +823,17 @@ var svgShikokuRibbon = makeNode('svg');
 var summaryShikoku   = makeNode('p');
 Daylight.renderRibbon(shikokuArtifact, svgShikokuRibbon, 'km', STATED_DISTANCE_KM['shikoku-88'], summaryShikoku);
 var shikokuRuns = elementsWithClassPrefix(svgShikokuRibbon, 'dl-ribbon-band-');
-equal(shikokuRuns.length, 8, 'real shikoku-88 (withinInterpolationLimit FALSE): coarsens to 9 windows, then 8 runs after its 0.5 km trailing window is absorbed into its predecessor — matches js/daylight-math.test.js exactly');
+// Real Shikoku is sampled along its walked line since that re-bake, within
+// the interpolation limit, so it is drawn per kilometre like the others.
+// The coarsening is checked on real data through the block fixture, the
+// earlier bake along its temples, which exceeded the limit.
+equal(shikokuRuns.length, 66, 'real shikoku-88 (withinInterpolationLimit true since the walked-line re-bake): 66 runs, unaggregated — matches js/daylight-math.test.js exactly');
 ok(shikokuRuns.every(onRibbonRow), 'shikoku-88: every run sits on the ribbon\'s own y row, not just correct on x');
+
+var svgBlockRibbon = makeNode('svg');
+Daylight.renderRibbon(loadDarknessArtifact(BLOCK_FIXTURE), svgBlockRibbon, 'km', STATED_DISTANCE_KM['shikoku-88'], makeNode('p'));
+equal(elementsWithClassPrefix(svgBlockRibbon, 'dl-ribbon-band-').length, 8,
+  BLOCK_FIXTURE + ' (withinInterpolationLimit FALSE): coarsens to 28 windows of 40 km, which merge to 8 runs — matches js/daylight-math.test.js exactly');
 
 var svgCoarseRibbon = makeNode('svg');
 Daylight.renderRibbon(coarseFixture, svgCoarseRibbon, 'km');
@@ -768,6 +859,29 @@ ok(shikokuRuns.every(function (r) { return hasClassToken(r, 'dl-ribbon-unvalidat
   'real shikoku-88 (heldOutValidation false): every run carries the dashed/unvalidated class');
 ok(francesRuns.every(function (r) { return !hasClassToken(r, 'dl-ribbon-unvalidated'); }),
   'real camino-frances (heldOutValidation true): no run carries the dashed/unvalidated class');
+ok(francesRuns.every(function (r) { return r.attrs['stroke-dasharray'] === undefined; }),
+  'real camino-frances (validated): no run carries a dash attribute');
+
+// Each dashed run's dash is fitted to its own drawn length (a whole number
+// of periods), so a run shorter than the nominal 6-unit dash is not painted
+// solid: the case that drew solid under one fixed pattern and read as the
+// band beside it. Shikoku's shortest run is the one checked.
+function dashedRunFitsWholePeriods(run) {
+  var parts = String(run.attrs['stroke-dasharray'] || '').split(' ').map(Number);
+  if (parts.length !== 2 || !(parts[0] > 0) || !(parts[1] > 0)) return false;
+  var length = run.attrs.x2 - run.attrs.x1;
+  var periods = length / (parts[0] + parts[1]);
+  return Math.abs(periods - Math.round(periods)) < 0.01 && Math.round(periods) >= 1
+    && Math.abs(parts[0] / (parts[0] + parts[1]) - 0.75) < 0.001;
+}
+ok(shikokuRuns.length > 0 && shikokuRuns.every(dashedRunFitsWholePeriods),
+  'real shikoku-88: every dashed run carries a 3:1 dash that fits its own length in whole periods');
+var shikokuShortestRun = shikokuRuns.reduce(function (a, r) {
+  return (r.attrs.x2 - r.attrs.x1) < (a.attrs.x2 - a.attrs.x1) ? r : a;
+}, shikokuRuns[0]);
+ok(shikokuShortestRun && (shikokuShortestRun.attrs.x2 - shikokuShortestRun.attrs.x1) < 6 && dashedRunFitsWholePeriods(shikokuShortestRun),
+  'real shikoku-88: its shortest run, shorter than one nominal dash, still gets a dash and a gap ('
+    + (shikokuShortestRun && shikokuShortestRun.attrs['stroke-dasharray']) + ')');
 ok(coarseRuns.every(function (r) { return hasClassToken(r, 'dl-ribbon-unvalidated'); }),
   'synthetic "test-coarse-route" (heldOutValidation forced false, NOT named shikoku/kumano): dashed anyway — field-driven, not id-driven');
 
@@ -853,7 +967,7 @@ console.log('\n=== renderRibbon — AC #5: text-readable equivalence (aria-label
 // neither route's gap against route-meta's stated distanceKm is wide
 // enough to earn Shikoku's "of its M" discrepancy framing instead.
 var D10_SENTENCE_PRIMITIVO = '262.9\u00A0km sampled. Mostly as it was (52%) and open dark (34%), with some countryside (8%) and edge of town (6%). Darkest through the middle stretch.';
-var D10_SENTENCE_KUMANO    = '38.0\u00A0km sampled. As it was, the whole way. Not checked against a ground reading here, the way the five Camino routes are.';
+var D10_SENTENCE_KUMANO    = '35.3\u00A0km sampled. As it was, the whole way. Not checked against a ground reading here, the way the five Camino routes are.';
 
 var svgPrimitivo     = makeNode('svg');
 var summaryPrimitivo = makeNode('p');
@@ -878,10 +992,10 @@ ok(svgKumanoRibbon.attrs['aria-label'] === summaryKumano.textContent,
 
 // Finding 6, one more route: camino-frances (rendered earlier under AC #2)
 // used to get no distance clause at all — its gap against route-meta's
-// stated distanceKm (764 vs 763.7) is nowhere near Shikoku's discrepancy
+// stated distanceKm (764 vs 762.5) is nowhere near Shikoku's discrepancy
 // gate. It must still state its own covered distance now.
-ok(summaryFrances.textContent.indexOf('763.7') !== -1,
-  'camino-frances: summary sentence states its covered distance (763.7 km) even with no stated-length discrepancy');
+ok(summaryFrances.textContent.indexOf('762.5') !== -1,
+  'camino-frances: summary sentence states its covered distance (762.5 km) even with no stated-length discrepancy');
 ok(summaryFrances.textContent.indexOf('of its') === -1,
   'camino-frances: no "of its M" discrepancy framing — the gap is not wide enough to earn it (that is Shikoku\'s alone)');
 
@@ -972,7 +1086,7 @@ var francesLabels = byClass(svgFrancesRibbon, 'dl-ribbon-label');
 equal(francesLabels.length, 2, 'camino-frances: exactly two end-distance labels');
 if (francesLabels.length === 2) {
   equal(francesLabels[0].textContent, '0.0' + NBSP + 'km', 'camino-frances: left label is the route start');
-  equal(francesLabels[1].textContent, '763.7' + NBSP + 'km', 'camino-frances: right label is coveredKm (763.7), not route-meta\'s stated distanceKm');
+  equal(francesLabels[1].textContent, '762.5' + NBSP + 'km', 'camino-frances: right label is coveredKm (762.5), not route-meta\'s stated distanceKm');
   equal(francesLabels[0].attrs.y, RIBBON_LABEL_Y, 'camino-frances: left label sits on the ribbon\'s label row, not the band row');
   equal(francesLabels[1].attrs.y, RIBBON_LABEL_Y, 'camino-frances: right label sits on the ribbon\'s label row, not the band row');
 }
@@ -981,10 +1095,10 @@ var shikokuLabels = byClass(svgShikokuRibbon, 'dl-ribbon-label');
 equal(shikokuLabels.length, 2, 'shikoku-88: exactly two end-distance labels');
 if (shikokuLabels.length === 2) {
   // Thousands separator (D10's fmtDistance side-finding, Slice 5):
-  // 1080.5 is the first value this page has ever handed fmtDistance
+  // 1080.5 (now 1132.4) was the first value this page ever handed fmtDistance
   // that crosses four digits, so this literal gained a comma this slice
   // — see js/daylight.js's fmtDistanceNumber.
-  equal(shikokuLabels[1].textContent, '1,080.5' + NBSP + 'km', 'shikoku-88: right label is coveredKm (1080.5), never the stated 1,200 km (D3)');
+  equal(shikokuLabels[1].textContent, '1,132.4' + NBSP + 'km', 'shikoku-88: right label is coveredKm (1132.4), never the stated 1,140.9 km (D3)');
   equal(shikokuLabels[1].attrs.y, RIBBON_LABEL_Y, 'shikoku-88: right label sits on the ribbon\'s label row, not the band row');
 }
 
@@ -1148,7 +1262,10 @@ var MOON_START = new Date('2026-10-12T12:00:00Z');
 var DAYLIGHT_STAGE_DIR = path.join(__dirname, '..', 'assets', 'daylight');
 
 function stagesFor(routeId) {
-  var raw = JSON.parse(fs.readFileSync(path.join(DAYLIGHT_STAGE_DIR, routeId + '.json'), 'utf8'));
+  var file = routeId === BLOCK_FIXTURE
+    ? path.join(FIXTURE_DIR, BLOCK_FIXTURE + '-stages.json')
+    : path.join(DAYLIGHT_STAGE_DIR, routeId + '.json');
+  var raw = JSON.parse(fs.readFileSync(file, 'utf8'));
   return Object.keys(raw).map(function (k) { return raw[k]; });
 }
 
@@ -1236,19 +1353,33 @@ ok(allBanded, 'camino-frances: every cell carries a moon band class 0-4');
 ok(francesLines.every(function (l) { return l.attrs.class.indexOf('dl-ribbon-band') === -1; }),
   'camino-frances: no cell carries a darkness-ribbon class');
 
-// Shikoku: the unplaced quarter is absent, not zero-width. Its cells
-// never abut (the 288 km of gaps between temple clusters sit between
+// Real Shikoku: 40 day-sized stages tile its axis, clamped at Temple 88,
+// so the strip runs edge to edge with no unplaced stretch.
+var moonRealShikoku = renderMoonInto('shikoku-88');
+var realShikokuLines = moonLinesOf(moonRealShikoku.svg);
+equal(Number(realShikokuLines[0].attrs.x1), 48, 'shikoku-88: first span starts at the ribbon inset x=48');
+equal(Number(realShikokuLines[realShikokuLines.length - 1].attrs.x2), 552, 'shikoku-88: last span ends at the ribbon inset x=552');
+var realShikokuTiles = true;
+for (var rsi = 1; rsi < realShikokuLines.length; rsi++) {
+  if (Math.abs(Number(realShikokuLines[rsi].attrs.x1) - Number(realShikokuLines[rsi - 1].attrs.x2)) > 1e-6) realShikokuTiles = false;
+}
+ok(realShikokuTiles, 'shikoku-88: spans tile with no gaps — no stretch of the route is left unplaced');
+equal(byClass(moonRealShikoku.svg, 'dl-moon-label')[1].textContent, 'night 40',
+  'shikoku-88: the right label is night 40, one night per published stage');
+
+// The block fixture: the unplaced stretches are absent, not zero-width. Its
+// cells never abut (the 288 km of gaps between temple clusters sit between
 // every pair), so coalescing has nothing to merge and all ten survive —
 // which is the point: the merge closes false seams without closing a
 // single real gap.
-var moonShikoku = renderMoonInto('shikoku-88');
+var moonShikoku = renderMoonInto(BLOCK_FIXTURE);
 var shikokuLines = moonLinesOf(moonShikoku.svg);
-equal(shikokuLines.length, 10, 'shikoku-88: ten spans, one per placed stage — no real gap was merged away');
+equal(shikokuLines.length, 10, BLOCK_FIXTURE + ': ten spans, one per placed stage — no real gap was merged away');
 
 var zeroWidth = shikokuLines.filter(function (l) {
   return Math.abs(Number(l.attrs.x2) - Number(l.attrs.x1)) < 1e-9;
 }).length;
-equal(zeroWidth, 0, 'shikoku-88: no zero-width cell — a gap is an absent element, not a hairline');
+equal(zeroWidth, 0, BLOCK_FIXTURE + ': no zero-width cell — a gap is an absent element, not a hairline');
 
 // The gaps are not merely present, they are the whole 288.1 km spec D4
 // audited — measured back off the drawn geometry, so a coalescer that
@@ -1263,15 +1394,15 @@ for (var si = 1; si < shikokuLines.length; si++) {
     - xToKm(shikokuLines[si - 1].attrs.x2, moonShikoku.coveredKm));
 }
 ok(Math.abs(shikokuGapDrawnKm - 288.1) < 0.5,
-  'shikoku-88: 288.1 km of real gaps between temple clusters survive the merge (drawn: '
+  BLOCK_FIXTURE + ': 288.1 km of real gaps between temple clusters survive the merge (drawn: '
     + shikokuGapDrawnKm.toFixed(1) + ' km)');
 
 // Blocks are visually distinct from single nights (D5, AC #6).
 var blockLines = shikokuLines.filter(function (l) { return /dl-moon-block/.test(l.attrs.class); });
-ok(blockLines.length > 0, 'shikoku-88: multi-night blocks carry a distinguishing class');
+ok(blockLines.length > 0, BLOCK_FIXTURE + ': multi-night blocks carry a distinguishing class');
 equal(blockLines.length,
   moonShikoku.cells.filter(function (c) { return c.isBlock; }).length,
-  'shikoku-88: exactly the block cells are marked as blocks');
+  BLOCK_FIXTURE + ': exactly the block cells are marked as blocks');
 ok(francesLines.every(function (l) { return /dl-moon-block/.test(l.attrs.class) === false; }),
   'camino-frances: no cell is marked a block — every stage is one night');
 
@@ -1296,17 +1427,17 @@ equal(francesMoonLabels[1].textContent, 'night 33', 'camino-frances: right label
 
 var shikokuMoonLabels = byClass(moonShikoku.svg, 'dl-moon-label');
 equal(shikokuMoonLabels[1].textContent, 'night 32',
-  'shikoku-88: the right label is night 32 — the last night of its last block, not its cell count');
+  BLOCK_FIXTURE + ': the right label is night 32 — the last night of its last block, not its cell count');
 
 // The validation caveat reaches the aria-label too, not just the pure
 // sentence — a screen-reader user hears the same qualification a sighted
 // reader sees (F9, D10).
-var shikokuLabel = moonShikoku.svg.attrs['aria-label'];
+var shikokuLabel = moonRealShikoku.svg.attrs['aria-label'];
 ok(shikokuLabel.indexOf('on darkness no ground reading has checked') !== -1,
   'shikoku-88: the aria-label carries the sky clause\'s validation caveat');
 ok(moonLabel.indexOf('on darkness no ground reading has checked') === -1,
   'camino-frances: a validated route\'s label carries no caveat');
-equal(shikokuLabel, moonShikoku.summary.textContent,
+equal(shikokuLabel, moonRealShikoku.summary.textContent,
   'shikoku-88: aria-label and visible summary are still the same sentence, caveat included');
 
 /* =============================================

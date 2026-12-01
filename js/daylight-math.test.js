@@ -490,12 +490,25 @@ arrEqual(D.DARKNESS_BAND_NAMES, ['town glow', 'edge of town', 'countryside', 'op
 equal(D.DARKNESS_RIBBON_WIDTH, 504,
   'DARKNESS_RIBBON_WIDTH is 504 — the ribbon\'s drawable width in viewBox units (RIBBON_X2 552 - RIBBON_X1 48 in js/daylight.js)');
 
-console.log('\n=== darknessBandCounts — measured distribution across all 7 real artifacts (D1, AC #1) ===\n');
+console.log('\n=== darknessBandCounts — measured distribution across all 8 real artifacts (D1, AC #1) ===\n');
 
 var DARKNESS_DIR = path.join(__dirname, '..', 'assets', 'darkness');
 
+// Shikoku as it was baked before open-pilgrimages split it into four legs:
+// ten coarse stages of 19-200 km over a 1,080.5 km axis, so most of them
+// are multi-night blocks. Real Shikoku now has 40 day-sized stages, and at
+// most a two-night block, so the moon strip's block paths (a phase range,
+// plural agreement, a quarter of the strip unplaced) are exercised on this
+// frozen copy. Its waypoint km are stored stage-local, as the baker now
+// writes them, so it places exactly where the old bake did.
+var BLOCK_FIXTURE = 'shikoku-88-blocks';
+var FIXTURE_DIR = path.join(__dirname, 'fixtures');
+
 function loadDarknessArtifact(routeId) {
-  return JSON.parse(fs.readFileSync(path.join(DARKNESS_DIR, routeId + '.json'), 'utf8'));
+  var file = routeId === BLOCK_FIXTURE
+    ? path.join(FIXTURE_DIR, BLOCK_FIXTURE + '-darkness.json')
+    : path.join(DARKNESS_DIR, routeId + '.json');
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
 // The exact percentage table from spec D1 (docs/specs/2026-08-12-darkness-ribbon.md),
@@ -503,14 +516,21 @@ function loadDarknessArtifact(routeId) {
 // artifacts — not a hand-built fixture standing in for them. AC #1 requires
 // this test read assets/darkness/*.json directly so the assertion can never
 // silently drift from what's actually shipped.
+//
+// Since the walked-line re-bake, the five routes with stage packages are
+// sampled along the line their stages are cut from, not along waypoint
+// km, and their shares moved by up to three points (Shikoku's "as it was"
+// 44% to 41%). Inglés, Portugués and Primitivo have no stage packages, are
+// still sampled along their waypoints, and did not move.
 var EXPECTED_DISTRIBUTION = {
-  'camino-frances':   [3,  8,  21, 39, 30],
+  'camino-frances':   [2,  7,  20, 40, 31],
   'camino-ingles':    [2,  18, 46, 34, 0],
-  'camino-norte':     [3,  14, 34, 43, 7],
+  'camino-norte':     [3,  13, 32, 45, 7],
   'camino-portugues': [5,  20, 66, 10, 0],
   'camino-primitivo': [0,  6,  8,  34, 52],
-  'shikoku-88':       [0,  1,  17, 32, 51],
-  'kumano-kodo':      [0,  0,  0,  0,  100]
+  'shikoku-88':       [0,  2,  19, 37, 41],
+  'kumano-kodo':      [0,  0,  0,  0,  100],
+  'st-olav-ways':     [1,  5,  14, 46, 34]
 };
 
 Object.keys(EXPECTED_DISTRIBUTION).forEach(function (routeId) {
@@ -535,18 +555,23 @@ equal(D.darknessAggregateWindowKm({ withinInterpolationLimit: true, p90GapKm: 34
 
 console.log('\n=== darknessAggregateWindowKm — real positionalConfidence, all 7 artifacts (D3) ===\n');
 
-// Only shikoku-88 fails withinInterpolationLimit today (meta.json geometry
-// summary, cross-checked per-route below) — the other six take the
-// unaggregated per-kilometre path.
+// No shipped route fails withinInterpolationLimit any more: Shikoku did
+// while it was sampled along its temples, 27% of it more than 5 km from
+// one, and now samples its walked line, whose vertices are never more than
+// 1.5 km apart. Every route takes the unaggregated per-kilometre path; the
+// aggregated one is exercised on real data through the block fixture, the
+// earlier Shikoku bake, whose p90 gap of 34.4 km gives 40 km windows.
 var EXPECTED_WINDOW = {
   'camino-frances':   null,
   'camino-ingles':    null,
   'camino-norte':     null,
   'camino-portugues': null,
   'camino-primitivo': null,
-  'shikoku-88':       40,
-  'kumano-kodo':      null
+  'shikoku-88':       null,
+  'kumano-kodo':      null,
+  'st-olav-ways':     null
 };
+EXPECTED_WINDOW[BLOCK_FIXTURE] = 40;
 
 Object.keys(EXPECTED_WINDOW).forEach(function (routeId) {
   var artifact = loadDarknessArtifact(routeId);
@@ -599,8 +624,8 @@ arrEqual(
 console.log('\n=== darknessMedian — even-length branch (untested gap, closed) ===\n');
 
 // darknessMedian is what darknessMedian's even branch feeds every time
-// Shikoku's 40 km windows land on an even raw-sample count — 27 of its
-// 28 windows do (checked directly below, not assumed). No fixture in
+// an aggregated window lands on an even raw-sample count — 27 of the block
+// fixture's 28 windows do (checked directly below, not assumed). No fixture in
 // this suite exercised the even path at all before this section: every
 // hand-built aggregated-path fixture above uses odd-length buckets.
 equal(D.darknessMedian([1, 3]), 2, 'even-length [1,3]: averages the two middle values (1+3)/2=2');
@@ -617,10 +642,11 @@ equal(D.darknessMedian([5]), 5, 'single value: trivially its own median (odd-len
 equal(D.darknessBandForValue(D.darknessMedian([19.0, 19.9])), 1,
   'even-length median [19.0, 19.9] -> 19.45 -> band 1, not band 2 (proves the average is used, not just the upper of the two middle values)');
 
-// Real Shikoku data: confirms the even branch isn't a synthetic curiosity
-// — it's what 27 of the route's 28 real 40 km windows actually run
-// through (the 28th window covers only km 1080, a single sample, odd).
-var shikokuMedianArtifact = loadDarknessArtifact('shikoku-88');
+// Real data (the block fixture, Shikoku's earlier bake): confirms the even
+// branch isn't a synthetic curiosity — it's what 27 of its 28 real 40 km
+// windows actually run through (the 28th holds only km 1080, one sample,
+// odd).
+var shikokuMedianArtifact = loadDarknessArtifact(BLOCK_FIXTURE);
 var shikokuMedianWindowKm = D.darknessAggregateWindowKm(shikokuMedianArtifact.positionalConfidence);
 var shikokuBucketSizes = [];
 shikokuMedianArtifact.values.forEach(function (v, i) {
@@ -629,8 +655,8 @@ shikokuMedianArtifact.values.forEach(function (v, i) {
   shikokuBucketSizes[bucketIdx] = (shikokuBucketSizes[bucketIdx] || 0) + 1;
 });
 var shikokuEvenBuckets = shikokuBucketSizes.filter(function (n) { return n % 2 === 0; }).length;
-equal(shikokuBucketSizes.length, 28, 'shikoku-88: 40 km aggregation produces 28 windows');
-equal(shikokuEvenBuckets, 27, 'shikoku-88: 27 of its 28 windows have an even raw-sample count — the even branch is what real Shikoku data mostly exercises, not a synthetic curiosity');
+equal(shikokuBucketSizes.length, 28, BLOCK_FIXTURE + ': 40 km aggregation produces 28 windows');
+equal(shikokuEvenBuckets, 27, BLOCK_FIXTURE + ': 27 of its 28 windows have an even raw-sample count — the even branch is what real aggregated data mostly exercises, not a synthetic curiosity');
 
 console.log('\n=== mergeDarknessRuns — empty-bucket fallback (Finding 4) ===\n');
 
@@ -765,7 +791,7 @@ arrEqual(D.absorbNarrowDarknessRuns([{ startKm: 0, endKm: 1, band: 2 }], 5),
 arrEqual(D.absorbNarrowDarknessRuns([], 5), [],
   'an empty array: returned unchanged');
 
-console.log('\n=== mergeDarknessRuns — tiles [0, coveredKm] with no gaps, overlaps, or zero-width runs, all 7 real artifacts ===\n');
+console.log('\n=== mergeDarknessRuns — tiles [0, coveredKm] with no gaps, overlaps, or zero-width runs, all 8 real artifacts ===\n');
 
 Object.keys(EXPECTED_WINDOW).forEach(function (routeId) {
   var artifact = loadDarknessArtifact(routeId);
@@ -807,26 +833,24 @@ console.log('\n=== mergeDarknessRuns — pinned shapes, real data (D3, D6) ===\n
 var kumanoArtifact = loadDarknessArtifact('kumano-kodo');
 var kumanoRuns = D.mergeDarknessRuns(kumanoArtifact.values, kumanoArtifact.stepKm, kumanoArtifact.coveredKm,
   D.darknessAggregateWindowKm(kumanoArtifact.positionalConfidence));
-arrEqual(kumanoRuns, [{ startKm: 0, endKm: 38, band: 4 }],
-  'kumano-kodo: real data collapses to exactly one run, the whole 38 km, band 4 (D6 — emergent, not special-cased)');
+arrEqual(kumanoRuns, [{ startKm: 0, endKm: 35.3, band: 4 }],
+  'kumano-kodo: real data collapses to exactly one run, the whole 35.3 km walked line, band 4 (D6 — emergent, not special-cased)');
 
-var shikokuArtifact = loadDarknessArtifact('shikoku-88');
+// The aggregated path on real data: the block fixture, Shikoku's earlier
+// bake, the only artifact that exceeds the interpolation limit. Its last
+// 40 km window holds a single sample (km 1080), and the run it closes
+// reaches coveredKm exactly.
+var shikokuArtifact = loadDarknessArtifact(BLOCK_FIXTURE);
 var shikokuRuns = D.mergeDarknessRuns(shikokuArtifact.values, shikokuArtifact.stepKm, shikokuArtifact.coveredKm,
   D.darknessAggregateWindowKm(shikokuArtifact.positionalConfidence));
-equal(shikokuRuns.length, 8, 'shikoku-88: real data (40 km windows) merges to 9 windows, coarse but not one flat bar (D3) — then 8 runs once the trailing 0.5 km window (below one drawn pixel, coveredKm/504 = 2.14 km) absorbs into its predecessor');
-arrEqual(shikokuRuns[0], { startKm: 0, endKm: 120, band: 3 }, 'shikoku-88: first run (unaffected — well above the absorption threshold)');
-// Before absorption: {startKm: 1080, endKm: 1080.5, band: 4}, 0.5 km — 0.245 CSS px at a
-// 576px-wide desktop ribbon, 0.146 px at a 343px-wide 375px-viewport ribbon (verified via
-// a real headless-Chrome render of #dl-ribbon-svg's getBoundingClientRect().width at both
-// widths). Narrower than one drawn pixel either way, so it absorbs into its predecessor
-// (band 3, {1040, 1080}), which is what actually reaches the reader's eye: one wider,
-// visible run instead of a sliver whose colour a single sample decided.
-arrEqual(shikokuRuns[shikokuRuns.length - 1], { startKm: 1040, endKm: 1080.5, band: 3 }, 'shikoku-88: last run absorbs the former 0.5 km sub-pixel window, reaching coveredKm exactly (1080.5) under its predecessor\'s band (3)');
+equal(shikokuRuns.length, 8, BLOCK_FIXTURE + ': real data (40 km windows) merges 28 windows into 8 runs, coarse but not one flat bar (D3)');
+arrEqual(shikokuRuns[0], { startKm: 0, endKm: 120, band: 3 }, BLOCK_FIXTURE + ': first run spans three whole windows');
+arrEqual(shikokuRuns[shikokuRuns.length - 1], { startKm: 1040, endKm: 1080.5, band: 3 }, BLOCK_FIXTURE + ': the last run reaches coveredKm exactly');
 
 var francesArtifact = loadDarknessArtifact('camino-frances');
 var francesRuns = D.mergeDarknessRuns(francesArtifact.values, francesArtifact.stepKm, francesArtifact.coveredKm,
   D.darknessAggregateWindowKm(francesArtifact.positionalConfidence));
-equal(francesRuns.length, 94, 'camino-frances: real data (unaggregated, 1 km resolution) merges to 128 band-change points, then 94 runs — 20 narrower than one drawn pixel (coveredKm/504 = 1.52 km) at desktop width absorb into their predecessors, and the 14 same-band adjacencies that absorption leaves behind coalesce into their neighbours');
+equal(francesRuns.length, 107, 'camino-frances: real data (unaggregated, 1 km resolution) merges to 135 band-change points, then 107 runs — 15 narrower than one drawn pixel (coveredKm/504 = 1.51 km) at desktop width absorb into their predecessors, and the 13 same-band adjacencies that absorption leaves behind coalesce into their neighbours');
 var francesBandsPresent = [0, 1, 2, 3, 4].every(function (b) { return francesRuns.some(function (r) { return r.band === b; }); });
 ok(francesBandsPresent, 'camino-frances: all five bands appear somewhere in the merged runs');
 
@@ -956,11 +980,12 @@ console.log('\n=== darknessSummarySentence — worked examples from spec D10, re
 var STATED_DISTANCE_KM = {
   'camino-frances':   764,
   'camino-ingles':    112,
-  'camino-norte':     784,
+  'camino-norte':     788,
   'camino-portugues': 243,
   'camino-primitivo': 263,
-  'shikoku-88':       1200,
-  'kumano-kodo':      39
+  'shikoku-88':       1140.9,
+  'kumano-kodo':      36,
+  'st-olav-ways':     643
 };
 
 // Finding 6: the ribbon draws coveredKm as an SVG <text> inside
@@ -981,9 +1006,13 @@ equal(
 var francesArtifactForSentence = loadDarknessArtifact('camino-frances');
 equal(
   D.darknessSummarySentence(francesArtifactForSentence, STATED_DISTANCE_KM['camino-frances'], 'km'),
-  '763.7\u00A0km sampled. Mostly open dark (39%) and as it was (30%), with some countryside (21%) and edge of town (8%). Darkest near the end.',
-  // This route's positional clause was silenced for a while by an exact
-  // tie, not by a thin margin. Sub-pixel absorption moved exactly 1 km
+  '762.5\u00A0km sampled. Mostly open dark (41%) and as it was (31%), with some countryside (20%) and edge of town (6%).',
+  // No positional clause since the walked-line re-bake, and this time not
+  // by a tie. Sampled along the walked line, the final third is still the
+  // darkest by mean (3.12 against the first third's 2.71), but open dark
+  // leads it by 105 km to 94 km of "as it was", so its dominant band is
+  // the first third's, and Gate 2 stays silent. Before that, the clause
+  // had been silenced for a while by an exact tie, not by a thin margin. Sub-pixel absorption moved exactly 1 km
   // out of band 2 and into band 3 within the final third, landing
   // kmByBand[3] and kmByBand[4] on 100.000000000000000 each.
   // darknessBandStatsInRange's ascending scan then awarded that tie to
@@ -996,23 +1025,22 @@ equal(
   // With ties resolved toward the darker band (the same rule
   // darknessBandForValue applies to a value sitting exactly on a band
   // boundary), the clause returns.
-  'camino-frances (validated, no gap): plain distance lead-in + four-band sentence — town glow\'s 3% is real but too small to name — plus the positional clause its final third earns (verified below, not merely present)'
+  'camino-frances (validated, no gap): plain distance lead-in + four-band sentence — town glow\'s 2% is real but too small to name — and no positional clause (verified below, not merely absent)'
 );
 equal(
-  D.darknessPositionalClause(francesRuns, francesArtifactForSentence.coveredKm), ' Darkest near the end.',
-  'camino-frances: darknessPositionalClause itself returns the clause on the real, absorbed runs — the sentence above isn\'t carrying it by accident'
+  D.darknessPositionalClause(francesRuns, francesArtifactForSentence.coveredKm), '',
+  'camino-frances: darknessPositionalClause itself returns nothing on the real, absorbed runs — the sentence above isn\'t dropping it by accident'
 );
-// The tie itself, pinned directly against the real runs: if a re-bake or a
-// change to the absorption threshold moves that kilometre back, this goes
-// red and names the cause, rather than the clause quietly vanishing again
-// while the two assertions above blame a margin that was never the issue.
+// Why, pinned directly against the real runs: open dark leads the final
+// third outright, so no tie-break decides it. If a re-bake brings the two
+// level again, this goes red and names the cause.
 var francesFinalThirdKm = D.darknessBandKmShares(francesRuns.map(function (r) {
   var lo = Math.max(r.startKm, 2 * francesArtifactForSentence.coveredKm / 3);
   return { startKm: lo, endKm: Math.max(lo, r.endKm), band: r.band };
 }));
-ok(francesFinalThirdKm[3] === francesFinalThirdKm[4],
-  'camino-frances: bands 3 and 4 hold an EXACT tie across the final third (' + francesFinalThirdKm[3]
-    + ' km each) — the tie-break, not a margin, is what decides this clause');
+ok(francesFinalThirdKm[3] > francesFinalThirdKm[4],
+  'camino-frances: open dark (' + francesFinalThirdKm[3].toFixed(1) + ' km) leads "as it was" ('
+    + francesFinalThirdKm[4].toFixed(1) + ' km) across the final third — a margin, not a tie, silences the clause');
 
 var portuguesArtifactForSentence = loadDarknessArtifact('camino-portugues');
 equal(
@@ -1028,30 +1056,31 @@ equal(
 // composition sentence alone; D4 is explicit that Kumano gets the same
 // textual marking Shikoku does, and AC #3 requires it. Finding 6 adds
 // the plain distance lead-in on top (Kumano's own gap — stated 39 vs
-// covered 38.0 — is only 1.0 km, nowhere near the discrepancy gate) —
+// covered 35.3 on its walked line — is only 0.7 km, nowhere near the
+// discrepancy gate) —
 // the sentence below is the union of all three decisions, not D10 read
 // in isolation.
 var kumanoArtifactForSentence = loadDarknessArtifact('kumano-kodo');
 equal(
   D.darknessSummarySentence(kumanoArtifactForSentence, STATED_DISTANCE_KM['kumano-kodo'], 'km'),
-  '38.0\u00A0km sampled. As it was, the whole way. Not checked against a ground reading here, the way the five Camino routes are.',
-  'kumano-kodo (unvalidated, no gap — stated 39 vs covered 38.0, diff 1.0): plain distance lead-in + single-band sentence + D4 clause'
+  '35.3\u00A0km sampled. As it was, the whole way. Not checked against a ground reading here, the way the five Camino routes are.',
+  'kumano-kodo (unvalidated, no gap — stated 36 vs covered 35.3, diff 0.7): plain distance lead-in + single-band sentence + D4 clause'
 );
 
-// Shikoku: both the lead-in (D3/D13 — stated 1200 vs covered 1080.5,
-// diff 119.5, comfortably over the 5 km gate) and the trailing clause
-// (D4) fire together — the only route where all three clauses compose
-// in one sentence.
+// Shikoku: both the lead-in (D3/D13 — stated 1,140.9 vs covered 1,132.4,
+// diff 8.5, over the 5 km gate: its walked line, which now runs on from
+// Temple 88 back to Temple 1, is shorter than its stages say) and the
+// trailing clause (D4) fire together — the only route where all three
+// clauses compose in one sentence.
 var shikokuArtifactForSentence = loadDarknessArtifact('shikoku-88');
 equal(
   D.darknessSummarySentence(shikokuArtifactForSentence, STATED_DISTANCE_KM['shikoku-88'], 'km'),
-  '1,080.5\u00A0km of its 1,200\u00A0km sampled. Mostly as it was (52%) and open dark (37%), with some countryside (11%). Darkest through the middle stretch. Not checked against a ground reading here, the way the five Camino routes are.',
-  // Finding 1: these three percentages are km-weighted off the same 40 km
-  // merged runs the strip draws (52/37/11), not a raw per-kilometre tally
-  // of values[] (which would read 51/32/17 \u2014 the mismatch Finding 1
-  // named). D3's aggregation is real: 40 km windows genuinely redistribute
-  // where "open dark" and "countryside" fall along the route once
-  // classified by window median instead of by lone kilometre.
+  '1,132.4\u00A0km of its 1,141\u00A0km sampled. Mostly as it was (42%) and open dark (37%), with some countryside (19%). Darkest through the middle stretch. Not checked against a ground reading here, the way the five Camino routes are.',
+  // Finding 1: these three percentages are km-weighted off the same
+  // merged runs the strip draws (42/37/19), not a raw per-kilometre tally
+  // of values[] (which would read 41/37/19). Sampled along its walked
+  // line, Shikoku is within the interpolation limit and no longer
+  // aggregated, so the two differ only by sub-pixel absorption.
   'shikoku-88 (unvalidated, gap fires): lead-in + three-band sentence (km-weighted, matches the strip) + D4 clause'
 );
 
@@ -1207,15 +1236,24 @@ console.log('\n=== stagePlacements — placement method, extents and nights (D3,
 var DAYLIGHT_DIR = path.join(__dirname, '..', 'assets', 'daylight');
 
 function loadStages(routeId) {
-  var raw = JSON.parse(fs.readFileSync(path.join(DAYLIGHT_DIR, routeId + '.json'), 'utf8'));
+  var file = routeId === BLOCK_FIXTURE
+    ? path.join(FIXTURE_DIR, BLOCK_FIXTURE + '-stages.json')
+    : path.join(DAYLIGHT_DIR, routeId + '.json');
+  var raw = JSON.parse(fs.readFileSync(file, 'utf8'));
   return Object.keys(raw).map(function (k) { return raw[k]; });
 }
 
-// Six routes tile the darkness axis; shikoku does not. Audited in spec D4
-// directly from the committed artifacts, and re-derived here so the
-// assertion cannot drift from what ships.
+// Every route tiles the darkness axis. Audited in spec D4 directly from
+// the committed artifacts, and re-derived here so the assertion cannot
+// drift from what ships. Five routes are sampled along their walked line,
+// concatenated from the stage packages the stages are cut from, so their
+// stages and axis describe one line: Kumano's 36.0 km of stages on a
+// 35.3 km axis (it had placed by waypoints while its axis was the 38.0 km
+// of waypoint km), Shikoku's 1,140.9 on 1,132.4, St. Olav's 643.0 on
+// 638.7. The three without stage packages tile their waypoint axis.
 var CUMULATIVE_ROUTES = ['camino-frances', 'camino-ingles', 'camino-norte',
-                         'camino-portugues', 'camino-primitivo', 'kumano-kodo'];
+                         'camino-portugues', 'camino-primitivo', 'st-olav-ways',
+                         'shikoku-88', 'kumano-kodo'];
 
 CUMULATIVE_ROUTES.forEach(function (routeId) {
   var stages = loadStages(routeId);
@@ -1236,12 +1274,12 @@ CUMULATIVE_ROUTES.forEach(function (routeId) {
 });
 
 // No placement may run past the end of the darkness data on ANY route.
-// "Tiles" is a tolerance, not an identity: kumano's stages sum to 38.5 km
-// against a 38.0 km axis, so an unclamped last stage would end 0.5 km
-// beyond the data and draw past the strip's right edge — the same shape
-// as every other bug this page has shipped where correct arithmetic
+// "Tiles" is a tolerance, not an identity: kumano's stages once summed to
+// 38.5 km against a 38.0 km axis, so an unclamped last stage would end
+// 0.5 km beyond the data and draw past the strip's right edge — the same
+// shape as every other bug this page has shipped where correct arithmetic
 // rendered somewhere a reader could not see it.
-CUMULATIVE_ROUTES.concat(['shikoku-88']).forEach(function (routeId) {
+CUMULATIVE_ROUTES.forEach(function (routeId) {
   var covered = loadDarknessArtifact(routeId).coveredKm;
   var placed  = D.stagePlacements(loadStages(routeId), covered);
   var overrun = 0;
@@ -1252,40 +1290,85 @@ CUMULATIVE_ROUTES.concat(['shikoku-88']).forEach(function (routeId) {
   equal(overrun, 0, routeId + ': no placement runs outside [0, coveredKm]');
 });
 
-// Shikoku: waypoint-span placement, multi-night blocks, and real gaps.
+// Real Shikoku: 40 day-sized stages over four legs, placed cumulatively on
+// its walked line, every leg's stage packages joined in leg order. The
+// line runs the whole circuit, back to Temple 1, in 1,132.4 km against
+// the stages' 1,140.9.
 var shikokuStages = loadStages('shikoku-88');
 var shikokuCovered = loadDarknessArtifact('shikoku-88').coveredKm;
 var shikokuPlaced = D.stagePlacements(shikokuStages, shikokuCovered);
 
-equal(shikokuPlaced.length, 10, 'shikoku-88: ten placements');
-approx(shikokuPlaced[0].loKm, 0, 0.05, 'shikoku-88: first stage starts at the first temple, km 0');
-approx(shikokuPlaced[9].hiKm, 1080.5, 0.05, 'shikoku-88: last stage ends at the darkness axis end, 1080.5');
+equal(shikokuPlaced.length, 40, 'shikoku-88: every one of its 40 stages is placed');
 
-var shikokuGapKm = 0;
+var shikokuUnplacedKm = shikokuPlaced[0].loKm + (shikokuCovered - shikokuPlaced[shikokuPlaced.length - 1].hiKm);
 for (var sp = 1; sp < shikokuPlaced.length; sp++) {
-  shikokuGapKm += Math.max(0, shikokuPlaced[sp].loKm - shikokuPlaced[sp - 1].hiKm);
+  shikokuUnplacedKm += Math.max(0, shikokuPlaced[sp].loKm - shikokuPlaced[sp - 1].hiKm);
 }
-approx(shikokuGapKm, 288.1, 0.2,
-  'shikoku-88: 288.1 km between temple clusters is NOT placed (27% of the route, spec D4)');
+ok(shikokuUnplacedKm / shikokuCovered < 0.001,
+  'shikoku-88: under 0.1% of the axis is unplaced (' + shikokuUnplacedKm.toFixed(2) + ' km) — it was 51% placed by waypoint span');
+
+var shikokuInOrder = shikokuPlaced.every(function (p, k) {
+  return p.index === k && (k === 0 || p.loKm === shikokuPlaced[k - 1].hiKm);
+});
+ok(shikokuInOrder, 'shikoku-88: placements run in stage order, each starting where the last ended');
+
+// Each leg's first stage is placed at the sum of the earlier stages'
+// stated distances (154.5, 573.0, 938.7 km). The walked line begins those
+// legs at 152.9, 568.5 and 931.9 km: the cursor runs up to 7 km ahead of
+// it, under 1% of the axis, because the stages state more than the line
+// measures.
+function placementOf(placed, stageIndex) {
+  return placed.filter(function (p) { return p.index === stageIndex; })[0];
+}
+[[5, 154.5, 152.9], [20, 573.0, 568.5], [34, 938.7, 931.9]].forEach(function (leg) {
+  var p = placementOf(shikokuPlaced, leg[0]);
+  ok(p && Math.abs(p.loKm - leg[1]) <= 0.5 && Math.abs(p.loKm - leg[2]) <= 0.01 * shikokuCovered,
+    'shikoku-88: stage ' + leg[0] + ', the first of its leg, is placed at km ' + leg[1]
+      + ', within 1% of the axis of where the walked line begins it, km ' + leg[2]
+      + ' (got ' + (p && p.loKm.toFixed(1)) + ')');
+});
+approx(shikokuPlaced[39].loKm, 1101.3, 0.05, 'shikoku-88: the last stage starts at its cumulative km, 1101.3');
+equal(shikokuPlaced[39].hiKm, shikokuCovered,
+  'shikoku-88: and ends at the axis end, back at Temple 1 — the walked line runs the whole circuit');
 
 var shikokuNights = shikokuPlaced.reduce(function (a, p) { return a + p.nights; }, 0);
-equal(shikokuNights, 32, 'shikoku-88: 32 nights in total at 25 km/day');
+equal(shikokuNights, shikokuStages.length, 'shikoku-88: one night per published stage, 40 in all');
+
+// Kumano: its four stages tile the 35.3 km walked line they are cut from,
+// so each is one night, the last clamped at the axis end. On the 38.0 km
+// waypoint axis it placed by sacred sites, and its first stage (one site)
+// was not placed at all.
+var kumanoPlaced = D.stagePlacements(loadStages('kumano-kodo'), loadDarknessArtifact('kumano-kodo').coveredKm);
+equal(JSON.stringify(kumanoPlaced.map(function (p) { return [p.index, +p.loKm.toFixed(1), +p.hiKm.toFixed(1)]; })),
+  JSON.stringify([[0, 0, 3.6], [1, 3.6, 12.6], [2, 12.6, 28.5], [3, 28.5, 35.3]]),
+  'kumano-kodo: placed cumulatively — all four stages, one night each');
+
+// The block fixture (Shikoku's earlier ten-stage bake): waypoint-span
+// placement, multi-night blocks, and real gaps.
+var blockStages = loadStages(BLOCK_FIXTURE);
+var blockCovered = loadDarknessArtifact(BLOCK_FIXTURE).coveredKm;
+var blockPlaced = D.stagePlacements(blockStages, blockCovered);
+
+equal(blockPlaced.length, 10, BLOCK_FIXTURE + ': ten placements');
+approx(blockPlaced[0].loKm, 0, 0.05, BLOCK_FIXTURE + ': first stage starts at the first temple, km 0');
+approx(blockPlaced[9].hiKm, 1080.5, 0.05, BLOCK_FIXTURE + ': last stage ends at the darkness axis end, 1080.5');
+
+var blockGapKm = 0;
+for (var bp = 1; bp < blockPlaced.length; bp++) {
+  blockGapKm += Math.max(0, blockPlaced[bp].loKm - blockPlaced[bp - 1].hiKm);
+}
+approx(blockGapKm, 288.1, 0.2,
+  BLOCK_FIXTURE + ': 288.1 km between temple clusters is NOT placed (27% of the route, spec D4)');
+equal(blockPlaced.reduce(function (a, p) { return a + p.nights; }, 0), 32,
+  BLOCK_FIXTURE + ': 32 nights in total at 25 km/day');
 
 var blockMin = Infinity, blockMax = 0;
-shikokuPlaced.forEach(function (p) {
+blockPlaced.forEach(function (p) {
   if (p.nights < blockMin) blockMin = p.nights;
   if (p.nights > blockMax) blockMax = p.nights;
 });
-equal(blockMin, 1, 'shikoku-88: smallest block is 1 night');
-equal(blockMax, 7, 'shikoku-88: largest block is 7 nights');
-
-// Every placement must lie inside the axis it is placed on — a stage
-// running past coveredKm would draw outside the strip.
-var allInBounds = true;
-shikokuPlaced.forEach(function (p) {
-  if (p.loKm < 0 || p.hiKm > shikokuCovered + 1e-6 || p.hiKm <= p.loKm) allInBounds = false;
-});
-ok(allInBounds, 'shikoku-88: every placement is within [0, coveredKm] and has positive width');
+equal(blockMin, 1, BLOCK_FIXTURE + ': smallest block is 1 night');
+equal(blockMax, 7, BLOCK_FIXTURE + ': largest block is 7 nights');
 
 // Neither method fits -> refuse, rather than silently drawing a wrong axis.
 var unplaceable = [
@@ -1345,18 +1428,19 @@ equal(francesSchedule[0].dates[0].toISOString().slice(0, 10), '2026-10-12',
 equal(francesSchedule[14].dates[0].toISOString().slice(0, 10), '2026-10-26',
   'camino-frances: night 15 is 14 days after the start');
 
-// Shikoku: blocks, and the night index accumulates across them.
+// Shikoku's earlier ten-stage bake (the block fixture): blocks, and the
+// night index accumulates across them.
 var shikokuSchedule = D.nightSchedule(
-  D.stagePlacements(loadStages('shikoku-88'), loadDarknessArtifact('shikoku-88').coveredKm),
+  D.stagePlacements(loadStages(BLOCK_FIXTURE), loadDarknessArtifact(BLOCK_FIXTURE).coveredKm),
   WALK_START);
 
-equal(shikokuSchedule.length, 10, 'shikoku-88: ten cells');
+equal(shikokuSchedule.length, 10, BLOCK_FIXTURE + ': ten cells');
 equal(shikokuSchedule.reduce(function (a, c) { return a + c.nights; }, 0), 32,
-  'shikoku-88: 32 nights across ten cells');
-equal(shikokuSchedule[3].nights, 6, 'shikoku-88: the Temples 36-38 block is 6 nights');
-equal(shikokuSchedule[3].dates.length, 6, 'shikoku-88: a 6-night block carries 6 dates');
-ok(shikokuSchedule[3].isBlock, 'shikoku-88: a multi-night cell is flagged as a block');
-ok(shikokuSchedule[5].isBlock === false, 'shikoku-88: a 1-night cell is not a block');
+  BLOCK_FIXTURE + ': 32 nights across ten cells');
+equal(shikokuSchedule[3].nights, 6, BLOCK_FIXTURE + ': the Temples 36-38 block is 6 nights');
+equal(shikokuSchedule[3].dates.length, 6, BLOCK_FIXTURE + ': a 6-night block carries 6 dates');
+ok(shikokuSchedule[3].isBlock, BLOCK_FIXTURE + ': a multi-night cell is flagged as a block');
+ok(shikokuSchedule[5].isBlock === false, BLOCK_FIXTURE + ': a 1-night cell is not a block');
 
 // Night numbering runs continuously through the blocks: 2,3,5,6,7,1,2,1,1,4
 // nights per cell means the cells start at nights 1,3,6,11,17,24,25,27,28,29.
@@ -1364,7 +1448,7 @@ var EXPECTED_FIRST_NIGHT = [1, 3, 6, 11, 17, 24, 25, 27, 28, 29];
 var firstNightsOk = shikokuSchedule.every(function (c, i) {
   return c.firstNight === EXPECTED_FIRST_NIGHT[i];
 });
-ok(firstNightsOk, 'shikoku-88: night numbering accumulates continuously across blocks');
+ok(firstNightsOk, BLOCK_FIXTURE + ': night numbering accumulates continuously across blocks');
 
 console.log('\n=== nightMoonLux — moonlight across astronomical night, not phase (D2) ===\n');
 
@@ -1497,7 +1581,9 @@ var lateDarkest = lateCells.reduce(function (a, c) { return c.darkMean > a.darkM
 
 equal(lateDarkest.firstNight, 27, 'frances from 25 Oct: night 27 is still the darkest place on the route');
 approx(lateDarkest.moon.usableFrac, 0.72, 0.02, 'frances from 25 Oct: but night 27 is now moonlit for most of the night');
-equal(lateSky.firstNight, 11, 'frances from 25 Oct: the sky night moves to night 11, the darkest MOONLESS night');
+// Night 17 (Carrión to Terradillos) since the walked-line re-bake, by
+// 0.03 bands over night 11 (Belorado to San Juan de Ortega).
+equal(lateSky.firstNight, 17, 'frances from 25 Oct: the sky night moves to night 17, the darkest MOONLESS night');
 equal(lateSky.moon.usableFrac, 0, 'frances from 25 Oct: the chosen sky night has no usable moonlight');
 ok(lateSky.darkMean < lateDarkest.darkMean,
   'frances from 25 Oct: the sky night is deliberately NOT the darkest place — the moon disqualified it');
@@ -1541,11 +1627,11 @@ equal(oneNight.lantern, null, 'a one-night walk names no lantern night');
 // stand in for AC #6, and they were the reason phaseFirst/phaseLast were
 // computed on every cell for three commits and read by nothing a reader
 // could see.
-var shikokuCells = cellsFor('shikoku-88', WALK_START);
+var shikokuCells = cellsFor(BLOCK_FIXTURE, WALK_START);
 var block = shikokuCells[3];
-ok(block.isBlock, 'shikoku-88: cell 3 is a block');
+ok(block.isBlock, BLOCK_FIXTURE + ': cell 3 is a block');
 ok(Math.abs(block.phaseLast - block.phaseFirst) > 0.1,
-  'shikoku-88: the 6-night block spans a real stretch of the lunation');
+  BLOCK_FIXTURE + ': the 6-night block spans a real stretch of the lunation');
 
 /* =============================================
    Slice 3, Task 4 — nightSummarySentence (spec D5, D7, D10; AC #13)
@@ -1583,11 +1669,11 @@ ok(francesSent.text.indexOf('Night 15 holds') !== -1,
   'camino-frances: names night 15 as the lantern night, with singular agreement');
 
 // A block is plural, and the prose has to agree with itself.
-var shikokuLanternSent = sentenceFor('shikoku-88', WALK_START).text;
+var shikokuLanternSent = sentenceFor(BLOCK_FIXTURE, WALK_START).text;
 ok(shikokuLanternSent.indexOf('hold usable moonlight') !== -1,
-  'shikoku-88: a multi-night block reads "Nights 11 to 16 hold", not "holds"');
+  BLOCK_FIXTURE + ': a multi-night block reads "Nights 11 to 16 hold", not "holds"');
 ok(shikokuLanternSent.indexOf('holds usable') === -1,
-  'shikoku-88: no singular verb on a plural block');
+  BLOCK_FIXTURE + ': no singular verb on a plural block');
 
 // The prose-vs-SCHEDULE check. Read every night number back out of the
 // prose and demand a cell that spans it.
@@ -1613,7 +1699,7 @@ function namedNights(text) {
   return out;
 }
 
-var ALL_ROUTES = CUMULATIVE_ROUTES.concat(['shikoku-88']);
+var ALL_ROUTES = CUMULATIVE_ROUTES.concat([BLOCK_FIXTURE]);
 ALL_ROUTES.forEach(function (routeId) {
   var s = sentenceFor(routeId, WALK_START);
   ok(s.text.length > 0, routeId + ': produces a sentence');
@@ -1660,7 +1746,10 @@ ALL_ROUTES.forEach(function (routeId) {
 var kumanoSent = sentenceFor('kumano-kodo', WALK_START);
 ok(kumanoSent.text.indexOf('Darkest sky') === -1,
   'kumano-kodo: the prose contains no darkest-sky claim');
-ok(kumanoSent.text.indexOf('4 nights') !== -1, 'kumano-kodo: still states its length');
+// Four, one per stage: the Nakahechi's 36.0 km of stages tile the 35.3 km
+// walked line its darkness is sampled along. On the 38.0 km waypoint axis
+// it placed by sacred sites and read three.
+ok(kumanoSent.text.indexOf('4 nights') !== -1, 'kumano-kodo: states its length, one night per stage');
 
 // camino-ingles: no lantern clause in the prose.
 var inglesSent = sentenceFor('camino-ingles', WALK_START);
@@ -1671,14 +1760,14 @@ ok(inglesSent.text.indexOf('Darkest sky') !== -1,
 
 // shikoku-88: blocks read as ranges, and the unplaced quarter is stated
 // rather than left for the reader to notice as a gap-riddled strip.
-var shikokuSent = sentenceFor('shikoku-88', WALK_START);
+var shikokuSent = sentenceFor(BLOCK_FIXTURE, WALK_START);
 ok(/nights \d+ to \d+/.test(shikokuSent.text),
-  'shikoku-88: a multi-night block is named as a range, not a single night');
+  BLOCK_FIXTURE + ': a multi-night block is named as a range, not a single night');
 ok(/No stage is placed on 27% of the route/.test(shikokuSent.text),
-  'shikoku-88: the prose says a quarter of the strip is empty, and states it as the placement fact it is');
+  BLOCK_FIXTURE + ': the prose says a quarter of the strip is empty, and states it as the placement fact it is');
 ok(shikokuSent.text.indexOf('temple clusters') === -1,
-  'shikoku-88: and no longer explains it with geography hardcoded into a clause every route shares');
-ok(shikokuSent.text.indexOf('32 nights') !== -1, 'shikoku-88: states 32 nights');
+  BLOCK_FIXTURE + ': and no longer explains it with geography hardcoded into a clause every route shares');
+ok(shikokuSent.text.indexOf('32 nights') !== -1, BLOCK_FIXTURE + ': states 32 nights');
 
 var t1 = sentenceFor('camino-frances', WALK_START).text;
 var t2 = sentenceFor('camino-frances', WALK_START).text;
@@ -1698,11 +1787,11 @@ console.log('\n=== a named block states the phase its nights span (D5, AC #6) ==
 var PHASE_WORDS = /(new moon|waxing crescent|first quarter|waxing gibbous|full moon|waning gibbous|last quarter|waning crescent)/;
 
 ok(PHASE_WORDS.test(shikokuSent.text),
-  'shikoku-88: the sentence names a moon phase for its blocks: ' + JSON.stringify(shikokuSent.text));
+  BLOCK_FIXTURE + ': the sentence names a moon phase for its blocks: ' + JSON.stringify(shikokuSent.text));
 ok(/Nights 11 to 16 hold usable moonlight for most of the night, under a moon going from waxing gibbous to full\./.test(shikokuSent.text),
-  'shikoku-88: the lantern block states the stretch of lunation it spans, inside its own clause');
+  BLOCK_FIXTURE + ': the lantern block states the stretch of lunation it spans, inside its own clause');
 ok(/Darkest sky on nights 3 to 5, [^,]+, under a waxing crescent moon, with/.test(shikokuSent.text),
-  'shikoku-88: the sky block states its phase too — a block whose first and last night share an eighth states that one name');
+  BLOCK_FIXTURE + ': the sky block states its phase too — a block whose first and last night share an eighth states that one name');
 
 // The invariant, not one pinned date: a named night states a phase when
 // and only when it is a block. A single night is one phase, and saying
@@ -1804,16 +1893,25 @@ console.log('\n=== the sky superlative carries a validation caveat where the rib
 
 var CAVEAT = 'on darkness no ground reading has checked';
 
-ok(shikokuSent.text.indexOf(CAVEAT) !== -1,
+var realShikokuSent = sentenceFor('shikoku-88', WALK_START);
+ok(realShikokuSent.notable.sky !== null, 'shikoku-88: fixture sanity — this start date names a sky night');
+ok(realShikokuSent.text.indexOf(CAVEAT) !== -1,
   'shikoku-88: the sky clause is qualified — its darkness has no held-out validation');
-ok(shikokuSent.text.indexOf('Not checked against a ground reading here') === -1,
+ok(realShikokuSent.text.indexOf('Not checked against a ground reading here') === -1,
   'shikoku-88: one clause, not a second copy of the ribbon\'s whole sentence');
 
-CUMULATIVE_ROUTES.filter(function (r) { return r !== 'kumano-kodo'; }).forEach(function (routeId) {
+// Every route but kumano-kodo, which names no sky night (asserted below).
+CUMULATIVE_ROUTES.filter(function (routeId) { return routeId !== 'kumano-kodo'; }).forEach(function (routeId) {
   var s = sentenceFor(routeId, WALK_START);
+  var validated = loadDarknessArtifact(routeId).heldOutValidation === true;
   ok(s.notable.sky !== null, routeId + ': fixture sanity — this route does name a sky night');
-  ok(s.text.indexOf(CAVEAT) === -1,
-    routeId + ': a validated route carries no caveat — the five Caminos have ground readings');
+  if (validated) {
+    ok(s.text.indexOf(CAVEAT) === -1,
+      routeId + ': a validated route carries no caveat — the five Caminos have ground readings');
+  } else {
+    ok(s.text.indexOf(CAVEAT) !== -1,
+      routeId + ': an unvalidated route that names a sky night qualifies it — Norway has no reference site');
+  }
 });
 
 // kumano-kodo is the other unvalidated artifact, and it can never carry
@@ -1938,7 +2036,7 @@ equal(gapSentence(96).indexOf('% of the route'), -1,
 // Shikoku is what the clause exists for, and it is genuinely unplaced:
 // 288.1 km, 27% of the route, between temple clusters (D4).
 ok(shikokuSent.text.indexOf('No stage is placed on 27% of the route') !== -1,
-  'shikoku-88 still reports its own 27%');
+  BLOCK_FIXTURE + ' still reports its own 27%');
 
 /* =============================================
    G6 — the phase range and the moon band are two claims, and the
@@ -2003,7 +2101,7 @@ ok(tightPairs > 0,
 // One of them, read in full, so the wording is judged and not merely counted.
 var tightExample = null;
 for (var g6d = 0; g6d < 366 && !tightExample; g6d++) {
-  var g6s = sentenceFor('shikoku-88', new Date(Date.UTC(2026, 0, 1, 12) + g6d * 86400000));
+  var g6s = sentenceFor(BLOCK_FIXTURE, new Date(Date.UTC(2026, 0, 1, 12) + g6d * 86400000));
   if (g6s.notable.sky && g6s.notable.sky.isBlock && g6s.notable.sky.moonBand === 1
       && /quarter/.test(g6s.text)) tightExample = g6s.text;
 }

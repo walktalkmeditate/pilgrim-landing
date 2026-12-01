@@ -287,6 +287,67 @@ with _tempfile.TemporaryDirectory() as root:
             ok(expect in str(exc), 'an unresolvable id (%s) is refused, naming it  (%s)' % (bad, exc))
 
 print('')
+print('walked_lines — the stage packages\' route slices, in stage and leg order')
+
+
+def _stage_package(routes, section_id, index, points):
+    ways = os.path.join(routes, section_id, 'ways')
+    os.makedirs(ways, exist_ok=True)
+    with open(os.path.join(ways, 'stage-%02d.json' % index), 'w') as handle:
+        _json.dump({'stage': {'index': index},
+                    'route': [{'lat': la, 'lon': lo, 't': 0} for la, lo in points]}, handle)
+
+
+with _tempfile.TemporaryDirectory() as root:
+    routes = os.path.join(root, 'routes')
+    os.makedirs(routes)
+    _section(routes, 'camino-ingles', [_feature(0, 43.4, -8.2), _feature(10, 43.3, -8.3)])
+    _section(routes, 'kumano-kodo-nakahechi', [_feature(0, 33.8, 135.5), _feature(131, 33.8, 135.7)])
+    _stage_package(routes, 'kumano-kodo-nakahechi', 0, [(33.0, 135.0), (33.0, 135.01)])
+    _stage_package(routes, 'kumano-kodo-nakahechi', 1, [(33.0, 135.01), (33.0, 135.02)])
+    _section(routes, 'kumano-kodo-iseji', [])
+    _stage_package(routes, 'kumano-kodo-iseji', 0, [(34.0, 136.0), (34.0, 136.5)])
+    _section(routes, 'shikoku-88-awa', [], 154.5)
+    _stage_package(routes, 'shikoku-88-awa', 0, [(34.0, 134.0), (34.0, 134.01)])
+    _section(routes, 'shikoku-88-tosa', [], 418.5)
+    _stage_package(routes, 'shikoku-88-tosa', 0, [(34.0, 134.01), (34.0, 134.02)])
+    _section(routes, 'st-olav-ways-a', [])
+    _stage_package(routes, 'st-olav-ways-a', 1, [(60.0, 10.0), (60.0, 10.1)])
+    _section(routes, 'legs-a', [], 1)
+    _stage_package(routes, 'legs-a', 0, [(1.0, 1.0), (1.0, 1.1)])
+    _section(routes, 'legs-b', [], 1)
+    with open(os.path.join(root, 'index.json'), 'w') as handle:
+        _json.dump({'pilgrimages': [
+            {'id': 'kumano-kodo', 'kind': 'alternatives',
+             'sections': ['kumano-kodo-nakahechi', 'kumano-kodo-iseji']},
+            {'id': 'shikoku-88', 'kind': 'legs',
+             'sections': ['shikoku-88-awa', 'shikoku-88-tosa']},
+            {'id': 'st-olav-ways', 'kind': 'alternatives', 'sections': ['st-olav-ways-a']},
+            {'id': 'half-legs', 'kind': 'legs', 'sections': ['legs-a', 'legs-b']},
+        ]}, handle)
+
+    ok(BD.walked_lines('camino-ingles', root) is None,
+       'a route with no stage packages has no walked line, so it falls back')
+    ok(BD.route_line('camino-ingles', root)[1] == 'waypoints',
+       'route_line falls back to the waypoints')
+    kumano = BD.walked_lines('kumano-kodo', root)
+    ok(kumano == [[(33.0, 135.0), (33.0, 135.01)], [(33.0, 135.01), (33.0, 135.02)]],
+       'alternatives: the first section\'s stages, in stage order — not a sibling section\'s')
+    kumano_line, kumano_source = BD.route_line('kumano-kodo', root)
+    ok(kumano_source == 'walked line', 'route_line takes the walked line where there is one')
+    approx(kumano_line[-1][0], G.haversine_km(33.0, 135.0, 33.0, 135.02), 1e-6,
+           'its km axis is the walked line\'s own length, not the waypoints\' 131 km')
+    shikoku_lines = BD.walked_lines('shikoku-88', root)
+    ok(shikoku_lines == [[(34.0, 134.0), (34.0, 134.01)], [(34.0, 134.01), (34.0, 134.02)]],
+       'legs: each leg\'s stages, in leg order')
+    for bad, expect in (('st-olav-ways', 'stage 0 was expected'), ('half-legs', 'legs-b')):
+        try:
+            BD.walked_lines(bad, root)
+            ok(False, 'an incomplete walked line (%s) is refused' % bad)
+        except SystemExit as exc:
+            ok(expect in str(exc), 'an incomplete walked line (%s) is refused, naming it  (%s)' % (bad, exc))
+
+print('')
 print('%d passed, %d failed' % (passed, failed))
 for f in failures:
     print('  FAILED: ' + f)

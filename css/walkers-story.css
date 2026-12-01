@@ -350,7 +350,7 @@ body.walker .s-all:hover { color: var(--stone); }
 .ph-rec.is-live { background: rgba(196,126,99,.18); box-shadow: 0 0 0 7px rgba(196,126,99,.12); }
 .ph-end.is-pressed { background: rgba(148,142,136,.25); }
 .ph-tb.is-done { visibility: hidden; }
-.w-ritual-full { max-width: 40rem; margin: 0 auto; padding: 60px 16px 0; color: var(--w-muted); }
+.w-ritual-full { max-width: 40rem; margin: 0 auto; padding: 60px 16px 56px; color: var(--w-muted); }
 .w-ritual-full h2 { font: 400 1.4rem 'Cormorant Garamond', serif; color: var(--w-ink); }
 .w-ritual-full pre { white-space: pre-wrap; font: 400 .9rem/1.5 'Cormorant Garamond', serif; }
 /* The column stays 40rem; the ground runs edge to edge so the map never shows beside it. */
@@ -367,6 +367,7 @@ body.walker .s-all:hover { color: var(--stone); }
   .s-hud .s-hmeta { display: none; }
   .s-close { grid-template-columns: 1fr; padding: 70px 20px 50px; }
   .s-close .s-osm-close { margin-top: 0; }
+  .s-seal { justify-self: center; text-align: center; }
   .s-osm { bottom: auto; top: 12px; right: 16px; }
   .s-letter { left: 50%; top: 56%; padding: 26px 24px; font-size: 18px; }
   /* max-content, so its width never depends on how far from the edge it is placed (the driver measures it once). */

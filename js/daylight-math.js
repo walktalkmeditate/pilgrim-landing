@@ -244,6 +244,22 @@
   // computation rather than two that happen to match most of the time.
   var DARKNESS_RIBBON_WIDTH = 504;
 
+  // darknessRibbonDashArray(lengthUnits) — the [on, off] dash for one
+  // unvalidated run: the nominal 6-2 stretched so the run holds a whole
+  // number of periods. stroke-dasharray restarts per <line>, so a fixed
+  // pattern paints a short run up to solid and its band reads darker than
+  // it is (Shikoku's 2.9-unit closing run did). Fitted, every run is
+  // painted exactly 3/4, the share the band alphas are tuned for.
+  var DARKNESS_RIBBON_DASH = { on: 6, off: 2 };
+
+  function darknessRibbonDashArray(lengthUnits) {
+    var nominal = DARKNESS_RIBBON_DASH.on + DARKNESS_RIBBON_DASH.off;
+    var periods = Math.max(1, Math.round(lengthUnits / nominal));
+    var period = lengthUnits / periods;
+    var on = period * DARKNESS_RIBBON_DASH.on / nominal;
+    return [Math.round(on * 1000) / 1000, Math.round((period - on) * 1000) / 1000];
+  }
+
   /*
    * ribbonFracForKm(kmFromStart, coveredKm) — where a kilometre lands on
    * the ribbon's axis, as a clamped 0..1 fraction of its drawable width.
@@ -823,26 +839,32 @@
   var BLOCK_KM_PER_NIGHT = 25;
 
   // How close the stage distances must sum to the darkness axis before
-  // cumulative placement is trusted. Kumano is the tightest real case at
-  // 0.5 km of slack; shikoku misses by 173.2 km.
+  // cumulative placement is trusted: 2% of the axis, never under 1 km.
+  // Below that, the stages and the axis describe one line, and the slack
+  // is stated distance against measured: Shikoku's 40 stages state 1,140.9
+  // km of a 1,132.4 km walked line (0.75%). Above it they do not: Kumano's
+  // 36.0 km of stages against the 38.0 km of its waypoint km (5.3%), and
+  // the earlier ten-stage Shikoku bake under-counted its axis by 16%.
   var TILING_TOLERANCE_KM = 1.0;
+  var TILING_TOLERANCE_FRACTION = 0.02;
 
   // stagePlacements(stages, coveredKm) — put each stage on the darkness
   // artifact's kilometre axis and say how many nights it is.
   //
   // Two methods, chosen by measuring rather than by a hardcoded route
-  // list: if the stage distances sum to coveredKm they are consecutive
-  // spans of the same line, so placement is cumulative and each stage is
-  // one night (their stages are 11-40 km, which is how those routes are
-  // published and how the rest of this page already treats a stage).
+  // list: if the stage distances sum to coveredKm (within the tolerance
+  // above) they are consecutive spans of the same line, so placement is
+  // cumulative, clamped to the axis, and each stage is one night (their
+  // stages are 11-60 km, which is how those routes are published and how
+  // the rest of this page already treats a stage).
   //
-  // Shikoku's do not sum — distanceKm is an editorial per-stage estimate
-  // that under-counts the axis by 173.2 km — but its waypoints carry true
-  // route-cumulative positions spanning 0 to 1080.5. It places by those,
-  // and because its stages run 19-200 km they become blocks of several
-  // nights. Its clusters do not tile: 288.1 km, 27% of the route, falls
-  // between them and is deliberately left unplaced rather than
-  // interpolated over.
+  // Otherwise a stage is placed by its own sacred sites: the span from
+  // its first to its last. Waypoint km are stage-local (the baker reads
+  // each site's place along its own stage), so each is lifted
+  // onto the axis by the distances of the stages before it. Stretches
+  // with no two sites on one stage fall between placements and are
+  // deliberately left unplaced rather than interpolated over. A stage
+  // longer than a day becomes a block of several nights.
   //
   // Throws when neither method fits. A wrong axis would draw a strip that
   // looks right and means nothing, which is the failure this whole
@@ -851,31 +873,38 @@
     var sum = 0, i;
     for (i = 0; i < stages.length; i++) sum += stages[i].distanceKm;
 
-    if (Math.abs(sum - coveredKm) <= TILING_TOLERANCE_KM) {
+    var tolerance = Math.max(TILING_TOLERANCE_KM, TILING_TOLERANCE_FRACTION * coveredKm);
+    if (Math.abs(sum - coveredKm) <= tolerance) {
       var cursor = 0;
       var last = stages.length - 1;
-      return stages.map(function (s, idx) {
+      var tiled = stages.map(function (s, idx) {
         var lo = Math.min(cursor, coveredKm);
         cursor += s.distanceKm;
         // The last stage ends exactly at coveredKm, and the rest are
-        // clamped to it. "Tiles" is a 1 km tolerance, not an identity,
-        // and it misses in both directions: kumano's stages sum to 38.5
-        // against a 38.0 km axis (so an unclamped last stage would draw
-        // past the strip's right edge), while camino-frances sums to
-        // 763.6999999999998 against 763.7 (so it would stop a hair short
-        // of the ribbon's own final pixel, and two strips that share an
-        // axis would visibly disagree about where the route ends).
+        // clamped to it. "Tiles" is a tolerance, not an identity, and it
+        // misses in both directions: shikoku's stages run 14.6 km past
+        // its axis (so unclamped stages would draw past the strip's right
+        // edge), while camino-frances sums to 763.6999999999998 against
+        // 763.7 (so it would stop a hair short of the ribbon's own final
+        // pixel, and two strips that share an axis would visibly disagree
+        // about where the route ends).
         var hi = (idx === last) ? coveredKm : Math.min(cursor, coveredKm);
         return { index: idx, loKm: lo, hiKm: hi, nights: 1, isBlock: false };
       });
+      // A stage wholly past the axis's end clamps to zero width: it is
+      // walked, but not on the darkness this strip shares an axis with.
+      return tiled.filter(function (p) { return p.hiKm > p.loKm; });
     }
 
     var placements = [];
+    var stageStartKm = 0;
     for (i = 0; i < stages.length; i++) {
       var wp = stages[i].waypoints;
+      var startKm = stageStartKm;
+      stageStartKm += stages[i].distanceKm;
       if (!wp || wp.length < 2) continue;
-      var lo = wp[0].kmFromStart;
-      var hi = wp[wp.length - 1].kmFromStart;
+      var lo = Math.max(0, startKm + wp[0].kmFromStart);
+      var hi = Math.min(coveredKm, startKm + wp[wp.length - 1].kmFromStart);
       if (!(hi > lo)) continue;
       var nights = Math.max(1, Math.round((hi - lo) / BLOCK_KM_PER_NIGHT));
       placements.push({ index: i, loKm: lo, hiKm: hi, nights: nights, isBlock: nights > 1 });
@@ -928,6 +957,8 @@
     DARKNESS_BAND_BOUNDS:        DARKNESS_BAND_BOUNDS,
     DARKNESS_BAND_NAMES:         DARKNESS_BAND_NAMES,
     DARKNESS_RIBBON_WIDTH:       DARKNESS_RIBBON_WIDTH,
+    DARKNESS_RIBBON_DASH:        DARKNESS_RIBBON_DASH,
+    darknessRibbonDashArray:     darknessRibbonDashArray,
     ribbonFracForKm:             ribbonFracForKm,
     darknessBandForValue:        darknessBandForValue,
     darknessBandCounts:          darknessBandCounts,

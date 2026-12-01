@@ -57,5 +57,10 @@ withSibling('{not json', function(routes){
   ok(/invalid JSON/.test(failureOf(function(){ S.sourceFor('kumano-kodo', routes, fail); }) || ''), 'a broken index.json: says so');
 });
 
+console.log('\n=== displayName ===\n');
+ok(S.displayName('st-olav-ways') === "St. Olav's Way", 'st-olav-ways shows as St. Olav\'s Way, on the trail and on /daylight alike');
+ok(S.displayName('camino-frances') === null, 'a route with no override keeps its own name (null)');
+ok(S.displayName('toString') === null, 'an id that names an Object.prototype member is not an override');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { failures.forEach(function(f){console.log('  - '+f);}); process.exit(1); }

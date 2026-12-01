@@ -101,7 +101,8 @@ function die(reason) {
 
 /* --- Waypoint loading + decimation --- */
 
-/* Reads waypoints.geojson for a route, filters to sacred_site features,
+/* The fallback for a folder with no stage packages (see loadStageMoments).
+   Reads waypoints.geojson for a route, filters to sacred_site features,
    applies 3-km density decimation within each stage, and returns a map of
    stageIndex -> [{name, kmFromStart}].
 
@@ -145,19 +146,28 @@ function loadAndDecimateWaypoints(routeId, routeDir) {
     return {};
   }
 
-  /* Group by stageIndex */
+  /* Group by stageIndex. A site upstream has not placed on the line (no
+     kmFromStart) is left out rather than drawn at km 0: Kumano files two
+     such sites on its last stage, and a 0 would put them at its start. */
   var byStage = {};
   sacredSites.forEach(function (f) {
     var idx = f.properties.stageIndex;
     if (idx === undefined || idx === null) return;
+    var km = f.properties.kmFromStart;
+    if (typeof km !== 'number' || !isFinite(km)) return;
     if (!byStage[idx]) byStage[idx] = [];
     byStage[idx].push({
       name:        String(f.properties.name || ''),
-      kmFromStart: Number(f.properties.kmFromStart) || 0
+      kmFromStart: km
     });
   });
 
-  /* Sort each stage's waypoints by kmFromStart, then apply decimation */
+  return decimate(byStage);
+}
+
+/* Keeps at most one site per WAYPOINT_MIN_SPACING_KM window, scanning each
+   stage's sites in order along it. */
+function decimate(byStage) {
   var decimated = {};
   Object.keys(byStage).forEach(function (idx) {
     var sorted = byStage[idx].slice().sort(function (a, b) {
@@ -171,10 +181,111 @@ function loadAndDecimateWaypoints(routeId, routeDir) {
         lastKeptKm = wp.kmFromStart;
       }
     });
+    /* A stage's last site is usually where the walk arrives (Kumano Hongu
+       Taisha, Chikatsuyu-oji, Nidarosdomen), so it always stays: it takes
+       the place of the site kept just before it, unless that one opens the
+       stage (within half a kilometre of its start), when both stay. */
+    var last = sorted[sorted.length - 1];
+    var prev = kept[kept.length - 1];
+    if (last && prev !== last) {
+      if (prev && prev.kmFromStart < 0.5) kept.push(last);
+      else kept[kept.length - 1] = last;
+    }
     decimated[Number(idx)] = kept;
   });
-
   return decimated;
+}
+
+/* The sacred sites a stage package (ways/stage-NN.json) places on its own
+   stage, as stageIndex -> [{name, kmFromStart}] with stage-local km, or null
+   when the folder has no stage packages at all (upstream writes none for a
+   route whose stages fail its gate: Inglés, Portugués, Primitivo).
+
+   Why the packages and not waypoints.geojson: upstream cuts stages from the
+   walked line (route.main.geojson), but writes a waypoint's kmFromStart
+   along route.geojson, which bundles variants — Kumano's is 131 km against
+   36 km of stages. Rebased per stage, those km pushed sites past their own
+   stage's ends (Santo Domingo by 1.2 km), where the bar dropped them. A
+   moment's `frac` runs 0–1 along its own stage's slice of the walked line,
+   so frac × the stage's distanceKm lands it on the bar's own axis.
+
+   A moment carries no waypoint type, and its icon does not stand in for one
+   (a stamped temple is "seal", like a stamp-only office). So each moment's
+   id is looked up in waypoints.geojson, and only a sacred_site is kept —
+   the same filter the waypoint path applies. Upstream has already chosen
+   which sacred sites a walker sees (isNotableSacredSite in
+   open-pilgrimages' scripts/ways/moments.ts); this keeps that choice. */
+function loadStageMoments(routeId, routeDir, stages) {
+  var waysDir = path.join(routeDir, 'ways');
+  var files = fs.existsSync(waysDir)
+    ? fs.readdirSync(waysDir).filter(function (f) { return /^stage-\d+\.json$/.test(f); }).sort()
+    : [];
+  if (files.length === 0) return null;
+  if (files.length !== stages.length) {
+    die('missing or invalid ' + waysDir + ' — ' + files.length + ' stage packages for ' +
+        stages.length + ' stages in stages.json; ' + routeId + ' cannot be placed from a partial set');
+  }
+
+  var wpPath = path.join(routeDir, 'waypoints.geojson');
+  var geojson = readJson(wpPath, 'waypoints.geojson for ' + routeId);
+  var sacredById = {};
+  (geojson.features || []).forEach(function (f) {
+    if (f.id && f.properties && f.properties.type === 'sacred_site') sacredById[f.id] = f.properties;
+  });
+
+  var distanceByIndex = {};
+  stages.forEach(function (s) { distanceByIndex[s.index] = s.distanceKm; });
+
+  var byStage = {};
+  files.forEach(function (file) {
+    var filePath = path.join(waysDir, file);
+    var pkg = readJson(filePath, 'stage package for ' + routeId);
+    var idx = pkg.stage && pkg.stage.index;
+    if (typeof distanceByIndex[idx] !== 'number') {
+      die('missing or invalid ' + filePath + ' — stage.index ' + JSON.stringify(idx) + ' names no stage in stages.json');
+    }
+    if (!Array.isArray(pkg.moments)) {
+      die('missing or invalid ' + filePath + ' — "moments" must be an array');
+    }
+    byStage[idx] = [];
+    pkg.moments.forEach(function (m) {
+      var site = sacredById[m.id];
+      if (!site) return;
+      if (typeof m.frac !== 'number' || m.frac < 0 || m.frac > 1) {
+        die('missing or invalid ' + filePath + ' — moment ' + m.id + ' has frac ' + JSON.stringify(m.frac) + ', outside [0, 1]');
+      }
+      byStage[idx].push({
+        name:        String(site.name || ''),
+        kmFromStart: Math.round(m.frac * distanceByIndex[idx] * 1000) / 1000
+      });
+    });
+  });
+  return decimate(byStage);
+}
+
+/* The fallback, for a folder with no stage packages: upstream measures
+   kmFromStart along the whole line of a route folder (one leg, for a
+   pilgrimage of legs), but the daylight bar draws one stage, from 0 to its
+   distanceKm. So each waypoint is rebased onto its own stage here: less the
+   distances of the stages before it in the same folder. This is the one
+   layer that still knows where a leg begins — the baked file numbers a
+   pilgrimage's stages as one sequence. Rounded to the metre to drop
+   subtraction noise. */
+function toStageLocalKm(waypointsByStage, stages) {
+  var startKm = {};
+  var cursor = 0;
+  stages.slice().sort(function (a, b) { return a.index - b.index; }).forEach(function (stage) {
+    startKm[stage.index] = cursor;
+    cursor += stage.distanceKm;
+  });
+  var local = {};
+  Object.keys(waypointsByStage).forEach(function (idx) {
+    var offset = startKm[idx] || 0;
+    local[idx] = waypointsByStage[idx].map(function (wp) {
+      return { name: wp.name, kmFromStart: Math.round((wp.kmFromStart - offset) * 1000) / 1000 };
+    });
+  });
+  return local;
 }
 
 /* --- Validation --- */
@@ -273,7 +384,8 @@ function bakeRoute(routeId, routesDir) {
       die('missing or invalid ' + stagesPath + ' — "stages" must be a non-empty array');
     }
 
-    var waypointsByStage = loadAndDecimateWaypoints(routeId, dir);
+    var waypointsByStage = loadStageMoments(routeId, dir, stagesData.stages) ||
+      toStageLocalKm(loadAndDecimateWaypoints(routeId, dir), stagesData.stages);
 
     stagesData.stages.forEach(function (stage) {
       var record = bakeStage(stage, null, stagesPath, waypointsByStage);
@@ -318,7 +430,7 @@ function routeMetaEntry(routeId, routesDir, darknessDir) {
 
   return {
     id:         routeId,
-    nameEn:     source.pilgrimage ? source.pilgrimage.name.en : data.name.en,
+    nameEn:     OpenPilgrimages.displayName(routeId) || (source.pilgrimage ? source.pilgrimage.name.en : data.name.en),
     distanceKm: distanceKm,
     country:    countries.join('/'),
     ianaTz:     ROUTE_TZ[routeId],
@@ -416,7 +528,8 @@ module.exports = {
   ROUTE_TZ: ROUTE_TZ,
   bakeRoute: bakeRoute,
   buildRouteMeta: buildRouteMeta,
-  parseOnly: parseOnly
+  parseOnly: parseOnly,
+  decimate: decimate
 };
 
 if (require.main === module) main(process.argv.slice(2));

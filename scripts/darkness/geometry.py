@@ -1,19 +1,30 @@
 """Build a kilometre-indexed polyline for a pilgrimage route.
 
-The route line itself cannot be used. `route.geojson` in the sibling
-open-pilgrimages repo is raw OpenStreetMap output — a superset of the walked
-route containing variants, alternates and duplicated ways — so it sums to far
-more than the published distance and no ordering fixes it. Spec section 2
-records the measurements.
+`route.geojson` in the sibling open-pilgrimages repo cannot be used. It is
+raw OpenStreetMap output — a superset of the walked route containing
+variants, alternates and duplicated ways — so it sums to far more than the
+published distance and no ordering fixes it. Spec section 2 records the
+measurements.
 
-`waypoints.geojson` works instead: every waypoint carries a kmFromStart that
-upstream already projected onto the route, which is the axis we need.
+The walked line is used instead, wherever upstream has cut stage packages
+from it (ways/stage-NN.json, each carrying its stage's slice of the line).
+walked_polyline() joins those slices end to end and measures along them, so
+the kilometre axis is the one the stages are cut on, and a route's daylight
+stages tile it. Every route with a main line has them.
+
+A route whose stages fail upstream's gate has no stage packages (Inglés,
+Portugués, Primitivo), and falls back to `waypoints.geojson`: every
+waypoint carries a kmFromStart that upstream projected onto route.geojson.
+That is a different line wherever route.geojson bundles variants — Kumano's
+is 131 km against 36 km of stages — which is why it is only the fallback.
 """
 import math
 
 R_EARTH_KM = 6371.0088
 
-# Which waypoint types define each route's line.
+# Which waypoint types define each route's line, on the waypoints fallback.
+# Only routes without stage packages read it today; every route keeps an
+# entry so bake_darkness.REGIONS has one roster to agree with.
 #
 # The Caminos use every type: their amenities sit within a few hundred metres
 # of the trail. The two Japanese routes cannot — amenity kilometres are
@@ -113,6 +124,34 @@ def route_polyline(geojson, types):
     return polyline
 
 
+def walked_polyline(lines):
+    """Stage slices of a walked line, joined end to end, as (km, lat, lon).
+
+    lines is a list of point lists [(lat, lon), ...], in walking order. km
+    is measured along the points from 0, so the axis is the line's own
+    length. A slice that opens on the point the last one closed on (as
+    every stage boundary does) does not repeat it; one that opens elsewhere
+    (Shikoku's third leg starts 0.1 km from where its second ends) is joined
+    by the straight step between them, measured like any other. Repeated
+    points are dropped, so km always advances.
+    """
+    polyline = []
+    for line in lines:
+        for lat, lon in line:
+            if not polyline:
+                polyline.append((0.0, float(lat), float(lon)))
+                continue
+            km0, lat0, lon0 = polyline[-1]
+            step = haversine_km(lat0, lon0, lat, lon)
+            if step > 0.0:
+                polyline.append((km0 + step, float(lat), float(lon)))
+    if len(polyline) < 2:
+        raise ValueError(
+            'only %d distinct point(s) on the walked line; need at least two'
+            % len(polyline))
+    return polyline
+
+
 def polyline_ratio(polyline):
     """Polyline length divided by the kilometre span it claims to cover."""
     span = polyline[-1][0] - polyline[0][0]
@@ -125,7 +164,11 @@ def polyline_ratio(polyline):
 
 
 def validate_polyline(polyline):
-    """Fail loudly when the waypoint selection produced nonsense."""
+    """Fail loudly when the waypoint selection produced nonsense.
+
+    A walked_polyline() scores 1.0 by construction, since its km are its
+    own length; the check matters for the waypoints fallback.
+    """
     ratio = polyline_ratio(polyline)
     low, high = RATIO_BOUNDS
     if not (low <= ratio <= high):
@@ -173,8 +216,11 @@ def _percentile(values, pct):
 def interpolated_fraction(polyline, step_km):
     """How much of a resampled route sits far from any real waypoint.
 
-    polyline is the (km, lat, lon) list route_polyline() produces — real
-    waypoints, not resampled positions. For every kilometre
+    polyline is the (km, lat, lon) list route_polyline() or
+    walked_polyline() produces — real waypoints, or the walked line's own
+    vertices, not resampled positions. On a walked line a "gap" is the
+    spacing between its vertices: a long straight run between two of them
+    is as much a guess as one between two waypoints. For every kilometre
     resample_polyline(polyline, step_km) would sample, this finds the
     along-route distance to the nearest real waypoint — a difference of
     kmFromStart, since that axis already *is* the route, not a haversine

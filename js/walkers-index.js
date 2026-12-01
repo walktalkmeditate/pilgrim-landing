@@ -21,7 +21,13 @@
     return null;
   }
 
-  var api = { readSet: readSet, currentRowState: currentRowState };
+  /* A phone has no hover, so the route never redraws there. On a touch screen
+   * each plate draws its route once, as it scrolls into view. */
+  function drawsOnView(env) {
+    return !!(env.hoverNone && env.hasObserver && !env.reducedMotion);
+  }
+
+  var api = { readSet: readSet, currentRowState: currentRowState, drawsOnView: drawsOnView };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.WalkersIndex = api;
 
@@ -44,6 +50,18 @@
         label.appendChild(document.createTextNode(' · '));
         label.appendChild(note);
       }
+    }
+
+    var mq = function (q) { return !!(root.matchMedia && root.matchMedia(q).matches); };
+    if (drawsOnView({ hoverNone: mq('(hover: none)'), hasObserver: 'IntersectionObserver' in root, reducedMotion: mq('(prefers-reduced-motion: reduce)') })) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('is-drawing');
+          io.unobserve(e.target);
+        });
+      }, { threshold: 0.5 });
+      plates.forEach(function (el) { io.observe(el); });
     }
 
     var st = storage();
