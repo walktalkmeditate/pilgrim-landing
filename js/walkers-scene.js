@@ -8,6 +8,21 @@
   'use strict';
   var KEY = 'pilgrim.walkers.read';
   var SVG_NS = 'http://www.w3.org/2000/svg';
+  // Lines from the published chapters, keyed to the fan's walker slugs.
+  var WHISPERS = {
+    rosa: 'She walked the last of the road at Pico’s speed, which was also hers.',
+    ben: 'Somebody had stopped here before him and decided this spot was worth marking.',
+    sarah: 'White, and the ice still knocking below, out of sight.',
+    john: 'When he walked, the light walked.',
+    tomas: 'Then he stood up, and the first ten steps were the worst of the day.',
+    maya: 'Four steps in, four holding, four out, four holding.',
+    priya: 'Somebody walking past this bench before the end of August would hear it, and she would never know who.',
+    daniel: 'The crickets in the phone stopped. The others went on.',
+    amara: 'When you stood still for those four minutes, which of the two lives were you standing in?',
+    grace: 'I want to walk it with you.',
+    elijah: 'He stopped once, halfway, with a hand on the bark of a pine, and waited for his breathing to come back level.',
+    walter: 'Past the beach house the lake was the only light left.'
+  };
 
   function currentMonth(now) { return now.getMonth() + 1; }
 
@@ -37,7 +52,13 @@
     return first ? lead + ' · “' + first + '”' : lead;
   }
 
-  var core = { KEY: KEY, currentMonth: currentMonth, inkedSlugs: inkedSlugs, currentRow: currentRow, captionText: captionText };
+  function whisperFor(state) {
+    var quote = state && WHISPERS[state.slug];
+    if (typeof quote !== 'string') return null;
+    return { quote: quote, href: 'walkers/' + state.slug + '/', label: state.name + '’s walk' };
+  }
+
+  var core = { KEY: KEY, currentMonth: currentMonth, inkedSlugs: inkedSlugs, currentRow: currentRow, captionText: captionText, whisperFor: whisperFor };
   if (typeof module !== 'undefined' && module.exports) module.exports = core;
   root.WalkersScene = core;
   if (typeof document === 'undefined') return;
@@ -105,14 +126,26 @@
   function init() {
     var fans = document.querySelectorAll('.wf');
     if (!fans.length) return;
+    var rows = Array.prototype.map.call(fans[0].querySelectorAll('.wf-row'), function (r) {
+      return { slug: r.getAttribute('data-slug'), month: r.getAttribute('data-month'), walkDate: r.getAttribute('data-walk-date'), name: r.getAttribute('data-name') };
+    });
+    var now = currentRow(rows, new Date());
+    var stone = document.querySelector('.hero-whisper');
+    if (stone) {
+      var refreshWhisper = function () {
+        var note = whisperFor(currentRow(rows, new Date()));
+        if (!note) return;
+        stone.querySelector('blockquote').textContent = note.quote;
+        stone.querySelector('a').setAttribute('href', note.href);
+        stone.querySelector('.hero-whisper-walker').textContent = note.label;
+      };
+      refreshWhisper();
+      stone.addEventListener('toggle', function () { if (stone.open) refreshWhisper(); });
+    }
     var reduced = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var read = [];
     try { read = inkedSlugs(root.localStorage); } catch (e) { read = []; }
     Array.prototype.forEach.call(fans, function (fan) {
-      var rows = Array.prototype.map.call(fan.querySelectorAll('.wf-row'), function (r) {
-        return { slug: r.getAttribute('data-slug'), month: r.getAttribute('data-month'), walkDate: r.getAttribute('data-walk-date'), name: r.getAttribute('data-name') };
-      });
-      var now = currentRow(rows, new Date());
       if (now) lightMonth(fan, now);
       read.forEach(function (slug) {
         var b = fan.querySelector('.wf-branch[data-slug="' + slug + '"]');

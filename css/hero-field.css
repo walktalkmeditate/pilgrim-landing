@@ -69,6 +69,136 @@
 
 [data-theme="dark"] .hero .hero-quotes, body.constellation .hero .hero-quotes { --aura: 0.3; }
 
+.hero:has(.hero-guest-caption:not([hidden])) .turning-echo { display: none; }
+
+.hero-guest-caption {
+  margin: 0.55rem 0 0;
+  color: var(--ink-fog);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+/* The stone belongs to the path. A summary also works without the field renderer. */
+.hero-whisper {
+  --note-width: min(14.5rem, calc(100vw - 2.5rem));
+  position: absolute;
+  z-index: 2;
+  left: var(--stone-x, 58%);
+  top: var(--stone-y, 77%);
+  width: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.hero-whisper summary {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: calc(0.30 + 0.52 * var(--stone-reveal, 1));
+}
+
+.hero-whisper summary::-webkit-details-marker { display: none; }
+.hero-whisper summary:focus-visible { outline: 2px solid #C6A66D; outline-offset: 2px; }
+
+.hero-whisper summary::before {
+  content: '';
+  position: relative;
+  z-index: 2;
+  width: 19px;
+  height: 11px;
+  border-radius: 53% 51% 41% 39% / 67% 60% 40% 32%;
+  background: radial-gradient(ellipse at 38% 16%, #F1E4CB 0%, #BAB09C 48%, #746C5E 84%);
+  box-shadow: inset 0 -1px 1px #554C41, 1px 2px 4px #16130F88;
+  transform: rotate(-12deg);
+  transition: transform 320ms ease, box-shadow 320ms ease;
+}
+
+.hero-whisper summary::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 17px;
+  width: 10px;
+  height: 2px;
+  border-radius: 50%;
+  background: #FFF0CF;
+  box-shadow: 0 0 6px #FFE2A6;
+  transform: rotate(-14deg);
+  opacity: var(--stone-glint, 0);
+}
+
+.hero-whisper summary:is(:hover, :focus-visible),
+.hero-whisper[open] summary { opacity: 1; }
+
+.hero-whisper[open] summary::before {
+  transform: translateY(-4px) rotate(-18deg);
+  box-shadow: inset 0 -1px 1px #785F37, 0 3px 8px #D8A75B77;
+}
+
+.hero-whisper[open] summary::after { opacity: 0; }
+
+.hero-whisper-note {
+  --paper-offset: clamp(1rem - var(--stone-x, 58vw), var(--note-width) / -2, 100vw - var(--stone-x, 58vw) - var(--note-width) - 1rem);
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% - 13px);
+  left: calc(50% + var(--paper-offset));
+  width: var(--note-width);
+  padding: 1rem 1.15rem 0.92rem;
+  color: #40332A;
+  filter: drop-shadow(1px 4px 8px #100D0A80);
+  transform: rotate(-2deg);
+  transform-origin: calc(0px - var(--paper-offset)) 100%;
+  text-align: left;
+}
+
+.hero-whisper-note::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(1% 2%, 29% 0, 61% 1%, 99% 0, 100% 83%, 94% 98%, 67% 100%, 31% 98%, 0 100%);
+  background:
+    linear-gradient(174deg, transparent 58%, #805C391A 58.8%, #FFF7E864 60%, transparent 64%),
+    radial-gradient(ellipse at 32% 3%, #FBF0DB, #E7D3AF);
+}
+
+.hero-whisper-note::after {
+  content: '';
+  position: absolute;
+  right: 1px;
+  bottom: 2px;
+  width: 14px;
+  height: 16px;
+  clip-path: polygon(0 100%, 14% 16%, 100% 0);
+  background: linear-gradient(128deg, #A9875B, #FAEBD1 70%);
+}
+
+.hero-whisper[open] .hero-whisper-note { animation: unfold-whisper 360ms ease-out both; }
+.hero-whisper-note blockquote { margin: 0 0 0.58rem; font: italic 500 1.15rem/1.22 var(--font-display); }
+.hero-whisper-note a { color: #64482F; font: 0.78rem var(--font-ui); border-bottom-color: #9D7656; }
+.hero-whisper-note a:focus-visible { outline-color: currentColor; }
+
+@keyframes unfold-whisper {
+  from { opacity: 0; transform: translateY(4px) rotate(-7deg) scaleY(0.62); }
+  to { opacity: 1; transform: rotate(-2deg); }
+}
+
+/* A page-space wash. The town stays at the threshold as the reader walks away. */
+body.constellation .hero:has(.hero-guest-caption:not([hidden])) + main::before {
+  content: '';
+  position: absolute;
+  inset: -11svh 0 auto;
+  height: 105svh;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 72% 88% at 9% 10%, #B770434D, #854B3824 43%, transparent 84%);
+  mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 68%, transparent);
+}
+
 /* The whisper is in ink, its energy a wash of colour behind the words:
    three blooms shaped by the words themselves (js/hero-field.js), in the
    hue the wisp breathes below and the gust carries across the field. At
@@ -158,6 +288,8 @@ body.constellation .hero .hero-quotes .hero-quote[data-category]::before {
 @media (prefers-reduced-motion: reduce) {
   .hero-field { transition: none; }
   .hero .hero-quotes .hero-quote.active[data-category]::before { animation: none; }
+  .hero-whisper summary::before { transition: none; }
+  .hero-whisper[open] .hero-whisper-note { animation: none; }
 }
 
 /* The path's line (js/path-line.js): the footpath goes on down the page

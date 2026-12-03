@@ -44,5 +44,19 @@ ok(S.captionText({ today: true, name: 'Elijah' }, 'It began') === 'Today, Elijah
 ok(S.captionText({ today: false, name: 'Elijah' }, 'It began') === 'this month · “It began”', 'otherwise it says this month');
 ok(S.captionText({ today: false, name: 'Elijah' }, '') === 'this month', 'no first line, no quote');
 
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const homepage = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const fanRows = [...homepage.matchAll(/class="wf-row" data-slug="([^"]+)" data-month="(\d+)" data-walk-date="([^"]+)" data-name="([^"]+)"/g)]
+  .map(([, slug, month, walkDate, name]) => ({ slug, month, walkDate, name }));
+for (let month = 0; month < 12; month++) {
+  const visitorMonth = S.currentRow(fanRows, new Date(2027, month, 1));
+  const note = S.whisperFor(visitorMonth);
+  const chapter = fs.readFileSync(path.join(root, 'walkers', '_src', visitorMonth.slug, 'chapter.html'), 'utf8');
+  ok(note && chapter.includes(note.quote) && note.href === 'walkers/' + visitorMonth.slug + '/'
+    && note.label === visitorMonth.name + '’s walk', `month ${month + 1} has a line and link from ${visitorMonth.name}’s chapter`);
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) { console.log(failures.join('\n')); process.exit(1); }
