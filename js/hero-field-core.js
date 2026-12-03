@@ -205,6 +205,11 @@
     return date.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;
   }
 
+  // Every fifth local calendar day. UTC arithmetic keeps the cadence through daylight saving.
+  function caminoNightFor(date) {
+    return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) % (5 * 86400000) === 0;
+  }
+
   function countVisitDay(stored, today) {
     var days = stored && stored.days > 0 ? Math.floor(stored.days) : 0;
     if (!days) return { days: 1, last: today };
@@ -244,13 +249,18 @@
     };
   }
 
+  // The first steps crest the near grass; the view then levels out.
+  function riseAt(walked) { return smoothstep(0, WALK_METRES * 0.42, walked || 0); }
+
+  function eyeAt(walked) { return EYE + 0.5 * riseAt(walked); }
+
   // The ray stops at the grass tops, not the ground — the tops are what sit
   // under the cursor. Null above the horizon.
   function pointerOnField(px, py, widthPx, heightPx, proj, walked) {
     var nx = (px / widthPx) * 2 - 1;
     var ny = 1 - (py / heightPx) * 2 - proj.shift;
     if (ny > -0.004) return null;
-    var dist = (EYE - 1.0) / (-ny * proj.tanHalfY);
+    var dist = (eyeAt(walked) - 1.0) / (-ny * proj.tanHalfY);
     if (dist > 60) dist = 60;
     return { x: nx * proj.tanHalfX * dist, d: dist + (walked || 0) };
   }
@@ -560,7 +570,7 @@
   function screenOf(x, y, d, walked, widthPx, heightPx, proj) {
     var vz = Math.max(d - (walked || 0), 0.05);
     var nx = x / (proj.tanHalfX * vz);
-    var ny = (y - EYE) / (proj.tanHalfY * vz) + proj.shift;
+    var ny = (y - eyeAt(walked)) / (proj.tanHalfY * vz) + proj.shift;
     return {
       x: (nx + 1) / 2 * widthPx,
       y: (1 - ny) / 2 * heightPx,
@@ -740,6 +750,8 @@
     D_NEAR: D_NEAR,
     D_FAR: D_FAR,
     WALK_METRES: WALK_METRES,
+    riseAt: riseAt,
+    eyeAt: eyeAt,
     FLOATS_PER_BLADE: FLOATS_PER_BLADE,
     WIND: WIND,
     PATH: PATH,
@@ -758,6 +770,7 @@
     fromPath: fromPath,
     pathReach: pathReach,
     localDay: localDay,
+    caminoNightFor: caminoNightFor,
     countVisitDay: countVisitDay,
     horizonFraction: horizonFraction,
     projection: projection,

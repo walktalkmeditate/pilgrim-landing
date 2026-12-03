@@ -228,7 +228,7 @@
   <link rel="stylesheet" href="css/traces-glyphs.css">
   <link rel="stylesheet" href="css/walk-story.css">
   <link rel="stylesheet" href="css/walkers-scene.css">
-  <link rel="stylesheet" href="css/hero-field.css">
+  <link rel="stylesheet" href="css/hero-field.css?v=monthly-whisper">
   <link rel="stylesheet" href="css/animations.css">
 
   <style>
@@ -965,7 +965,20 @@
       </p>
 
       <div class="hero-quotes" aria-live="polite" aria-label="Walking wisdom"></div>
+
+      <p class="hero-guest-caption" hidden>
+        An imagined night on the Camino Francés<br>
+        Carrión de los Condes to Terradillos de los Templarios
+      </p>
     </div>
+
+    <details class="hero-whisper">
+      <summary aria-label="Find a whisper"></summary>
+      <div class="hero-whisper-note">
+        <blockquote>She walked the last of the road at Pico’s speed, which was also hers.</blockquote>
+        <a href="walkers/rosa/"><span class="hero-whisper-walker">Rosa’s walk</span> <span aria-hidden="true">→</span></a>
+      </div>
+    </details>
 
     <div class="scroll-hint" aria-hidden="true">
       <span class="scroll-hint-text">begin walking</span>
@@ -2172,7 +2185,7 @@
   <div class="scroll-tracker" aria-label="Scroll distance" role="status"></div>
 
   <!-- Scripts -->
-  <script defer src="js/walkers-scene.js"></script>
+  <script defer src="js/walkers-scene.js?v=monthly-whisper"></script>
   <script src="js/seasonal.js"></script>
   <script src="js/moon.js"></script>
   <script src="js/turnings.js"></script>
@@ -2190,8 +2203,8 @@
   <script src="js/clearing.js" defer></script>
   <script src="js/walk-story-core.js" defer></script>
   <script src="js/walk-story.js" defer></script>
-  <script src="js/hero-field-core.js" defer></script>
-  <script src="js/hero-field.js" defer></script>
+  <script src="js/hero-field-core.js?v=monthly-whisper" defer></script>
+  <script src="js/hero-field.js?v=monthly-whisper" defer></script>
   <script src="js/path-line-core.js" defer></script>
   <script src="js/path-line.js" defer></script>
   <script>

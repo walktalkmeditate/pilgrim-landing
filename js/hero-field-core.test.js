@@ -401,7 +401,11 @@ const hit = C.pointerOnField(900, 820, 1440, 900, P, 0);
 const backX = (hit.x / (P.tanHalfX * hit.d) + 1) / 2 * 1440;
 const backY = (1 - ((1.0 - C.EYE) / (P.tanHalfY * hit.d) + P.shift)) / 2 * 900;
 ok(Math.abs(backX - 900) < 1e-6 && Math.abs(backY - 820) < 1e-6, 'a pointer meets the grass tops right under itself');
-ok(C.pointerOnField(900, 820, 1440, 900, P, 3).d - hit.d === 3, 'and the walk carries the point forward with you');
+const uphill = C.pointerOnField(900, 820, 1440, 900, P, 3);
+const projected = C.screenOf(uphill.x, 1, uphill.d, 3, 1440, 900, P);
+ok(uphill.d - hit.d > 3, 'from the rise the same screen point reaches farther into the field');
+ok(Math.abs(projected.x - 900) < 1e-6 && Math.abs(projected.y - 820) < 1e-6,
+  'the grass and pointer use the same higher viewpoint during the walk');
 
 ok(C.horizonFraction(400, 900) * 900 >= 400 + 0.13 * 900, 'the horizon leaves room under the words for the moon');
 ok(C.horizonFraction(600, 650) === 0.8, 'and on a short screen never leaves less than a fifth for the field');

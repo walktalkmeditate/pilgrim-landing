@@ -242,7 +242,11 @@ const BASELINE_KB = {
   // The trail's geometry and label layout move out of the inline script
   // into js/collective-trail.js (1.93 gzipped, tested in node), loaded by
   // this page only, so /now's shared js/collective-routes.js stays as it was.
-  'index.html':                                 164.33,
+  // +1.00: sky treatments and the star reveal, lantern wakes, and the climb into the field.
+  // +1.16: the optional Camino sky, painted from two baked darkness samples.
+  // +1.19: the found whisper and the Camino wash along the start of the walk.
+  // +0.89: twelve excerpts keyed to the walkers' calendar, with a folded paper note.
+  'index.html':                                 168.57,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).

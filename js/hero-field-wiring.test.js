@@ -156,9 +156,13 @@ function boot(opts) {
   };
 
   const quotes = { getBoundingClientRect: function () { return { bottom: 423 - sandbox.scrollY }; }, querySelectorAll: function () { return []; } };
+  const guestCaption = { hidden: true, getBoundingClientRect: function () { return { bottom: 452 - sandbox.scrollY }; } };
+  const stoneStyles = {};
+  const whisper = { style: { setProperty(name, value) { stoneStyles[name] = value; } } };
+  const heroChildren = { '.hero-quotes': quotes, '.hero-guest-caption': guestCaption, '.hero-whisper': whisper };
   const hero = {
     clientWidth: 1440, clientHeight: 900, firstChild: { name: 'logo' }, children: [], on: {},
-    querySelector: function (sel) { return sel === '.hero-quotes' ? quotes : null; },
+    querySelector: function (sel) { return heroChildren[sel] || null; },
     getAttribute: function () { return null; },
     insertBefore: function (child) { this.children.push(child); },
     addEventListener: function (t, fn) { this.on[t] = fn; },
@@ -222,6 +226,7 @@ function boot(opts) {
 
   return {
     sandbox: sandbox, hero: hero, canvas: canvas, quotes: quotes, html: html, echo: echo, echoText: echoText,
+    guestCaption: guestCaption, stoneStyles: stoneStyles,
     gl: function () { return gl; },
     warnings: warnings, timers: timers, mos: mos, winOn: winOn, docOn: docOn,
     pendingFrames: function () { return rafs.length; },
@@ -243,13 +248,13 @@ function bladeDraws(gl) { return gl.draws.filter(function (d) { return d.indexOf
 console.log('\n=== index.html loads the field, and only index.html ===\n');
 
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const coreTag = html.match(/<script[^>]*src="js\/hero-field-core\.js"[^>]*>/);
-const domTag = html.match(/<script[^>]*src="js\/hero-field\.js"[^>]*>/);
+const coreTag = html.match(/<script[^>]*src="js\/hero-field-core\.js(?:\?[^"\s]+)?"[^>]*>/);
+const domTag = html.match(/<script[^>]*src="js\/hero-field\.js(?:\?[^"\s]+)?"[^>]*>/);
 ok(coreTag && /\bdefer\b/.test(coreTag[0]), 'js/hero-field-core.js is loaded, deferred');
 ok(domTag && /\bdefer\b/.test(domTag[0]), 'js/hero-field.js is loaded, deferred');
 ok(coreTag && domTag && html.indexOf(coreTag[0]) < html.indexOf(domTag[0]), 'the core loads before the module that reads it');
 ok(html.indexOf('src="js/moon.js"') < html.indexOf(domTag[0]), 'moon.js (the one moon) loads before the field asks it for the phase');
-ok(/<link[^>]*href="css\/hero-field\.css"/.test(html), 'css/hero-field.css is linked');
+ok(/<link[^>]*href="css\/hero-field\.css(?:\?[^"\s]+)?"/.test(html), 'css/hero-field.css is linked');
 ok(html.indexOf('class="particles"') === -1, 'the floating dots are gone from the hero');
 
 const elsewhere = fs.readdirSync(ROOT).filter(function (f) { return /\.html$/.test(f) && f !== 'index.html'; })
@@ -379,15 +384,24 @@ ok(lowp.gl().linkErrors.length === 0 && lowp.hero.children.length === 1,
 
 console.log('\n=== the walk, the wind, the whisper ===\n');
 
+const restEye = gl.values.uEye[0];
+const restReach = gl.values.uPathFade[1];
+const restStone = parseFloat(w.stoneStyles['--stone-x']);
 w.sandbox.scrollY = 450;
 w.winOn.scroll.forEach(function (fn) { fn(); });
 for (let t = 200; t < 2200; t += 16) w.frame(t);
 const walked = gl.values.uWalk[0];
 ok(Math.abs(walked - Core.WALK_METRES / 2) < 0.01, 'half the hero scrolled is half the walk  (' + walked.toFixed(3) + ' m)');
+ok(gl.values.uEye[0] > restEye && gl.values.uPathFade[1] > restReach,
+  'the first stretch of scroll lifts the view above the near grass and reveals more of the bend');
+ok(parseFloat(w.stoneStyles['--stone-x']) > restStone && Number(w.stoneStyles['--stone-reveal']) === 1,
+  'the stone stays on the far bank of the path as the first scroll brings it into view');
 w.sandbox.scrollY = 0;
 w.winOn.scroll.forEach(function (fn) { fn(); });
 for (let t = 2200; t < 4200; t += 16) w.frame(t);
 ok(gl.values.uWalk[0] < 0.01, 'and scrolling back walks you back');
+ok(Math.abs(gl.values.uEye[0] - restEye) < 0.01 && Math.abs(gl.values.uPathFade[1] - restReach) < 0.01,
+  'at the top of the page the view returns to the foot of the rise');
 
 function strongest() {
   const a = gl.values.uPuff[0];
@@ -522,6 +536,11 @@ ok(segments.reduce(function (a, b) { return a + b; }, 0) === Core.bladeBudget(14
   'the grass is drawn around them, every blade once  (' + segments.join(' + ') + ')');
 ok(lf[0].indexOf('blades') === 0 && lf.indexOf(lanternDraws[0]) > 0 && lf.lastIndexOf('lantern:1') < lf.length - 1,
   'each lantern sits between the grass beyond it and the grass before it');
+const wakes = lit.gl().values.uWake?.[0] || [];
+ok(wakes[3] > 0 && wakes[7] > 0 && wakes[11] === 0 && wakes[15] === 0,
+  'two passing lanterns send two wakes into the daytime grass');
+const stillWalkers = boot({ reduced: true, walkers: { active: 2 } });
+ok(stillWalkers.gl().values.uWake?.[0].every(v => v === 0), 'passing lanterns leave the still painting undisturbed');
 
 const early = boot({ walkers: { active: 0, recent: true } });
 early.seen(true); early.frame(16); early.frame(32);
@@ -645,12 +664,71 @@ ok(w.timers.length === 0, 'and no first gust is scheduled');
 
 console.log('\n=== star mode ===\n');
 
-w = boot({ star: true, theme: 'dark' });
+w = boot({ star: true, theme: 'dark', at: new Date(2026, 11, 9, 23) });
 w.seen(true);
 w.frame(16); w.frame(32);
 gl = w.gl();
-ok(gl.values.uSkyAlpha[0] === 0, 'the sky is left clear for the starfield behind it');
+ok(gl.values.uStars?.[0] === 1 && gl.values.uStars[1] < 0.02, 'Star mode begins with the faint stars hidden');
+w.frame(1800);
+ok(gl.values.uStars?.[1] > 0.2 && gl.values.uStars[1] < 0.8, 'faint stars are emerging halfway through the reveal');
+w.frame(4200);
+ok(gl.values.uStars?.[1] === 1, 'the star reveal settles into its final sky');
+const darkMoonClarity = gl.values.uStars?.[2];
+const fullMoon = boot({ star: true, theme: 'dark', reduced: true, at: new Date(2026, 11, 24, 23) });
+ok(fullMoon.gl().values.uStars?.[2] < darkMoonClarity, 'a high full moon washes out faint stars');
+ok(fullMoon.gl().values.uStars?.[1] === 1 && fullMoon.pendingFrames() === 1,
+  'with reduced motion the stars appear at full visibility without a loop');
+const skyTheme = function (star) {
+  w.sandbox.document.body.classList[star ? 'add' : 'remove']('constellation');
+  w.mos.filter(o => o.target === w.sandbox.document.body)[0].cb([]);
+};
+skyTheme(false);
+w.frame(4300);
+ok(gl.values.uStars?.[0] === 0, 'the charcoal sky leaves stars for Star mode');
+skyTheme(true);
+w.frame(4316);
+ok(gl.values.uStars?.[0] === 1 && gl.values.uStars[1] < 0.02, 'returning to Star mode replays the reveal');
 ok(gl.values.uBg[0].every(function (v) { return v === 0; }), 'and the field fades out to nothing, not to paper');
+
+const equinox = new Date(2026, 2, 21, 12);
+const morning = boot({ reduced: true, at: new Date(2026, 2, 21, 6 + Core.daylightSavingHours(equinox)) });
+const midday = boot({ reduced: true, at: new Date(2026, 5, 21, 13) });
+const dawnWarmth = morning.gl().values.uHorizonGlow?.[0];
+ok(dawnWarmth > 0.3 && midday.gl().values.uHorizonGlow?.[0] < dawnWarmth,
+  'light mode washes the horizon with more amber when the sun is low');
+
+console.log('\n=== an imagined night on the Camino ===\n');
+
+const guest = boot({ theme: 'dark', reduced: true, at: new Date(2026, 11, 3, 12) });
+const sky = guest.gl().values;
+const noonGlow = sky.uSun[3];
+const atlas = require('../assets/darkness/camino-frances.json');
+const town = atlas.values[365 / atlas.stepKm];
+const openSky = atlas.values[380 / atlas.stepKm];
+const repaintBody = guest.mos.find(o => o.target === guest.sandbox.document.body).cb;
+ok(guest.guestCaption.hidden && sky.uCamino?.[0] === 0, 'the scheduled guest sky only appears in Star mode');
+guest.sandbox.document.body.classList.add('constellation');
+repaintBody([]);
+ok(!guest.guestCaption.hidden && sky.uSun[3] === 0,
+  'on its day, entering Star mode opens the imagined night automatically, even at local noon');
+ok(Math.abs(sky.uCamino?.[0] - (1 - Math.pow(10, (town - openSky) / 2.5))) < 1e-8 && guest.pendingFrames() === 1,
+  'the automatic scene keeps the atlas-derived glow and repaints the reduced-motion still');
+guest.sandbox.document.body.classList.remove('constellation');
+repaintBody([]);
+ok(guest.guestCaption.hidden && sky.uCamino?.[0] === 0 && sky.uSun[3] === noonGlow,
+  'leaving Star mode restores the sky for the actual local hour');
+
+const ordinaryStar = boot({ theme: 'dark', reduced: true, at: new Date(2026, 11, 4, 23) });
+ordinaryStar.sandbox.document.body.classList.add('constellation');
+ordinaryStar.mos.find(o => o.target === ordinaryStar.sandbox.document.body).cb([]);
+ok(ordinaryStar.guestCaption.hidden && ordinaryStar.gl().values.uCamino?.[0] === 0 && ordinaryStar.gl().values.uStars[0] === 1,
+  'between guest days Star mode still paints the regular sky');
+const returning = boot({ star: true, theme: 'dark', reduced: true, at: new Date(2026, 11, 8, 1) });
+ok(!returning.guestCaption.hidden && returning.gl().values.uCamino?.[0] > 0, 'the guest returns on the fifth local day');
+ok(!/<button[^>]+class="hero-scene-toggle/.test(heroHtml), 'there are no scene controls inside the hero');
+
+ok(/<details class="hero-whisper">\s*<summary aria-label="Find a whisper">/.test(heroHtml) && /href="walkers\/rosa\/"/.test(heroHtml),
+  'the found whisper is a native disclosure and links to Rosa’s story');
 
 console.log('\n=== without WebGL ===\n');
 

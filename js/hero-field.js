@@ -60,6 +60,7 @@
     'uniform vec4 uPuff[8];',
     'uniform vec4 uPuffV[8];',
     'uniform vec4 uRing[4];',
+    'uniform vec4 uWake[4];',
     'uniform vec3 uFront;',
     'varying float vT;',
     'varying float vKind;',
@@ -113,6 +114,17 @@
     '    float a = r.w * exp(-w * w) * (1.0 - smoothstep(0.0, 3.4, r.z));',
     '    bend += tr / (rd + 0.05) * a * 0.95;',
     '    gust = max(gust, a);',
+    '  }',
+    // Bend the verge outward at the walker, then let it recover along the wake.
+    '  for (int i = 0; i < 4; i++) {',
+    '    vec4 walker = uWake[i];',
+    '    float behind = walker.y - p.y;',
+    '    if (walker.w < 0.001 || behind < -0.65 || behind > 3.2) continue;',
+    '    float off = p.x - (walker.x - behind * walker.z);',
+    '    float verge = 1.0 - smoothstep(0.55, 1.65, abs(off));',
+    '    float wake = walker.w * verge * smoothstep(-0.65, 0.2, behind) * (1.0 - smoothstep(0.2, 3.2, behind));',
+    '    bend += vec2(sign(off), 0.28) * wake * 1.45;',
+    '    gust = max(gust, wake * 0.45);',
     '  }',
     '  float bl = length(bend);',
     '  vec2 dir = bl > 0.0001 ? bend / bl : vec2(1.0, 0.0);',
@@ -315,7 +327,9 @@
     'uniform vec4 uMoon;',
     'uniform float uMoonShow;',
     'uniform vec4 uSun;',
-    'uniform float uSkyAlpha;',
+    'uniform float uHorizonGlow;',
+    'uniform vec4 uStars;',
+    'uniform float uCamino;',
     'uniform vec4 uBg;',
     'uniform float uFadeFrom;',
     'uniform vec3 uProj;',
@@ -355,13 +369,52 @@
     '    vec2 dk = (fc - uLight.xy) / max(uLight.z, 1.0);',
     '    float glow = exp(-dot(dk, dk) * 0.12) * uLight.w;',
     '    sky = mix(sky, uDusk, bokashi(y01, uDark) * (1.0 - glow));',
+    '    sky = mix(sky, vec3(0.053, 0.064, 0.079), uDark * (0.46 - 0.30 * haze));',
+    '    sky = mix(sky, mix(vec3(0.036, 0.039, 0.051), vec3(0.10, 0.115, 0.15), haze), uStars.x);',
     '    vec2 ds = (fc - uSun.xy) / uSun.z;',
+    '    float band = smoothstep(max(0.60, uCloudBand.x), 0.97, k) * (0.35 + 0.65 * exp(-ds.x * ds.x * 2.0));',
+    '    vec3 amber = mix(vec3(0.97, 0.72, 0.42), vec3(0.37, 0.21, 0.12), uDark);',
+    '    sky = mix(sky, amber, band * uHorizonGlow * 0.37);',
     '    sky += uSunGlow * uSun.w * exp(-dot(ds, ds));',
     // A low sun is shown as a soft core at the horizon, bright enough that
     // the plumes before it read as dark against it.
     '    float sc = length(fc - uSun.xy) / (uSun.z * 0.1);',
     '    sky = mix(sky, uRim, clamp(exp(-sc * sc) * uSun.w * uLane.z * 1.6, 0.0, 0.85) * (1.0 - uDark * 0.4));',
-    '    col = vec4(sky, 1.0) * max(uSkyAlpha, haze * haze * 0.55);',
+    '    float townGlow = 0.0;',
+    '    float starBand = 0.0;',
+    '    if (uCamino > 0.0) {',
+    // An amber glow behind a low silhouette, with the clear sky opening over the trail.
+    '      float x = fc.x / uRes.x;',
+    '      vec2 town = vec2((x - 0.12) / 0.24, (1.0 - k) / 0.30);',
+    '      townGlow = uCamino * exp(-dot(town, town));',
+    '      float drift = (x - (0.88 - 0.40 * k)) / 0.11;',
+    '      float grain = 0.35 + 0.65 * noise(vec2(x * 43.0, k * 21.0));',
+    '      starBand = exp(-drift * drift) * grain * (1.0 - haze) * (1.0 - glow * 0.7);',
+    '      sky = mix(sky, vec3(0.076, 0.107, 0.167), 0.25);',
+    '      sky += vec3(0.074, 0.086, 0.13) * starBand + vec3(0.42, 0.206, 0.071) * townGlow;',
+    '      float roofs = max(1.0 - abs(x - 0.096) / 0.012, 1.0 - abs(x - 0.139) / 0.017);',
+    '      float ridge = 0.016 + noise(vec2(x * 38.0, 4.0)) * 0.023 + max(0.0, roofs) * 0.024;',
+    '      float silhouette = smoothstep(1.0 - ridge, 1.004 - ridge, k) * (1.0 - smoothstep(0.23, 0.45, x));',
+    '      sky = mix(sky, vec3(0.047, 0.043, 0.051), silhouette);',
+    '    }',
+    '    if (uStars.x > 0.5) {',
+    // Fixed points in the painting, drawn before the moon and clouds so both can veil them.
+    '      vec2 grid = fc / (24.0 * uStars.w);',
+    '      vec2 cell = floor(grid);',
+    '      float rank = hash(cell + 4.0);',
+    '      float clarity = clamp(uStars.z - 0.85 * townGlow, 0.0, 1.0);',
+    '      float cutoff = mix(0.979, 0.85, clarity) - starBand * clarity * 0.13;',
+    '      if (rank > cutoff) {',
+    '        float bright = step(0.982, rank);',
+    '        float faint = smoothstep(cutoff, 0.982, rank) * uStars.y;',
+    '        vec2 point = 0.2 + 0.6 * vec2(hash(cell + 39.0), hash(cell + 61.0));',
+    '        float dist = length(fract(grid) - point) * 24.0;',
+    '        float pin = 1.0 - smoothstep(0.14, mix(1.08, 1.68, bright), dist);',
+    '        float spark = max(bright * 0.84, faint * 0.60 * clarity) * (1.0 - townGlow * 0.60);',
+    '        sky += vec3(0.79, 0.84, 1.0) * pin * spark * (1.0 - 0.95 * haze) * (1.0 - 0.65 * glow);',
+    '      }',
+    '    }',
+    '    col = vec4(sky, 1.0);',
     '    vec2 m = (fc - uMoon.xy) / uMoon.z;',
     '    float r = length(m);',
     '    if (uMoonShow > 0.0 && r < 3.0) {',
@@ -474,10 +527,10 @@
 
   function build() {
     blade = program(BLADE_VS, BLADE_FS, ['uRes', 'uProj', 'uEye', 'uWalk', 'uTime', 'uGrow', 'uDpr',
-      'uWind', 'uPuff', 'uPuffV', 'uRing', 'uFront', 'uStem', 'uPlume', 'uMist', 'uSheen',
+      'uWind', 'uPuff', 'uPuffV', 'uRing', 'uWake', 'uFront', 'uStem', 'uPlume', 'uMist', 'uSheen',
       'uSheenK', 'uBg', 'uFadeFrom', 'uLight', 'uLane', 'uShade', 'uRim', 'uLamp', 'uLampC', 'uSil']);
     sky = program(SKY_VS, SKY_FS, ['uRes', 'uHorizon', 'uPaper', 'uMist', 'uGround', 'uMoonLit',
-      'uSunGlow', 'uMoon', 'uMoonShow', 'uSun', 'uSkyAlpha', 'uBg', 'uFadeFrom',
+      'uSunGlow', 'uMoon', 'uMoonShow', 'uSun', 'uHorizonGlow', 'uStars', 'uCamino', 'uBg', 'uFadeFrom',
       'uProj', 'uEye', 'uWalk', 'uPathC', 'uPathFade', 'uMeteor', 'uMeteorB', 'uMeteorC',
       'uDusk', 'uDark', 'uVignette', 'uLight', 'uLane', 'uRim', 'uCloud', 'uCloudD', 'uCloudBand', 'uCloudC',
       'uLamp', 'uLampC']);
@@ -536,7 +589,17 @@
   var clouds = [], cloudData = new Float32Array(16), cloudDens = new Float32Array(16), veil = 0;
   var meteorShower = null, meteor = null, nextMeteor = 4 + Math.random() * 6;
   var METEOR_SECONDS = 0.9;
-  var colors = null, sheen = null, bodies = null, skyAlpha = 1, bg = [0, 0, 0, 1];
+  var colors = null, sheen = null, bodies = null, bg = [0, 0, 0, 1];
+  var starSince = null, horizonGlow = 0;
+  var STAR_REVEAL_SECONDS = 3.6;
+  var camino = false;
+  // Carrión (km 365) and the open Meseta (km 380), from assets/darkness/camino-frances.json.
+  // Convert the magnitude difference to relative brightness for the painted glow.
+  var CAMINO_GLOW = 1 - Math.pow(10, (20.4 - 21.7) / 2.5);
+  var guestCaption = hero.querySelector('.hero-guest-caption');
+  var whisper = hero.querySelector('.hero-whisper');
+  var WHISPER_DEPTH = 16;
+  var WHISPER_BANK = C.pathX(WHISPER_DEPTH) + C.pathHalfWidth(WHISPER_DEPTH) + 0.22;
   var season = 'autumn', night = false, particles = { kind: null, count: 0 };
   var DRIFT_KINDS = { snow: 0, petals: 1, fireflies: 2 };
   var moonPx = [0, 0, 20, 0], moonShow = 0, sunPx = [0, 0, 100, 0];
@@ -559,19 +622,23 @@
     season = window.SeasonalEngine ? window.SeasonalEngine.getCurrentSeason() : 'autumn';
     night = dark || star;
     colors = C.palette({ parchment: cs.getPropertyValue('--parchment'), ink: cs.getPropertyValue('--ink') }, season, night);
-    skyAlpha = star ? 0 : 1;
+    if (!star) starSince = null;
+    else if (starSince === null) starSince = (performance.now() - t0) / 1000;
     bg = star ? [0, 0, 0, 0] : [colors.paper[0], colors.paper[1], colors.paper[2], 1];
   }
 
   function readSky() {
     var now = new Date();
-    bodies = C.skyBodies(now, window.Moon.getMoonPhase(now));
+    var sceneTime = camino ? new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 30) : now;
+    bodies = C.skyBodies(sceneTime, window.Moon.getMoonPhase(now));
+    var altitude = bodies.sun.alt;
+    horizonGlow = Math.max(0, 1 - Math.abs(altitude - 0.03) / 0.38);
     sheen = C.sheenFor(bodies);
     particles = C.particlesFor(season, bodies);
     key = C.keyLight(bodies);
     light = C.fieldLight(key);
-    clouds = C.cloudsFor(now);
-    meteorShower = reduced ? null : C.meteorsNow(now, bodies);
+    clouds = camino ? [] : C.cloudsFor(now);
+    meteorShower = reduced || camino ? null : C.meteorsNow(now, bodies);
     placeBodies();
   }
 
@@ -589,6 +656,16 @@
     else keyPx = [-1e4, -1e4, 1, 0];
   }
 
+  function placeWhisper() {
+    if (!whisper) return;
+    var at = C.screenOf(WHISPER_BANK, 0.18, WHISPER_DEPTH, walk, W, H, proj);
+    var reveal = reduced ? 1 : C.riseAt(walk);
+    whisper.style.setProperty('--stone-x', at.x.toFixed(1) + 'px');
+    whisper.style.setProperty('--stone-y', Math.min(at.y, H - 76).toFixed(1) + 'px');
+    whisper.style.setProperty('--stone-reveal', reveal.toFixed(3));
+    whisper.style.setProperty('--stone-glint', (4 * reveal * (1 - reveal)).toFixed(3));
+  }
+
   function measure() {
     var w = hero.clientWidth;
     var h = hero.clientHeight;
@@ -596,17 +673,18 @@
     // Where the words end, measured against the hero itself: the
     // inscription that holds them is positioned, so offsetTop would be
     // measured from it instead.
-    var quotes = hero.querySelector('.hero-quotes');
+    var skyCopy = camino && guestCaption ? guestCaption : hero.querySelector('.hero-quotes');
     var heroRect = hero.getBoundingClientRect();
-    contentBottom = quotes ? quotes.getBoundingClientRect().bottom - heroRect.top : h * 0.45;
+    contentBottom = skyCopy ? skyCopy.getBoundingClientRect().bottom - heroRect.top : h * 0.45;
     heroTop = heroRect.top + window.scrollY;
     W = w; H = h;
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     horizonFrac = C.horizonFraction(contentBottom, H);
     horizonPx = horizonFrac * H;
     proj = C.projection(W, H, horizonFrac);
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
+    var rw = Math.round(W * dpr), rh = Math.round(H * dpr);
+    if (canvas.width !== rw) canvas.width = rw;
+    if (canvas.height !== rh) canvas.height = rh;
 
     var count = C.bladeBudget(W, H, {
       coarse: !finePointer,
@@ -624,6 +702,7 @@
       for (var i = 0; i < count; i++) bladeDepth[i] = data[i * C.FLOATS_PER_BLADE + 1];
     }
     placeBodies();
+    placeWhisper();
     return true;
   }
 
@@ -632,6 +711,7 @@
   var ringData = new Float32Array(16);
   var puffData = new Float32Array(MAX_PUFFS * 4);
   var puffVel = new Float32Array(MAX_PUFFS * 4);
+  var wakeData = new Float32Array(16);
 
   function draw(time, grow) {
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -641,6 +721,8 @@
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     var rw = canvas.width, rh = canvas.height;
+    var rise = C.riseAt(walk);
+    var eye = C.eyeAt(walk);
 
     // Where tonight's clouds are, and how much of the key light they veil.
     var bandTop = Math.min(0.9, (contentBottom + 8) / horizonPx), bandBottom = 0.97;
@@ -653,16 +735,25 @@
     });
     veil = key.kind ? C.moonVeil(placed, keyPx[0] / W, (keyPx[1] / horizonPx - bandTop) / (bandBottom - bandTop)) : 0;
     var through = 1 - 0.8 * veil;
+    var moonlight = moonShow * bodies.moon.illumination * (0.35 + 0.65 * Math.max(0, bodies.moon.alt)) * through;
+    var lane = Math.min(1, light.lane * (night && key.kind === 'moon' ? 1.28 : 1)) * grow * through;
 
     // Where the lanterns are on screen: they light the grass and the air.
     var lit = lanternsNow(time);
     lampData.fill(0);
+    wakeData.fill(0);
     lit.forEach(function (l, i) {
       var at = C.screenOf(l.x, l.y, l.d, walk, W, H, proj);
       lampData[i * 4] = at.x * dpr;
       lampData[i * 4 + 1] = at.y * dpr;
       lampData[i * 4 + 2] = at.metre * 1.4 * dpr;
       lampData[i * 4 + 3] = l.alpha * (night ? 0.9 : 0.35);
+      if (!reduced) {
+        wakeData[i * 4] = l.x;
+        wakeData[i * 4 + 1] = l.d;
+        wakeData[i * 4 + 2] = C.pathX(l.d + 0.5) - C.pathX(l.d - 0.5);
+        wakeData[i * 4 + 3] = l.alpha;
+      }
     });
 
     gl.useProgram(sky.p);
@@ -678,14 +769,23 @@
     gl.uniform4f(su.uMoon, moonPx[0] * dpr, moonPx[1] * dpr, moonPx[2] * dpr, moonPx[3]);
     gl.uniform1f(su.uMoonShow, moonShow * Math.min(1, grow * 1.6));
     gl.uniform4f(su.uSun, sunPx[0] * dpr, sunPx[1] * dpr, sunPx[2] * dpr, sunPx[3] * grow);
-    gl.uniform1f(su.uSkyAlpha, skyAlpha);
+    gl.uniform1f(su.uHorizonGlow, horizonGlow);
+    gl.uniform1f(su.uCamino, camino ? CAMINO_GLOW : 0);
+    if (starSince === null) {
+      gl.uniform4f(su.uStars, 0, 0, 0, dpr);
+    } else {
+      var adaptation = reduced ? 1 : Math.max(0, Math.min(1, (time - starSince) / STAR_REVEAL_SECONDS));
+      var daylight = Math.max(0, bodies.sun.alt);
+      var clarity = Math.max(0.23, 1 - 0.68 * moonlight - 0.36 * daylight);
+      gl.uniform4f(su.uStars, 1, adaptation * adaptation * (3 - 2 * adaptation), clarity, dpr);
+    }
     gl.uniform4fv(su.uBg, bg);
     gl.uniform1f(su.uFadeFrom, FADE_FROM);
     gl.uniform3f(su.uProj, proj.tanHalfX, proj.tanHalfY, proj.shift);
-    gl.uniform1f(su.uEye, C.EYE);
+    gl.uniform1f(su.uEye, eye);
     gl.uniform1f(su.uWalk, walk);
     gl.uniform3fv(su.uPathC, colors.path);
-    gl.uniform2f(su.uPathFade, reach.fadeFrom, reach.fadeTo);
+    gl.uniform2f(su.uPathFade, reach.fadeFrom + 8 * rise, reach.fadeTo + 13 * rise);
     var mp = meteor ? Math.min(1, (time - meteor.start) / METEOR_SECONDS) : 0;
     gl.uniform4f(su.uMeteor, meteor ? meteor.x0 * dpr : 0, meteor ? meteor.y0 * dpr : 0, meteor ? meteor.dx : 1, meteor ? meteor.dy : 0);
     gl.uniform4f(su.uMeteorB, meteor ? meteor.len * dpr : 0, mp, meteor ? 1 : 0, dpr);
@@ -695,7 +795,7 @@
     gl.uniform1f(su.uDark, night ? 1 : 0);
     gl.uniform1f(su.uVignette, night ? 0.3 : 0.16);
     gl.uniform4f(su.uLight, keyPx[0] * dpr, keyPx[1] * dpr, keyPx[2] * dpr, keyPx[3] * grow * through);
-    gl.uniform3f(su.uLane, light.lane * grow * through, light.shadow, key.low);
+    gl.uniform3f(su.uLane, lane, light.shadow, key.low);
     gl.uniform3fv(su.uRim, rim);
     gl.uniform4fv(su.uCloud, cloudData);
     gl.uniform4fv(su.uCloudD, cloudDens);
@@ -713,7 +813,7 @@
     var bu = blade.u;
     gl.uniform2f(bu.uRes, rw, rh);
     gl.uniform3f(bu.uProj, proj.tanHalfX, proj.tanHalfY, proj.shift);
-    gl.uniform1f(bu.uEye, C.EYE);
+    gl.uniform1f(bu.uEye, eye);
     gl.uniform1f(bu.uWalk, walk);
     gl.uniform1f(bu.uTime, time);
     gl.uniform1f(bu.uGrow, grow);
@@ -733,6 +833,7 @@
       ringData[i * 4 + 2] = r.age; ringData[i * 4 + 3] = r.amp;
     });
     gl.uniform4fv(bu.uRing, ringData);
+    gl.uniform4fv(bu.uWake, wakeData);
     gl.uniform3f(bu.uFront, front.pos, front.strength, front.width);
     gl.uniform3fv(bu.uStem, colors.stem);
     gl.uniform3fv(bu.uPlume, colors.plume);
@@ -742,7 +843,7 @@
     gl.uniform4fv(bu.uBg, bg);
     gl.uniform1f(bu.uFadeFrom, FADE_FROM);
     gl.uniform4f(bu.uLight, keyPx[0] * dpr, keyPx[1] * dpr, keyPx[2] * dpr, keyPx[3] * grow * through);
-    gl.uniform3f(bu.uLane, light.lane * grow * through, light.shadow * grow, key.low);
+    gl.uniform3f(bu.uLane, lane, light.shadow * grow, key.low);
     gl.uniform3fv(bu.uShade, colors.shade);
     // Plumes go dark against a bright moon; on light paper the moon is
     // too pale a ground for a silhouette, which would read as a stain.
@@ -754,7 +855,7 @@
     // The grass paints far to near, so a lantern is drawn between the
     // blades beyond it and the blades before it: seen through the plumes.
     var from = 0;
-    lanternsNow(time).forEach(function (l) {
+    lit.forEach(function (l) {
       var cut = bladesBeyond(l.d);
       drawBlades(from, cut);
       from = cut;
@@ -780,7 +881,7 @@
       var nx = g.x * 2 - 1;
       var ny = 1 - g.y * horizonPx / H * 2;
       geeseData[i * 5] = nx * proj.tanHalfX * vz;
-      geeseData[i * 5 + 1] = C.EYE + (ny - proj.shift) * proj.tanHalfY * vz;
+      geeseData[i * 5 + 1] = C.eyeAt(walk) + (ny - proj.shift) * proj.tanHalfY * vz;
       geeseData[i * 5 + 2] = vz + walk;
       geeseData[i * 5 + 3] = 0.55;
       geeseData[i * 5 + 4] = g.flap;
@@ -845,7 +946,7 @@
     var du = drift.u;
     gl.uniform2f(du.uRes, rw, rh);
     gl.uniform3f(du.uProj, proj.tanHalfX, proj.tanHalfY, proj.shift);
-    gl.uniform1f(du.uEye, C.EYE);
+    gl.uniform1f(du.uEye, C.eyeAt(walk));
     gl.uniform1f(du.uWalk, walk);
     gl.uniform1f(du.uKind, kind);
     gl.uniform1f(du.uDpr, dpr);
@@ -919,7 +1020,11 @@
     lastNow = now;
     var time = (now - t0) / 1000;
 
-    walk += (walkTarget - walk) * 0.12;
+    var remaining = walkTarget - walk;
+    if (remaining !== 0) {
+      walk = Math.abs(remaining) < 0.002 ? walkTarget : walk + remaining * (1 - Math.pow(0.88, dt * 60));
+      placeWhisper();
+    }
     puffs = puffs.filter(function (q) { return C.stepPuff(q, dt); });
     if (particles.count && proj) {
       ensureDrift();
@@ -966,6 +1071,15 @@
 
   function paintStill() {
     if (reduced && colors && proj) draw(STILL_TIME, 1);
+  }
+
+  function chooseCamino() {
+    var showCamino = !!guestCaption && starSince !== null && C.caminoNightFor(new Date());
+    if (showCamino === camino) return false;
+    camino = showCamino;
+    guestCaption.hidden = !camino;
+    meteor = null;
+    return true;
   }
 
   function gustFront(rgb) {
@@ -1083,10 +1197,11 @@
   }
 
   hero.insertBefore(canvas, hero.firstChild);
+  t0 = performance.now();
   readPalette();
+  chooseCamino();
   readSky();
   if (!measure()) return;
-  t0 = performance.now();
   requestAnimationFrame(function () { canvas.classList.add('is-ready'); });
   paintStill();
 
@@ -1118,7 +1233,15 @@
 
   // Theme and season both arrive as changes on <html> (data-theme, and
   // the seasonal engine's inline custom properties) or on <body> (star).
-  var repaint = function () { readPalette(); paintStill(); };
+  var repaint = function () {
+    var wasStar = starSince !== null;
+    readPalette();
+    if (wasStar !== (starSince !== null) && chooseCamino()) {
+      readSky();
+      measure();
+    }
+    paintStill();
+  };
   new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
   new MutationObserver(repaint).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
