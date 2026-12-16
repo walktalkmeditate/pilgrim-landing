@@ -1,0 +1,185 @@
+/* /walk — the unroll (js/walk-scroll.js). Loaded by walk.html only.
+   Paper, ink and theme come from css/walk.css's --walk-* properties. */
+
+:root {
+  --walk-mist: rgba(248, 243, 232, 0.95);
+  --walk-mist-gold: rgba(236, 220, 182, 0.7);
+  --walk-scroll-edge: rgba(60, 40, 20, 0.18);
+}
+[data-theme="dark"] {
+  --walk-mist: rgba(34, 30, 25, 0.92);
+  --walk-mist-gold: rgba(96, 78, 46, 0.45);
+  --walk-scroll-edge: rgba(240, 235, 225, 0.14);
+}
+
+body.walk-unrolled .walk-journey,
+body.walk-unrolled .walk-empty,
+body.walk-unrolled .walk-stage-seal { display: none; }
+
+.walk-visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.walk-unroll-probe { position: absolute; top: 0; left: -9999px; width: 1px; height: 100svh; visibility: hidden; pointer-events: none; }
+
+.walk-unroll { position: relative; z-index: 1; }
+.walk-unroll[hidden] { display: none; }
+.walk-unroll-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--walk-parchment);
+  color: var(--walk-ink);
+}
+body.constellation .walk-unroll-stage { background: transparent; }
+/* The scroll's mounting: a fine line near each edge of the paper. */
+.walk-unroll-stage::before,
+.walk-unroll-stage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--walk-scroll-edge);
+  z-index: 3;
+}
+.walk-unroll-stage::before { top: 5svh; }
+.walk-unroll-stage::after { bottom: 5svh; }
+
+.walk-unroll-layer { position: absolute; top: 0; left: 0; height: 100%; will-change: transform; }
+.walk-unroll-layer > svg { position: absolute; top: 0; overflow: visible; }
+.walk-ground {
+  fill: none;
+  stroke: var(--walk-ink);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.78;
+  filter: url(#walk-fiber);
+}
+.walk-ground.is-ahead { stroke-dasharray: 1.5 7; opacity: 0.4; filter: none; }
+.walk-ground-over { fill: none; stroke-linecap: round; }
+.walk-ground-over.is-rain { stroke: var(--walk-ink); stroke-width: 4.5; opacity: 0.16; filter: url(#walk-bleed); }
+.walk-ground-over.is-snow,
+.walk-ground-over.is-fog { stroke: var(--walk-parchment); stroke-width: 3.2; opacity: 0.55; }
+
+.walk-site { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; color: var(--walk-ink-soft); }
+.walk-site small { font-family: var(--font-ui, "Lato"), sans-serif; font-size: 9px; letter-spacing: 0.08em; color: var(--walk-ink-softer); margin-bottom: 2px; }
+.walk-site span { writing-mode: vertical-rl; font-size: 12px; letter-spacing: 0.12em; white-space: nowrap; }
+.walk-site i { display: block; width: 1px; height: 12px; background: var(--walk-ink-faintest); margin-top: 3px; }
+.walk-site.is-ahead { opacity: 0.45; }
+
+.walk-scroll-day { position: absolute; top: 9svh; box-sizing: border-box; padding: 0 14px; }
+.walk-scroll-date {
+  font-family: var(--font-ui, "Lato"), sans-serif;
+  font-size: 0.64rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--walk-ink-softer);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.walk-scroll-moon canvas { width: 14px !important; height: 14px !important; display: block; }
+.walk-scroll-place { font-style: italic; font-size: 0.92rem; color: var(--walk-ink-soft); margin: 0.25rem 0 0.5rem; }
+.walk-scroll-place b { font-style: normal; font-weight: 400; margin-left: 0.35rem; color: var(--walk-ink-softer); }
+.walk-scroll-glyph { font-size: 1.15rem; margin-bottom: 0.35rem; }
+.walk-scroll-text { font-size: 1.12rem; line-height: 1.45; margin: 0; }
+.walk-scroll-day--threshold .walk-scroll-text { font-style: italic; font-size: 1.2rem; }
+.walk-scroll-heard { font-style: italic; font-size: 0.82rem; color: var(--walk-ink-soft); margin-top: 0.55rem; }
+.walk-scroll-steps { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.7rem; }
+.walk-scroll-steps button {
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid var(--walk-ink-faintest);
+  background: transparent;
+  color: var(--walk-ink-soft);
+  cursor: pointer;
+}
+.walk-scroll-steps button:focus-visible { outline: 1px solid var(--walk-ink-soft); outline-offset: 2px; }
+.walk-scroll-steps span {
+  font-family: var(--font-ui, "Lato"), sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--walk-ink-softer);
+}
+
+.walk-thread { position: absolute; overflow: visible; pointer-events: none; }
+.walk-thread line { stroke: var(--walk-ink-faintest); stroke-width: 1; }
+
+.walk-scroll-stamp {
+  position: absolute;
+  top: calc(5svh + 6px);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.6px solid var(--walk-red-seal);
+  color: var(--walk-red-seal);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  line-height: 1.05;
+  writing-mode: vertical-rl;
+  opacity: 0.85;
+  transform: rotate(-6deg);
+}
+
+.walk-scroll-wash {
+  position: absolute;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+          mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+}
+.walk-scroll-wash.is-rain { background: repeating-linear-gradient(104deg, transparent 0 13px, color-mix(in srgb, var(--walk-ink) 13%, transparent) 13px 14px, transparent 14px 29px); }
+.walk-scroll-wash.is-snow { background-image: radial-gradient(circle, color-mix(in srgb, var(--walk-ink) 30%, transparent) 1px, transparent 1.7px); background-size: 23px 29px; }
+.walk-scroll-wash.is-fog { background: linear-gradient(transparent, var(--walk-mist) 75%); }
+.walk-scroll-wash.is-cloud { background: radial-gradient(closest-side, color-mix(in srgb, var(--walk-ink) 9%, transparent), transparent); -webkit-mask-image: none; mask-image: none; }
+
+/* Mist between days, as emaki divide their scenes. */
+.walk-mist {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 999px;
+  filter: blur(3px);
+  background: linear-gradient(to right, transparent, var(--walk-mist) 22%, var(--walk-mist) 78%, transparent);
+}
+.walk-mist.is-gold { background: linear-gradient(to right, transparent, var(--walk-mist-gold) 22%, var(--walk-mist-gold) 78%, transparent); }
+
+.walk-scroll-preface { position: absolute; top: 12svh; display: flex; flex-direction: row-reverse; gap: 1.4rem; align-items: flex-start; }
+.walk-scroll-title { writing-mode: vertical-rl; font-size: 2.6rem; letter-spacing: 0.3em; color: var(--walk-ink); }
+.walk-scroll-subtitle { writing-mode: vertical-rl; font-size: 1rem; line-height: 1.9; color: var(--walk-ink-soft); font-style: italic; max-height: 60svh; }
+
+.walk-scroll-colophon { position: absolute; top: 12svh; display: flex; flex-direction: row-reverse; gap: 1.1rem; }
+.walk-scroll-colophon-line { writing-mode: vertical-rl; font-size: 0.98rem; line-height: 1.8; color: var(--walk-ink-soft); }
+.walk-scroll-seal {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid var(--walk-red-seal);
+  color: var(--walk-red-seal);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  letter-spacing: 0.05em;
+  transform: rotate(-8deg);
+  opacity: 0.85;
+}
+.walk-scroll-seal.is-name { font-size: 11px; font-style: italic; }
+
+.walk-scroll-moons { position: absolute; display: flex; flex-direction: row-reverse; gap: 22px; align-items: center; }
+.walk-scroll-moons canvas { width: 16px !important; height: 16px !important; opacity: 0.7; display: block; }
+.walk-scroll-fog { position: absolute; margin: 0; font-style: italic; color: var(--walk-ink-softer); font-size: 1rem; }
+
+.walk-unroll-duck,
+.walk-unroll-companion { position: absolute; top: 0; left: 0; width: 44px; height: 44px; z-index: 2; will-change: transform; }
+/* Dōgyō Ninin: a second, inkless walker beside the duck. */
+.walk-unroll-companion { filter: brightness(0); opacity: 0.12; z-index: 1; }
+[data-theme="dark"] .walk-unroll-companion { filter: brightness(0) invert(1); opacity: 0.1; }
+.walk-unroll-crow { position: absolute; top: 0; left: 0; color: var(--walk-ink); fill: currentColor; opacity: 0.82; z-index: 2; will-change: transform; }
+.walk-crow-legs { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; }

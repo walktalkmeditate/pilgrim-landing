@@ -82,6 +82,7 @@
 
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/walk.css">
+  <link rel="stylesheet" href="css/walk-scroll.css">
 
   <!-- Analytics -->
   <script defer src="https://analytics.walktalkmeditate.org/script.js" data-website-id="29086588-fb14-43db-84b6-2528fa3f47fa"></script>
@@ -115,6 +116,18 @@
                                0 0 0 0 0
                                0 0 0 0 0
                                0 0 0 0.06 0"/>
+      </filter>
+      <!-- The unroll's ink: sized to the whole tile, since a level stretch of
+           ground has no height for a bounding-box filter region -->
+      <filter id="walk-fiber" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4"/>
+      </filter>
+      <!-- Rain: the ground's ink bleeds as on wet paper -->
+      <filter id="walk-bleed" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="5" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="4"/>
+        <feGaussianBlur stdDeviation="1.4"/>
       </filter>
     </defs>
   </svg>
@@ -157,6 +170,16 @@
   </section>
   <div class="walk-opening-after" aria-hidden="true"></div>
 
+  <section class="walk-unroll" id="walk-unroll" aria-label="The duck's days, as a scroll" hidden>
+    <div class="walk-unroll-stage">
+      <div class="walk-unroll-layer" data-depth="far" aria-hidden="true"></div>
+      <div class="walk-unroll-layer" data-depth="near" aria-hidden="true"></div>
+      <div class="walk-unroll-layer walk-unroll-paper"></div>
+      <img class="walk-unroll-duck" src="assets/duck/duck-still.png" width="44" height="44" alt="">
+    </div>
+    <p class="walk-visually-hidden" id="walk-unroll-live" aria-live="polite"></p>
+  </section>
+
   <main class="walk-main">
     <section class="walk-journey" aria-label="The duck's offerings">
       <div class="walk-empty" id="walk-empty" hidden>The duck has not yet walked here.</div>
@@ -184,7 +207,9 @@
   <script src="js/main.js"></script>
   <script src="js/sunpath-math.js" defer></script>
   <script src="js/walk-core.js" defer></script>
+  <script src="js/walk-scroll-core.js" defer></script>
   <script src="js/walk-opening.js" defer></script>
+  <script src="js/walk-scroll.js" defer></script>
   <script src="js/walk.js" defer></script>
 </body>
 </html>

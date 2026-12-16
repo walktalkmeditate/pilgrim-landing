@@ -133,5 +133,13 @@ const synthetic = (date) => ((0.5 + (date - base) / 86400000 / 29.53) % 1 + 1) %
 const moons = S.moonsToDark(base, synthetic, 3);
 eq(moons.map((d) => (d - base) / 86400000), [3, 6, 9, 12], 'every third night until the dark moon');
 
+console.log('\n=== spread ===\n');
+eq(S.spread([0, 0], 10, -100), [-5, 5], 'two days at one place spread both ways around it');
+eq(S.spread([0, 0], 10, 0), [0, 10], 'but never before the start');
+eq(S.spread([0, 50, 100], 10, 0), [0, 50, 100], 'days far enough apart sit at their places');
+eq(S.spread([0, 4, 8, 100], 10, -100), [-6, 4, 14, 100], 'a crowd centres on its places, the rest stay put');
+const crowd = lay.days.slice(0, 6).map((p) => Math.abs(p.d - p.at));
+ok(Math.max.apply(null, crowd) < 320, 'Kumano\'s crowded first days stay within about a column of their places (pushing alone moved one 460 px)');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

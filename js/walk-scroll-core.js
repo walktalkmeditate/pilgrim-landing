@@ -80,9 +80,30 @@
     return s[Math.floor(s.length / 2)];
   }
 
-  // Each day sits at its place on the road (at), and is written a column
-  // after the last one if it would overlap it (d): the thread from its words
-  // to its place then leans. A typical day of walking spans one column.
+  // Columns sit as near their places as a column apart allows: a crowd of
+  // days spreads both ways around its places (least squares, by pooling
+  // adjacent violators), and never starts before min.
+  function spread(ats, gap, min) {
+    var blocks = [];
+    ats.forEach(function (x, i) {
+      blocks.push({ sum: x - i * gap, n: 1 });
+      while (blocks.length > 1) {
+        var a = blocks[blocks.length - 2], c = blocks[blocks.length - 1];
+        if (a.sum / a.n <= c.sum / c.n) break;
+        a.sum += c.sum;
+        a.n += c.n;
+        blocks.pop();
+      }
+    });
+    var out = [];
+    blocks.forEach(function (b) { for (var k = 0; k < b.n; k++) out.push(b.sum / b.n + out.length * gap); });
+    for (var j = 0; j < out.length; j++) out[j] = Math.max(out[j], j ? out[j - 1] + gap : min);
+    return out;
+  }
+
+  // Each day sits at its place on the road (at); its words are written in a
+  // column at d, near the place, and a thread runs between them. A typical
+  // day of walking spans one column.
   function layout(o) {
     var W = o.W, H = o.H, profile = o.profile || [];
     var colW = columnWidth(W);
@@ -99,18 +120,14 @@
     var pre = Math.max(W * 0.62, colW + 160);
     var trackEnd = pre + (profile.length ? (o.km || 0) * ppk : 0);
 
-    var days = [], last = -Infinity, passage = null;
-    placed.forEach(function (p) {
-      var at;
-      if (p.km !== null) at = pre + p.km * ppk;
-      else {
-        at = passage === null ? Math.max(trackEnd + colW * 0.9, last + colW) : Math.max(passage + colW * 1.15, last + colW);
-        passage = at;
-      }
-      var d = Math.max(at, last + colW);
-      days.push({ item: p.item, at: at, d: d, onRoad: p.km !== null });
-      last = d;
+    var passage = null;
+    var ats = placed.map(function (p) {
+      if (p.km !== null) return pre + p.km * ppk;
+      passage = passage === null ? trackEnd + colW * 0.9 : passage + colW * 1.15;
+      return passage;
     });
+    var ds = spread(ats, colW, pre - colW / 2);
+    var days = placed.map(function (p, i) { return { item: p.item, at: ats[i], d: ds[i], onRoad: p.km !== null }; });
 
     var today = days.length ? days[days.length - 1].at : pre;
     var lastD = days.length ? days[days.length - 1].d : pre;
@@ -234,6 +251,7 @@
     columnWidth: columnWidth,
     holdScreens: holdScreens,
     restIndex: restIndex,
+    spread: spread,
     layout: layout,
     heightAt: heightAt,
     scrollMap: scrollMap,

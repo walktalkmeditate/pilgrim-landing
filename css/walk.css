@@ -139,6 +139,8 @@
   overflow: hidden;
 }
 
+.walk-defs { color: var(--walk-ink); }
+
 /* ---- Top bar (back + moon) ---- */
 
 .walk-topbar {

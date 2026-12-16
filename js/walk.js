@@ -1035,6 +1035,21 @@
       if (empty) empty.hidden = false;
       return;
     }
+    try {
+      window.WalkScroll.mount({
+        items: Core.groupRest(entries).slice().reverse(),
+        scroll,
+        pilgrimage: (feed.pilgrimages || []).find((p) => p.route === feed.duck.route) || null,
+        finished: feed.duck.mode === "resting",
+        now: nowMs(),
+        companion: scroll ? scroll.companion : null,
+        routeName: feed.duck.routeName,
+      });
+    } catch (err) {
+      console.error(err);
+      document.getElementById("walk-unroll").hidden = true;
+      document.body.classList.remove("walk-unrolled");
+    }
     await renderJourney(journey, Core.groupRest(entries), {
       pulsing: feedAgeDays(feed) < STALE_FEED_DAYS,
       withDuck: true,

@@ -42,6 +42,9 @@ export const SHOTS = [
   { name: 'moon-high-phone-dark', at: JST(DAY, '03:00'), size: 'phone', theme: 'dark' },
   { name: 'night-scrolled', at: JST(DAY, '23:00'), scrollY: 640 },
   { name: 'night-scrolled-phone', at: JST(DAY, '23:00'), size: 'phone', scrollY: 760 },
+  { name: 'unroll-kumano-start', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0 },
+  { name: 'unroll-kumano-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.45 },
+  { name: 'unroll-kumano-end', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 1 },
 ].map((s) => Object.assign({ fixture: 'feed-nakahechi', size: 'laptop', theme: 'light' }, s));
 
 async function fixture(name, params) {
@@ -156,6 +159,16 @@ async function shoot(c, base, shot, outDir) {
   if (shot.scrollY) {
     await s('Runtime.evaluate', { expression: 'scrollTo({ top: ' + shot.scrollY + ', behavior: "instant" })' });
     await new Promise((r) => setTimeout(r, 400));
+  }
+  if (shot.unroll !== undefined) {
+    await s('Runtime.evaluate', { expression: `(() => {
+      const d = window.WalkScroll && window.WalkScroll.debug();
+      if (!d) return;
+      const h = d.holds[0];
+      const at = ${JSON.stringify(shot.unroll)} === 'hold' && h ? (h.start + h.end) / 2 : d.total * ${typeof shot.unroll === 'number' ? shot.unroll : 0};
+      scrollTo({ top: d.top + at, behavior: 'instant' });
+    })()` });
+    await new Promise((r) => setTimeout(r, 1500));
   }
   const probe = await s('Runtime.evaluate', { returnByValue: true, expression:
     '({ line: (document.getElementById("walk-state-line") || {}).textContent, overflow: document.documentElement.scrollWidth - innerWidth })' });
