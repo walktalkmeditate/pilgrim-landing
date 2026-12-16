@@ -1007,7 +1007,7 @@
       feed = await res.json();
     } catch (err) {
       const stateEl = document.getElementById("walk-state-line");
-      if (stateEl) stateEl.textContent = "the duck is somewhere";
+      if (stateEl) stateEl.textContent = "The duck is somewhere.";
       const opening = document.getElementById("walk-opening");
       if (opening) opening.dataset.sky = "day";
       console.error(err);
