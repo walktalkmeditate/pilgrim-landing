@@ -17,28 +17,14 @@
   const DUCK_STILL_PNG = "assets/duck/duck-still.png";
   const DUCK_LINK = "https://chiefrubberduck.org";
 
-  // kind priority: threshold > letter > meditation > offering. Used to pick the
-  // "latest" entry when two entries share a date (e.g., a recovery + meditation).
-  const KIND_PRIORITY = { threshold: 4, letter: 3, meditation: 2, stillness: 2, offering: 1 };
-
-  function latestEntry(entries) {
-    if (!entries || entries.length === 0) return null;
-    // entries are already sorted by date desc in feed builder. Tiebreak on kind, then array order.
-    const top = entries[0];
-    const sameDate = entries.filter((e) => e.date === top.date);
-    if (sameDate.length === 1) return top;
-    sameDate.sort((a, b) => (KIND_PRIORITY[b.kind] ?? 0) - (KIND_PRIORITY[a.kind] ?? 0));
-    return sameDate[0];
-  }
-
   function duckMarkerSrc(entries) {
-    const top = latestEntry(entries);
+    const top = Core.latestEntry(entries);
     if (top && (top.kind === "meditation" || top.kind === "stillness")) return DUCK_STILL_PNG;
     return DUCK_GIF;
   }
   const SVG_NS = "http://www.w3.org/2000/svg";
   const XLINK_NS = "http://www.w3.org/1999/xlink";
-  const STALE_FEED_DAYS = 10;
+  const STALE_FEED_DAYS = Core.STALE_DAYS;
 
   // Layout constants (matching CalligraphyPathRenderer's verticalSpacing/maxMeander/topInset).
   const VERTICAL_SPACING = 124;
@@ -121,22 +107,8 @@
   function renderStatsLine(feed) {
     const el = document.getElementById("walk-stats-line");
     if (!el) return;
-    const d = feed.duck;
-    const parts = [];
-    if (typeof d.daysOnRoute === "number") {
-      parts.push(`day ${Math.max(1, d.daysOnRoute)}`);
-    }
-    if (typeof d.kmFromStart === "number" && typeof d.totalKm === "number") {
-      parts.push(`${formatKm(d.kmFromStart)} of ${d.totalKm} km`);
-    } else if (typeof d.kmFromStart === "number") {
-      parts.push(`${formatKm(d.kmFromStart)} km`);
-    }
-    if (parts.length === 0) {
-      el.textContent = "";
-      return;
-    }
     el.textContent = "";
-    parts.forEach((p, i) => {
+    Core.statsParts(feed.duck).forEach((p, i) => {
       if (i > 0) {
         const sep = document.createElement("span");
         sep.className = "walk-stats-sep";
@@ -150,10 +122,7 @@
     });
   }
 
-  function formatKm(v) {
-    if (v >= 10) return String(Math.round(v));
-    return v.toFixed(1).replace(/\.0$/, "");
-  }
+
 
   // Render a small red-ink goshuin at bottom-left showing the current stage's
   // kanji — circular to match the Pilgrim app and the landing-page seal.
@@ -344,7 +313,7 @@
     if (typeof entry.kmSinceLastEntry === "number" && entry.kmSinceLastEntry > 0) {
       subBits.push({
         cls: "walk-entry-km",
-        text: `${formatKm(entry.kmSinceLastEntry)} km from the last offering`,
+        text: `${Core.formatKm(entry.kmSinceLastEntry)} km from the last offering`,
       });
     }
     if (subBits.length > 0) {

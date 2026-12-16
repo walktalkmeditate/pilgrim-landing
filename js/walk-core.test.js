@@ -106,5 +106,36 @@ eq(C.kanjiFor({ stageName: 'Takijiri-oji', stageNameJa: '滝尻王子' }), '滝�
 eq(C.kanjiFor({ stageName: 'Ryozen-ji' }), null, 'no table: names without stageNameJa get none');
 eq(C.kanjiFor({ stageName: 'Santiago' }), null, 'nothing for unknown names');
 
+console.log('\n=== latestEntry ===\n');
+
+eq(C.latestEntry([]), null, 'no entries, no latest');
+eq(C.latestEntry([e('2026-12-16', 'offering', 'A'), e('2026-12-15', 'threshold', 'B')]).kind, 'offering', 'the newest date wins');
+eq(C.latestEntry([e('2026-12-16', 'meditation', 'A'), e('2026-12-16', 'threshold', 'A')]).kind, 'threshold', 'a threshold outranks a meditation on the same day');
+
+console.log('\n=== weatherCondition ===\n');
+
+eq(['clear', 'overcast', 'fog', 'light rain', 'rain', 'showers', 'thunderstorm', 'snow', 'snow showers'].map((w) => C.weatherCondition(w + ', 3°C')),
+  ['clear', 'cloud', 'fog', 'rain', 'rain', 'rain', 'rain', 'snow', 'snow'], 'every word the duck\'s weather script writes');
+eq(C.weatherCondition('Light Rain, 3°C'), 'rain', 'case does not matter');
+eq(C.weatherCondition('unknown'), 'unknown', 'the pipeline\'s fallback');
+eq(C.weatherCondition(undefined), 'unknown', 'no weather');
+eq(C.weatherCondition('hail, 1°C'), 'unknown', 'a word not in the set');
+
+console.log('\n=== statsParts ===\n');
+
+eq(C.statsParts({ mode: 'resting', kmFromStart: 36, totalKm: 36, daysOnRoute: 0 }), ['36 km walked'], 'resting: km walked, no day count');
+eq(C.statsParts({ mode: 'walking', kmFromStart: 12.6, totalKm: 36, daysOnRoute: 3 }), ['day 3', '13 of 36 km'], 'walking: day and km');
+eq(C.statsParts({ mode: 'walking', kmFromStart: 3.6, totalKm: 36, daysOnRoute: 1 }), ['day 1', '3.6 of 36 km'], 'under 10 km keeps a decimal');
+eq(C.statsParts({ mode: 'beginning', kmFromStart: 0, totalKm: 36, daysOnRoute: 0 }), ['day 1', '0 of 36 km'], 'departure day is day 1');
+eq(C.statsParts({ mode: 'walking', daysOnRoute: 2 }), ['day 2'], 'no km, day only');
+
+console.log('\n=== isStale ===\n');
+
+const DAY = 86400000;
+ok(C.STALE_DAYS === 10, 'ten days');
+ok(!C.isStale({ generatedAt: '2026-12-16T07:00:00Z' }, 10, Date.parse('2026-12-16T07:00:00Z') + 9 * DAY), 'nine days old is fresh');
+ok(C.isStale({ generatedAt: '2026-12-16T07:00:00Z' }, 10, Date.parse('2026-12-16T07:00:00Z') + 10 * DAY), 'ten days old is stale');
+ok(!C.isStale({}, 10, Date.now()), 'no generatedAt is not stale');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

@@ -9,6 +9,15 @@
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
   var DAY_MS = 86400000;
+  var STALE_DAYS = 10;
+  var KIND_PRIORITY = { threshold: 4, letter: 3, meditation: 2, stillness: 2, offering: 1 };
+  // The duck's weather script (rubberduck-walk src/weather.ts) writes one of
+  // these words before the comma; anything else paints as plain ink.
+  var WEATHER = {
+    clear: 'clear', overcast: 'cloud', fog: 'fog',
+    'light rain': 'rain', rain: 'rain', showers: 'rain', thunderstorm: 'rain',
+    snow: 'snow', 'snow showers': 'snow'
+  };
 
   function formatDate(iso) {
     return MONTHS[Number(iso.slice(5, 7)) - 1] + ' ' + Number(iso.slice(8, 10));
@@ -20,6 +29,43 @@
 
   function lineText(entry) {
     return (Array.isArray(entry.paragraphs) ? entry.paragraphs : []).join(' ');
+  }
+
+  function isStale(feed, staleDays, nowMs) {
+    var generated = Date.parse(feed.generatedAt || '');
+    return !isNaN(generated) && Math.floor((nowMs - generated) / DAY_MS) >= staleDays;
+  }
+
+  function latestEntry(entries) {
+    if (!entries || !entries.length) return null;
+    var top = entries[0];
+    var sameDate = entries.filter(function (x) { return x.date === top.date; });
+    if (sameDate.length === 1) return top;
+    return sameDate.slice().sort(function (a, b) {
+      return (KIND_PRIORITY[b.kind] || 0) - (KIND_PRIORITY[a.kind] || 0);
+    })[0];
+  }
+
+  function weatherCondition(weather) {
+    var word = String(weather || '').split(',')[0].trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(WEATHER, word) ? WEATHER[word] : 'unknown';
+  }
+
+  function formatKm(v) {
+    if (v >= 10) return String(Math.round(v));
+    return v.toFixed(1).replace(/\.0$/, '');
+  }
+
+  // Resting, the road is done: the km walked says it, and "day N" would
+  // count a rest as a day on the road.
+  function statsParts(duck) {
+    var km = duck.kmFromStart;
+    if (duck.mode === 'resting') return typeof km === 'number' ? [formatKm(km) + ' km walked'] : [];
+    var parts = [];
+    if (typeof duck.daysOnRoute === 'number') parts.push('day ' + Math.max(1, duck.daysOnRoute));
+    if (typeof km === 'number' && typeof duck.totalKm === 'number') parts.push(formatKm(km) + ' of ' + duck.totalKm + ' km');
+    else if (typeof km === 'number') parts.push(formatKm(km) + ' km');
+    return parts;
   }
 
   function groupRest(entries) {
@@ -62,10 +108,7 @@
   }
 
   function stateLine(feed, staleDays, nowMs) {
-    var generated = Date.parse(feed.generatedAt || '');
-    if (!isNaN(generated) && Math.floor((nowMs - generated) / DAY_MS) >= staleDays) {
-      return 'the duck is resting elsewhere';
-    }
+    if (isStale(feed, staleDays, nowMs)) return 'the duck is resting elsewhere';
     var d = feed.duck;
     if (d.mode === 'resting') return 'the duck is resting at ' + d.stageName;
     if (d.mode === 'completing') return 'walking toward closure, near ' + d.stageName;
@@ -112,7 +155,14 @@
     originLine: originLine,
     sealCaption: sealCaption,
     kanjiFor: kanjiFor,
-    formatDate: formatDate
+    formatDate: formatDate,
+    STALE_DAYS: STALE_DAYS,
+    isStale: isStale,
+    latestEntry: latestEntry,
+    weatherCondition: weatherCondition,
+    formatKm: formatKm,
+    statsParts: statsParts,
+    lineText: lineText
   };
 
   if (typeof module !== 'undefined' && module.exports) {
