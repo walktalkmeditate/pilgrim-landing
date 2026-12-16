@@ -17,28 +17,14 @@
   const DUCK_STILL_PNG = "assets/duck/duck-still.png";
   const DUCK_LINK = "https://chiefrubberduck.org";
 
-  // kind priority: threshold > letter > meditation > offering. Used to pick the
-  // "latest" entry when two entries share a date (e.g., a recovery + meditation).
-  const KIND_PRIORITY = { threshold: 4, letter: 3, meditation: 2, stillness: 2, offering: 1 };
-
-  function latestEntry(entries) {
-    if (!entries || entries.length === 0) return null;
-    // entries are already sorted by date desc in feed builder. Tiebreak on kind, then array order.
-    const top = entries[0];
-    const sameDate = entries.filter((e) => e.date === top.date);
-    if (sameDate.length === 1) return top;
-    sameDate.sort((a, b) => (KIND_PRIORITY[b.kind] ?? 0) - (KIND_PRIORITY[a.kind] ?? 0));
-    return sameDate[0];
-  }
-
   function duckMarkerSrc(entries) {
-    const top = latestEntry(entries);
+    const top = Core.latestEntry(entries);
     if (top && (top.kind === "meditation" || top.kind === "stillness")) return DUCK_STILL_PNG;
     return DUCK_GIF;
   }
   const SVG_NS = "http://www.w3.org/2000/svg";
   const XLINK_NS = "http://www.w3.org/1999/xlink";
-  const STALE_FEED_DAYS = 10;
+  const STALE_FEED_DAYS = Core.STALE_DAYS;
 
   // Layout constants (matching CalligraphyPathRenderer's verticalSpacing/maxMeander/topInset).
   const VERTICAL_SPACING = 124;
@@ -113,30 +99,11 @@
     return Math.floor((Date.now() - generated) / (1000 * 60 * 60 * 24));
   }
 
-  function renderStateLine(feed) {
-    const el = document.getElementById("walk-state-line");
-    if (el) el.textContent = Core.stateLine(feed, STALE_FEED_DAYS, Date.now());
-  }
-
   function renderStatsLine(feed) {
     const el = document.getElementById("walk-stats-line");
     if (!el) return;
-    const d = feed.duck;
-    const parts = [];
-    if (typeof d.daysOnRoute === "number") {
-      parts.push(`day ${Math.max(1, d.daysOnRoute)}`);
-    }
-    if (typeof d.kmFromStart === "number" && typeof d.totalKm === "number") {
-      parts.push(`${formatKm(d.kmFromStart)} of ${d.totalKm} km`);
-    } else if (typeof d.kmFromStart === "number") {
-      parts.push(`${formatKm(d.kmFromStart)} km`);
-    }
-    if (parts.length === 0) {
-      el.textContent = "";
-      return;
-    }
     el.textContent = "";
-    parts.forEach((p, i) => {
+    Core.statsParts(feed.duck).forEach((p, i) => {
       if (i > 0) {
         const sep = document.createElement("span");
         sep.className = "walk-stats-sep";
@@ -148,11 +115,6 @@
       span.textContent = p;
       el.append(span);
     });
-  }
-
-  function formatKm(v) {
-    if (v >= 10) return String(Math.round(v));
-    return v.toFixed(1).replace(/\.0$/, "");
   }
 
   // Render a small red-ink goshuin at bottom-left showing the current stage's
@@ -196,71 +158,6 @@
 
     while (el.firstChild) el.removeChild(el.firstChild);
     el.append(svg);
-  }
-
-  // Render the duck's real geographic route as a faint watermark behind the
-  // page. Always draws the full outline so there's geographic context even
-  // at stage 1; overlays the walked portion more prominently.
-  function renderBgMap(feed) {
-    const container = document.getElementById("walk-bgmap");
-    if (!container) return;
-    const path = feed.routePath ? feed.routePath[feed.duck.route] : null;
-    if (!Array.isArray(path) || path.length < 2) return;
-
-    const currentStage = Math.max(1, Math.min(path.length, feed.duck.stage));
-    const walked = path.slice(0, currentStage);
-
-    const allLons = path.map((p) => p[0]);
-    const allLats = path.map((p) => p[1]);
-    const frameLonMin = Math.min(...allLons);
-    const frameLonMax = Math.max(...allLons);
-    const frameLatMin = Math.min(...allLats);
-    const frameLatMax = Math.max(...allLats);
-    const lonRange = frameLonMax - frameLonMin || 1;
-    const latRange = frameLatMax - frameLatMin || 1;
-
-    const W = 800;
-    const H = 800;
-    const PAD = 60;
-
-    function project(lon, lat) {
-      const x = PAD + ((lon - frameLonMin) / lonRange) * (W - 2 * PAD);
-      const y = PAD + ((frameLatMax - lat) / latRange) * (H - 2 * PAD);
-      return [x, y];
-    }
-
-    const svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-    svg.setAttribute("class", "walk-bgmap-svg");
-
-    // Full outline of the route (geographic context — faint)
-    const fullPts = path.map((p) => project(p[0], p[1]).join(",")).join(" ");
-    const full = document.createElementNS(SVG_NS, "polyline");
-    full.setAttribute("points", fullPts);
-    full.setAttribute("class", "walk-bgmap-full");
-    svg.append(full);
-
-    // Walked portion (only if >= 2 points — else just show the current-pos dot)
-    if (walked.length >= 2) {
-      const walkedPts = walked.map((p) => project(p[0], p[1]).join(",")).join(" ");
-      const w = document.createElementNS(SVG_NS, "polyline");
-      w.setAttribute("points", walkedPts);
-      w.setAttribute("class", "walk-bgmap-walked");
-      svg.append(w);
-    }
-
-    // Mark duck's current position
-    const last = project(walked[walked.length - 1][0], walked[walked.length - 1][1]);
-    const dot = document.createElementNS(SVG_NS, "circle");
-    dot.setAttribute("cx", String(last[0]));
-    dot.setAttribute("cy", String(last[1]));
-    dot.setAttribute("r", "5");
-    dot.setAttribute("class", "walk-bgmap-duck");
-    svg.append(dot);
-
-    while (container.firstChild) container.removeChild(container.firstChild);
-    container.append(svg);
   }
 
   // Draw a small moon SVG for a given date, sized to inline with meta text.
@@ -344,7 +241,7 @@
     if (typeof entry.kmSinceLastEntry === "number" && entry.kmSinceLastEntry > 0) {
       subBits.push({
         cls: "walk-entry-km",
-        text: `${formatKm(entry.kmSinceLastEntry)} km from the last offering`,
+        text: `${Core.formatKm(entry.kmSinceLastEntry)} km from the last offering`,
       });
     }
     if (subBits.length > 0) {
@@ -647,48 +544,6 @@
   // ---- Ambient delights: seasonal drift, long-press ink ----
   // Theme + constellation handled by shared main.js + universe.js.
 
-  // Seasonal drift — spawn one particle every 12s. Respects reduced-motion.
-  const DRIFT_SYMBOLS = { spring: "🌸", autumn: "🍁", winter: "❄" };
-  function currentSeason() {
-    const m = new Date().getMonth() + 1;
-    if (m >= 3 && m <= 5) return "spring";
-    if (m >= 6 && m <= 8) return "summer";
-    if (m >= 9 && m <= 11) return "autumn";
-    return "winter";
-  }
-  function spawnDriftParticle() {
-    const season = currentSeason();
-    const el = document.createElement("div");
-    el.className = "walk-drift";
-    el.setAttribute("aria-hidden", "true");
-    if (season === "summer") {
-      el.classList.add("walk-drift--firefly");
-      el.style.left = Math.random() * 100 + "vw";
-      el.style.top = (55 + Math.random() * 25) + "vh";
-      el.style.setProperty("--drift", (Math.random() * 80 - 40) + "px");
-    } else {
-      el.textContent = DRIFT_SYMBOLS[season];
-      el.style.fontSize = (12 + Math.random() * 12) + "px";
-      el.style.left = Math.random() * 100 + "vw";
-      el.style.setProperty("--drift", (Math.random() * 200 - 100) + "px");
-      el.style.setProperty("--rot", Math.random() * 360 + "deg");
-      el.style.animationDuration = (18 + Math.random() * 8) + "s";
-    }
-    document.body.append(el);
-    setTimeout(() => el.remove(), 30000);
-  }
-  function startSeasonalDrift() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // Stagger the first particle past the draw-in animation, then keep a
-    // steady 12s cadence. Recursive setTimeout instead of setInterval so the
-    // first→second gap matches every subsequent gap.
-    const step = () => {
-      spawnDriftParticle();
-      setTimeout(step, 12000);
-    };
-    setTimeout(step, 4000);
-  }
-
   // Long-press anywhere on the page → leave an ephemeral sumi-e mark at the
   // pointer position. Fades over 3s. Ignores links, buttons, and the moon
   // toggle so normal interactions still work. Listeners are on document (not
@@ -828,6 +683,26 @@
       document.body.append(star);
       setTimeout(() => star.remove(), 1900);
     }
+  }
+
+  // Lets a local server photograph any hour; production always uses now.
+  function nowMs() {
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const at = Date.parse(new URLSearchParams(location.search).get("at") || "");
+    return local && !Number.isNaN(at) ? at : Date.now();
+  }
+
+  // A road baked after this page shipped may have no scroll yet; the opening
+  // then drops the hour rather than guessing the time zone.
+  async function loadScroll(route) {
+    try {
+      const res = await fetch(`assets/walk/scrolls/${encodeURIComponent(route)}.json`);
+      if (res.ok) return await res.json();
+      if (res.status !== 404) console.warn(`scroll for ${route}: HTTP ${res.status}`);
+    } catch (err) {
+      console.warn(`scroll for ${route}:`, err);
+    }
+    return null;
   }
 
   // Lets a local server preview fixture feeds; production always reads the CDN.
@@ -1119,7 +994,6 @@
   // ---- Main ----
 
   async function main() {
-    startSeasonalDrift();
     installLongPressBrush();
 
     const journey = document.querySelector(".walk-journey");
@@ -1134,13 +1008,21 @@
     } catch (err) {
       const stateEl = document.getElementById("walk-state-line");
       if (stateEl) stateEl.textContent = "the duck is somewhere";
+      const opening = document.getElementById("walk-opening");
+      if (opening) opening.dataset.sky = "day";
       console.error(err);
       return;
     }
 
-    renderStateLine(feed);
+    const scroll = await loadScroll(feed.duck.route);
+    try {
+      window.WalkOpening.render(feed, { now: nowMs(), scroll });
+    } catch (err) {
+      console.error(err);
+      document.getElementById("walk-opening").dataset.sky = "day";
+      document.getElementById("walk-state-line").textContent = Core.stateLine(feed, STALE_FEED_DAYS, nowMs());
+    }
     renderStatsLine(feed);
-    renderBgMap(feed);
     renderStageSeal(feed);
     try {
       renderSealBook(feed);

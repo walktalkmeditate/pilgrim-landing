@@ -106,5 +106,152 @@ eq(C.kanjiFor({ stageName: 'Takijiri-oji', stageNameJa: '滝尻王子' }), '滝�
 eq(C.kanjiFor({ stageName: 'Ryozen-ji' }), null, 'no table: names without stageNameJa get none');
 eq(C.kanjiFor({ stageName: 'Santiago' }), null, 'nothing for unknown names');
 
+console.log('\n=== latestEntry ===\n');
+
+eq(C.latestEntry([]), null, 'no entries, no latest');
+eq(C.latestEntry([e('2026-12-16', 'offering', 'A'), e('2026-12-15', 'threshold', 'B')]).kind, 'offering', 'the newest date wins');
+eq(C.latestEntry([e('2026-12-16', 'meditation', 'A'), e('2026-12-16', 'threshold', 'A')]).kind, 'threshold', 'a threshold outranks a meditation on the same day');
+
+console.log('\n=== weatherCondition ===\n');
+
+eq(['clear', 'overcast', 'fog', 'light rain', 'rain', 'showers', 'thunderstorm', 'snow', 'snow showers'].map((w) => C.weatherCondition(w + ', 3°C')),
+  ['clear', 'cloud', 'fog', 'rain', 'rain', 'rain', 'rain', 'snow', 'snow'], 'every word the duck\'s weather script writes');
+eq(C.weatherCondition('Light Rain, 3°C'), 'rain', 'case does not matter');
+eq(C.weatherCondition('unknown'), 'unknown', 'the pipeline\'s fallback');
+eq(C.weatherCondition(undefined), 'unknown', 'no weather');
+eq(C.weatherCondition('hail, 1°C'), 'unknown', 'a word not in the set');
+
+console.log('\n=== statsParts ===\n');
+
+eq(C.statsParts({ mode: 'resting', kmFromStart: 36, totalKm: 36, daysOnRoute: 0 }), ['36 km walked'], 'resting: km walked, no day count');
+eq(C.statsParts({ mode: 'walking', kmFromStart: 12.6, totalKm: 36, daysOnRoute: 3 }), ['day 3', '13 of 36 km'], 'walking: day and km');
+eq(C.statsParts({ mode: 'walking', kmFromStart: 3.6, totalKm: 36, daysOnRoute: 1 }), ['day 1', '3.6 of 36 km'], 'under 10 km keeps a decimal');
+eq(C.statsParts({ mode: 'beginning', kmFromStart: 0, totalKm: 36, daysOnRoute: 0 }), ['day 1', '0 of 36 km'], 'departure day is day 1');
+eq(C.statsParts({ mode: 'walking', daysOnRoute: 2 }), ['day 2'], 'no km, day only');
+
+console.log('\n=== isStale ===\n');
+
+const DAY = 86400000;
+ok(C.STALE_DAYS === 10, 'ten days');
+ok(!C.isStale({ generatedAt: '2026-12-16T07:00:00Z' }, 10, Date.parse('2026-12-16T07:00:00Z') + 9 * DAY), 'nine days old is fresh');
+ok(C.isStale({ generatedAt: '2026-12-16T07:00:00Z' }, 10, Date.parse('2026-12-16T07:00:00Z') + 10 * DAY), 'ten days old is stale');
+ok(!C.isStale({}, 10, Date.now()), 'no generatedAt is not stale');
+
+const M = require('./sunpath-math.js');
+const Leaf = require('./turning-leaf-core.js');
+const NACHI = [135.89017, 33.66858];
+
+console.log('\n=== sunAltitude, isMorning ===\n');
+
+['2026-12-16T03:00:00Z', '2026-12-16T15:00:00Z', '2027-06-21T22:30:00Z'].forEach((iso) => {
+  const d = new Date(iso);
+  ok(Math.abs(C.sunAltitude(d, NACHI[1], NACHI[0], M) - Leaf.sunAltAz(d, NACHI[1], NACHI[0]).alt) < 1e-9, 'the turning leaf\'s sun at ' + iso);
+});
+ok(C.sunAltitude(new Date('2026-12-16T03:00:00Z'), NACHI[1], NACHI[0], M) > 30, 'Nachi at noon in December: about 33° up');
+ok(C.sunAltitude(new Date('2026-12-16T15:00:00Z'), NACHI[1], NACHI[0], M) < -70, 'Nachi at midnight: far below');
+ok(C.isMorning(new Date('2026-12-16T02:00:00Z'), NACHI[0], M), '11:00 in Japan is morning');
+ok(!C.isMorning(new Date('2026-12-16T06:00:00Z'), NACHI[0], M), '15:00 in Japan is not');
+
+console.log('\n=== skyPhase ===\n');
+
+eq([-7, -6, 5.9, 6, 40].map((a) => C.skyPhase(a, true)), ['night', 'dawn', 'dawn', 'day', 'day'], 'morning');
+eq([40, 15, 14.9, 6, 5.9, -6, -6.1].map((a) => C.skyPhase(a, false)), ['day', 'day', 'golden', 'golden', 'dusk', 'dusk', 'night'], 'afternoon');
+
+console.log('\n=== duckPose ===\n');
+
+eq(C.duckPose('walking', 'night'), 'asleep', 'every duck sleeps at night');
+eq(C.duckPose('resting', 'night'), 'asleep', 'a resting duck too');
+eq(C.duckPose('walking', 'day'), 'walking', 'walking by day');
+eq(C.duckPose('beginning', 'dawn'), 'walking', 'setting out at dawn');
+eq(C.duckPose('walking', 'dusk'), 'sitting', 'sitting at dusk');
+eq(C.duckPose('resting', 'day'), 'sitting', 'resting by day');
+eq(C.duckPose('walking', 'golden', 'meditation'), 'sitting', 'a meditation day sits');
+
+console.log('\n=== zoneAt, localHour, hourPhrase ===\n');
+
+const portugues = [[0, 'Europe/Lisbon'], [120, 'Europe/Madrid']];
+eq([0, 119.9, 120, 300].map((km) => C.zoneAt(portugues, km)), ['Europe/Lisbon', 'Europe/Lisbon', 'Europe/Madrid', 'Europe/Madrid'], 'the zone at a km');
+eq(C.zoneAt([], 5), null, 'no zones');
+eq(C.localHour(new Date('2026-12-16T14:00:00Z'), 'Asia/Tokyo'), 23, '11 pm in Japan');
+eq(C.localHour(new Date('2027-07-01T12:00:00Z'), 'Europe/Madrid'), 14, 'Madrid in summer is UTC+2');
+eq(C.localHour(new Date('2027-01-15T12:00:00Z'), 'Europe/Madrid'), 13, 'Madrid in winter is UTC+1');
+eq([0, 1, 11, 12, 13, 17, 18, 20, 21, 23].map(C.hourPhrase),
+  ['midnight', '1 in the morning', '11 in the morning', 'noon', '1 in the afternoon', '5 in the afternoon',
+   '6 in the evening', '8 in the evening', '9 at night', '11 at night'], 'hours as said aloud');
+
+console.log('\n=== openingLine ===\n');
+
+eq(C.openingLine({ hour: 23, place: 'Kumano Nachi Taisha', weather: 'overcast, 10°C', pose: 'asleep', mode: 'resting' }),
+  '11 at night at Kumano Nachi Taisha. Overcast, 10°C. The duck is asleep.', 'the example in the spec');
+eq(C.openingLine({ hour: 12, place: 'Takahara', weather: 'clear, 6°C', pose: 'walking', mode: 'walking' }),
+  'Noon at Takahara. Clear, 6°C. The duck is walking.', 'noon');
+eq(C.openingLine({ hour: 0, place: 'X', weather: 'rain, 4°C', pose: 'asleep', mode: 'walking' }),
+  'Midnight at X. Rain, 4°C. The duck is asleep.', 'midnight');
+eq(C.openingLine({ hour: null, place: 'X', weather: 'unknown', pose: 'sitting', mode: 'walking' }),
+  'At X. The duck is sitting.', 'no hour and no weather');
+eq(C.openingLine({ hour: 17, place: 'X', pose: 'sitting', mode: 'resting' }),
+  '5 in the afternoon at X. The duck is resting.', 'a sitting duck that is resting says so');
+
+console.log('\n=== moonPlacement ===\n');
+
+eq(C.moonPlacement(-1, 180), null, 'below the horizon: no moon');
+eq(C.moonPlacement(0, 180), null, 'on the horizon: no moon');
+eq(C.moonPlacement(30, 180), { x: 50, y: 50 }, 'due south, 30° up');
+eq(C.moonPlacement(30, 90).x, 27.5, 'east is on the left, facing south');
+eq(C.moonPlacement(30, 0).x, 6, 'due north, behind the viewer, is kept on the page');
+eq(C.moonPlacement(30, 359).x, 94, 'and on the other side too');
+eq(C.moonPlacement(90, 180).y, 10, 'overhead is near the top');
+
+console.log('\n=== openingState ===\n');
+
+const nachiFeed = {
+  generatedAt: '2026-12-16T07:03:00Z',
+  duck: { route: 'kumano-kodo-nakahechi', routeName: 'Nakahechi (Central Route)', stage: 2, stageName: 'Kumano Nachi Taisha',
+    coords: NACHI, mode: 'resting', kmFromStart: 36, totalKm: 36, daysOnRoute: 0 },
+  entries: [
+    { date: '2026-12-16', route: 'kumano-kodo-nakahechi', kind: 'threshold', stageName: 'Kumano Nachi Taisha',
+      paragraphs: ['White water falls behind the red pagoda.'], weather: 'overcast, 10°C', heard: 'dharma changes as consciousness changes' },
+    { date: '2026-12-15', route: 'kumano-kodo-nakahechi', kind: 'meditation', stageName: 'Kumano Hayatama Taisha',
+      paragraphs: ['allow me to be me'], weather: 'overcast, 12°C' }
+  ]
+};
+const tokyo = { zones: [[0, 'Asia/Tokyo']] };
+const at23 = Date.parse('2026-12-16T14:00:00Z');
+const night = C.openingState(nachiFeed, at23, tokyo, M);
+eq([night.sky, night.pose, night.weather], ['night', 'asleep', 'cloud'], 'Nachi at 11 pm: night, asleep, cloud');
+eq(night.line, '11 at night at Kumano Nachi Taisha. Overcast, 10°C. The duck is asleep.', 'its line');
+eq(night.offering, { text: 'White water falls behind the red pagoda.', heard: 'dharma changes as consciousness changes' }, 'today\'s offering and what was heard');
+ok(night.moon === null || (night.moon.altitude > 0 && typeof night.moon.azimuth === 'number'), 'the moon\'s place in the sky when it is up, or none');
+const morning = C.openingState(nachiFeed, Date.parse('2026-12-16T02:00:00Z'), tokyo, M);
+eq([morning.sky, morning.pose, morning.line], ['day', 'sitting', '11 in the morning at Kumano Nachi Taisha. Overcast, 10°C. The duck is resting.'], 'Nachi at 11 am');
+eq(C.openingState(nachiFeed, at23, null, M).line, 'At Kumano Nachi Taisha. Overcast, 10°C. The duck is asleep.', 'no scroll file: no hour, still a line');
+eq(C.openingState(Object.assign({}, nachiFeed, { generatedAt: '2026-12-01T07:00:00Z' }), at23, tokyo, M).line,
+  'the duck is resting elsewhere', 'a stale feed promises nothing about tonight');
+const bare = C.openingState(Object.assign({}, nachiFeed, { entries: [Object.assign({}, nachiFeed.entries[0], { route: 'shikoku-88' })] }), at23, tokyo, M);
+eq([bare.offering, bare.weather, bare.line], [null, 'unknown', '11 at night at Kumano Nachi Taisha. The duck is asleep.'], 'no entries on this road yet');
+
+console.log('\n=== review fixes ===\n');
+
+eq([night.darkSky, morning.darkSky], [true, false], 'dusk and night skies have the moon drawn for a dark sky, in any theme');
+const aboveWords = { top: 9, bottom: 25 };
+eq(C.moonPlacement(0.1, 180, aboveWords).y, 25, 'just risen: at the bottom of the free sky above the words');
+eq(C.moonPlacement(90, 180, aboveWords).y, 9, 'overhead: at its top');
+eq(C.moonPlacement(45, 180, aboveWords).y, 17, 'halfway up: halfway');
+eq(C.moonPlacement(45, 180, { top: 9, bottom: 12 }), null, 'no room above the words: no moon, rather than a moon on the words');
+const staleWalking = C.openingState(Object.assign({}, nachiFeed, { generatedAt: '2026-12-01T07:00:00Z', duck: Object.assign({}, nachiFeed.duck, { mode: 'walking' }) }), Date.parse('2026-12-16T02:00:00Z'), tokyo, M);
+eq([staleWalking.pose, staleWalking.offering], ['sitting', null], 'a stale feed shows no walking duck, and no old offering as today\'s');
+const walkingWith = (date) => Object.assign({}, nachiFeed, { duck: Object.assign({}, nachiFeed.duck, { mode: 'walking' }), entries: [Object.assign({}, nachiFeed.entries[1], { date: date, route: 'kumano-kodo-nakahechi' })] });
+eq(C.openingState(walkingWith('2026-12-16'), Date.parse('2026-12-16T02:00:00Z'), tokyo, M).pose, 'sitting', 'a meditation dated today sits');
+eq(C.openingState(walkingWith('2026-12-15'), Date.parse('2026-12-16T02:00:00Z'), tokyo, M).pose, 'walking', 'yesterday\'s meditation does not keep the duck sitting');
+eq(C.localDate(new Date('2026-12-16T16:00:00Z'), 'Asia/Tokyo'), '2026-12-17', 'the duck\'s date is its own zone\'s');
+eq(C.localDate(new Date('2026-12-16T16:00:00Z'), null), '2026-12-16', 'with no zone, UTC');
+
+console.log('\n=== the hour as said aloud ===\n');
+
+eq(C.localHour(new Date('2026-12-16T07:55:00Z'), 'Asia/Tokyo'), 17, '16:55 is about 5');
+eq(C.localHour(new Date('2026-12-16T07:29:00Z'), 'Asia/Tokyo'), 16, '16:29 is still 4');
+eq(C.localHour(new Date('2026-12-16T14:30:00Z'), 'Asia/Tokyo'), 0, '23:30 is about midnight');
+eq(C.localHour(new Date('2026-12-16T14:29:00Z'), 'Asia/Tokyo'), 23, '23:29 is still 11');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }
