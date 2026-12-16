@@ -27,6 +27,7 @@ ok(/\.walk-opening:not\(\[data-sky\]\) \.walk-opening-sky,\s*\.walk-opening:not\
   'until then the sky is unpainted and the words wait');
 ok((walk.match(/dataset\.sky = "day"/g) || []).length >= 2, 'a failed feed or a failed opening still shows the words');
 ok(/try \{\s*window\.WalkOpening\.render\(/.test(walk), 'a failed opening cannot take the journal down with it');
+ok(/"The duck is somewhere\."/.test(walk), 'a failed feed says so in the opening\'s own sentence style');
 
 console.log('\n=== the sky meets the paper ===\n');
 const after = (css.match(/\.walk-opening-after\s*\{[^}]*\}/) || [''])[0];

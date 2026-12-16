@@ -72,13 +72,13 @@ const now = Date.parse('2026-11-28T14:00:00Z');
 function feed(duck, generatedAt) {
   return { generatedAt: generatedAt || '2026-11-28T13:16:30Z', duck: Object.assign({ routeName: 'Shikoku Henro', stage: 4 }, duck) };
 }
-eq(C.stateLine(feed({ mode: 'resting', stageName: 'Kōya-san Okunoin' }), 10, now), 'the duck is resting at Kōya-san Okunoin', 'resting');
-eq(C.stateLine(feed({ mode: 'completing', stageName: 'Wakayama' }), 10, now), 'walking toward closure, near Wakayama', 'completing');
+eq(C.stateLine(feed({ mode: 'resting', stageName: 'Kōya-san Okunoin' }), 10, now), 'The duck is resting at Kōya-san Okunoin.', 'resting');
+eq(C.stateLine(feed({ mode: 'completing', stageName: 'Wakayama' }), 10, now), 'Walking toward closure, near Wakayama.', 'completing');
 eq(C.stateLine(feed({ mode: 'walking', stageName: 'Takahara', stage: 2, routeName: 'Kumano Kodo (Nakahechi)' }), 10, now),
-  'at Takahara · stage 2 of the Kumano Kodo (Nakahechi)', 'walking');
+  'At Takahara · stage 2 of the Kumano Kodo (Nakahechi).', 'walking');
 eq(C.stateLine(feed({ mode: 'beginning', stageName: 'Takijiri-oji', routeName: 'Kumano Kodo (Nakahechi)' }), 10, now),
-  'setting out from Takijiri-oji on the Kumano Kodo (Nakahechi)', 'beginning');
-eq(C.stateLine(feed({ mode: 'walking', stageName: 'X' }, '2026-11-01T00:00:00Z'), 10, now), 'the duck is resting elsewhere', 'stale feed');
+  'Setting out from Takijiri-oji on the Kumano Kodo (Nakahechi).', 'beginning');
+eq(C.stateLine(feed({ mode: 'walking', stageName: 'X' }, '2026-11-01T00:00:00Z'), 10, now), 'The duck is resting elsewhere.', 'stale feed');
 
 console.log('\n=== seals ===\n');
 
@@ -226,7 +226,7 @@ const morning = C.openingState(nachiFeed, Date.parse('2026-12-16T02:00:00Z'), to
 eq([morning.sky, morning.pose, morning.line], ['day', 'sitting', '11 in the morning at Kumano Nachi Taisha. Overcast, 10°C. The duck is resting.'], 'Nachi at 11 am');
 eq(C.openingState(nachiFeed, at23, null, M).line, 'At Kumano Nachi Taisha. Overcast, 10°C. The duck is asleep.', 'no scroll file: no hour, still a line');
 eq(C.openingState(Object.assign({}, nachiFeed, { generatedAt: '2026-12-01T07:00:00Z' }), at23, tokyo, M).line,
-  'the duck is resting elsewhere', 'a stale feed promises nothing about tonight');
+  'The duck is resting elsewhere.', 'a stale feed promises nothing about tonight');
 const bare = C.openingState(Object.assign({}, nachiFeed, { entries: [Object.assign({}, nachiFeed.entries[0], { route: 'shikoku-88' })] }), at23, tokyo, M);
 eq([bare.offering, bare.weather, bare.line], [null, 'unknown', '11 at night at Kumano Nachi Taisha. The duck is asleep.'], 'no entries on this road yet');
 

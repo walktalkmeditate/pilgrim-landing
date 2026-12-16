@@ -227,12 +227,12 @@
   }
 
   function stateLine(feed, staleDays, nowMs) {
-    if (isStale(feed, staleDays, nowMs)) return 'the duck is resting elsewhere';
+    if (isStale(feed, staleDays, nowMs)) return 'The duck is resting elsewhere.';
     var d = feed.duck;
-    if (d.mode === 'resting') return 'the duck is resting at ' + d.stageName;
-    if (d.mode === 'completing') return 'walking toward closure, near ' + d.stageName;
-    if (d.mode === 'beginning') return 'setting out from ' + d.stageName + ' on the ' + d.routeName;
-    return 'at ' + d.stageName + ' · stage ' + d.stage + ' of the ' + d.routeName;
+    if (d.mode === 'resting') return 'The duck is resting at ' + d.stageName + '.';
+    if (d.mode === 'completing') return 'Walking toward closure, near ' + d.stageName + '.';
+    if (d.mode === 'beginning') return 'Setting out from ' + d.stageName + ' on the ' + d.routeName + '.';
+    return 'At ' + d.stageName + ' · stage ' + d.stage + ' of the ' + d.routeName + '.';
   }
 
   function sealFor(p) {
