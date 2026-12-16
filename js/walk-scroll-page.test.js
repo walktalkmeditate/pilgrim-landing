@@ -44,5 +44,15 @@ console.log('\n=== the page mounts it ===\n');
 ok(/window\.WalkScroll\.mount\(/.test(walk) && /Core\.groupRest\(entries\)\.slice\(\)\.reverse\(\)/.test(walk), 'walk.js hands over the days, oldest first');
 ok(/try \{\s*window\.WalkScroll\.mount/.test(walk), 'a failed scroll cannot take the journal down');
 
+console.log('\n=== following the duck quietly (rubberduck-walk) ===\n');
+const CDN = 'https://cdn.jsdelivr.net/gh/walktalkmeditate/rubberduck-walk@main/';
+ok(html.includes('<link rel="alternate" type="application/atom+xml" title="duck tabi" href="' + CDN + 'feed.xml">'), 'a feed reader finds the duck\'s words from the page');
+const follow = (html.match(/<p class="walk-follow">[\s\S]*?<\/p>/) || [''])[0];
+ok(follow.includes('href="' + CDN + 'feed.xml"') && follow.includes('href="' + CDN + 'thresholds.xml"'), 'the footer offers its words and its arrivals and departures');
+ok(follow.includes('href="webcal://cdn.jsdelivr.net/gh/walktalkmeditate/rubberduck-walk@main/almanac.ics"') && follow.includes('calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fwalktalkmeditate%2Frubberduck-walk%40main%2Falmanac.ics'), 'and its calendar, for Apple and Outlook or Google');
+ok(/almanac\.ics/.test(walk) && /departureDate\(/.test(walk), 'the page reads the almanac for the day the duck may set out');
+ok(/The duck may set out on /.test(js) && /quarterMoons\(/.test(js), 'the blank paper counts the moons to that day');
+ok(/watching /.test(js) && /line\.heard/.test(js), 'a rest names what the duck watches, and keeps what it heard');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

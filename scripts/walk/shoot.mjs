@@ -45,6 +45,9 @@ export const SHOTS = [
   { name: 'unroll-kumano-start', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0 },
   { name: 'unroll-kumano-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.45 },
   { name: 'unroll-kumano-end', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 1 },
+  { name: 'unroll-kumano-views-rest', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), unroll: 'hold', almanac: 'almanac-kumano-resting' },
+  { name: 'unroll-kumano-views-end', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), unroll: 1, almanac: 'almanac-kumano-resting' },
+  { name: 'opening-kumano-views', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00') },
   { name: 'unroll-kumano-phone-start', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0, size: 'phone' },
   { name: 'unroll-kumano-phone-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.45, size: 'phone' },
   { name: 'unroll-kumano-dark-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.45, theme: 'dark' },
@@ -147,7 +150,9 @@ function pageUrl(base, shot) {
   if (shot.route) p.set('route', shot.route);
   p.set('generated', shot.stale ? new Date(Date.parse(shot.at) - 12 * 86400000).toISOString() : new Date(Date.parse(shot.at)).toISOString());
   const feed = '/__fixture/' + shot.fixture + '.json?' + p;
-  return base + '/walk.html?' + new URLSearchParams({ feed, at: shot.at });
+  const q = { feed, at: shot.at };
+  if (shot.almanac) q.almanac = '/scripts/fixtures/walk/' + shot.almanac + '.ics';
+  return base + '/walk.html?' + new URLSearchParams(q);
 }
 
 async function shoot(c, base, shot, outDir) {

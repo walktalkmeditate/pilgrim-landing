@@ -335,6 +335,51 @@
     return out;
   }
 
+  // The duck's almanac (rubberduck-walk's almanac.ics): its knowable near
+  // future, as all-day events. Lines folded by iCalendar are joined first.
+  function parseAlmanac(text) {
+    var lines = String(text || '').replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '').split(/\r?\n/);
+    var events = [], cur = null;
+    var day = function (v) { return /^\d{8}$/.test(v) ? v.slice(0, 4) + '-' + v.slice(4, 6) + '-' + v.slice(6, 8) : null; };
+    lines.forEach(function (line) {
+      if (line === 'BEGIN:VEVENT') { cur = {}; return; }
+      if (line === 'END:VEVENT') { if (cur && cur.uid && cur.start) events.push(cur); cur = null; return; }
+      if (!cur) return;
+      var i = line.indexOf(':');
+      if (i < 0) return;
+      var key = line.slice(0, i).split(';')[0], value = line.slice(i + 1);
+      if (key === 'UID') cur.uid = value;
+      else if (key === 'SUMMARY') cur.summary = value;
+      else if (key === 'DTSTART') cur.start = day(value);
+      else if (key === 'DTEND') cur.end = day(value);
+    });
+    return events;
+  }
+
+  // The engine names the day the duck may set out by its uid, not by words.
+  function departureDate(events) {
+    var e = (events || []).filter(function (x) { return x.uid.indexOf('departure-') === 0; })[0];
+    return e ? e.start : null;
+  }
+
+  function longDate(iso) {
+    var x = parts(iso);
+    return x.m + ' ' + x.d + ', ' + x.y;
+  }
+
+  // A moon at each quarter (new, first, full, last) from tomorrow until the
+  // day the duck may set out, which is itself a dark moon.
+  function quarterMoons(nowMs, untilMs, phaseOf) {
+    var out = [], prev = Math.floor(phaseOf(new Date(nowMs)) * 4);
+    for (var t = nowMs + DAY_MS; t < untilMs; t += DAY_MS) {
+      var q = Math.floor(phaseOf(new Date(t)) * 4);
+      if (q !== prev) { out.push(new Date(t)); prev = q; }
+    }
+    if (out.length && untilMs - out[out.length - 1].getTime() < 4 * DAY_MS) out.pop();
+    out.push(new Date(untilMs));
+    return out;
+  }
+
   var api = {
     NEAR_ROAD_KM: NEAR_ROAD_KM,
     CLOSE_KM: CLOSE_KM,
@@ -355,7 +400,11 @@
     dateSpan: dateSpan,
     colophonLines: colophonLines,
     prefaceLine: prefaceLine,
-    moonsToDark: moonsToDark
+    moonsToDark: moonsToDark,
+    parseAlmanac: parseAlmanac,
+    departureDate: departureDate,
+    longDate: longDate,
+    quarterMoons: quarterMoons
   };
 
   if (typeof module !== 'undefined' && module.exports) {

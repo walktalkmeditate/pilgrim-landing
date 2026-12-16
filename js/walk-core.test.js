@@ -263,5 +263,21 @@ const restAt = C.groupRest([
 ])[0];
 eq([restAt.kind, restAt.coords], ['stillness', nachi], 'a still place carries its coordinates');
 
+console.log('\n=== the walk repo\'s rest views and watch ===\n');
+
+const viewRest = C.groupRest([
+  e('2026-12-18', 'meditation', 'Kumano Nachi Taisha', { coords: nachi, paragraphs: ['Mist lifts off the water.'], heard: 'the wise are not learned' }),
+  e('2026-12-17', 'meditation', 'Kumano Nachi Taisha', { coords: nachi, paragraphs: ['The falls say the same thing again.'], heard: 'go slowly' }),
+  e('2026-12-16', 'threshold', 'Kumano Nachi Taisha', { coords: nachi }),
+])[0];
+eq(viewRest.lines.map((l) => l.heard), ['the wise are not learned', 'go slowly'], 'a rest view keeps the line the duck heard');
+eq(C.groupRest([e('2026-07-31', 'meditation', 'X'), e('2026-07-30', 'meditation', 'X'), e('2026-07-29', 'threshold', 'X')])[0].lines.map((l) => l.heard), [null, null], 'an older rest line has none');
+eq(C.openingLine({ hour: 11, place: 'Kumano Nachi Taisha', weather: 'overcast, 10°C', pose: 'sitting', mode: 'resting', watch: 'the Nachi falls' }),
+  '11 in the morning at Kumano Nachi Taisha. Overcast, 10°C. The duck is watching the Nachi falls.', 'resting by day, the duck is watching what it watches');
+eq(C.openingLine({ hour: 23, place: 'Kumano Nachi Taisha', pose: 'asleep', mode: 'resting', watch: 'the Nachi falls' }),
+  '11 at night at Kumano Nachi Taisha. The duck is asleep.', 'asleep is asleep');
+const watchingFeed = Object.assign({}, nachiFeed, { duck: Object.assign({}, nachiFeed.duck, { watch: 'the Nachi falls', watchJa: '那智の滝' }) });
+ok(/The duck is watching the Nachi falls\.$/.test(C.openingState(watchingFeed, Date.parse('2026-12-16T02:00:00Z'), tokyo, M).line), 'the opening reads the feed\'s watch');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

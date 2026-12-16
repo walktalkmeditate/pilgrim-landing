@@ -136,7 +136,8 @@
       ? 'At ' + o.place + '.'
       : capitalize(hourPhrase(o.hour)) + ' at ' + o.place + '.'];
     if (weatherCondition(o.weather) !== 'unknown') parts.push(capitalize(String(o.weather).trim()) + '.');
-    var doing = o.pose === 'sitting' && o.mode === 'resting' ? 'resting' : o.pose;
+    var resting = o.pose === 'sitting' && o.mode === 'resting';
+    var doing = resting ? (o.watch ? 'watching ' + o.watch : 'resting') : o.pose;
     parts.push('The duck is ' + doing + '.');
     return parts.join(' ');
   }
@@ -181,7 +182,7 @@
       pose: pose,
       line: stale
         ? stateLine(feed, STALE_DAYS, nowMs)
-        : openingLine({ hour: tz ? localHour(now, tz) : null, place: duck.stageName, weather: latest && latest.weather, pose: pose, mode: duck.mode }),
+        : openingLine({ hour: tz ? localHour(now, tz) : null, place: duck.stageName, weather: latest && latest.weather, pose: pose, mode: duck.mode, watch: duck.watch }),
       offering: latest && !stale ? { text: lineText(latest), heard: latest.heard || null } : null,
       moon: moon.altitude > 0 ? { altitude: moon.altitude, azimuth: moon.azimuth } : null
     };
@@ -210,7 +211,7 @@
             from: arrival.date,
             to: run[0].date,
             ageDays: run[0].ageDays,
-            lines: run.map(function (r) { return { text: lineText(r), glyph: r.glyph, date: r.date }; })
+            lines: run.map(function (r) { return { text: lineText(r), glyph: r.glyph, date: r.date, heard: r.heard || null }; })
           });
           i = j;
           continue;

@@ -13,6 +13,8 @@
 
   const FEED_URL =
     "https://cdn.jsdelivr.net/gh/walktalkmeditate/rubberduck-walk@main/feed.json";
+  const ALMANAC_URL =
+    "https://cdn.jsdelivr.net/gh/walktalkmeditate/rubberduck-walk@main/almanac.ics";
   const DUCK_GIF = "assets/duck/duck.gif";
   const DUCK_STILL_PNG = "assets/duck/duck-still.png";
   const DUCK_LINK = "https://chiefrubberduck.org";
@@ -279,7 +281,7 @@
     }
     el.append(body);
 
-    if (entry.heard && (entry.kind === "offering" || entry.kind === "threshold")) {
+    if (entry.heard) {
       const heardEl = document.createElement("div");
       heardEl.className = "walk-entry-heard";
       heardEl.textContent = "— " + entry.heard;
@@ -693,6 +695,26 @@
     return local && !Number.isNaN(at) ? at : Date.now();
   }
 
+  function almanacUrl() {
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const override = new URLSearchParams(location.search).get("almanac");
+    return local && override ? override : ALMANAC_URL;
+  }
+
+  // The duck's almanac (rubberduck-walk) says when it may set out again.
+  // Missing or unreadable, the blank paper shows no countdown rather than a
+  // wrong one.
+  async function loadDeparture() {
+    try {
+      const res = await fetch(almanacUrl());
+      if (res.ok) return window.WalkScrollCore.departureDate(window.WalkScrollCore.parseAlmanac(await res.text()));
+      if (res.status !== 404) console.warn(`almanac: HTTP ${res.status}`);
+    } catch (err) {
+      console.warn("almanac:", err);
+    }
+    return null;
+  }
+
   // A road baked after this page shipped may have no scroll yet; the opening
   // then drops the hour rather than guessing the time zone.
   async function loadScroll(route) {
@@ -809,12 +831,16 @@
     const line = document.createElement("p");
     line.className = "walk-entry-body walk-still-line";
     line.setAttribute("aria-live", "off");
-    el.append(meta, glyph, line);
+    const heard = document.createElement("div");
+    heard.className = "walk-entry-heard";
+    el.append(meta, glyph, line, heard);
 
     let idx = 0;
     const paint = () => {
       glyph.textContent = item.lines[idx].glyph;
       line.textContent = item.lines[idx].text;
+      heard.textContent = item.lines[idx].heard ? "— " + item.lines[idx].heard : "";
+      heard.hidden = !item.lines[idx].heard;
     };
     paint();
 
@@ -1016,7 +1042,10 @@
       return;
     }
 
-    const scroll = await loadScroll(feed.duck.route);
+    const [scroll, departure] = await Promise.all([
+      loadScroll(feed.duck.route),
+      feed.duck.mode === "resting" ? loadDeparture() : null,
+    ]);
     try {
       window.WalkOpening.render(feed, { now: nowMs(), scroll });
     } catch (err) {
@@ -1046,6 +1075,8 @@
         now: nowMs(),
         companion: scroll ? scroll.companion : null,
         routeName: feed.duck.routeName,
+        departure,
+        watch: feed.duck.watch ? { name: feed.duck.watch, ja: feed.duck.watchJa || null } : null,
       });
     } catch (err) {
       console.error(err);

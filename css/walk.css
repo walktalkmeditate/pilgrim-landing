@@ -616,6 +616,14 @@
   letter-spacing: 0.04em;
   margin: 0;
 }
+.walk-follow {
+  margin: 1.4rem 0 0;
+  font-size: 0.78rem;
+  font-style: italic;
+  line-height: 1.7;
+  color: var(--walk-ink-softer);
+}
+.walk-follow a { color: var(--walk-ink-soft); }
 .walk-source {
   margin: 1.5rem 0 0;
   font-size: 0.7rem;

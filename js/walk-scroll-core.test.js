@@ -188,5 +188,23 @@ eq(toy2.holds[0].item, 'R', 'each hold knows its rest');
 eq(S.dayAt({ W: 1000, days: [{ d: 600 }, { d: 900 }, { d: 1400 }] }, 400), 1, 'the day nearest the middle of the screen');
 eq(S.dayAt({ W: 1000, days: [] }, 400), -1, 'no days, no day');
 
+console.log('\n=== the almanac ===\n');
+const ics = fs.readFileSync(path.join(__dirname, '../scripts/fixtures/walk/almanac-kumano-resting.ics'), 'utf8');
+const events = S.parseAlmanac(ics);
+eq(events.map((x) => [x.uid.split('-')[0], x.start, x.end]), [['rest', '2026-12-16', '2027-02-06'], ['departure', '2027-02-06', '2027-02-07']], 'its two events, with their dates');
+eq(S.departureDate(events), '2027-02-06', 'the day the duck may set out');
+eq(S.departureDate(S.parseAlmanac('BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n')), null, 'an almanac with no departure has none');
+eq(S.parseAlmanac('not a calendar'), [], 'nonsense is no events');
+eq(S.parseAlmanac('BEGIN:VEVENT\r\nUID:departure-x@pilgrimapp.org\r\nSUMMARY:the duck may set out from a very long\r\n  place name\r\nDTSTART;VALUE=DATE:20270206\r\nEND:VEVENT\r\n')[0].summary, 'the duck may set out from a very long place name', 'folded lines are joined');
+eq(S.longDate('2027-02-06'), 'February 6, 2027', 'a date as written on the paper');
+
+console.log('\n=== moons to the departure ===\n');
+const base2 = Date.parse('2026-12-16T12:00:00Z');
+const phase2 = (date) => ((0.25 + (date - base2) / 86400000 / 29.53) % 1 + 1) % 1;
+const quarters = S.quarterMoons(base2, Date.parse('2027-02-06T12:00:00Z'), phase2);
+ok(quarters.length >= 6 && quarters.length <= 8, 'a moon for each quarter between now and the departure (' + quarters.length + ')');
+ok(quarters.every((d, i) => i === 0 || d > quarters[i - 1]), 'in order');
+eq(quarters[quarters.length - 1].toISOString().slice(0, 10), '2027-02-06', 'ending on the departure\'s dark moon');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

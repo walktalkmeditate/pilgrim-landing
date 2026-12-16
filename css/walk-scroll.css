@@ -85,10 +85,12 @@ body.constellation .walk-unroll-stage { background: transparent; }
 .walk-scroll-moon canvas { width: 14px !important; height: 14px !important; display: block; }
 .walk-scroll-place { font-style: italic; font-size: 0.92rem; color: var(--walk-ink-soft); margin: 0.25rem 0 0.5rem; }
 .walk-scroll-place b { font-style: normal; font-weight: 400; margin-left: 0.35rem; color: var(--walk-ink-softer); }
+.walk-scroll-watch { font-style: italic; font-size: 0.92rem; color: var(--walk-ink-soft); margin: -0.25rem 0 0.5rem; }
 .walk-scroll-glyph { font-size: 1.15rem; margin-bottom: 0.35rem; }
 .walk-scroll-text { font-size: 1.12rem; line-height: 1.45; margin: 0; }
 .walk-scroll-day--threshold .walk-scroll-text { font-style: italic; font-size: 1.2rem; }
 .walk-scroll-heard { font-style: italic; font-size: 0.82rem; color: var(--walk-ink-soft); margin-top: 0.55rem; }
+.walk-scroll-heard:empty { display: none; }
 .walk-scroll-steps { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.7rem; }
 .walk-scroll-steps button {
   font: inherit;

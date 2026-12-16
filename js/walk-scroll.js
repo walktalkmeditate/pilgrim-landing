@@ -210,6 +210,9 @@
       var place = make('div', 'walk-scroll-place', col);
       place.textContent = e.stageName;
       if (ja) make('b', '', place).textContent = ja;
+      if (e.kind === 'stillness' && ongoing && s.opts.watch) {
+        make('div', 'walk-scroll-watch', col).textContent = 'watching ' + s.opts.watch.name + (s.opts.watch.ja ? ' · ' + s.opts.watch.ja : '');
+      }
       make('div', 'walk-scroll-glyph', col).textContent = e.glyph || '';
       var c = { p: p, col: col, moon: moon, rest: null };
       if (e.kind === 'stillness') {
@@ -247,6 +250,7 @@
   function drawRest(col, item, moon) {
     var rest = { item: item, lines: item.lines.slice().reverse(), moon: moon, idx: -1, scrollIdx: -1 };
     rest.text = make('p', 'walk-scroll-text', col);
+    rest.heard = make('div', 'walk-scroll-heard', col);
     var steps = make('div', 'walk-scroll-steps', col);
     var earlier = make('button', '', steps);
     rest.when = make('span', '', steps);
@@ -268,6 +272,7 @@
     rest.idx = i;
     var line = rest.lines[i], C = window.WalkCore;
     rest.text.textContent = line.text;
+    rest.heard.textContent = line.heard ? '— ' + line.heard : '';
     rest.when.textContent = C.formatDate(line.date);
     moonInto(rest.moon, noon(line.date));
     if (announce) live.textContent = C.formatDate(line.date) + '. ' + line.text;
@@ -285,21 +290,29 @@
     el.style.left = (xOf(lay.colophon) - 30) + 'px';
   }
 
+  // Past a finished scroll, blank paper. When the duck's almanac says when it
+  // may set out, the moons count down to that dark moon by quarters.
   function drawBlank() {
-    var lay = s.lay;
-    if (!lay.blank || !window.Moon) return;
-    var row = make('div', 'walk-scroll-moons', paper);
-    window.WalkScrollCore.moonsToDark(s.opts.now, window.Moon.getMoonPhase, 3).forEach(function (date) {
-      var m = make('span', '', row);
-      moonInto(m, date);
-      s.blankMoons.push({ el: m, date: date });
-    });
-    row.style.left = xOf(lay.blank.from + lay.W * 0.55) + 'px';
-    row.style.top = s.H * 0.32 + 'px';
+    var lay = s.lay, C = window.WalkScrollCore, dep = s.opts.departure;
+    if (!lay.blank) return;
+    if (dep && window.Moon) {
+      var row = make('div', 'walk-scroll-moons', paper);
+      C.quarterMoons(s.opts.now, Date.parse(dep + 'T12:00:00Z'), window.Moon.getMoonPhase).forEach(function (date) {
+        var m = make('span', '', row);
+        moonInto(m, date);
+        s.blankMoons.push({ el: m, date: date });
+      });
+      row.style.left = xOf(lay.blank.from + lay.W * 0.6) + 'px';
+      row.style.top = s.H * 0.32 + 'px';
+      var when = make('p', 'walk-scroll-fog', paper);
+      when.textContent = 'The duck may set out on ' + C.longDate(dep).replace(/, \d{4}$/, '') + '.';
+      when.style.left = xOf(lay.blank.from + lay.W * 0.55) + 'px';
+      when.style.top = s.H * 0.4 + 'px';
+    }
     var fog = make('p', 'walk-scroll-fog', paper);
     fog.textContent = 'The next road is not chosen yet.';
-    fog.style.left = xOf(lay.blank.from + lay.W * 0.5) + 'px';
-    fog.style.top = s.H * 0.42 + 'px';
+    fog.style.left = xOf(lay.blank.from + lay.W * 0.55) + 'px';
+    fog.style.top = s.H * (dep ? 0.46 : 0.42) + 'px';
   }
 
   // Each road's companion, never captioned: on Shikoku a second, inkless
