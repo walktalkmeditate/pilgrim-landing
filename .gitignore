@@ -47,3 +47,6 @@ scripts/darkness/data/
 
 # Compound Engineering local prototypes
 .context/compound-engineering/
+
+# Elevation readings cached by scripts/walk/bake-scrolls.mjs
+.cache/

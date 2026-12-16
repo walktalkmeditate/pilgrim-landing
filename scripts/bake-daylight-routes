@@ -526,6 +526,7 @@ function main(argv) {
 module.exports = {
   ROUTE_IDS: ROUTE_IDS,
   ROUTE_TZ: ROUTE_TZ,
+  getStageTz: getStageTz,
   bakeRoute: bakeRoute,
   buildRouteMeta: buildRouteMeta,
   parseOnly: parseOnly,

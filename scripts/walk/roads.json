@@ -1,0 +1,6 @@
+{
+  "camino-de-santiago": { "kinds": ["cathedral", "church", "cross", "wayside_cross"] },
+  "kumano-kodo": { "kinds": ["oji", "taisha", "shrine", "waterfall"], "companion": { "id": "yatagarasu", "practice": "Yatagarasu" } },
+  "shikoku-88": { "kinds": ["temple"], "numbered": true, "companion": { "id": "dogyo-ninin", "practice": "Dōgyō Ninin" } },
+  "st-olav-ways": { "kinds": ["cathedral", "church", "stave_church", "church_ruins", "chapel"] }
+}
