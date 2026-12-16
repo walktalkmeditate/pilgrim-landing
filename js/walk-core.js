@@ -68,6 +68,106 @@
     return parts;
   }
 
+  var RAD = Math.PI / 180;
+
+  // Local solar time in minutes: the same hour angle js/turning-leaf-core.js
+  // uses, so the opening's sun and the turning leaf's agree.
+  function solarMinutes(date, lon, M) {
+    var utcMin = (((date.getTime() % DAY_MS) + DAY_MS) % DAY_MS) / 60000;
+    return (((utcMin + M.equationOfTime(date) + 4 * lon) % 1440) + 1440) % 1440;
+  }
+
+  function sunAltitude(date, lat, lon, M) {
+    var decl = M.declination(date) * RAD;
+    var H = (solarMinutes(date, lon, M) / 4 - 180) * RAD;
+    var phi = lat * RAD;
+    return Math.asin(Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(H)) / RAD;
+  }
+
+  function isMorning(date, lon, M) {
+    return solarMinutes(date, lon, M) < 720;
+  }
+
+  // The homepage story's five skies, chosen by the sun's height where the
+  // duck is: civil twilight (−6°) bounds the night; golden light is the
+  // afternoon's last 15°.
+  function skyPhase(alt, morning) {
+    if (alt < -6) return 'night';
+    if (morning) return alt < 6 ? 'dawn' : 'day';
+    if (alt < 6) return 'dusk';
+    return alt < 15 ? 'golden' : 'day';
+  }
+
+  function duckPose(mode, sky, latestKind) {
+    if (sky === 'night') return 'asleep';
+    if (mode === 'resting' || sky === 'dusk' || latestKind === 'meditation') return 'sitting';
+    return 'walking';
+  }
+
+  function zoneAt(zones, km) {
+    var tz = null;
+    (zones || []).forEach(function (z) { if (z[0] <= km) tz = z[1]; });
+    return tz;
+  }
+
+  function localHour(date, tz) {
+    return Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(date));
+  }
+
+  function hourPhrase(h) {
+    if (h === 0) return 'midnight';
+    if (h === 12) return 'noon';
+    if (h < 12) return h + ' in the morning';
+    if (h < 18) return (h - 12) + ' in the afternoon';
+    if (h < 21) return (h - 12) + ' in the evening';
+    return (h - 12) + ' at night';
+  }
+
+  function capitalize(s) {
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function openingLine(o) {
+    var parts = [o.hour === null || o.hour === undefined
+      ? 'At ' + o.place + '.'
+      : capitalize(hourPhrase(o.hour)) + ' at ' + o.place + '.'];
+    if (weatherCondition(o.weather) !== 'unknown') parts.push(capitalize(String(o.weather).trim()) + '.');
+    var doing = o.pose === 'sitting' && o.mode === 'resting' ? 'resting' : o.pose;
+    parts.push('The duck is ' + doing + '.');
+    return parts.join(' ');
+  }
+
+  // Facing south, as a viewer in the northern hemisphere watches the moon
+  // cross: east on the left. Height runs from the horizon (70% down the
+  // opening, above the ground) to the zenith (10%).
+  function moonPlacement(alt, az) {
+    if (!(alt > 0)) return null;
+    var x = Math.min(94, Math.max(6, 50 + (az - 180) * 0.25));
+    return { x: Math.round(x * 10) / 10, y: Math.round((70 - alt * 60 / 90) * 10) / 10 };
+  }
+
+  function openingState(feed, nowMs, scroll, M) {
+    var duck = feed.duck;
+    var now = new Date(nowMs);
+    var lon = duck.coords[0];
+    var lat = duck.coords[1];
+    var sky = skyPhase(sunAltitude(now, lat, lon, M), isMorning(now, lon, M));
+    var latest = latestEntry((feed.entries || []).filter(function (x) { return x.route === duck.route; }));
+    var pose = duckPose(duck.mode, sky, latest && latest.kind);
+    var tz = scroll ? zoneAt(scroll.zones, duck.kmFromStart || 0) : null;
+    var moon = M.moonAltAzAt(now, lat, lon);
+    return {
+      sky: sky,
+      weather: weatherCondition(latest && latest.weather),
+      pose: pose,
+      line: isStale(feed, STALE_DAYS, nowMs)
+        ? stateLine(feed, STALE_DAYS, nowMs)
+        : openingLine({ hour: tz ? localHour(now, tz) : null, place: duck.stageName, weather: latest && latest.weather, pose: pose, mode: duck.mode }),
+      offering: latest ? { text: lineText(latest), heard: latest.heard || null } : null,
+      moon: moonPlacement(moon.altitude, moon.azimuth)
+    };
+  }
+
   function groupRest(entries) {
     var out = [];
     var i = 0;
@@ -162,7 +262,17 @@
     weatherCondition: weatherCondition,
     formatKm: formatKm,
     statsParts: statsParts,
-    lineText: lineText
+    lineText: lineText,
+    sunAltitude: sunAltitude,
+    isMorning: isMorning,
+    skyPhase: skyPhase,
+    duckPose: duckPose,
+    zoneAt: zoneAt,
+    localHour: localHour,
+    hourPhrase: hourPhrase,
+    openingLine: openingLine,
+    moonPlacement: moonPlacement,
+    openingState: openingState
   };
 
   if (typeof module !== 'undefined' && module.exports) {
