@@ -110,8 +110,12 @@
     return tz;
   }
 
+  // The hour as someone there would say it: the nearest one, so 16:55 is
+  // "5 in the afternoon" and 23:30 is "midnight".
   function localHour(date, tz) {
-    return Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(date));
+    var parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(date);
+    var part = function (type) { return Number(parts.filter(function (p) { return p.type === type; })[0].value); };
+    return (part('hour') + (part('minute') >= 30 ? 1 : 0)) % 24;
   }
 
   function hourPhrase(h) {

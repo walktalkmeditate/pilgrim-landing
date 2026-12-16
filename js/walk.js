@@ -117,8 +117,6 @@
     });
   }
 
-
-
   // Render a small red-ink goshuin at bottom-left showing the current stage's
   // kanji — circular to match the Pilgrim app and the landing-page seal.
   function renderStageSeal(feed) {

@@ -246,5 +246,12 @@ eq(C.openingState(walkingWith('2026-12-15'), Date.parse('2026-12-16T02:00:00Z'),
 eq(C.localDate(new Date('2026-12-16T16:00:00Z'), 'Asia/Tokyo'), '2026-12-17', 'the duck\'s date is its own zone\'s');
 eq(C.localDate(new Date('2026-12-16T16:00:00Z'), null), '2026-12-16', 'with no zone, UTC');
 
+console.log('\n=== the hour as said aloud ===\n');
+
+eq(C.localHour(new Date('2026-12-16T07:55:00Z'), 'Asia/Tokyo'), 17, '16:55 is about 5');
+eq(C.localHour(new Date('2026-12-16T07:29:00Z'), 'Asia/Tokyo'), 16, '16:29 is still 4');
+eq(C.localHour(new Date('2026-12-16T14:30:00Z'), 'Asia/Tokyo'), 0, '23:30 is about midnight');
+eq(C.localHour(new Date('2026-12-16T14:29:00Z'), 'Asia/Tokyo'), 23, '23:29 is still 11');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

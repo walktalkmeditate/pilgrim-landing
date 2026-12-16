@@ -218,7 +218,7 @@
   z-index: 1;
 }
 
-/* ---- Header ---- */
+/* ---- Title, state line and stats (set inside the opening) ---- */
 
 .walk-header-title {
   font-family: var(--font-display, "Cormorant Garamond"), Georgia, serif;

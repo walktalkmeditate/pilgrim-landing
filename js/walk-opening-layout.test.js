@@ -36,6 +36,7 @@ ok(/in oklab/.test(after) && /var\(--walk-parchment\)\)/.test(after), 'and it bl
 console.log('\n=== the moon ===\n');
 ok(/isDark:/.test(opening) && /darkSky/.test(opening), 'the moon is shaded for the sky it is drawn on, not only the theme');
 ok(/moonPlacement\([^)]*moonBand\(/.test(opening), 'the moon keeps to the sky above the words');
+ok(/<div class="walk-opening-moon" id="walk-opening-moon" role="img"/.test(html), 'the moon is an image named by its phase, so its label is read');
 
 console.log('\n=== the door, leaving ===\n');
 ok(/addEventListener\('pageswap'/.test(opening) && /'traverse'/.test(opening), 'only going back flies the duck home; a link to the homepage lands far from its horizon');
