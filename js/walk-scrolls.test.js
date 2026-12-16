@@ -31,11 +31,15 @@ for (const f of files) {
   ok(s.id + '.json' === f, 'id matches the file name');
   ok(typeof s.name === 'string' && typeof s.route === 'string' && /^open-pilgrimages v/.test(s.source), 'name, route and source');
   ok(COMPANIONS.includes(s.companion), 'companion is known: ' + s.companion);
-  ok(s.km > 0 && p.length >= 2 && p[0][0] === 0 && p[p.length - 1][0] === s.km, 'profile runs from 0 to ' + s.km + ' km');
-  ok(p.every((x, i) => i === 0 || x[0] > p[i - 1][0]), 'profile km strictly increasing');
-  ok(p.every((x) => Number.isInteger(x[1]) && x[1] > -100 && x[1] < 9000), 'elevations are whole meters on Earth');
-  ok(p.every((x) => Math.abs(x[2]) <= 180 && Math.abs(x[3]) <= 90), 'positions are on Earth');
-  ok(s.sites.every((x, i) => x.km >= 0 && x.km <= s.km && typeof x.name === 'string' && (i === 0 || x.km >= s.sites[i - 1].km)), 'sites on the road, in order');
+  if (!p.length) {
+    ok(/folds back/.test(s.note || '') && s.sites.length === 0, 'drawn flat, with the reason: ' + s.note);
+  } else {
+    ok(s.km > 0 && p[0][0] === 0 && p[p.length - 1][0] === s.km, 'profile runs from 0 to ' + s.km + ' km');
+    ok(p.every((x, i) => i === 0 || x[0] > p[i - 1][0]), 'profile km strictly increasing');
+    ok(p.every((x) => Number.isInteger(x[1]) && x[1] > -100 && x[1] < 9000), 'elevations are whole meters on Earth');
+    ok(p.every((x) => Math.abs(x[2]) <= 180 && Math.abs(x[3]) <= 90), 'positions are on Earth');
+    ok(s.sites.every((x, i) => x.km >= 0 && x.km <= s.km && typeof x.name === 'string' && (i === 0 || x.km >= s.sites[i - 1].km)), 'sites on the road, in order');
+  }
   ok(s.zones.length > 0 && s.zones[0][0] === 0 && s.zones.every((z) => validZone(z[1])), 'zones start at 0 and are real IANA zones');
 }
 
@@ -52,6 +56,8 @@ ok(at('Takijiri-oji') <= 0.2, 'Takijiri-oji opens the Nakahechi (the track start
 ok(at('Chikatsuyu-oji') >= 12 && at('Chikatsuyu-oji') <= 14, 'Chikatsuyu-oji sits where the duck\'s stages put it (12.6), not at the guidebook\'s 17');
 ok(Math.abs(at('Kumano Hongu Taisha') - naka.km) <= 0.5, 'Hongū closes it');
 ok(naka.companion === 'yatagarasu', 'Kumano\'s crow');
+ok(naka.profile.length >= 140 && Math.max(...naka.profile.map((x) => x[1])) >= 600, 'the Nakahechi is sampled every 250 m and reaches its high oji (Kobiro-oji, 600 m)');
+ok(['camino-portugues', 'camino-primitivo', 'camino-ingles'].every((id) => read(id + '.json').profile.length === 0), 'the three folded Camino tracks are drawn flat');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

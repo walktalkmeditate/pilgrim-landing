@@ -1,7 +1,7 @@
 // Run via: node scripts/walk/scroll-core.test.mjs
 import {
   STEP_KM, SITE_SNAP_KM, round, haversineKm, cumulativeKm, resample, nearestKm,
-  profileFrom, pickSites, zonesFor, joinLegs,
+  profileFrom, pickSites, zonesFor, joinLegs, stepFor, FOLD_RATIO,
 } from './scroll-core.mjs';
 
 let passed = 0, failed = 0; const failures = [];
@@ -71,6 +71,10 @@ eq(joined.km, 5, 'legs add up');
 eq(joined.profile.map((p) => p[0]), [0, 1, 2, 3, 4, 5], 'a leg starts where the last ended: no repeated km');
 eq(joined.sites, [{ km: 3, name: 'Gate', kind: 'temple', n: 23 }, { km: 4.5, name: 'Pine', kind: 'temple', n: 24 }], 'a site shared at the seam appears once');
 eq(joined.zones, [[0, 'Asia/Tokyo']], 'zones merge');
+
+console.log('\n=== stepFor ===\n');
+eq([36, 63.2, 111.6, 150, 763.7].map(stepFor), [0.25, 0.5, 0.75, 1, 1], 'short roads are sampled finer, in quarter kilometres');
+ok(FOLD_RATIO === 1.2, 'a track more than 20% longer than its stages folds back on itself (real folds are 1.56–1.72×; true tracks within 1%)');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

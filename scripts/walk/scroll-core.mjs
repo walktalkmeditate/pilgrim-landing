@@ -9,6 +9,15 @@ export const STEP_KM = 1;
 // Hayatama, 20+ km away); those belong to the duck's closure legs, not here.
 export const SITE_SNAP_KM = 0.5;
 
+// Short roads are sampled finer, so a 36 km mountain road keeps its passes.
+export function stepFor(km) {
+  return Math.max(0.25, Math.min(1, Math.ceil((km / 150) * 4) / 4));
+}
+
+// A track much longer than its stages is an unordered set of ways folding
+// back on itself; its profile and positions cannot be trusted.
+export const FOLD_RATIO = 1.2;
+
 const rad = (d) => (d * Math.PI) / 180;
 
 export function round(v, digits) {

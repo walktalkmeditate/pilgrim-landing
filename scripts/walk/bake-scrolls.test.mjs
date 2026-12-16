@@ -14,7 +14,7 @@ const line = (coords, props) => ({ type: 'Feature', properties: props || {}, geo
 const site = (lon, lat, props) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat, 50] }, properties: Object.assign({ type: 'sacred_site' }, props) });
 
 put('index.json', { release: 'v9.9.9', pilgrimages: [
-  { id: 'alt', kind: 'alternatives', name: { en: 'Alt Way', ja: '代道' }, sections: ['alt-a', 'alt-stub'] },
+  { id: 'alt', kind: 'alternatives', name: { en: 'Alt Way', ja: '代道' }, sections: ['alt-a', 'alt-stub', 'alt-fold'] },
   { id: 'legs', kind: 'legs', name: { en: 'Leg Way' }, sections: ['leg-1', 'leg-2'] },
 ] });
 put('routes/alt-a/route.main.geojson', { type: 'FeatureCollection', features: [line([[0, 0], [0.01, 0], [0.02, 0], [0.03, 0]], { type: 'main' })] });
@@ -26,6 +26,9 @@ put('routes/alt-a/waypoints.geojson', { features: [
   site(0.02, 0.05, { name: 'Off Road', subtype: 'oji' }),
 ] });
 put('routes/alt-stub/metadata.json', { name: { en: 'Stub' } });
+put('routes/alt-fold/route.main.geojson', { features: [line([[0, 0], [0.03, 0], [0, 0], [0.03, 0]])] });
+put('routes/alt-fold/stages.json', { stages: [{ index: 0, distanceKm: 3 }] });
+put('routes/alt-fold/metadata.json', { name: { en: 'Alt Fold' }, cultural: { practices: [{ name: { en: 'Crow' } }] } });
 put('routes/leg-1/route.geojson', { features: [line([[0, 0], [0.01, 0], [0.02, 0]], { type: 'main' }), line([[9, 9], [9.1, 9]], { type: 'variant' })] });
 put('routes/leg-1/stages.json', { stages: [{ index: 0, distanceKm: 2 }] });
 put('routes/leg-1/metadata.json', { name: { en: 'Leg 1' }, overview: { elevationRange: { dataset: 'eudem25m' } } });
@@ -49,7 +52,7 @@ eq(readTrack(join(root, 'routes/alt-stub')), null, 'a stub has no track');
 
 console.log('\n=== bakeAll ===\n');
 const { files, skipped } = await bakeAll({ opRoot: root, roads, elevate, zoneOf, log: (m) => logs.push(m) });
-eq(Object.keys(files).sort(), ['alt-a', 'leg-1', 'leg-2', 'legs'], 'every section with a track, and the legs pilgrimage');
+eq(Object.keys(files).sort(), ['alt-a', 'alt-fold', 'leg-1', 'leg-2', 'legs'], 'every section with a track, and the legs pilgrimage');
 eq(skipped.map((s) => s.id), ['alt-stub'], 'the stub is skipped');
 ok(/track/.test(skipped[0].reason), 'with a reason');
 const a = files['alt-a'];
@@ -63,6 +66,10 @@ const legs = files.legs;
 eq([legs.id, legs.name, legs.companion, legs.km], ['legs', 'Leg Way', null, 4], 'legs join into one scroll');
 eq(legs.sites.map((s) => [s.km, s.n]), [[0, 1], [4, 2]], 'with every leg\'s sites on one scale');
 ok(legs.profile.every((p, i) => i === 0 || p[0] > legs.profile[i - 1][0]), 'km strictly increasing across the seam');
+const fold = files['alt-fold'];
+eq([fold.profile, fold.sites, fold.zones], [[], [], [[0, 'Asia/Tokyo']]], 'a folded track is drawn flat, keeping its zones');
+ok(/folds back/.test(fold.note) && /3\.\d\d×/.test(fold.note), 'and says why, with its ratio');
+eq(datasets.length, 3, 'a folded track asks for no elevations');
 
 console.log('\n=== loud failures ===\n');
 let noRoad = false;
