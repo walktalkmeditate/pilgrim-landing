@@ -64,14 +64,13 @@ const lay = S.layout({ items, profile: kumano, km: 36, W: 1280, H: 720, finished
 eq(lay.colW, 300, 'a laptop column');
 eq(lay.days.map((p) => p.onRoad), [true, true, true, true, true, true, false, false], 'six days on the road, two off it');
 ok(lay.days.every((p, i) => i === 0 || p.d >= lay.days[i - 1].d + lay.colW), 'columns never overlap: each at least a column after the last');
-eq(lay.days[1].at, lay.days[0].at, 'two days at one place share their place');
-ok(lay.days[1].d > lay.days[1].at, 'the second is written a column further along');
+eq(S.kmAt(lay, lay.days[1].at), S.kmAt(lay, lay.days[0].at), 'two days at one place are written a column apart over that one place');
 near(lay.ppk, 300 * 1.05 / 9, 1e-9, 'a typical day of walking spans one column (the days snap to whole-km samples: 0, 4, 13, 28, 36; median gap 9)');
 ok(lay.days[6].at > lay.trackEnd && lay.days[7].at > lay.days[6].at, 'off the road, the days continue past the end of the track');
 eq(lay.today, lay.days[7].at, 'today is the last day\'s place');
 ok(lay.colophon > lay.days[7].d && lay.blank.from > lay.colophon && lay.paperW >= lay.blank.to, 'a finished scroll ends in its colophon, then blank paper');
 ok(lay.paperW >= 3 * 1280, 'the paper is at least three screens long');
-eq(lay.stretches.filter((w) => w.condition === 'rain').length, 1, 'the day it rained on the way is painted as rain (the first rain day had no distance)');
+eq(lay.stretches.filter((w) => w.condition === 'rain').length, 2, 'both rainy days are painted as rain, the one that stayed at Takijiri over its own stretch of ground');
 eq(lay.holds, [], 'no long rest, no hold');
 
 const walking = S.layout({ items: items.slice(0, 3), profile: kumano, km: 36, W: 1280, H: 720, finished: false });
@@ -100,7 +99,7 @@ console.log('\n=== scrollMap ===\n');
 const toy = { W: 1000, paperW: 3000, holds: [{ pan: 500, px: 800, item: 'R' }] };
 const map = S.scrollMap(toy);
 eq([map.span, map.total], [2000, 2800], 'the pan, plus the hold');
-eq(map.holds, [{ start: 500, end: 1300 }], 'the hold\'s place in the page scroll');
+eq(map.holds, [{ start: 500, end: 1300, item: 'R' }], 'the hold\'s place in the page scroll');
 eq(map.at(0), { pan: 0, hold: null }, 'starts at the right edge');
 eq(map.at(500), { pan: 500, hold: null }, 'pans to the rest');
 eq(map.at(900), { pan: 500, hold: { item: 'R', frac: 0.5 } }, 'then holds still while the scroll goes on');
@@ -137,7 +136,7 @@ console.log('\n=== spread ===\n');
 eq(S.spread([0, 0], 10, -100), [-5, 5], 'two days at one place spread both ways around it');
 eq(S.spread([0, 0], 10, 0), [0, 10], 'but never before the start');
 eq(S.spread([0, 50, 100], 10, 0), [0, 50, 100], 'days far enough apart sit at their places');
-eq(S.spread([0, 4, 8, 100], 10, -100), [-6, 4, 14, 100], 'a crowd centres on its places, the rest stay put');
+eq(S.spread([0, 4, 8, 100], 10, -100), [-6, 4, 14, 100], 'a crowd centers on its places, the rest stay put');
 const crowd = lay.days.slice(0, 6).map((p) => Math.abs(p.d - p.at));
 ok(Math.max.apply(null, crowd) < 320, 'Kumano\'s crowded first days stay within about a column of their places (pushing alone moved one 460 px)');
 
@@ -147,6 +146,47 @@ const early = S.layout({ items: [day('2026-04-22', [0, 0], 'threshold'), day('20
 ok(early.trackEnd > early.today + 20 * 1280, 'two days into a 1,000 km road, most of it lies ahead');
 ok(early.paperW <= early.today + 1280 * 1.5 + 1280 * 0.6 + early.colW, 'the paper shows a screen and a half of it, not thirty screens of dotted road');
 ok(early.paperW >= 3 * 1280, 'and is still three screens long');
+
+console.log('\n=== words above their places (review) ===\n');
+ok(lay.days.filter((p) => p.onRoad).every((p) => p.at === p.d), 'every day on the road sits directly below its words');
+eq(S.kmAt(lay, lay.days[1].d), S.kmAt(lay, lay.days[0].d), 'two days at one place: the ground between their columns is that one place');
+near(lay.trackEnd - lay.days[5].d, (36 - 36) * lay.ppk, 1e-9, 'the road ends at its last day\'s km');
+ok(lay.days.filter((p) => p.onRoad).every((p) => Math.abs(S.dAt(lay, S.kmAt(lay, p.d)) - p.d) < 1 || S.kmAt(lay, p.d) === S.kmAt(lay, lay.days[0].d)), 'kmAt and dAt agree along the road');
+ok([lay.days[2], lay.days[4]].every((p) => Math.abs(S.heightAt(lay, p.d) - (S.elevationAt(kumano, S.kmAt(lay, p.d)) - lay.minM) / (lay.maxM - lay.minM)) < 1e-9), 'the ground under a day is that day\'s height');
+
+const fs = require('fs');
+const path = require('path');
+const shikokuFeed = JSON.parse(fs.readFileSync(path.join(__dirname, '../scripts/fixtures/walk/feed-resting-with-seal.json'), 'utf8'));
+const shikokuScroll = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/walk/scrolls/shikoku-88.json'), 'utf8'));
+const Core = require('./walk-core.js');
+const shikokuItems = Core.groupRest(shikokuFeed.entries.filter((e) => e.route === 'shikoku-88')).slice().reverse();
+const sh = S.layout({ items: shikokuItems, profile: shikokuScroll.profile, km: shikokuScroll.km, W: 1280, H: 720, finished: true });
+const plain = (n) => String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+// Two temples share a name (Dainichi-ji, 4 and 13): a day is matched to the nearer.
+const named = (p) => shikokuScroll.sites.filter((x) => plain(x.name) === plain(p.item.stageName));
+const offset = (p) => Math.min.apply(null, named(p).map((x) => Math.abs(S.kmAt(sh, p.d) - x.km)));
+const matched = sh.days.filter((p) => p.onRoad && named(p).length);
+const far = matched.filter((p) => offset(p) > 1.5);
+ok(matched.length >= 50, 'most Shikoku days are at a named temple (' + matched.length + ')');
+ok(far.length === 0, 'and the ground under each day\'s words is its own temple (within 1.5 km)' + (far.length ? ' — not: ' + far.slice(0, 4).map((p) => p.item.date + ' ' + p.item.stageName).join(', ') : ''));
+
+console.log('\n=== a day off the road mid-walk (review) ===\n');
+const midMiss = S.layout({ items: [items[0], day('2026-12-10', [0.09, 0.05], 'offering', { weather: 'rain, 3°C' }), items[3]], profile: kumano, km: 36, W: 1280, H: 720, finished: false });
+ok(midMiss.days[1].at > midMiss.days[0].at && midMiss.days[1].at < midMiss.days[2].at, 'stays between its neighbors, in order');
+ok(midMiss.days[1].at < midMiss.trackEnd, 'and on the road, not past its end');
+eq(midMiss.days[1].onRoad, false, 'still marked as off the road');
+ok(midMiss.stretches.some((w) => w.condition === 'rain'), 'and its weather is painted');
+
+console.log('\n=== the preface on a phone (review) ===\n');
+const phone = S.layout({ items, profile: kumano, km: 36, W: 390, H: 844, finished: true });
+ok(phone.days[0].d - phone.colW / 2 >= phone.preface + 20, 'the first day\'s words clear the preface');
+
+console.log('\n=== back from pan to scroll (review) ===\n');
+const toy2 = S.scrollMap({ W: 1000, paperW: 3000, holds: [{ pan: 500, px: 800, item: 'R' }] });
+eq([0, 500, 600, 2000].map(toy2.scrollFor), [0, 500, 1400, 2800], 'scrollFor is at()\'s inverse, holds included');
+eq(toy2.holds[0].item, 'R', 'each hold knows its rest');
+eq(S.dayAt({ W: 1000, days: [{ d: 600 }, { d: 900 }, { d: 1400 }] }, 400), 1, 'the day nearest the middle of the screen');
+eq(S.dayAt({ W: 1000, days: [] }, 400), -1, 'no days, no day');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

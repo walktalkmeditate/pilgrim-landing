@@ -212,6 +212,7 @@
   function buildEntryCard(entry, opts) {
     const el = document.createElement("article");
     el.className = `walk-entry walk-entry--${entry.kind} ${opts && opts.ageless ? "" : ageClass(entry.ageDays)}`.trim();
+    el.dataset.date = entry.date;
     el.style.setProperty("--dot-i", String(entry._index));
 
     const meta = document.createElement("div");
@@ -783,6 +784,7 @@
   function buildStillnessCard(item, ongoing) {
     const el = document.createElement("article");
     el.className = "walk-entry walk-entry--stillness";
+    el.dataset.date = item.date;
     el.style.setProperty("--dot-i", String(item._index));
 
     const meta = document.createElement("div");

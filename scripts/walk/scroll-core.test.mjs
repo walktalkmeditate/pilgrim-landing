@@ -73,7 +73,7 @@ eq(joined.sites, [{ km: 3, name: 'Gate', kind: 'temple', n: 23 }, { km: 4.5, nam
 eq(joined.zones, [[0, 'Asia/Tokyo']], 'zones merge');
 
 console.log('\n=== stepFor ===\n');
-eq([36, 63.2, 111.6, 150, 763.7].map(stepFor), [0.25, 0.5, 0.75, 1, 1], 'short roads are sampled finer, in quarter kilometres');
+eq([36, 63.2, 111.6, 150, 763.7].map(stepFor), [0.25, 0.5, 0.75, 1, 1], 'short roads are sampled finer, in quarter kilometers');
 ok(FOLD_RATIO === 1.2, 'a track more than 20% longer than its stages folds back on itself (real folds are 1.56–1.72×; true tracks within 1%)');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

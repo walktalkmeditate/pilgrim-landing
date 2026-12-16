@@ -29,6 +29,7 @@ body.walk-unrolled .walk-stage-seal { display: none; }
   top: 0;
   height: 100svh;
   overflow: hidden;
+  overflow: clip;
   background: var(--walk-parchment);
   color: var(--walk-ink);
 }

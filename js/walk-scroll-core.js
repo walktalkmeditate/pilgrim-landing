@@ -101,9 +101,27 @@
     return out;
   }
 
-  // Each day sits at its place on the road (at); its words are written in a
-  // column at d, near the place, and a thread runs between them. A typical
-  // day of walking spans one column.
+  // A day found nowhere near the road between two that were (a lodging off
+  // the track, a spur to a temple) stays in order: halfway between them.
+  // Only days after the last one found are off the end, in the passage.
+  function fillMisses(placed) {
+    var lastFound = -1;
+    placed.forEach(function (p, i) { if (p.km !== null) lastFound = i; });
+    var prev = 0;
+    placed.forEach(function (p, i) {
+      if (p.km !== null) { prev = p.km; return; }
+      if (i > lastFound) return;
+      var next = null;
+      for (var j = i + 1; j < placed.length; j++) if (placed[j].km !== null) { next = placed[j].km; break; }
+      p.placedKm = (prev + next) / 2;
+    });
+  }
+
+  // Every day's words are written in a column above its place. Where days
+  // are a column or more apart the road keeps its true scale; where they
+  // crowd, the columns spread (spread) and the ground stretches between them,
+  // so a word is never written above another day's place. The road's km and
+  // the paper's reading distance meet at anchors, one per day on the road.
   function layout(o) {
     var W = o.W, H = o.H, profile = o.profile || [];
     var colW = columnWidth(W);
@@ -111,26 +129,52 @@
     var placed = o.items.map(function (item) {
       var km = kmOnRoad(item.coords, profile, fromKm);
       if (km !== null) fromKm = km;
-      return { item: item, km: km };
+      return { item: item, km: km, placedKm: km };
     });
+    if (profile.length) fillMisses(placed);
     var kms = placed.filter(function (p) { return p.km !== null; }).map(function (p) { return p.km; })
       .filter(function (k, i, all) { return all.indexOf(k) === i; }).sort(function (a, b) { return a - b; });
     var gaps = kms.slice(1).map(function (k, i) { return k - kms[i]; });
     var ppk = gaps.length ? colW * 1.05 / median(gaps) : colW / 10;
     var pre = Math.max(W * 0.62, colW + 160);
-    var trackEnd = pre + (profile.length ? (o.km || 0) * ppk : 0);
+    var preface = pre * 0.55;
+    var roadKm = profile.length ? (o.km || 0) : 0;
 
     var passage = null;
     var ats = placed.map(function (p) {
-      if (p.km !== null) return pre + p.km * ppk;
-      passage = passage === null ? trackEnd + colW * 0.9 : passage + colW * 1.15;
+      if (p.placedKm !== null) return pre + p.placedKm * ppk;
+      passage = passage === null ? pre + roadKm * ppk + colW * 0.9 : passage + colW * 1.15;
       return passage;
     });
-    var ds = spread(ats, colW, pre - colW / 2);
-    var days = placed.map(function (p, i) { return { item: p.item, at: ats[i], d: ds[i], onRoad: p.km !== null }; });
+    var ds = spread(ats, colW, preface + colW / 2 + 24);
 
-    var today = days.length ? days[days.length - 1].at : pre;
-    var lastD = days.length ? days[days.length - 1].d : pre;
+    var anchors = [];
+    placed.forEach(function (p, i) {
+      if (p.placedKm === null) return;
+      var km = anchors.length ? Math.max(p.placedKm, anchors[anchors.length - 1][0]) : p.placedKm;
+      anchors.push([km, ds[i]]);
+    });
+    var start = pre, trackEnd = pre + roadKm * ppk;
+    if (anchors.length) {
+      start = Math.min(anchors[0][1], Math.max(preface + 10, anchors[0][1] - anchors[0][0] * ppk));
+      if (anchors[0][0] > 0) anchors.unshift([0, start]);
+      var lastA = anchors[anchors.length - 1];
+      trackEnd = lastA[1] + Math.max(0, roadKm - lastA[0]) * ppk;
+      if (roadKm > lastA[0]) anchors.push([roadKm, trackEnd]);
+    }
+    var trailStart = trackEnd + colW * 0.9;
+    passage = null;
+    var days = placed.map(function (p, i) {
+      var at;
+      if (p.placedKm !== null) at = ds[i];
+      else { passage = passage === null ? trailStart : passage + colW * 1.15; at = passage; }
+      return { item: p.item, at: at, d: Math.max(ds[i], at === ds[i] ? ds[i] : ds[i]), onRoad: p.km !== null };
+    });
+    for (var k = 0; k < days.length; k++) if (k && days[k].d < days[k - 1].d + colW) days[k].d = days[k - 1].d + colW;
+    days.forEach(function (p) { if (p.item && p.at !== p.d && placed[days.indexOf(p)].placedKm !== null) p.at = p.d; });
+
+    var today = days.length ? days[days.length - 1].at : start;
+    var lastD = days.length ? days[days.length - 1].d : start;
     var colophon = null, blank = null, end;
     if (o.finished) {
       colophon = lastD + colW * 1.3;
@@ -156,18 +200,48 @@
 
     var ms = profile.map(function (q) { return q[1]; });
     return {
-      W: W, H: H, colW: colW, ppk: ppk, pre: pre, trackEnd: trackEnd, paperW: paperW,
-      today: today, colophon: colophon, blank: blank, days: days, holds: holds, stretches: stretches,
+      W: W, H: H, colW: colW, ppk: ppk, pre: pre, preface: preface, start: start, trackEnd: trackEnd, paperW: paperW,
+      today: today, colophon: colophon, blank: blank, days: days, holds: holds, stretches: stretches, anchors: anchors,
       profile: profile, minM: ms.length ? Math.min.apply(null, ms) : 0, maxM: ms.length ? Math.max.apply(null, ms) : 1
     };
+  }
+
+  // Reading distance → km along the road, through the day anchors.
+  function kmAt(lay, d) {
+    var a = lay.anchors;
+    if (!a || !a.length) return 0;
+    if (d <= a[0][1]) return a[0][0];
+    for (var i = 0; i < a.length - 1; i++) {
+      if (d <= a[i + 1][1]) {
+        var span = a[i + 1][1] - a[i][1];
+        return span > 0 ? a[i][0] + (d - a[i][1]) / span * (a[i + 1][0] - a[i][0]) : a[i + 1][0];
+      }
+    }
+    return a[a.length - 1][0];
+  }
+
+  // Km along the road → reading distance; a place where the duck stayed
+  // several days is where its first day is written.
+  function dAt(lay, km) {
+    var a = lay.anchors;
+    if (!a || !a.length) return lay.pre + km * lay.ppk;
+    if (km <= a[0][0]) return a[0][1] - (a[0][0] - km) * lay.ppk;
+    for (var i = 0; i < a.length - 1; i++) {
+      if (km <= a[i + 1][0]) {
+        var span = a[i + 1][0] - a[i][0];
+        return span > 0 ? a[i][1] + (km - a[i][0]) / span * (a[i + 1][1] - a[i][1]) : a[i][1];
+      }
+    }
+    var last = a[a.length - 1];
+    return last[1] + (km - last[0]) * lay.ppk;
   }
 
   function heightAt(lay, d) {
     var profile = lay.profile;
     if (!profile.length) return 0.12 + 0.05 * Math.sin(d / 520);
     var norm = function (m) { return (m - lay.minM) / ((lay.maxM - lay.minM) || 1); };
-    if (d <= lay.pre) return norm(profile[0][1]);
-    if (d <= lay.trackEnd) return norm(elevationAt(profile, (d - lay.pre) / lay.ppk));
+    if (d <= lay.start) return norm(profile[0][1]);
+    if (d <= lay.trackEnd) return norm(elevationAt(profile, kmAt(lay, d)));
     var t = Math.min(1, (d - lay.trackEnd) / (lay.colW * 1.2));
     return norm(profile[profile.length - 1][1]) * (1 - t) + 0.04 * t;
   }
@@ -179,7 +253,7 @@
     var holds = lay.holds.slice().sort(function (a, b) { return a.pan - b.pan; });
     var total = span + holds.reduce(function (sum, h) { return sum + h.px; }, 0);
     var spans = [], used = 0, pan = 0;
-    holds.forEach(function (h) { used += h.pan - pan; pan = h.pan; spans.push({ start: used, end: used + h.px }); used += h.px; });
+    holds.forEach(function (h) { used += h.pan - pan; pan = h.pan; spans.push({ start: used, end: used + h.px, item: h.item }); used += h.px; });
     function at(s) {
       s = Math.max(0, Math.min(total, s));
       var used = 0, pan = 0;
@@ -192,7 +266,17 @@
       }
       return { pan: Math.min(span, pan + (s - used)), hold: null };
     }
-    return { span: span, total: total, holds: spans, at: at };
+    // The scroll position that brings the paper to a pan, past any holds before it.
+    function scrollFor(p) {
+      var used = 0, pan = 0;
+      for (var i = 0; i < holds.length; i++) {
+        if (p <= holds[i].pan) return used + (p - pan);
+        used += holds[i].pan - pan + holds[i].px;
+        pan = holds[i].pan;
+      }
+      return used + (p - pan);
+    }
+    return { span: span, total: total, holds: spans, at: at, scrollFor: scrollFor };
   }
 
   // The duck walks at the middle of the screen, sits at a meditation and
@@ -204,6 +288,13 @@
       return p.item.kind === 'meditation' && Math.abs(p.at - center) < lay.colW * 0.35;
     });
     return { d: d, still: still };
+  }
+
+  // The day whose words are nearest the middle of the screen, or -1.
+  function dayAt(lay, pan) {
+    var center = pan + lay.W / 2, best = -1, gap = Infinity;
+    lay.days.forEach(function (p, i) { var g = Math.abs(p.d - center); if (g < gap) { gap = g; best = i; } });
+    return best;
   }
 
   function parts(iso) { return { y: iso.slice(0, 4), m: MONTHS[Number(iso.slice(5, 7)) - 1], d: Number(iso.slice(8, 10)) }; }
@@ -256,6 +347,9 @@
     spread: spread,
     layout: layout,
     heightAt: heightAt,
+    kmAt: kmAt,
+    dAt: dAt,
+    dayAt: dayAt,
     scrollMap: scrollMap,
     duckState: duckState,
     dateSpan: dateSpan,

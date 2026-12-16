@@ -996,7 +996,7 @@ body.constellation .walk-opening-sky { background: transparent; }
   .walk-opening-words { transition: opacity 700ms ease; }
 }
 /* The sky meets the paper below the fold, so the first screen stays the
-   hour's own colour down to the ground. */
+   hour's own color down to the ground. */
 body[data-sky="dawn"] { --walk-sky-now: var(--walk-sky-dawn-base); }
 body[data-sky="day"] { --walk-sky-now: var(--walk-sky-day-base); }
 body[data-sky="golden"] { --walk-sky-now: var(--walk-sky-golden-base); }

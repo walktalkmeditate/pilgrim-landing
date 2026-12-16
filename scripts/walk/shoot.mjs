@@ -45,6 +45,7 @@ export const SHOTS = [
   { name: 'unroll-kumano-start', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0 },
   { name: 'unroll-kumano-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.45 },
   { name: 'unroll-kumano-end', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 1 },
+  { name: 'unroll-kumano-phone-start', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0, size: 'phone' },
   { name: 'unroll-kumano-phone-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.45, size: 'phone' },
   { name: 'unroll-kumano-dark-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.45, theme: 'dark' },
   { name: 'unroll-kumano-star-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '23:00'), unroll: 0.45, theme: 'star' },

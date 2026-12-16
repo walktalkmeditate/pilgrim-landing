@@ -37,7 +37,7 @@ ok(/prefers-reduced-motion: reduce/.test(js) && /CSS\.supports\('position', 'sti
 ok(/function apply\(\)[\s\S]*root\.hidden = true[\s\S]*classList\.remove\('walk-unrolled'\)/.test(js), 'unpinning hides the scroll and gives the journal back');
 ok(/body\.walk-unrolled \.walk-journey/.test(css), 'the journal steps aside only while the scroll is pinned');
 ok(/body\.walk-unrolled \.walk-stage-seal/.test(css), 'and so does the corner seal, which would sit on the scroll\'s ground');
-ok(/w\.condition === 'cloud'/.test(js) &&/Math\.min\(h, s\.H \* 0\.14\)/.test(js), 'overcast is a low band of cloud, not a grey blot over the sky');
+ok(/w\.condition === 'cloud'/.test(js) &&/Math\.min\(h, s\.H \* 0\.14\)/.test(js), 'overcast is a low band of cloud, not a gray blot over the sky');
 ok(!/walk-unroll|walk-scroll/.test(read('css/styles.css')) && !/WalkScroll/.test(read('js/main.js')), 'nothing lands in the shared files');
 
 console.log('\n=== the page mounts it ===\n');

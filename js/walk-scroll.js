@@ -22,7 +22,7 @@
   var WEATHER_GROUND = ['rain', 'snow', 'fog'];
 
   var root, stage, paper, far, near, duck, live, probe, companion, crow;
-  var opts = null, s = null, resizeTimer = 0, lastW = 0, lastH = 0;
+  var opts = null, s = null, resizeTimer = 0, lastW = 0, lastH = 0, pendingPlace = null, lastPlace = null, noteRaf = 0;
   // The left edge of the tile being drawn: each tile draws in its own space
   // from 0, so its tile-sized ink filters (walk.html) fit it.
   var ox = 0;
@@ -178,14 +178,14 @@
     var pre = make('div', 'walk-scroll-preface', paper);
     make('div', 'walk-scroll-title', pre).textContent = p.nameJa || sc.nameJa || name;
     make('div', 'walk-scroll-subtitle', pre).textContent = window.WalkScrollCore.prefaceLine(name, first);
-    pre.style.left = xOf(s.lay.pre * 0.55) + 'px';
+    pre.style.left = xOf(s.lay.preface) + 'px';
   }
 
   function drawSites() {
     var sc = s.opts.scroll, lay = s.lay;
     if (!sc || !sc.profile || !sc.profile.length) return;
     var made = sc.sites.map(function (site) {
-      var d = lay.pre + site.km * lay.ppk;
+      var d = window.WalkScrollCore.dAt(lay, site.km);
       var el = make('div', 'walk-site' + (!s.opts.finished && d > lay.today ? ' is-ahead' : ''), paper);
       if (typeof site.n === 'number') make('small', '', el).textContent = String(site.n);
       make('span', '', el).textContent = site.ja || site.name;
@@ -409,11 +409,15 @@
     s.shown += (s.target - s.shown) * (1 - Math.pow(1 - EASE, dt / 16.7));
     if (Math.abs(s.target - s.shown) < 0.5) s.shown = s.target;
     render();
+    if (!pendingPlace) lastPlace = readingPlace();
     if (s.shown !== s.target) s.raf = requestAnimationFrame(frame);
     else s.last = 0;
   }
 
-  function onScroll() { if (s && !s.raf) s.raf = requestAnimationFrame(frame); }
+  function onScroll() {
+    if (s && !s.raf) s.raf = requestAnimationFrame(frame);
+    notePlace();
+  }
 
   function apply() {
     if (capable()) {
@@ -427,20 +431,95 @@
     }
   }
 
+  // Where the reader is: above the scroll, past it (kept as distance from the
+  // page's foot), or on a day — the one nearest the middle of the screen when
+  // pinned, the journal card across it when stacked.
+  function readingPlace() {
+    var y = window.scrollY;
+    if (s && !root.hidden) {
+      if (y < s.top) return { above: true };
+      if (y > s.top + s.map.total) return { fromFoot: document.documentElement.scrollHeight - y };
+      var i = window.WalkScrollCore.dayAt(s.lay, s.map.at(s.shown).pan);
+      return i < 0 ? null : { date: s.lay.days[i].item.date };
+    }
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.walk-journey [data-date]'));
+    if (!cards.length) return null;
+    var mid = window.innerHeight / 2;
+    if (cards[0].getBoundingClientRect().top > mid) return { above: true };
+    var last = cards[cards.length - 1].getBoundingClientRect();
+    if (last.bottom < mid) return { fromFoot: document.documentElement.scrollHeight - y };
+    var on = cards.filter(function (el) { var r = el.getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; })[0];
+    if (!on) on = cards.slice().sort(function (a, b) { return Math.abs(a.getBoundingClientRect().top - mid) - Math.abs(b.getBoundingClientRect().top - mid); })[0];
+    return { date: on.dataset.date };
+  }
+
+  function restorePlace(place) {
+    if (!place || place.above) return;
+    if (place.fromFoot !== undefined) {
+      window.scrollTo({ top: document.documentElement.scrollHeight - place.fromFoot, behavior: 'instant' });
+    } else if (s && !root.hidden) {
+      var days = s.lay.days, i = days.findIndex(function (p) { return p.item.date === place.date; });
+      if (i < 0) return;
+      var pan = Math.max(0, Math.min(s.map.span, days[i].d - s.W / 2));
+      window.scrollTo({ top: s.top + s.map.scrollFor(pan), behavior: 'instant' });
+      s.shown = s.target = readTarget();
+      render();
+    } else {
+      var card = document.querySelector('.walk-journey [data-date="' + place.date + '"]');
+      if (card) card.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }
+
   // iOS fires resize as its toolbar moves; only a new width or a new 100svh
-  // is a new layout. A reader inside the scroll keeps their place in it.
+  // is a new layout. Across a rebuild, pinning or unpinning, the reader stays
+  // on the day they were reading. The place is taken at the first resize of
+  // a burst: by the end of it the old layout's cached top is stale and the
+  // eased frame has drifted.
   function onResize() {
+    if (!pendingPlace) pendingPlace = lastPlace || readingPlace() || { above: true };
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
+      var place = pendingPlace;
+      pendingPlace = null;
       var w = window.innerWidth, h = probe.offsetHeight;
       if (w === lastW && h === lastH) return;
       lastW = w;
       lastH = h;
-      var frac = s ? s.shown / (s.map.total || 1) : 0;
-      var inside = !!s && window.scrollY >= s.top && window.scrollY <= s.top + s.map.total;
       apply();
-      if (s && inside) window.scrollTo({ top: s.top + frac * s.map.total, behavior: 'instant' });
+      restorePlace(place);
+      lastPlace = place;
     }, 200);
+  }
+
+  // The reader's place, noted as they read (pinned: each eased frame;
+  // stacked: once a frame of scrolling): when a resize starts, the new layout
+  // has already moved everything under them.
+  function notePlace() {
+    if (noteRaf || pendingPlace || (s && !root.hidden)) return;
+    noteRaf = requestAnimationFrame(function () {
+      noteRaf = 0;
+      if (!pendingPlace) lastPlace = readingPlace();
+    });
+  }
+
+  // The stage clips its paper; it is never itself scrolled. A focused button
+  // on paper off the screen would otherwise scroll it sideways for good, so
+  // focus brings the reader to that day (or that rest) instead.
+  function keepStage() {
+    if (stage.scrollLeft || stage.scrollTop) { stage.scrollLeft = 0; stage.scrollTop = 0; }
+  }
+
+  function onFocus(e) {
+    if (!s) return;
+    var col = e.target.closest && e.target.closest('.walk-scroll-day');
+    var c = col && s.cols.filter(function (x) { return x.col === col; })[0];
+    if (!c) return;
+    var hold = c.rest && s.map.holds.filter(function (h) { return h.item === c.rest.item; })[0];
+    var at = hold ? (hold.start + hold.end) / 2 : s.map.scrollFor(Math.max(0, Math.min(s.map.span, c.p.d - s.W / 2)));
+    window.scrollTo({ top: s.top + at, behavior: 'instant' });
+    keepStage();
+    s.shown = s.target = readTarget();
+    render();
   }
 
   function repaint() {
@@ -468,6 +547,8 @@
     apply();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
+    stage.addEventListener('scroll', keepStage, { passive: true });
+    paper.addEventListener('focusin', onFocus);
     window.addEventListener('load', function () { measure(); onScroll(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); onScroll(); });
     new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -475,7 +556,9 @@
   }
 
   function debug() {
-    return s ? { top: s.top, total: s.map.total, holds: s.map.holds } : null;
+    if (!s) return null;
+    var i = window.WalkScrollCore.dayAt(s.lay, s.map.at(s.shown).pan);
+    return { top: s.top, total: s.map.total, holds: s.map.holds, day: i < 0 ? null : s.lay.days[i].item.date };
   }
 
   window.WalkScroll = { mount: mount, debug: debug };
