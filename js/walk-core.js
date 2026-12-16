@@ -205,6 +205,7 @@
             stage: e.stage,
             stageName: e.stageName,
             stageNameJa: e.stageNameJa,
+            coords: e.coords,
             glyph: '◯',
             from: arrival.date,
             to: run[0].date,

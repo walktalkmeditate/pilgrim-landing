@@ -253,5 +253,15 @@ eq(C.localHour(new Date('2026-12-16T07:29:00Z'), 'Asia/Tokyo'), 16, '16:29 is st
 eq(C.localHour(new Date('2026-12-16T14:30:00Z'), 'Asia/Tokyo'), 0, '23:30 is about midnight');
 eq(C.localHour(new Date('2026-12-16T14:29:00Z'), 'Asia/Tokyo'), 23, '23:29 is still 11');
 
+console.log('\n=== a rest knows where it is ===\n');
+
+const nachi = [135.89017, 33.66858];
+const restAt = C.groupRest([
+  e('2026-12-18', 'meditation', 'Kumano Nachi Taisha', { coords: nachi }),
+  e('2026-12-17', 'meditation', 'Kumano Nachi Taisha', { coords: nachi }),
+  e('2026-12-16', 'threshold', 'Kumano Nachi Taisha', { coords: nachi }),
+])[0];
+eq([restAt.kind, restAt.coords], ['stillness', nachi], 'a still place carries its coordinates');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

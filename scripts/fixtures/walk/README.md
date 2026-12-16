@@ -15,3 +15,7 @@ stale feed and a road with no scroll file. Fixtures are patched in memory
 through `/__fixture/<name>.json?mode=&weather=&route=&generated=`; the files
 here never change. Each shot prints the opening line, any horizontal overflow
 and any page error. Analytics are blocked.
+
+`feed-kumano-resting.json` is a verbatim snapshot of the live feed taken on
+2026-12-16. It is real data, not fixture copy: the duck resting at Nachi after
+its eight Kumano days, and every earlier Shikoku entry.
