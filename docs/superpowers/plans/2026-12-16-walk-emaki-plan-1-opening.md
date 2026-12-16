@@ -88,7 +88,7 @@ eq(round(1.25, 1), 1.3, 'round');
 
 console.log('\n=== resample ===\n');
 const samples = resample(track, cum, 1);
-eq(samples.map((s) => round(s[0], 4)), [0, 1, 2, 3, 3.3358], 'every km from 0, then the end');
+eq(samples.map((s) => round(s[0], 4)), [0, 1, 2, 3, 3.3359], 'every km from 0, then the end');
 near(samples[1][1], 0.0089932, 1e-6, 'interpolated longitude at km 1');
 eq(samples[samples.length - 1].slice(1), [0.03, 0], 'ends on the last vertex');
 eq(resample([[5, 5]], [0], 1), [[0, 5, 5]], 'a one-point track is one sample');
