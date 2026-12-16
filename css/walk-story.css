@@ -1034,3 +1034,11 @@ body.walk-story-pinned .scroll-tracker {
 }
 /* css/styles.css sets the figure's own pointer-events: auto. */
 body.walk-story-pinned .page-walker-figure { pointer-events: none; }
+
+/* The door to /walk: the horizon-duck carries across the load into the
+   duck tabi opening, which names the other end in css/walk.css. Only
+   pages that both opt in transition, and only /walk does. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .horizon-duck { view-transition-name: walk-duck; }
+}

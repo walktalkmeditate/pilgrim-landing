@@ -1135,3 +1135,13 @@ body[data-topbar-on-sky][data-sky="night"] .walk-topbar {
 @media (max-width: 640px) {
   .walk-opening { padding: 4.5rem 1.25rem calc(22svh + 2rem); }
 }
+
+/* The door from the homepage's horizon-duck (css/walk-story.css). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .walk-opening-duck { view-transition-name: walk-duck; }
+  ::view-transition-group(walk-duck) {
+    animation-duration: 900ms;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
