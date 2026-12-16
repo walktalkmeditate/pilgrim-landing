@@ -138,14 +138,26 @@
   }
 
   // Facing south, as a viewer in the northern hemisphere watches the moon
-  // cross: east on the left. Height runs from the horizon (70% down the
-  // opening, above the ground) to the zenith (10%).
-  function moonPlacement(alt, az) {
-    if (!(alt > 0)) return null;
+  // cross: east on the left. Height is scaled into the free sky the page
+  // gives it (percent of the opening, top to bottom): by default from the
+  // horizon at 70% to the zenith at 10%; the opening passes the band above
+  // its words so the moon never sits on them.
+  var MOON_MIN_BAND = 4;
+  function moonPlacement(alt, az, band) {
+    var b = band || { top: 10, bottom: 70 };
+    if (!(alt > 0) || b.bottom - b.top < MOON_MIN_BAND) return null;
     var x = Math.min(94, Math.max(6, 50 + (az - 180) * 0.25));
-    return { x: Math.round(x * 10) / 10, y: Math.round((70 - alt * 60 / 90) * 10) / 10 };
+    var y = b.bottom - (alt / 90) * (b.bottom - b.top);
+    return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
   }
 
+  // The duck's calendar date where it is (the zone of its road), or UTC.
+  function localDate(date, tz) {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: tz || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+  }
+
+  // A stale feed says only that the duck is elsewhere: no walking duck and
+  // no old offering shown as today's.
   function openingState(feed, nowMs, scroll, M) {
     var duck = feed.duck;
     var now = new Date(nowMs);
@@ -153,18 +165,21 @@
     var lat = duck.coords[1];
     var sky = skyPhase(sunAltitude(now, lat, lon, M), isMorning(now, lon, M));
     var latest = latestEntry((feed.entries || []).filter(function (x) { return x.route === duck.route; }));
-    var pose = duckPose(duck.mode, sky, latest && latest.kind);
     var tz = scroll ? zoneAt(scroll.zones, duck.kmFromStart || 0) : null;
+    var todayKind = latest && latest.date === localDate(now, tz) ? latest.kind : undefined;
+    var stale = isStale(feed, STALE_DAYS, nowMs);
+    var pose = stale ? 'sitting' : duckPose(duck.mode, sky, todayKind);
     var moon = M.moonAltAzAt(now, lat, lon);
     return {
       sky: sky,
+      darkSky: sky === 'dusk' || sky === 'night',
       weather: weatherCondition(latest && latest.weather),
       pose: pose,
-      line: isStale(feed, STALE_DAYS, nowMs)
+      line: stale
         ? stateLine(feed, STALE_DAYS, nowMs)
         : openingLine({ hour: tz ? localHour(now, tz) : null, place: duck.stageName, weather: latest && latest.weather, pose: pose, mode: duck.mode }),
-      offering: latest ? { text: lineText(latest), heard: latest.heard || null } : null,
-      moon: moonPlacement(moon.altitude, moon.azimuth)
+      offering: latest && !stale ? { text: lineText(latest), heard: latest.heard || null } : null,
+      moon: moon.altitude > 0 ? { altitude: moon.altitude, azimuth: moon.azimuth } : null
     };
   }
 
@@ -272,7 +287,8 @@
     hourPhrase: hourPhrase,
     openingLine: openingLine,
     moonPlacement: moonPlacement,
-    openingState: openingState
+    openingState: openingState,
+    localDate: localDate
   };
 
   if (typeof module !== 'undefined' && module.exports) {

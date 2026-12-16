@@ -38,6 +38,10 @@ export const SHOTS = [
   { name: 'reduced-motion-phone', at: JST(DAY, '11:00'), size: 'phone', reduce: true, weather: 'rain, 9°C' },
   { name: 'stale', at: JST(DAY, '11:00'), stale: true },
   { name: 'no-scroll-file', at: JST(DAY, '11:00'), route: 'a-road-not-baked' },
+  { name: 'moon-high', at: JST(DAY, '03:00') },
+  { name: 'moon-high-phone-dark', at: JST(DAY, '03:00'), size: 'phone', theme: 'dark' },
+  { name: 'night-scrolled', at: JST(DAY, '23:00'), scrollY: 640 },
+  { name: 'night-scrolled-phone', at: JST(DAY, '23:00'), size: 'phone', scrollY: 760 },
 ].map((s) => Object.assign({ fixture: 'feed-nakahechi', size: 'laptop', theme: 'light' }, s));
 
 async function fixture(name, params) {
@@ -149,6 +153,10 @@ async function shoot(c, base, shot, outDir) {
   await s('Page.navigate', { url: pageUrl(base, shot) });
   await loaded;
   await new Promise((r) => setTimeout(r, 1800));
+  if (shot.scrollY) {
+    await s('Runtime.evaluate', { expression: 'scrollTo({ top: ' + shot.scrollY + ', behavior: "instant" })' });
+    await new Promise((r) => setTimeout(r, 400));
+  }
   const probe = await s('Runtime.evaluate', { returnByValue: true, expression:
     '({ line: (document.getElementById("walk-state-line") || {}).textContent, overflow: document.documentElement.scrollWidth - innerWidth })' });
   const { data } = await s('Page.captureScreenshot', { format: 'png' });

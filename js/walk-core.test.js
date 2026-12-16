@@ -221,7 +221,7 @@ const night = C.openingState(nachiFeed, at23, tokyo, M);
 eq([night.sky, night.pose, night.weather], ['night', 'asleep', 'cloud'], 'Nachi at 11 pm: night, asleep, cloud');
 eq(night.line, '11 at night at Kumano Nachi Taisha. Overcast, 10°C. The duck is asleep.', 'its line');
 eq(night.offering, { text: 'White water falls behind the red pagoda.', heard: 'dharma changes as consciousness changes' }, 'today\'s offering and what was heard');
-ok(night.moon === null || (typeof night.moon.x === 'number' && typeof night.moon.y === 'number'), 'a moon placement or none');
+ok(night.moon === null || (night.moon.altitude > 0 && typeof night.moon.azimuth === 'number'), 'the moon\'s place in the sky when it is up, or none');
 const morning = C.openingState(nachiFeed, Date.parse('2026-12-16T02:00:00Z'), tokyo, M);
 eq([morning.sky, morning.pose, morning.line], ['day', 'sitting', '11 in the morning at Kumano Nachi Taisha. Overcast, 10°C. The duck is resting.'], 'Nachi at 11 am');
 eq(C.openingState(nachiFeed, at23, null, M).line, 'At Kumano Nachi Taisha. Overcast, 10°C. The duck is asleep.', 'no scroll file: no hour, still a line');
@@ -229,6 +229,22 @@ eq(C.openingState(Object.assign({}, nachiFeed, { generatedAt: '2026-12-01T07:00:
   'the duck is resting elsewhere', 'a stale feed promises nothing about tonight');
 const bare = C.openingState(Object.assign({}, nachiFeed, { entries: [Object.assign({}, nachiFeed.entries[0], { route: 'shikoku-88' })] }), at23, tokyo, M);
 eq([bare.offering, bare.weather, bare.line], [null, 'unknown', '11 at night at Kumano Nachi Taisha. The duck is asleep.'], 'no entries on this road yet');
+
+console.log('\n=== review fixes ===\n');
+
+eq([night.darkSky, morning.darkSky], [true, false], 'dusk and night skies have the moon drawn for a dark sky, in any theme');
+const aboveWords = { top: 9, bottom: 25 };
+eq(C.moonPlacement(0.1, 180, aboveWords).y, 25, 'just risen: at the bottom of the free sky above the words');
+eq(C.moonPlacement(90, 180, aboveWords).y, 9, 'overhead: at its top');
+eq(C.moonPlacement(45, 180, aboveWords).y, 17, 'halfway up: halfway');
+eq(C.moonPlacement(45, 180, { top: 9, bottom: 12 }), null, 'no room above the words: no moon, rather than a moon on the words');
+const staleWalking = C.openingState(Object.assign({}, nachiFeed, { generatedAt: '2026-12-01T07:00:00Z', duck: Object.assign({}, nachiFeed.duck, { mode: 'walking' }) }), Date.parse('2026-12-16T02:00:00Z'), tokyo, M);
+eq([staleWalking.pose, staleWalking.offering], ['sitting', null], 'a stale feed shows no walking duck, and no old offering as today\'s');
+const walkingWith = (date) => Object.assign({}, nachiFeed, { duck: Object.assign({}, nachiFeed.duck, { mode: 'walking' }), entries: [Object.assign({}, nachiFeed.entries[1], { date: date, route: 'kumano-kodo-nakahechi' })] });
+eq(C.openingState(walkingWith('2026-12-16'), Date.parse('2026-12-16T02:00:00Z'), tokyo, M).pose, 'sitting', 'a meditation dated today sits');
+eq(C.openingState(walkingWith('2026-12-15'), Date.parse('2026-12-16T02:00:00Z'), tokyo, M).pose, 'walking', 'yesterday\'s meditation does not keep the duck sitting');
+eq(C.localDate(new Date('2026-12-16T16:00:00Z'), 'Asia/Tokyo'), '2026-12-17', 'the duck\'s date is its own zone\'s');
+eq(C.localDate(new Date('2026-12-16T16:00:00Z'), null), '2026-12-16', 'with no zone, UTC');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

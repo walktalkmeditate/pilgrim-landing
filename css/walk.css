@@ -984,6 +984,15 @@ body.constellation #moon-toggle canvas {
 .walk-opening[data-sky="dusk"] .walk-opening-sky { background: radial-gradient(120% 80% at 70% 110%, var(--walk-sky-dusk-glow), transparent 66%), var(--walk-sky-dusk-base); }
 .walk-opening[data-sky="night"] .walk-opening-sky { background: radial-gradient(90% 70% at 80% 12%, var(--walk-sky-night-glow), transparent 60%), var(--walk-sky-night-base); }
 body.constellation .walk-opening-sky { background: transparent; }
+/* Before the feed says where the duck is, the opening is bare paper with
+   the duck on its ground (the door lands it there); the hour's sky and the
+   words fade in once js/walk-opening.js sets data-sky. */
+.walk-opening:not([data-sky]) .walk-opening-sky,
+.walk-opening:not([data-sky]) .walk-opening-words { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .walk-opening-sky,
+  .walk-opening-words { transition: opacity 700ms ease; }
+}
 /* The sky meets the paper below the fold, so the first screen stays the
    hour's own colour down to the ground. */
 body[data-sky="dawn"] { --walk-sky-now: var(--walk-sky-dawn-base); }
@@ -992,10 +1001,9 @@ body[data-sky="golden"] { --walk-sky-now: var(--walk-sky-golden-base); }
 body[data-sky="dusk"] { --walk-sky-now: var(--walk-sky-dusk-base); }
 body[data-sky="night"] { --walk-sky-now: var(--walk-sky-night-base); }
 .walk-opening-after {
-  position: relative;
-  height: 28svh;
-  margin-bottom: -28svh;
-  background: linear-gradient(to bottom, var(--walk-sky-now, transparent), transparent);
+  height: 16svh;
+  background: linear-gradient(to bottom, var(--walk-sky-now, var(--walk-parchment)), var(--walk-parchment));
+  background: linear-gradient(in oklab to bottom, var(--walk-sky-now, var(--walk-parchment)), var(--walk-parchment));
   pointer-events: none;
 }
 body.constellation .walk-opening-after { display: none; }

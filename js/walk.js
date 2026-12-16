@@ -1010,12 +1010,20 @@
     } catch (err) {
       const stateEl = document.getElementById("walk-state-line");
       if (stateEl) stateEl.textContent = "the duck is somewhere";
+      const opening = document.getElementById("walk-opening");
+      if (opening) opening.dataset.sky = "day";
       console.error(err);
       return;
     }
 
     const scroll = await loadScroll(feed.duck.route);
-    window.WalkOpening.render(feed, { now: nowMs(), scroll });
+    try {
+      window.WalkOpening.render(feed, { now: nowMs(), scroll });
+    } catch (err) {
+      console.error(err);
+      document.getElementById("walk-opening").dataset.sky = "day";
+      document.getElementById("walk-state-line").textContent = Core.stateLine(feed, STALE_FEED_DAYS, nowMs());
+    }
     renderStatsLine(feed);
     renderStageSeal(feed);
     try {

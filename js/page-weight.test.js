@@ -255,7 +255,8 @@ const BASELINE_KB = {
   // +0.11 (51.54): the review's pass — the unfolded chapter reads left-aligned, a bad seal row can't blank the page, reduced-motion steps are announced (js/walk.js +0.1, css/walk.css +0.0, walk.html +0.0).
   // -0.37 (51.17): kanji come only from the feed now that it carries them — the page's own table goes (js/walk-core.js -0.37).
   // +17.12 (68.29): the opening — the duck's own sky, moon, weather and pose at the real hour where it is (js/sunpath-math.js +13.62, now loaded for the sun and moon; js/walk-core.js +2.20; js/walk-opening.js +0.96; css/walk.css +1.52; walk.html +0.08), less the map watermark, seasonal drift and breathing overlay it replaces (js/walk.js -1.28).
-  'walk.html':                                  68.29,
+  // +1.08 (69.37): the review's fixes — the moon shaded for its sky and kept above the words, a link out leaves the duck behind, the opening waits for its hour, a stale feed claims nothing (js/walk-opening.js +0.60, js/walk-core.js +0.32, css/walk.css +0.12, js/walk.js +0.05).
+  'walk.html':                                  69.37,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,
