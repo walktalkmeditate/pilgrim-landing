@@ -167,71 +167,6 @@
     el.append(svg);
   }
 
-  // Render the duck's real geographic route as a faint watermark behind the
-  // page. Always draws the full outline so there's geographic context even
-  // at stage 1; overlays the walked portion more prominently.
-  function renderBgMap(feed) {
-    const container = document.getElementById("walk-bgmap");
-    if (!container) return;
-    const path = feed.routePath ? feed.routePath[feed.duck.route] : null;
-    if (!Array.isArray(path) || path.length < 2) return;
-
-    const currentStage = Math.max(1, Math.min(path.length, feed.duck.stage));
-    const walked = path.slice(0, currentStage);
-
-    const allLons = path.map((p) => p[0]);
-    const allLats = path.map((p) => p[1]);
-    const frameLonMin = Math.min(...allLons);
-    const frameLonMax = Math.max(...allLons);
-    const frameLatMin = Math.min(...allLats);
-    const frameLatMax = Math.max(...allLats);
-    const lonRange = frameLonMax - frameLonMin || 1;
-    const latRange = frameLatMax - frameLatMin || 1;
-
-    const W = 800;
-    const H = 800;
-    const PAD = 60;
-
-    function project(lon, lat) {
-      const x = PAD + ((lon - frameLonMin) / lonRange) * (W - 2 * PAD);
-      const y = PAD + ((frameLatMax - lat) / latRange) * (H - 2 * PAD);
-      return [x, y];
-    }
-
-    const svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-    svg.setAttribute("class", "walk-bgmap-svg");
-
-    // Full outline of the route (geographic context — faint)
-    const fullPts = path.map((p) => project(p[0], p[1]).join(",")).join(" ");
-    const full = document.createElementNS(SVG_NS, "polyline");
-    full.setAttribute("points", fullPts);
-    full.setAttribute("class", "walk-bgmap-full");
-    svg.append(full);
-
-    // Walked portion (only if >= 2 points — else just show the current-pos dot)
-    if (walked.length >= 2) {
-      const walkedPts = walked.map((p) => project(p[0], p[1]).join(",")).join(" ");
-      const w = document.createElementNS(SVG_NS, "polyline");
-      w.setAttribute("points", walkedPts);
-      w.setAttribute("class", "walk-bgmap-walked");
-      svg.append(w);
-    }
-
-    // Mark duck's current position
-    const last = project(walked[walked.length - 1][0], walked[walked.length - 1][1]);
-    const dot = document.createElementNS(SVG_NS, "circle");
-    dot.setAttribute("cx", String(last[0]));
-    dot.setAttribute("cy", String(last[1]));
-    dot.setAttribute("r", "5");
-    dot.setAttribute("class", "walk-bgmap-duck");
-    svg.append(dot);
-
-    while (container.firstChild) container.removeChild(container.firstChild);
-    container.append(svg);
-  }
-
   // Draw a small moon SVG for a given date, sized to inline with meta text.
   function buildEntryMoon(iso) {
     if (!window.Moon || typeof window.Moon.getMoonPhase !== "function") return null;
@@ -615,48 +550,6 @@
 
   // ---- Ambient delights: seasonal drift, long-press ink ----
   // Theme + constellation handled by shared main.js + universe.js.
-
-  // Seasonal drift — spawn one particle every 12s. Respects reduced-motion.
-  const DRIFT_SYMBOLS = { spring: "🌸", autumn: "🍁", winter: "❄" };
-  function currentSeason() {
-    const m = new Date().getMonth() + 1;
-    if (m >= 3 && m <= 5) return "spring";
-    if (m >= 6 && m <= 8) return "summer";
-    if (m >= 9 && m <= 11) return "autumn";
-    return "winter";
-  }
-  function spawnDriftParticle() {
-    const season = currentSeason();
-    const el = document.createElement("div");
-    el.className = "walk-drift";
-    el.setAttribute("aria-hidden", "true");
-    if (season === "summer") {
-      el.classList.add("walk-drift--firefly");
-      el.style.left = Math.random() * 100 + "vw";
-      el.style.top = (55 + Math.random() * 25) + "vh";
-      el.style.setProperty("--drift", (Math.random() * 80 - 40) + "px");
-    } else {
-      el.textContent = DRIFT_SYMBOLS[season];
-      el.style.fontSize = (12 + Math.random() * 12) + "px";
-      el.style.left = Math.random() * 100 + "vw";
-      el.style.setProperty("--drift", (Math.random() * 200 - 100) + "px");
-      el.style.setProperty("--rot", Math.random() * 360 + "deg");
-      el.style.animationDuration = (18 + Math.random() * 8) + "s";
-    }
-    document.body.append(el);
-    setTimeout(() => el.remove(), 30000);
-  }
-  function startSeasonalDrift() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // Stagger the first particle past the draw-in animation, then keep a
-    // steady 12s cadence. Recursive setTimeout instead of setInterval so the
-    // first→second gap matches every subsequent gap.
-    const step = () => {
-      spawnDriftParticle();
-      setTimeout(step, 12000);
-    };
-    setTimeout(step, 4000);
-  }
 
   // Long-press anywhere on the page → leave an ephemeral sumi-e mark at the
   // pointer position. Fades over 3s. Ignores links, buttons, and the moon
@@ -1088,7 +981,6 @@
   // ---- Main ----
 
   async function main() {
-    startSeasonalDrift();
     installLongPressBrush();
 
     const journey = document.querySelector(".walk-journey");
@@ -1109,7 +1001,6 @@
 
     renderStateLine(feed);
     renderStatsLine(feed);
-    renderBgMap(feed);
     renderStageSeal(feed);
     try {
       renderSealBook(feed);
