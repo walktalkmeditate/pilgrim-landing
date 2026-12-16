@@ -99,11 +99,6 @@
     return Math.floor((Date.now() - generated) / (1000 * 60 * 60 * 24));
   }
 
-  function renderStateLine(feed) {
-    const el = document.getElementById("walk-state-line");
-    if (el) el.textContent = Core.stateLine(feed, STALE_FEED_DAYS, Date.now());
-  }
-
   function renderStatsLine(feed) {
     const el = document.getElementById("walk-stats-line");
     if (!el) return;
@@ -692,6 +687,26 @@
     }
   }
 
+  // Lets a local server photograph any hour; production always uses now.
+  function nowMs() {
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const at = Date.parse(new URLSearchParams(location.search).get("at") || "");
+    return local && !Number.isNaN(at) ? at : Date.now();
+  }
+
+  // A road baked after this page shipped may have no scroll yet; the opening
+  // then drops the hour rather than guessing the time zone.
+  async function loadScroll(route) {
+    try {
+      const res = await fetch(`assets/walk/scrolls/${encodeURIComponent(route)}.json`);
+      if (res.ok) return await res.json();
+      if (res.status !== 404) console.warn(`scroll for ${route}: HTTP ${res.status}`);
+    } catch (err) {
+      console.warn(`scroll for ${route}:`, err);
+    }
+    return null;
+  }
+
   // Lets a local server preview fixture feeds; production always reads the CDN.
   function feedUrl() {
     const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -999,7 +1014,8 @@
       return;
     }
 
-    renderStateLine(feed);
+    const scroll = await loadScroll(feed.duck.route);
+    window.WalkOpening.render(feed, { now: nowMs(), scroll });
     renderStatsLine(feed);
     renderStageSeal(feed);
     try {
