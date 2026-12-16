@@ -137,7 +137,9 @@
       blank = { from: colophon + colW * 0.8, to: colophon + colW * 0.8 + W };
       end = blank.to;
     } else {
-      end = Math.max(lastD + colW, trackEnd) + W * 0.6;
+      // The road ahead is a glimpse, a screen and a half past today, not the
+      // rest of the pilgrimage in dotted line.
+      end = Math.max(lastD + colW, Math.min(trackEnd, today + W * 1.5)) + W * 0.6;
     }
     var paperW = Math.max(end, 3 * W);
     var span = paperW - W;

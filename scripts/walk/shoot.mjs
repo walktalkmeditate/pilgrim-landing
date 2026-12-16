@@ -15,7 +15,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
-const SIZES = { phone: [390, 844, true], laptop: [1280, 720, false], desktop: [1440, 900, false] };
+const SIZES = { phone: [390, 844, true], laptop: [1280, 720, false], desktop: [1440, 900, false], short: [1280, 540, false], 'phone-landscape': [844, 390, true] };
 const JST = (date, hm) => date + 'T' + hm + ':00+09:00';
 const DAY = '2026-11-29';
 
@@ -45,6 +45,21 @@ export const SHOTS = [
   { name: 'unroll-kumano-start', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0 },
   { name: 'unroll-kumano-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.45 },
   { name: 'unroll-kumano-end', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 1 },
+  { name: 'unroll-kumano-phone-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.45, size: 'phone' },
+  { name: 'unroll-kumano-dark-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.45, theme: 'dark' },
+  { name: 'unroll-kumano-star-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '23:00'), unroll: 0.45, theme: 'star' },
+  { name: 'unroll-walking-mid', fixture: 'feed-nakahechi', at: JST(DAY, '11:00'), unroll: 0.5 },
+  { name: 'unroll-flat', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.4, route: 'a-road-not-baked' },
+  { name: 'unroll-shikoku-start', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), unroll: 0.02 },
+  { name: 'unroll-shikoku-mid', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), unroll: 0.3 },
+  { name: 'unroll-shikoku-hold', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), unroll: 'hold' },
+  { name: 'unroll-shikoku-end', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), unroll: 1 },
+  { name: 'unroll-shikoku-phone-mid', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), unroll: 0.3, size: 'phone' },
+  { name: 'stacked-short', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), size: 'short', scrollY: 900 },
+  { name: 'stacked-phone-landscape', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), size: 'phone-landscape', scrollY: 700 },
+  { name: 'stacked-reduced', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), reduce: true, scrollY: 900 },
+  { name: 'perf-shikoku-laptop', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), perf: true },
+  { name: 'perf-shikoku-phone-4x', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), size: 'phone', perf: true, throttle: 4 },
 ].map((s) => Object.assign({ fixture: 'feed-nakahechi', size: 'laptop', theme: 'light' }, s));
 
 async function fixture(name, params) {
@@ -151,6 +166,7 @@ async function shoot(c, base, shot, outDir) {
   await s('Network.setCookie', { name: 'theme', value: shot.theme, url: base });
   await s('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
   await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: shot.reduce ? 'reduce' : 'no-preference' }] });
+  if (shot.throttle) await s('Emulation.setCPUThrottlingRate', { rate: shot.throttle });
   await s('Page.enable');
   const loaded = new Promise((resolve) => { const off = c.listen((m) => { if (m.sessionId === sessionId && m.method === 'Page.loadEventFired') { off(); resolve(); } }); });
   await s('Page.navigate', { url: pageUrl(base, shot) });
@@ -171,13 +187,31 @@ async function shoot(c, base, shot, outDir) {
     await new Promise((r) => setTimeout(r, 1500));
   }
   const probe = await s('Runtime.evaluate', { returnByValue: true, expression:
-    '({ line: (document.getElementById("walk-state-line") || {}).textContent, overflow: document.documentElement.scrollWidth - innerWidth })' });
+    '({ line: (document.getElementById("walk-state-line") || {}).textContent, overflow: document.documentElement.scrollWidth - innerWidth, pinned: document.body.classList.contains("walk-unrolled") })' });
   const { data } = await s('Page.captureScreenshot', { format: 'png' });
   await writeFile(join(outDir, shot.name + '.png'), Buffer.from(data, 'base64'));
+  if (shot.perf) {
+    const timing = await s('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async () => {
+      const d = window.WalkScroll && window.WalkScroll.debug();
+      if (!d) return null;
+      const times = [];
+      let last = performance.now();
+      for (let i = 0; i <= 240; i++) {
+        scrollTo(0, d.top + d.total * i / 240);
+        await new Promise((r) => requestAnimationFrame(r));
+        const now = performance.now();
+        times.push(now - last);
+        last = now;
+      }
+      times.sort((a, b) => a - b);
+      return { p50: times[120].toFixed(1), p95: times[228].toFixed(1), max: times[times.length - 1].toFixed(1) };
+    })()` });
+    console.log('    frames: ' + JSON.stringify(timing.result.value));
+  }
   stop();
   await c.send('Target.closeTarget', { targetId });
   const v = probe.result.value || {};
-  console.log('  ' + shot.name.padEnd(28) + ' ' + JSON.stringify(v.line) + (v.overflow > 0 ? '  OVERFLOW ' + v.overflow + 'px' : '') + (errors.length ? '  ERRORS ' + errors.join(' | ') : ''));
+  console.log('  ' + shot.name.padEnd(28) + ' ' + JSON.stringify(v.line) + (v.overflow > 0 ? '  OVERFLOW ' + v.overflow + 'px' : '') + (v.pinned ? '  pinned' : '  stacked') + (errors.length ? '  ERRORS ' + errors.join(' | ') : ''));
 }
 
 async function main() {

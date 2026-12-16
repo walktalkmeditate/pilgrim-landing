@@ -141,5 +141,12 @@ eq(S.spread([0, 4, 8, 100], 10, -100), [-6, 4, 14, 100], 'a crowd centres on its
 const crowd = lay.days.slice(0, 6).map((p) => Math.abs(p.d - p.at));
 ok(Math.max.apply(null, crowd) < 320, 'Kumano\'s crowded first days stay within about a column of their places (pushing alone moved one 460 px)');
 
+console.log('\n=== the road ahead ===\n');
+const longRoad = road(1001);
+const early = S.layout({ items: [day('2026-04-22', [0, 0], 'threshold'), day('2026-04-23', [0.09, 0])], profile: longRoad, km: 1000, W: 1280, H: 720, finished: false });
+ok(early.trackEnd > early.today + 20 * 1280, 'two days into a 1,000 km road, most of it lies ahead');
+ok(early.paperW <= early.today + 1280 * 1.5 + 1280 * 0.6 + early.colW, 'the paper shows a screen and a half of it, not thirty screens of dotted road');
+ok(early.paperW >= 3 * 1280, 'and is still three screens long');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }
