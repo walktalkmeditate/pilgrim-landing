@@ -268,6 +268,15 @@
     return entry.stageNameJa || null;
   }
 
+  // The season of a date by its month, as the iOS app inks its dots.
+  function seasonOf(iso) {
+    var m = Number(String(iso).slice(5, 7));
+    if (m >= 3 && m <= 5) return 'spring';
+    if (m >= 6 && m <= 8) return 'summer';
+    if (m >= 9 && m <= 11) return 'autumn';
+    return 'winter';
+  }
+
   var api = {
     groupRest: groupRest,
     stillnessSpan: stillnessSpan,
@@ -276,6 +285,7 @@
     originLine: originLine,
     sealCaption: sealCaption,
     kanjiFor: kanjiFor,
+    seasonOf: seasonOf,
     formatDate: formatDate,
     STALE_DAYS: STALE_DAYS,
     isStale: isStale,

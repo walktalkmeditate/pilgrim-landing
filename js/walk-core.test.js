@@ -279,5 +279,9 @@ eq(C.openingLine({ hour: 23, place: 'Kumano Nachi Taisha', pose: 'asleep', mode:
 const watchingFeed = Object.assign({}, nachiFeed, { duck: Object.assign({}, nachiFeed.duck, { watch: 'the Nachi falls', watchJa: '那智の滝' }) });
 ok(/The duck is watching the Nachi falls\.$/.test(C.openingState(watchingFeed, Date.parse('2026-12-16T02:00:00Z'), tokyo, M).line), 'the opening reads the feed\'s watch');
 
+console.log('\n=== seasonOf ===\n');
+eq(['2026-03-01', '2026-05-31', '2026-06-01', '2026-08-31', '2026-09-01', '2026-11-30', '2026-12-01', '2027-02-28'].map(C.seasonOf),
+  ['spring', 'spring', 'summer', 'summer', 'autumn', 'autumn', 'winter', 'winter'], 'the season by the date\'s month');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }
