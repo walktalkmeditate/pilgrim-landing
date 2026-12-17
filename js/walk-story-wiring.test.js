@@ -103,6 +103,7 @@ function el(name, opts) {
     setAttribute: function (k, v) { note('write', name + '@' + k); this.attrs[k] = String(v); },
     removeAttribute: function (k) { if (k in this.attrs) note('write', name + '@-' + k); delete this.attrs[k]; },
     addEventListener: function (type, fn) { (this.on[type] = this.on[type] || []).push(fn); },
+    dispatchEvent: function (e) { told.push({ on: name, type: e.type, detail: e.detail, pinned: isPinned() }); return true; },
     focus: function (o) { this.focused.push(o); },
     querySelector: function (sel) { return (opts.one && opts.one[sel]) || null; },
     querySelectorAll: function (sel) { return (opts.all && opts.all[sel]) || []; },
@@ -186,6 +187,9 @@ const win = {
 };
 const dispatched = [];
 function FakeEvent(type) { this.type = type; }
+// What the story tells the page about itself (js/walk-story-sound.js listens).
+const told = [];
+function FakeCustomEvent(type, init) { this.type = type; this.detail = init && init.detail; }
 const doc = {
   querySelector: function (sel) { return sel === '.walk-story' ? root : null; },
   // The one element the story creates and measures here is its 100svh
@@ -244,7 +248,7 @@ win.location.hash = '#scene-5';
 world.scrollY = STORY_TOP + 5.5 / 10 * UPRIGHT_RUN;
 
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'walk-story.js'), 'utf8'), {
-  window: win, document: doc, CSS: win.CSS, IntersectionObserver: FakeIO, Event: FakeEvent
+  window: win, document: doc, CSS: win.CSS, IntersectionObserver: FakeIO, Event: FakeEvent, CustomEvent: FakeCustomEvent
 });
 
 /* ---------- a link to a scene ---------- */
@@ -600,6 +604,22 @@ before = jumps();
 });
 ok(!click(railLinks[5], { button: 1 }).defaultPrevented, 'as does a click that is not the main button');
 eq(jumps(), before, 'and the story stays where it is');
+
+console.log('\n=== it tells the page what it shows, for the sound ===\n');
+
+const sceneTold = told.filter(function (t) { return t.type === 'walkstory:scene'; });
+ok(sceneTold.length > 3 && sceneTold.every(function (t) { return t.on === 'story' && t.pinned && t.detail.index >= 0 && t.detail.index < 10; }),
+  'pinned, the story tells each scene it puts on stage  (' + sceneTold.length + ' told)');
+ok(told.some(function (t) { return t.type === 'walkstory:enter'; }), 'and when the reader enters it');
+ok(told.some(function (t) { return t.type === 'walkstory:leave'; }), 'and when they leave it');
+if (isPinned()) {
+  rootObserver().cb([{ target: root, isIntersecting: true }]);
+  frames();
+  eq(sceneTold.length ? told.filter(function (t) { return t.type === 'walkstory:scene'; }).pop().detail.index : -1, onStage(),
+    'the last scene it told is the one on stage');
+  rootObserver().cb([{ target: root, isIntersecting: false }]);
+  eq(told[told.length - 1].type, 'walkstory:leave', 'leaving is the last word');
+}
 
 console.log('\n---');
 if (failed) {

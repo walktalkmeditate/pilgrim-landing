@@ -335,11 +335,13 @@ ok(Object.keys(energies).length === 7 && !!darkPresence, 'the seven energies car
 const hint = rule('.scroll-hint');
 ok(hint && /left:\s*50%/.test(hint) && /translateX\(-50%\)/.test(hint), '"begin walking" is centred on the path, whatever the inscription\'s alignment');
 
-Object.keys(Core.SEASON_COLORS).forEach(function (season) {
+const seasonHexes = Object.keys(Core.SEASON_COLORS).map(function (season) {
   const c = Core.SEASON_COLORS[season];
-  ok(html.indexOf(c.stem) !== -1 && html.indexOf(c.plume) !== -1,
-    season + '\'s stem and plume are colours the Seasons section itself shows');
+  return [c.stem, c.plume];
 });
+ok(seasonHexes.length === 4 && seasonHexes.every(function (pair) { return pair.every(function (h) { return /^#[0-9A-F]{6}$/i.test(h); }); }),
+  'each of the four seasons has its stem and its plume');
+ok(new Set(seasonHexes.map(function (pair) { return pair[1]; })).size === 4, 'and no two seasons share a plume');
 
 /* ---------- the module ---------- */
 

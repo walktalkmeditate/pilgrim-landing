@@ -76,7 +76,7 @@ function el(name, docTop) {
 }
 
 const door = el('door', 6000);
-const host = el('reliquary', 14000);
+const host = el('zone', 14000);
 let created = [];
 function FakeIO(cb, opts) { this.cb = cb; this.opts = opts || {}; this.targets = []; observers.push(this); }
 FakeIO.prototype.observe = function (t) { this.targets.push(t); };
@@ -87,7 +87,7 @@ const doc = {
   body: Object.assign(el('body'), { classList: classList('body') }),
   querySelector: function (sel) {
     if (sel === '[data-seek-door]') return door;
-    if (sel === '.reliquary.section') return host;
+    if (sel === core.ZONES[0].selector) return host;
     return null;
   },
   createElement: function (tag) {
@@ -231,7 +231,7 @@ function placedPctWithSvgTag(tagName) {
     readyState: 'complete',
     querySelector: function (sel) {
       if (sel === '[data-seek-door]') return svgDoor;
-      if (sel === '.reliquary.section') return svgHost;
+      if (sel === '.story.section') return svgHost;
       return null;
     },
     createElement: function (tag) {
@@ -241,7 +241,7 @@ function placedPctWithSvgTag(tagName) {
     }
   };
   const svgWin = {
-    ClearingCore: Object.assign({}, core, { ZONES: [{ selector: '.reliquary.section', side: 'left', topPct: 30 }] }),
+    ClearingCore: Object.assign({}, core, { ZONES: [{ selector: '.story.section', side: 'left', topPct: 30 }] }),
     matchMedia: function () { return { matches: true }; },
     innerWidth: 1000,
     innerHeight: 800,

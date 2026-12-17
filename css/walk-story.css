@@ -224,6 +224,25 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
 }
 .ws-closing { font-family: var(--font-display); font-size: clamp(1.25rem, 1.8vw, 1.6rem); font-style: italic; margin: 1.1rem 0; }
 .ws-said { font-family: var(--font-display); font-size: clamp(1.1rem, 1.5vw, 1.35rem); max-width: 30ch; margin: 0; text-wrap: balance; }
+/* Scene 07's way into the photos, for a keyboard and a screen reader as
+   much as a pointer: the photos on the line are drawing, not controls. */
+.ws-photos { margin: 0.9rem 0 0; }
+.ws-photos-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-style: italic;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.ws-photos-open:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+.ws-photos-open::after { content: " →"; }
 /* Text links only: scene 10's store badges are links in the copy too. */
 .walk-story-copy p a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
 .ws-list { list-style: none; padding: 0; margin: 1rem 0; }
@@ -297,6 +316,23 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
 .ws-moment-ja { font-size: 12px; fill: currentColor; opacity: 0.8; }
 .ws-crescent { fill: none; stroke: var(--dawn); stroke-width: 2.5; stroke-linecap: round; }
 .ws-follower { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; opacity: 0.45; }
+/* A photo taken on the walk is pinned where it was taken: a foot on the
+   line, an ink stem, and the photo in an ink ring at its end with how far
+   into the walk it was. On a wide screen the pins hang below the line,
+   clear of the phones that stand above it; on a phone's folded lines they
+   rise from them. */
+.ws-photo-ring,
+.ws-photo-ripple { fill: none; stroke: currentColor; }
+.ws-photo-ring { stroke-width: calc(var(--ws-stroke) * 0.75); }
+.ws-photo-ripple { stroke-width: 1; }
+.ws-photo-stem { fill: none; stroke: currentColor; stroke-width: calc(var(--ws-stroke) * 0.55); stroke-linecap: round; }
+.ws-photo-foot { fill: currentColor; }
+.ws-photo-km { font-family: var(--font-ui); font-size: 12px; letter-spacing: 0.04em; fill: currentColor; opacity: 0.85; }
+body.constellation .ws-photo-km { paint-order: stroke; stroke: var(--ws-star-ground); stroke-width: 4px; stroke-linejoin: round; }
+.ws-photo-pop,
+.ws-photo-ripple,
+.ws-photo-image,
+.ws-photo-print { transform-box: fill-box; transform-origin: center; }
 /* The phone finale's moon is placed for the pinned frame; stacked, the
    scene's height follows its copy, and it would sit behind the badges. */
 .ws-moon-pinned { display: none; }
@@ -652,7 +688,7 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
 .walk-story--pinned .walk-story-stage { position: sticky; top: 0; height: 100svh; }
 .walk-story--pinned .walk-story-atmosphere { display: block; position: absolute; top: 0; left: 0; right: 0; height: 100lvh; }
 .walk-story--pinned .ws-sky { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
-.walk-story--pinned .walk-story-scene { position: absolute; inset: 0; min-height: 0; padding: 0; background: none; }
+.walk-story--pinned .walk-story-scene { position: absolute; inset: 0; min-height: 0; padding: 0; background: none; pointer-events: none; }
 .walk-story--pinned .walk-story-line { opacity: 0; }
 /* A walked line wears the sky it is under now, not the one it was drawn
    in: dawn's dark ink would sink into the night. The stage's data-sky,
@@ -666,13 +702,32 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
    step aside, and their markers stay. The labels are SVG text and shrink
    with the viewBox, so js/walk-story.js writes --ws-label-k to hold them
    at 11px or more on screen; they scale about their marker. */
-.walk-story--pinned :is(.walk-story-rail, .walk-story-scene:not(.is-active) .walk-story-line) { color: var(--ws-ink-lightsky); }
-.walk-story-stage:is([data-sky="dusk"], [data-sky="night"]) :is(.walk-story-rail, .walk-story-scene:not(.is-active) .walk-story-line),
-[data-theme="dark"] .walk-story--pinned :is(.walk-story-rail, .walk-story-scene:not(.is-active) .walk-story-line) { color: var(--ws-ink-darksky); }
+.walk-story--pinned :is(.walk-story-rail, .walk-story-sound, .walk-story-scene:not(.is-active) .walk-story-line) { color: var(--ws-ink-lightsky); }
+.walk-story-stage:is([data-sky="dusk"], [data-sky="night"]) :is(.walk-story-rail, .walk-story-sound, .walk-story-scene:not(.is-active) .walk-story-line),
+[data-theme="dark"] .walk-story--pinned :is(.walk-story-rail, .walk-story-sound, .walk-story-scene:not(.is-active) .walk-story-line) { color: var(--ws-ink-darksky); }
 .walk-story--pinned .ws-moment-label,
-.walk-story--pinned .ws-moment-ja { transform: scale(var(--ws-label-k, 1)); transition: opacity 0.5s var(--ws-ease); }
+.walk-story--pinned .ws-moment-ja,
+.walk-story--pinned .ws-photo-km { transform: scale(var(--ws-label-k, 1)); transition: opacity 0.5s var(--ws-ease); }
+.walk-story--pinned .walk-story-scene:not(.is-active) .ws-photo-km,
 .walk-story--pinned .walk-story-scene:not(.is-active) .ws-moment-label,
 .walk-story--pinned .walk-story-scene:not(.is-active) .ws-moment-ja { opacity: 0; }
+/* Walk with sound (js/walk-story-sound.js makes it): beside the page's
+   moon, in the stage's ink, only while the story is pinned. Its arcs
+   breathe while it plays. */
+.walk-story-sound { display: none; }
+.walk-story--pinned .walk-story-sound { position: absolute; z-index: 4; top: var(--padding-lg); right: calc(var(--padding-lg) + 44px); display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px; border: 0; background: none; font-family: var(--font-ui); font-size: 0.8rem; letter-spacing: 0.04em; opacity: 0.72; cursor: pointer; transition: opacity 0.3s ease; }
+.walk-story--pinned .walk-story-sound:is(:hover, :focus-visible, [aria-pressed="true"]) { opacity: 1; }
+.walk-story-sound[aria-pressed="true"] .ws-sound-arc { animation: ws-sound-breath 3.2s ease-in-out infinite; }
+.walk-story-sound[aria-pressed="true"] .ws-sound-arc + .ws-sound-arc { animation-delay: 0.4s; }
+@keyframes ws-sound-breath { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@media (max-width: 768px) {
+  .walk-story--pinned .walk-story-sound { top: var(--padding-md); right: calc(var(--padding-md) + 44px); }
+}
+/* On a phone the walked lines fold back over each other, and their
+   photos with them would knot; each leaves with its scene, and scene
+   07's summary keeps all seven. */
+.walk-story--pinned .walk-story-line--portrait .ws-photo > * { transition: opacity 0.5s var(--ws-ease); }
+.walk-story--pinned .walk-story-scene:not(.is-active) .walk-story-line--portrait .ws-photo > * { opacity: 0; }
 /* The fronts sit in one centred frame at most 1560px wide, so a wide
    screen holds the copy and the phone together instead of spreading
    them to its edges. Past 16:9 the line is sized by the height and
@@ -680,7 +735,9 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
    phones stand where they do over a 16:9 line, clear of its climbs. The
    line, the rail and the pill keep the stage. */
 .walk-story--pinned .walk-story-front { position: absolute; inset: 0 max(0px, calc(50% - min(780px, 88.89svh))); display: block; opacity: 0; pointer-events: none; }
-.walk-story--pinned .walk-story-scene.is-active .walk-story-front { pointer-events: auto; }
+/* The active front lets taps through its empty frame to the line's photos
+   beneath; what it holds still takes them. */
+.walk-story--pinned .walk-story-scene.is-active .walk-story-front > * { pointer-events: auto; }
 
 .walk-story--pinned .walk-story-copy { position: absolute; left: 8%; width: 36%; top: 50%; transform: translateY(-50%); max-width: none; }
 /* The phone stands a little above the middle: the line walks the stage's
@@ -936,6 +993,15 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
 .ws-moment { opacity: clamp(0, calc((var(--hold, 1) - var(--at)) / 0.06), 1); }
 .ws-moment-mark { transform: scale(calc(0.85 + 0.15 * clamp(0, (var(--hold, 1) - var(--at)) / 0.06, 1))); }
 .ws-closing { opacity: clamp(0, calc((var(--hold, 1) - 0.92) / 0.05), 1); }
+/* The photos surface as the walker reaches them, each with one ripple. */
+/* The walker reaches the foot; the stem rises; the photo surfaces at its
+   top as a sepia print and develops into colour; its distance follows. */
+.ws-photo { opacity: clamp(0, calc((var(--hold, 1) - var(--at)) / 0.04), 1); }
+.ws-photo-stem { stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - clamp(0, (var(--hold, 1) - var(--at)) / 0.04, 1)); }
+.ws-photo-pop { opacity: clamp(0, calc((var(--hold, 1) - var(--at) - 0.03) / 0.04), 1); transform: scale(calc(0.6 + 0.4 * clamp(0, (var(--hold, 1) - var(--at) - 0.03) / 0.06, 1))); }
+.ws-photo-print { opacity: calc(1 - clamp(0, (var(--hold, 1) - var(--at) - 0.05) / 0.12, 1)); }
+.ws-photo-km { opacity: calc(0.85 * clamp(0, (var(--hold, 1) - var(--at) - 0.08) / 0.05, 1)); }
+.ws-photo-ripple { opacity: calc(0.6 - 0.6 * clamp(0, (var(--hold, 1) - var(--at) - 0.03) / 0.1, 1)); transform: scale(calc(1 + 0.4 * clamp(0, (var(--hold, 1) - var(--at) - 0.03) / 0.1, 1))); }
 
 /* 01 — the selection rests on Wander, Honor, Seek, then Wander again;
    each mode brings its own quote, subtitle and button, as the app's
@@ -986,9 +1052,12 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
 /* 06 — the wisp brightens as the line passes it. */
 .ws-act--traces .wisp-well { opacity: calc(0.55 + 0.45 * clamp(0, (var(--hold, 1) - 0.2) / 0.3, 1)); }
 
-/* 07 — once the line has closed its ring, the seal presses into it. */
+/* 07 — once the line has closed its ring, the goshuin presses into it. */
 .ws-seal { transform-box: fill-box; transform-origin: center; opacity: clamp(0, calc((var(--hold, 1) - 0.86) / 0.08), 1); transform: scale(calc(1.15 - 0.15 * clamp(0, (var(--hold, 1) - 0.86) / 0.08, 1))); }
-.ws-seal-ink { fill: none; stroke: #C4553A; }
+/* The seal's moon is cut from the sky it is pressed on: dusk, then night
+   once the walk goes on past it. */
+.ws-seal-moon-shadow { fill: var(--ws-dusk-base); }
+.walk-story--pinned .walk-story-stage[data-sky="night"] .ws-seal-moon-shadow { fill: var(--ws-night-base); }
 
 /* 07 — the summary's own reveal: the line draws, coloured by what you
    were doing, the photos surface where they were taken, then the words
@@ -1041,4 +1110,158 @@ body.walk-story-pinned .page-walker-figure { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   .horizon-duck { view-transition-name: walk-duck; }
+}
+
+/* A photo on the line, or pinned on scene 07's summary, opens whole
+   (js/walk-story-relics.js). The pinned scenes are stacked boxes the size of
+   the stage, so they let taps through, and a later scene, lying over the
+   active one, keeps its photos, not yet reached, out of the way too. */
+.walk-story-line .ws-photo :is(image, .ws-photo-ring) { pointer-events: auto; }
+.walk-story--pinned .walk-story-scene.is-active ~ .walk-story-scene .ws-photo * { pointer-events: none; }
+.ws-photo.is-openable,
+.ws-relic { cursor: pointer; }
+.ws-photo-ring { transition: stroke-width 0.25s var(--ws-ease); }
+.ws-photo.is-openable:hover .ws-photo-ring { stroke-width: calc(var(--ws-stroke) * 1.6); }
+
+.ws-lightbox {
+  /* The page's reset zeroes every margin; a modal dialog centres by its own. */
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  max-width: min(92vw, 600px);
+  max-height: 94svh;
+  overflow: visible;
+}
+.ws-lightbox::backdrop {
+  background: color-mix(in srgb, var(--parchment) 84%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.ws-lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--padding-md); }
+.ws-lightbox-image {
+  display: block;
+  width: min(84vw, calc((94svh - 4rem) * 0.75), 520px);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--parchment-tertiary);
+  box-shadow: 0 30px 80px -30px rgba(20, 14, 8, 0.55);
+}
+.ws-lightbox-caption {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.9375rem;
+  color: var(--ink-fog);
+  text-align: center;
+}
+.ws-lightbox :is(.ws-lightbox-step, .ws-lightbox-close) {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--parchment) 70%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.2s ease;
+}
+.ws-lightbox :is(.ws-lightbox-step, .ws-lightbox-close):is(:hover, :focus-visible) { opacity: 1; }
+.ws-lightbox :is(.ws-lightbox-step, .ws-lightbox-close):focus-visible { outline: 1.5px solid currentColor; outline-offset: 2px; }
+.ws-lightbox :is(.ws-lightbox-step, .ws-lightbox-close) path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ws-lightbox-close { top: 8px; right: 8px; }
+.ws-lightbox-step { top: calc(50% - 1.5rem); transform: translateY(-50%); }
+.ws-lightbox-prev { left: -56px; }
+.ws-lightbox-next { right: -56px; }
+@media (max-width: 720px) {
+  .ws-lightbox-prev { left: 8px; }
+  .ws-lightbox-next { right: 8px; }
+}
+
+/* The newest photo the walk has reached drifts slowly in its circle until
+   the next one is reached (js/walk-story-alive.js chooses it). */
+.walk-story--pinned .ws-photo.is-newest :is(.ws-photo-image, .ws-photo-print) { animation: ws-drift 16s ease-in-out infinite alternate; }
+@keyframes ws-drift {
+  from { transform: scale(1.04) translate(1.5%, -1%); }
+  to { transform: scale(1.16) translate(-3%, 2.5%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .walk-story .ws-photo :is(.ws-photo-image, .ws-photo-print) { animation: none; }
+}
+
+/* Wet ink: the stretch the walker has just drawn is heavier, with a sheen
+   along it, and it dries as the walker goes on, or in place when the
+   reader stops (js/walk-story-alive.js draws the copies). */
+.ws-line-wet,
+.ws-line-sheen { display: none; }
+.walk-story--pinned .walk-story-scene.is-active :is(.ws-line-wet, .ws-line-sheen) {
+  --ink: clamp(0, var(--hold, 1) / var(--ink-end, 0.85), 1);
+  display: inline;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.ws-line-wet { --wet: 0.1; --swell: 1.3; stroke: currentColor; stroke-width: calc(var(--ws-stroke) * var(--swell) / var(--ws-route-scale, 1)); stroke-dasharray: var(--wet) 3; stroke-dashoffset: calc(var(--wet) - var(--ink)); }
+.ws-line-wet--fresh { --wet: 0.045; --swell: 1.6; }
+.ws-line-sheen { stroke: color-mix(in srgb, currentColor 40%, #fff); stroke-width: calc(var(--ws-stroke) * 0.45 / var(--ws-route-scale, 1)); stroke-dasharray: 0.05 3; stroke-dashoffset: calc(0.05 - var(--ink)); opacity: 0.55; }
+.walk-story--pinned .walk-story-scene.is-waiting :is(.ws-line-wet, .ws-line-sheen) { opacity: 0; transition: opacity 3.5s ease 0.4s; }
+
+/* The walk waits for the reader: the walker shifts its weight, and the
+   newest photo's ripple pulses once. */
+.walk-story-line--portrait .ws-dot { --dot-k: 1.25; }
+.walk-story--pinned .walk-story-scene.is-waiting .ws-dot > circle { animation: ws-wait 3.4s ease-in-out infinite; }
+.walk-story--pinned .walk-story-scene.is-waiting .ws-photo.is-newest .ws-photo-ripple { animation: ws-pulse 2.6s ease-out 0.5s 1 both; }
+@keyframes ws-wait {
+  0%, 100% { transform: translate(0, 0) scale(var(--dot-k, 1)); }
+  30% { transform: translate(-1.4px, 0.5px) scale(var(--dot-k, 1)); }
+  65% { transform: translate(1.2px, -0.7px) scale(calc(var(--dot-k, 1) * 1.08)); }
+}
+@keyframes ws-pulse {
+  from { opacity: 0.55; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .walk-story .ws-dot > circle,
+  .walk-story .ws-photo-ripple { animation: none; }
+}
+
+/* The line wears its sky (js/walk-story-alive.js lays them): dew on the
+   walked line at dawn, motes in the golden hour, fireflies at dusk and at
+   night. A handful, on the scene on stage only. */
+.ws-life { pointer-events: none; }
+.ws-life > * { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ws-dew { fill: #fffaf0; stroke: currentColor; stroke-width: 0.7; animation: ws-dew var(--dur) ease-in-out var(--delay) infinite; }
+.ws-mote { fill: var(--dawn); animation: ws-mote var(--dur) linear var(--delay) infinite; }
+.ws-firefly { animation: ws-firefly var(--dur) ease-in-out var(--delay) infinite; }
+.ws-firefly-glow { fill: #f3d27a; opacity: 0.22; }
+.ws-firefly-core { fill: #fbe9b0; }
+@keyframes ws-dew {
+  0%, 100% { opacity: 0; transform: scale(0.4); }
+  40% { opacity: 0.95; transform: scale(1); }
+  60% { opacity: 0.5; transform: scale(0.75); }
+}
+@keyframes ws-mote {
+  0% { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: 0.8; }
+  80% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+@keyframes ws-firefly {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 1; }
+  50% { transform: translate(calc(var(--dx) * -0.6), calc(var(--dy) * 0.5)); }
+  85% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-life { display: none; }
 }

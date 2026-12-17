@@ -65,9 +65,22 @@ ok(smallSize && parseInt(smallSize[1], 10) >= 44,
 console.log('\n=== the rider wears the season ===\n');
 
 const core = require('./clearing-core.js');
+
+// A zone names its section by classes; the page must wear them together,
+// or the clearing quietly loses a place to hide.
+core.ZONES.forEach(function (zone) {
+  const classes = zone.selector.split('.').filter(Boolean);
+  const worn = (html.match(/<[a-z]+ class="[^"]*"/g) || []).some(function (tag) {
+    const have = tag.slice(tag.indexOf('"') + 1, -1).split(/\s+/);
+    return classes.every(function (c) { return have.indexOf(c) !== -1; });
+  });
+  ok(worn, 'zone ' + zone.selector + ' names a place the page has');
+});
+const field = require('./hero-field-core.js');
 Object.keys(core.SEASON_COLORS).forEach(function (season) {
-  ok(html.indexOf(core.SEASON_COLORS[season]) !== -1,
-    season + '\'s rider colour is a colour the seasons section itself shows');
+  const plume = field.SEASON_COLORS[season] && field.SEASON_COLORS[season].plume;
+  ok(core.SEASON_COLORS[season] === plume,
+    season + '\'s rider wears the plume the hero\'s field wears that season  (' + core.SEASON_COLORS[season] + ' vs ' + plume + ')');
 });
 ok(/\.clearing-breath[^}]*seek-door-breath/.test(html),
   'the rider breathes with the door\'s own keyframes, not a copy');

@@ -3,11 +3,12 @@
 
    Run via:  node js/seal-core.test.js
 
-   Each walker's chapter carries the seal its walk would press. The build
-   draws it in node; the homepage draws its own in the browser. Both must
-   come from one function, and that function must still draw today's
-   homepage seal to the byte (js/fixtures/seal-home.svg was captured from
-   the seal.js that shipped before the split).
+   Each walker's chapter carries the seal its walk would press, and the
+   homepage's walk story presses its own; both are drawn in node (the
+   walkers' build, scripts/bake-story-seal.js) by one function, and that
+   function must still draw the homepage's original seal to the byte
+   (js/fixtures/seal-home.svg was captured from the seal.js that shipped
+   before the split).
    ============================================= */
 
 'use strict';

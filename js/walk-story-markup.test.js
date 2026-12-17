@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const C = require('./walk-story-core.js');
 const B = require('../scripts/bake-honor-stage.js');
+const Seal = require('../scripts/bake-story-seal.js');
 
 const ROOT = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -94,9 +95,9 @@ ok(!/\sclass="[^"]*\breveal\b/.test(story), 'nothing in the story waits on the p
 console.log('\n=== what left the page ===\n');
 
 ['class="practice section"', 'class="traces section"', 'class="walkwithme section"',
-  'class="seek-door section"', 'class="journey section"', 'class="privacy-section section"'
+  'class="seek-door section"', 'class="journey section"', 'class="privacy-section section"',
+  'class="traces reliquary section"'
 ].forEach(function (s) { ok(html.indexOf(s) === -1, s + ' is gone'); });
-ok(html.indexOf('class="traces reliquary section"') > end, 'the Reliquary follows the story');
 const dividers = [];
 let at = -1;
 while ((at = html.indexOf('<!-- Footprint divider -->', at + 1)) !== -1) dividers.push(at);
@@ -349,6 +350,45 @@ ok(!!lastReveal && +lastReveal[1] + +lastReveal[2] <= 0.55 + 1e-9,
 const share = story.slice(story.indexOf('ws-screen--share'), story.indexOf('ws-safari'));
 ok(share.indexOf('<use href="#ws-streets"/>') !== -1, 'scene 08: the shared page opens over the walk\'s map, as the live page does');
 
+console.log('\n=== the goshuin, pressed from the story\'s one walk ===\n');
+
+const sealBaked = Seal.bake(Seal.WALK);
+const sealSquash = function (s) { return s.replace(/\s+/g, ' ').replace(/> </g, '><'); };
+const scene7 = sceneBlock7();
+function sceneBlock7() {
+  const from = story.indexOf('id="scene-7"');
+  return story.slice(from, story.indexOf('id="scene-8"', from));
+}
+const pressAt = +((css.match(/\.ws-seal \{[^}]*transform: scale\(calc\(([\d.]+) -/) || [])[1] || 1);
+Object.keys(Seal.GEOMETRIES).forEach(function (g) {
+  ok(sealSquash(scene7).indexOf(sealSquash(Seal.svgFor(sealBaked, g))) !== -1,
+    g + ': scene 07 presses the bake\'s seal, verbatim');
+  const svgAt = scene7.indexOf('walk-story-line--' + g);
+  const svg = scene7.slice(svgAt, scene7.indexOf('</svg>', svgAt));
+  const loop = /A([\d.]+) [\d.]+ 0 1 1 ([\d.]+) ([\d.]+) A[\d.]+ [\d.]+ 0 1 1 ([\d.]+) ([\d.]+)"/.exec(svg);
+  const want = Seal.GEOMETRIES[g];
+  if (!loop) { ok(false, g + ': scene 07\'s line closes in a ring'); return; }
+  const r = +loop[1];
+  const centre = [(+loop[2] + +loop[4]) / 2, (+loop[3] + +loop[5]) / 2];
+  ok(Math.hypot(centre[0] - want.centre[0], centre[1] - want.centre[1]) < 0.5,
+    g + ': the seal sits at the centre of the line\'s closing ring  (' + centre.join(', ') + ')');
+  ok(want.sealR * pressAt < r, g + ': and fits inside it at its press  (' + (want.sealR * pressAt).toFixed(1) + ' < ' + r + ')');
+});
+const hms = function (sec) {
+  return Math.floor(sec / 3600) + ':' + String(Math.floor(sec / 60) % 60).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+};
+const local = new Intl.DateTimeFormat('en-US', { timeZone: Seal.WALK.timeZone, month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' })
+  .formatToParts(new Date(Seal.WALK.start));
+const part = function (t) { return local.find(function (p) { return p.type === t; }).value; };
+ok(scene7.indexOf('<p class="ws-summary-timer">' + hms(sealBaked.walk.activeDuration) + '</p>') !== -1,
+  'the seal\'s walk lasts what the summary\'s timer says  (' + hms(sealBaked.walk.activeDuration) + ')');
+ok(scene7.indexOf('<b>' + (Seal.WALK.distance / 1000).toFixed(2) + ' km</b>Distance') !== -1,
+  'and covers the summary\'s distance  (' + (Seal.WALK.distance / 1000).toFixed(2) + ' km)');
+ok(scene7.indexOf('<p class="ws-nav-title">' + part('month') + ' ' + part('day') + ', ' + part('year') + '</p>') !== -1,
+  'on the summary\'s date  (' + part('month') + ' ' + part('day') + ')');
+ok(story.slice(story.indexOf('id="scene-1"'), story.indexOf('id="scene-2"')).indexOf('<p class="ws-status">' + +part('hour') + ':' + part('minute') + '</p>') !== -1,
+  'setting out at scene 01\'s hour  (' + +part('hour') + ':' + part('minute') + ')');
+
 console.log('\n=== scripts ===\n');
 
 const coreTag = html.match(/<script[^>]*src="js\/walk-story-core\.js"[^>]*>/);
@@ -388,8 +428,8 @@ ok((css.match(/will-change/g) || []).length === 2 && /is-active \.walk-story-pho
 // data-sky now picks the colour of the rail and the walked lines alone.
 ok(!/--ws-stage-ink/.test(css), 'no ink token hangs on the stage for everything under it to inherit');
 ok(!/\.walk-story-stage[^{]*\{[^}]*--ws-(ink|muted):/.test(css), 'the stage defines no ink tokens; each scene\'s ink is its own');
-ok(/\.walk-story-stage:is\(\[data-sky="dusk"\], \[data-sky="night"\]\) :is\(\.walk-story-rail, \.walk-story-scene:not\(\.is-active\) \.walk-story-line\)/.test(css),
-  'under dusk and night the stage\'s data-sky inks the rail and the walked lines, and nothing else');
+ok(/\.walk-story-stage:is\(\[data-sky="dusk"\], \[data-sky="night"\]\) :is\(\.walk-story-rail, \.walk-story-sound, \.walk-story-scene:not\(\.is-active\) \.walk-story-line\)/.test(css),
+  'under dusk and night the stage\'s data-sky inks the rail, the sound button and the walked lines, and nothing else');
 
 console.log('\n=== the frame ===\n');
 

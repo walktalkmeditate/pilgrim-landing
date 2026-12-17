@@ -57,6 +57,38 @@
     momentFracs: [0, 0.0934, 0.9959]
   };
 
+  // Walk with sound: the story plays the hours it walks through, from the
+  // app's own recordings. Each scene keeps a soundscape at a level, and it
+  // changes only where the sky does; in stillness the day's stream comes
+  // in low, under the bell that rings as you stop and as you walk on; the whisper
+  // is heard where the story passes what someone left; and the last
+  // scene, yours alone, ends in silence.
+  var SOUND = {
+    beds: {
+      'morning-birds': 'morning birds',
+      'gentle-stream': 'gentle stream',
+      'deep-forest': 'deep forest',
+      'evening-crickets': 'evening crickets'
+    },
+    scenes: {
+      'set-out': ['morning-birds', 1],
+      'wander': ['morning-birds', 1],
+      'stillness': ['gentle-stream', 0.3],
+      'honor': ['gentle-stream', 1],
+      'seek': ['gentle-stream', 0.8],
+      'traces': ['deep-forest', 0.7],
+      'home': ['evening-crickets', 1],
+      'give': ['evening-crickets', 0.7],
+      'others': ['evening-crickets', 0.4],
+      'yours-alone': [null, 0]
+    },
+    bell: 'bell/temple-bell.aac',
+    bellScene: 'stillness',
+    whisperScene: 'traces',
+    whisperEnergies: ['presence', 'wonder', 'gratitude', 'compassion', 'courage', 'lightness', 'stillness'],
+    whispersPerEnergy: 3
+  };
+
   function clamp(v, lo, hi) {
     return v < lo ? lo : (v > hi ? hi : v);
   }
@@ -245,6 +277,30 @@
       ' A' + rx.toFixed(2) + ' ' + r + ' 0 0 ' + termSweep + ' ' + top + 'Z';
   }
 
+  function soundFor(index) {
+    var scene = SCENES[index];
+    var entry = scene ? SOUND.scenes[scene.id] : null;
+    return entry ? { bed: entry[0], level: entry[1] } : { bed: null, level: 0 };
+  }
+
+  function bedFile(bed) {
+    return 'soundscape/' + bed + '.aac';
+  }
+
+  // Crossing into or out of stillness rings the bell; turning the sound
+  // on, or leaving the story, crosses nothing (-1).
+  function bellRings(from, to) {
+    if (from < 0 || to < 0 || from === to) return false;
+    var still = SCENES.map(function (s) { return s.id; }).indexOf(SOUND.bellScene);
+    return (from === still) !== (to === still);
+  }
+
+  function whisperFile(energy, n) {
+    if (SOUND.whisperEnergies.indexOf(energy) === -1) return null;
+    var k = clamp(Math.round(n), 1, SOUND.whispersPerEnergy);
+    return 'whisper/whisper-' + energy + '-' + k + '.aac';
+  }
+
   var api = {
     SCENE_VH: SCENE_VH,
     FADE: FADE,
@@ -277,7 +333,12 @@
     sceneScrollTop: sceneScrollTop,
     runScene: runScene,
     labelScale: labelScale,
-    moonPath: moonPath
+    moonPath: moonPath,
+    SOUND: SOUND,
+    soundFor: soundFor,
+    bedFile: bedFile,
+    bellRings: bellRings,
+    whisperFile: whisperFile
   };
 
   if (typeof module !== 'undefined' && module.exports) {

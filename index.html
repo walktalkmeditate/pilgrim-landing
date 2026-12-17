@@ -351,271 +351,309 @@
       margin: 0;
     }
 
-    /* Goshuin */
-    .goshuin-section {
-      padding-top: 3rem;
-      padding-bottom: 5rem;
-    }
-
-    .goshuin-section h2 {
-      margin-bottom: var(--padding-md);
-    }
-
-    .goshuin-section p {
-      color: var(--stone);
-      max-width: 480px;
-      margin-bottom: var(--padding-lg);
-    }
-
-    .goshuin-visual {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-
-    .seal-tooltip {
-      position: absolute;
-      bottom: -2rem;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: var(--font-ui);
-      font-size: 0.75rem;
-      color: var(--stone);
-      white-space: nowrap;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      pointer-events: none;
-    }
-
-    .seal-tooltip.visible {
-      opacity: 1;
-    }
-
-    .seal-el:hover {
-      opacity: 1 !important;
-      filter: brightness(1.4);
-      transition: opacity 0.2s ease, filter 0.2s ease;
-    }
-
-    .seal-hash {
-      font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, monospace;
-      font-size: 0.625rem;
-      color: var(--fog);
-      margin-top: 1rem;
-      letter-spacing: 0.04em;
-      word-break: break-all;
-      max-width: 380px;
-      line-height: 1.6;
-    }
-
-    .seal-hash-label {
-      opacity: 0.4;
-    }
-
-    .seal-hash-value {
-      background: linear-gradient(
-        90deg,
-        var(--fog) 0%,
-        var(--stone) 45%,
-        var(--fog) 55%,
-        var(--fog) 100%
-      );
-      background-size: 300% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: hash-shimmer 8s ease-in-out infinite;
-    }
-
-    @keyframes hash-shimmer {
-      0%, 100% { background-position: 100% 50%; }
-      50% { background-position: 0% 50%; }
-    }
-
-    .goshuin-seal {
-      width: 200px;
-      height: 200px;
-      opacity: 0.9;
-    }
-
-    /* Soundscape */
+    /* Seasonal haiku — the walk's last words, unboxed: a brush-stroke,
+       the season's poem in ink, and the poet. */
     .haiku {
-      padding: 2rem 0;
-      display: flex;
-      justify-content: center;
+      padding-top: 5rem;
+      padding-bottom: 1rem;
+      text-align: center;
     }
 
     .haiku-text {
       font-family: var(--font-display);
       font-style: italic;
       font-weight: 300;
-      font-size: 1.1875rem;
-      line-height: 2.2;
-      color: #3D3428;
+      font-size: 1.375rem;
+      line-height: 2;
+      color: var(--ink);
       white-space: pre-line;
-      padding: 3rem 2.5rem;
-      position: relative;
-      transform: rotate(-0.8deg);
-      background:
-        radial-gradient(ellipse at 20% 80%, rgba(180, 160, 130, 0.15) 0%, transparent 60%),
-        radial-gradient(ellipse at 85% 20%, rgba(160, 140, 110, 0.12) 0%, transparent 50%),
-        linear-gradient(175deg, #F0E8D8 0%, #EDE4D2 30%, #E8DCC8 60%, #E5D8C2 100%);
-      box-shadow:
-        0 1px 3px rgba(0, 0, 0, 0.08),
-        0 6px 20px rgba(0, 0, 0, 0.12),
-        inset 0 0 40px rgba(180, 160, 130, 0.1);
     }
 
     .haiku-text::before {
       content: '';
-      position: absolute;
-      top: 0.75rem;
-      left: 50%;
-      transform: translateX(-50%);
+      display: block;
       width: 40px;
-      height: 2px;
+      height: 1px;
+      margin: 0 auto 1.75rem;
       background: linear-gradient(90deg, transparent, var(--rust), transparent);
-      opacity: 0.35;
-      border-radius: 1px;
+      opacity: 0.6;
     }
 
-    .haiku-text::after {
-      content: '';
+    .haiku-poet {
+      margin-top: 1.25rem;
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--stone);
+    }
+
+    /* Footprints — a trail of bare soles pressed in ink, walking on. Each
+       lands dark and a touch large as the ink spreads, then settles; the
+       older the step, the fainter it rests. js/main.js presses them in,
+       one by one, as the trail comes into view. */
+    .divider-footprints {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 5rem;
+    }
+
+    .print-defs {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .footprint {
+      --rest: calc(0.16 + 0.07 * var(--i));
+      width: 18px;
+      height: 40px;
+      margin: 0 14px;
+      overflow: visible;
+      fill: var(--ink);
+      opacity: 0;
+    }
+
+    .footprint--l { transform: translateY(-11px) rotate(83deg) scaleX(-1); }
+    .footprint--r { transform: translateY(11px) rotate(97deg); }
+
+    .footprint use {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .footprint.visible { animation: print-press 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+    .footprint.visible use { animation: print-spread 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+
+    @keyframes print-press {
+      0% { opacity: 0; }
+      14% { opacity: 0.9; }
+      100% { opacity: var(--rest); }
+    }
+
+    @keyframes print-spread {
+      0% { transform: scale(1.12); }
+      14% { transform: scale(1); }
+      100% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .footprint,
+      .footprint.visible { opacity: var(--rest); animation: none; }
+      .footprint.visible use { animation: none; }
+    }
+
+    .horizon-season {
+      max-width: 24rem;
+      text-wrap: balance;
+      margin: 0 auto 0.75rem;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--ink-fog);
+    }
+
+    /* The collective trail: everyone's km laid on the day's real road
+       (js/collective-trail-view.js). A tall road stands beside its
+       words; a wide one, or a line to the Moon, lies above them. */
+    .trail-section {
+      padding: 4rem 0 5rem;
+      overflow-x: clip;
+    }
+
+    .trail {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 26rem);
+      gap: var(--padding-xl);
+      align-items: center;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 var(--padding-lg);
+    }
+
+    .trail--wide,
+    .trail--no-map {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: var(--padding-lg);
+    }
+
+    .trail--wide .trail-words,
+    .trail--no-map .trail-words {
+      text-align: center;
+      max-width: 34rem;
+    }
+
+    .trail--no-map .trail-map-cell { display: none; }
+
+    .trail-map-cell {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .trail-map { position: relative; }
+
+    .trail-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .trail-labels {
       position: absolute;
       inset: 0;
-      background: radial-gradient(ellipse at center, transparent 40%, rgba(100, 75, 45, 0.35) 100%);
       pointer-events: none;
     }
 
-    .soundscape-section {
-      padding-top: 3rem;
-      padding-bottom: 5rem;
-    }
-
-    .soundscape-section h2 {
-      margin-bottom: var(--padding-md);
-    }
-
-    .soundscape-section p {
-      color: var(--stone);
-      max-width: 480px;
-      margin-bottom: var(--padding-lg);
-    }
-
-    .soundscape-player {
-      display: flex;
-      justify-content: center;
-    }
-
-    .soundscape-play-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--padding-sm);
-      background: var(--parchment-secondary);
-      border: 1px solid var(--parchment-tertiary);
-      border-radius: var(--radius-lg);
-      padding: var(--padding-sm) var(--padding-lg);
-      cursor: pointer;
-      color: var(--stone);
+    .trail-label {
+      position: absolute;
       font-family: var(--font-ui);
+      font-size: 0.6875rem;
+      letter-spacing: 0.02em;
+      color: var(--ink-fog);
+      white-space: nowrap;
+      text-shadow: 0 0 2px var(--parchment), 0 0 4px var(--parchment), 0 0 7px var(--parchment);
+    }
+
+    .trail-label--left { transform: translate(calc(-100% - 9px), -50%); }
+    .trail-label--right { transform: translate(9px, -50%); }
+    .trail-label--above { transform: translate(-50%, calc(-100% - 7px)); }
+    .trail-label--below { transform: translate(-50%, 7px); }
+
+    .trail-caption {
+      margin-top: var(--padding-md);
+      font-family: var(--font-display);
+      font-style: italic;
       font-size: 0.875rem;
-      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.3s ease;
+      color: var(--ink-fog);
+      text-align: center;
     }
 
-    .soundscape-play-btn:hover {
-      border-color: var(--stone);
-      background: var(--parchment-tertiary);
-    }
+    .trail-caption:empty { display: none; }
 
-    .soundscape-play-btn.playing {
-      border-color: var(--moss);
-      color: var(--moss);
-    }
-
-    .soundscape-play-icon {
-      font-size: 1rem;
-    }
-
-    .trail-section {
-      padding: 4rem 0 5rem;
-    }
-
-    .trail-wide {
-      width: 100%;
-      padding: 0 var(--padding-lg);
-      margin-bottom: var(--padding-xl);
-    }
-
-    .trail-svg {
-      width: 100%;
-      height: 180px;
-    }
-
-    .trail-svg .trail-path {
+    .trail-road {
       fill: none;
       stroke: var(--stone);
-      stroke-width: 1.5;
       stroke-linecap: round;
+      stroke-linejoin: round;
       opacity: 0.4;
     }
 
-    .trail-svg .trail-marker {
-      fill: var(--stone);
-      opacity: 0.5;
-    }
+    .trail-road--far { opacity: 0.28; }
 
-    .trail-svg .trail-marker-label {
-      font-family: var(--font-ui);
-      font-size: 9px;
-      fill: var(--fog);
-    }
-
-    .trail-svg .trail-head {
-      fill: var(--stone);
-      opacity: 0.8;
-    }
-
-    .trail-svg .trail-ripple {
+    .trail-ink {
       fill: none;
-      stroke: var(--stone);
-      stroke-width: 0.8;
-      transform-origin: center;
+      stroke: var(--ink);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.78;
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 2.6s cubic-bezier(0.45, 0, 0.25, 1);
+    }
+
+    .trail.is-drawn .trail-ink { stroke-dashoffset: 0; }
+
+    .trail-since-ink {
+      fill: none;
+      stroke: var(--dawn);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transition: opacity 0.9s ease 2.2s;
+    }
+
+    .trail.is-drawn .trail-since-ink { opacity: 0.9; }
+    .trail.is-quick .trail-since-ink { transition-duration: 0.5s; transition-delay: 1s; }
+
+    /* The light at the lantern's place now (js/collective-trail.js sky()). */
+    .trail-wash { fill: url(#trail-wash); }
+    .trail[data-sky="day"] { --trail-sky: #f3dca2; --trail-sky-a: 0.22; }
+    .trail[data-sky="dawn"] { --trail-sky: #e6a98c; --trail-sky-a: 0.2; }
+    .trail[data-sky="dusk"] { --trail-sky: #c98a6c; --trail-sky-a: 0.2; }
+    .trail[data-sky="night"] { --trail-sky: #4f6a9c; --trail-sky-a: 0.24; }
+    /* On paper the night is a cooler blue, and thinner, or it reads as grey. */
+    [data-theme="light"] .trail[data-sky="night"] { --trail-sky: #6f8fc8; --trail-sky-a: 0.13; }
+    [data-theme="light"] .trail[data-sky="day"] { --trail-sky: #e9b85c; --trail-sky-a: 0.18; }
+
+    .trail-stop { fill: var(--stone); opacity: 0.45; }
+    .trail-stop.is-passed { fill: var(--ink); opacity: 0.6; }
+    .trail-stop--temple { fill: var(--parchment); stroke: var(--stone); opacity: 0.9; }
+    .trail-stop--temple.is-passed { fill: var(--ink); stroke: none; opacity: 0.75; }
+    .trail-end { fill: var(--stone); opacity: 0.75; }
+
+    .trail-body--earth { fill: var(--moss); }
+    .trail-body--moon { fill: var(--fog); }
+    .trail-body--sun { fill: var(--dawn); }
+
+    .trail-lantern {
+      opacity: 0;
+      transition: opacity 0.9s ease 2.2s;
+    }
+
+    .trail.is-drawn .trail-lantern { opacity: 1; }
+    .trail-lantern-glow { fill: url(#trail-glow); }
+    .trail-lantern-core { fill: var(--dawn); }
+
+    .trail-ripple {
+      fill: none;
+      stroke: var(--dawn);
       transform-box: fill-box;
+      transform-origin: center;
+      animation: trail-ripple 3.2s ease-out infinite;
     }
 
-    .trail-svg .trail-ripple-1 {
-      animation: ripple-expand 3s ease-out infinite;
+    @keyframes trail-ripple {
+      from { transform: scale(1); opacity: 0.55; }
+      to { transform: scale(4.5); opacity: 0; }
     }
 
-    .trail-svg .trail-ripple-2 {
-      animation: ripple-expand 3s ease-out 1s infinite;
+    .trail-walker {
+      animation: trail-walker 2.8s ease-in-out infinite alternate;
+      animation-delay: calc(var(--i) * -0.7s);
     }
 
-    .trail-svg .trail-ripple-3 {
-      animation: ripple-expand 3s ease-out 2s infinite;
+    .trail-walker-core { fill: var(--dawn); }
+    .trail:not(.is-drawn) .trail-walker { visibility: hidden; }
+
+    @keyframes trail-walker {
+      from { opacity: 0.3; }
+      to { opacity: 0.85; }
     }
 
-    @keyframes ripple-expand {
-      0% { transform: scale(1); opacity: 0.4; }
-      100% { transform: scale(5); opacity: 0; }
-    }
+    .trail.is-quick .trail-ink { transition-duration: 1.2s; }
+    .trail.is-quick .trail-lantern { transition-duration: 0.5s; transition-delay: 1s; }
 
     .trail-info {
-      text-align: center;
       opacity: 0;
-      transition: opacity 1s ease 1.5s;
+      transition: opacity 1s ease 1.2s;
     }
 
-    .trail-info.visible {
-      opacity: 1;
+    .trail.is-drawn .trail-info,
+    .trail.is-drawn ~ .trail-info { opacity: 1; }
+
+    .trail-kicker {
+      font-family: var(--font-ui);
+      font-size: 0.6875rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink-fog);
+      margin-bottom: var(--padding-sm);
     }
 
     .trail-milestone {
       font-family: var(--font-display);
       font-style: italic;
-      font-size: 1.25rem;
-      color: var(--stone);
+      font-size: 1.5rem;
+      line-height: 1.3;
+      color: var(--ink);
+      text-wrap: balance;
       margin-bottom: var(--padding-sm);
     }
 
@@ -631,119 +669,305 @@
       border-bottom-color: currentColor;
     }
 
+    .trail-place {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      line-height: 1.45;
+      color: var(--stone);
+      text-wrap: balance;
+      margin-bottom: var(--padding-lg);
+    }
+
+    .trail-sky,
+    .trail-since {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      color: var(--ink-fog);
+      text-wrap: balance;
+      margin-top: calc(var(--padding-md) * -0.5);
+      margin-bottom: var(--padding-md);
+    }
+
+    .trail-since { color: color-mix(in srgb, var(--dawn) 70%, var(--ink-fog)); }
+
+    .trail-question {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.0625rem;
+      line-height: 1.55;
+      color: var(--ink-fog);
+      text-wrap: pretty;
+      margin-bottom: var(--padding-lg);
+    }
+
+    .trail-question::before {
+      content: "";
+      display: block;
+      width: 40px;
+      height: 1px;
+      margin-bottom: var(--padding-md);
+      background: color-mix(in srgb, var(--rust) 55%, transparent);
+    }
+
+    .trail--wide .trail-question::before,
+    .trail--no-map .trail-question::before { margin-inline: auto; }
+
     .trail-stats {
       font-family: var(--font-ui);
       font-size: 0.8125rem;
-      color: var(--fog);
+      color: var(--ink-fog);
       cursor: pointer;
       margin-bottom: var(--padding-xs);
     }
 
-    .trail-streak {
+    /* The sky band: the streak's days, each in the colour of that day's
+       sky photo (assets/sunpath/sky-days.json); plain before the photos
+       began and on days without one. */
+    .trail-band {
+      max-width: 920px;
+      margin: var(--padding-xl) auto 0;
+      padding: 0 var(--padding-lg);
+    }
+
+    .trail-band-strip {
+      position: relative;
+      height: 18px;
+      border-radius: 3px;
+      overflow: hidden;
+      cursor: ew-resize;
+      touch-action: pan-y;
+    }
+
+    .trail-band-strip:focus-visible {
+      outline: 1px solid var(--stone);
+      outline-offset: 4px;
+    }
+
+    .trail-band-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .trail-band-plain { fill: var(--stone); opacity: 0.2; }
+
+    .trail-band-cursor {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      margin-left: -1px;
+      background: var(--ink);
+      box-shadow: 0 0 0 1px var(--parchment);
+      pointer-events: none;
+    }
+
+    .trail-band-marks {
+      position: relative;
+      height: 1.6rem;
+    }
+
+    .trail-band-mark {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      padding-top: 7px;
+      font-family: var(--font-ui);
+      font-size: 0.6875rem;
+      letter-spacing: 0.02em;
+      color: var(--ink-fog);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .trail-band-mark::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 1px;
+      height: 5px;
+      background: currentColor;
+    }
+
+    .trail-band-marks--above { height: 1.3rem; }
+
+    .trail-band-marks--above .trail-band-mark {
+      top: auto;
+      bottom: 0;
+      padding-top: 0;
+      padding-bottom: 6px;
+    }
+
+    .trail-band-marks--above .trail-band-mark::before { top: auto; bottom: 0; }
+
+    .trail-band-mark.is-end { transform: translateX(calc(-100% + 0.5px)); }
+    .trail-band-mark.is-end::before { left: auto; right: 0; }
+    .trail-band-mark.is-start { transform: translateX(-0.5px); }
+    .trail-band-mark.is-start::before { left: 0; }
+    a.trail-band-mark:hover,
+    a.trail-band-mark:focus-visible { color: var(--ink); }
+    .trail-band-mark--you { color: color-mix(in srgb, var(--dawn) 75%, var(--ink-fog)); }
+
+    .trail-band-caption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--padding-xs) var(--padding-md);
+    }
+
+    .trail-band-streak {
       font-family: var(--font-display);
       font-style: italic;
-      font-size: 0.875rem;
+      font-size: 0.9375rem;
       color: var(--stone);
     }
 
-    .trail-walking {
+    .trail-band-readout {
       font-family: var(--font-ui);
       font-size: 0.75rem;
-      color: var(--fog);
-      opacity: 0.6;
-      margin-top: var(--padding-sm);
+      color: var(--ink-fog);
+      font-variant-numeric: tabular-nums;
     }
 
-    .trail-walking a {
-      color: inherit;
+    .trail-band-next a {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.9375rem;
+      color: var(--ink-fog);
       text-decoration: none;
-      transition: opacity 0.2s ease;
     }
 
-    .trail-walking a:hover {
-      opacity: 1;
+    .trail-band-next a:hover,
+    .trail-band-next a:focus-visible { color: var(--ink); }
+
+    /* The passport: every road as its own outline, and how often we've
+       walked it; a stamp turns the map to its road. */
+    .trail-passport {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+      gap: var(--padding-md) var(--padding-xs);
+      max-width: 920px;
+      margin: var(--padding-xl) auto 0;
+      padding: 0 var(--padding-lg);
     }
 
-    .trail-credit {
-      font-family: var(--font-ui);
-      font-size: 0.6875rem;
-      color: var(--fog);
-      opacity: 0.45;
-      margin-top: var(--padding-sm);
-    }
+    .trail-passport:empty { display: none; }
 
-    .trail-credit a {
-      color: inherit;
-    }
-
-    .trail-flame {
-      display: inline-block;
-      vertical-align: middle;
-      margin-right: 3px;
-      animation: flame-dance 2.5s ease-in-out infinite alternate;
-    }
-
-    .trail-flame svg {
-      display: block;
-      filter: drop-shadow(0 0 3px rgba(196, 140, 80, 0.4));
-    }
-
-    @keyframes flame-dance {
-      0% { transform: scaleY(0.92) scaleX(0.97) rotate(-1deg); }
-      33% { transform: scaleY(1.06) scaleX(1.01) rotate(1.5deg); }
-      66% { transform: scaleY(0.96) scaleX(0.99) rotate(-0.5deg); }
-      100% { transform: scaleY(1.03) scaleX(1) rotate(0.5deg); }
-    }
-
-    .soundscape-controls {
-      position: relative;
-      display: inline-block;
-    }
-
-    .soundscape-picker {
-      position: absolute;
-      bottom: calc(100% + 0.5rem);
-      left: 50%;
-      transform: translateX(-50%) scale(0.95);
-      background: var(--parchment-secondary);
-      border: 1px solid var(--parchment-tertiary);
-      border-radius: var(--radius-md);
-      padding: 0.25rem;
+    .trail-stamp {
+      appearance: none;
+      background: none;
+      border: 0;
+      border-radius: 6px;
+      padding: 6px 0;
       display: flex;
       flex-direction: column;
-      min-width: 180px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-    }
-
-    .soundscape-picker.open {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(-50%) scale(1);
-    }
-
-    .soundscape-option {
-      background: none;
-      border: none;
-      padding: 0.5rem 0.75rem;
-      font-family: var(--font-ui);
-      font-size: 0.8125rem;
-      color: var(--ink);
-      text-align: left;
+      align-items: center;
+      gap: 5px;
+      font: inherit;
+      color: var(--stone);
+      opacity: 0.6;
       cursor: pointer;
-      border-radius: 6px;
-      transition: background 0.15s ease;
+      transition: opacity 0.25s ease, color 0.25s ease;
     }
 
-    .soundscape-option:hover {
-      background: var(--parchment-tertiary);
+    .trail-stamp:hover,
+    .trail-stamp:focus-visible { opacity: 1; }
+
+    .trail-stamp[aria-pressed="true"] {
+      opacity: 1;
+      color: var(--ink);
     }
 
-    .soundscape-option.active {
-      color: var(--moss);
-      font-weight: 700;
+    .trail-stamp svg {
+      width: 40px;
+      height: 40px;
+      overflow: visible;
+      border-radius: 50%;
+    }
+
+    .trail-stamp.is-today svg {
+      outline: 1px solid color-mix(in srgb, var(--rust) 60%, transparent);
+      outline-offset: 5px;
+    }
+
+    .trail-stamp path,
+    .trail-stamp circle {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .trail-stamp .trail-stamp-walked { stroke: var(--rust); stroke-width: 2.2; }
+
+    .trail-stamp-name {
+      margin-top: 4px;
+      font-family: var(--font-ui);
+      font-size: 0.625rem;
+      letter-spacing: 0.04em;
+      color: var(--ink-fog);
+      white-space: nowrap;
+    }
+
+    .trail-stamp-count {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.9375rem;
+      line-height: 1;
+    }
+
+    .trail-tomorrow {
+      margin-top: var(--padding-md);
+      text-align: center;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.9375rem;
+      color: var(--ink-fog);
+    }
+
+    .trail-tomorrow:empty { display: none; }
+
+    .trail-credit {
+      margin-top: var(--padding-xl);
+      text-align: center;
+      font-family: var(--font-ui);
+      font-size: 0.6875rem;
+      color: var(--ink-fog);
+      opacity: 0.7;
+    }
+
+    .trail-credit a { color: inherit; }
+
+    @media (max-width: 760px) {
+      .trail {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: var(--padding-lg);
+        padding: 0 var(--padding-md);
+      }
+
+      .trail-words { text-align: center; }
+      .trail-question::before { margin-inline: auto; }
+
+      .trail-passport,
+      .trail-band { padding: 0 var(--padding-md); }
+
+      .trail-passport { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .trail-band-caption { justify-content: center; text-align: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .trail-ink { transition: none; stroke-dasharray: none; }
+      .trail-lantern,
+      .trail-info { transition: none; }
+      .trail-ripple { animation: none; opacity: 0; }
+      .trail-walker { animation: none; opacity: 0.6; }
     }
 
     /* The way into /seek, in the walk story's scene 05. Its breath is
@@ -1045,11 +1269,18 @@
 
     <!-- Footprint divider -->
     <div class="divider-footprints" aria-hidden="true">
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
+      <svg class="print-defs" aria-hidden="true" focusable="false">
+        <symbol id="print-sole" viewBox="0 0 20 44"><path d="M10.6 12C14.8 12 17.2 15.2 16.9 19.6C16.6 23.6 15.2 26.4 15.1 30C15 33.2 15.6 35.4 15.2 37.6C14.7 40.6 12.6 42.4 10.2 42.4C7.6 42.4 5.6 40.4 5.6 37.2C5.6 33.6 7.6 32 9.6 29.6C11 27.8 10.2 25.4 7.4 23.8C4.6 22.2 3.4 20.4 3.8 17.8C4.4 14.2 7 12 10.6 12Z"/><ellipse cx="5.6" cy="7.4" rx="2.5" ry="3.3" transform="rotate(-10 5.6 7.4)"/><ellipse cx="9.4" cy="5.4" rx="1.55" ry="2.1"/><ellipse cx="12.3" cy="5.9" rx="1.4" ry="1.9"/><ellipse cx="14.7" cy="7.4" rx="1.25" ry="1.7" transform="rotate(12 14.7 7.4)"/><ellipse cx="16.6" cy="9.6" rx="1.05" ry="1.4" transform="rotate(22 16.6 9.6)"/></symbol>
+        <filter id="print-ink-a" x="-20%" y="-10%" width="140%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="grain"/><feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.55" result="mask"/><feComposite in="SourceGraphic" in2="mask" operator="in" result="grained"/><feTurbulence type="turbulence" baseFrequency="0.3" numOctaves="2" seed="9" result="warp"/><feDisplacementMap in="grained" in2="warp" scale="0.9" xChannelSelector="R" yChannelSelector="G"/></filter>
+        <filter id="print-ink-b" x="-20%" y="-10%" width="140%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="grain"/><feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.55" result="mask"/><feComposite in="SourceGraphic" in2="mask" operator="in" result="grained"/><feTurbulence type="turbulence" baseFrequency="0.3" numOctaves="2" seed="13" result="warp"/><feDisplacementMap in="grained" in2="warp" scale="0.9" xChannelSelector="R" yChannelSelector="G"/></filter>
+        <filter id="print-ink-c" x="-20%" y="-10%" width="140%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="19" result="grain"/><feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.55" result="mask"/><feComposite in="SourceGraphic" in2="mask" operator="in" result="grained"/><feTurbulence type="turbulence" baseFrequency="0.3" numOctaves="2" seed="21" result="warp"/><feDisplacementMap in="grained" in2="warp" scale="0.9" xChannelSelector="R" yChannelSelector="G"/></filter>
+      </svg>
+      <svg class="footprint footprint--l" style="--i:0" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-a)"/></svg>
+      <svg class="footprint footprint--r" style="--i:1" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-b)"/></svg>
+      <svg class="footprint footprint--l" style="--i:2" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-c)"/></svg>
+      <svg class="footprint footprint--r" style="--i:3" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-a)"/></svg>
+      <svg class="footprint footprint--l" style="--i:4" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-b)"/></svg>
+      <svg class="footprint footprint--r" style="--i:5" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-c)"/></svg>
     </div>
 
     <!-- ==========================================
@@ -1082,6 +1313,7 @@
         <symbol id="ws-i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17" stroke-width="2"/></symbol>
         <symbol id="ws-i-leaf" viewBox="0 0 24 24"><path d="M4.5 19.5C4.2 10.9 9.8 5 20 4.5c.4 10-5.7 15.6-14.3 15.3zM4.5 19.5l8-8"/></symbol>
         <symbol id="ws-i-mountain" viewBox="0 0 24 24"><path d="M1.8 19 8.4 9.6l3.4 4.8 2.7-3.5 7.7 8.1z"/></symbol>
+        <clipPath id="ws-photo-clip-l"><circle r="22"/></clipPath><clipPath id="ws-photo-clip-p"><circle r="18"/></clipPath><filter id="ws-print" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.36 0.62 0.16 0 0.03  0.32 0.56 0.14 0 0.02  0.25 0.44 0.11 0 0.01  0 0 0 1 0"/></filter>
       </svg>
       <div class="walk-story-stage" data-sky="dawn">
         <div class="walk-story-atmosphere" aria-hidden="true">
@@ -1112,10 +1344,12 @@
         <section class="walk-story-scene" id="scene-1" data-scene="set-out" data-sky="dawn" aria-labelledby="scene-1-title">
           <svg class="walk-story-line walk-story-line--landscape" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
             <path class="ws-line" d="M140 830 C200 826 270 818 330 820" pathLength="1"/>
+            <g class="ws-photo" style="--at:0.4675" transform="translate(244.4 822.1)"><path class="ws-photo-stem" d="M0 0L0.8 26.4" pathLength="1"/><circle class="ws-photo-foot" r="3"/><g transform="translate(1.5 49.4)"><g class="ws-photo-pop"><circle class="ws-photo-ripple" r="23"/><g clip-path="url(#ws-photo-clip-l)"><image class="ws-photo-image" href="assets/reliquary/photo-1.jpg" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice"/><image class="ws-photo-print" href="assets/reliquary/photo-1.jpg" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice" filter="url(#ws-print)"/></g><circle class="ws-photo-ring" r="23"/><text class="ws-photo-km" x="31" y="4">0.22 km</text></g></g></g>
             <g class="ws-dot" transform="translate(330 820)"><circle r="6"/></g>
           </svg>
           <svg class="walk-story-line walk-story-line--portrait" viewBox="-10 -240 510 1100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false">
             <path class="ws-line" d="M40 440 C44 460 52 480 60 500" pathLength="1"/>
+            <g class="ws-photo" style="--at:0.4675" transform="translate(49.7 473.4)"><path class="ws-photo-stem" d="M0 0L13.8 -19.6" pathLength="1"/><circle class="ws-photo-foot" r="3"/><g transform="translate(24.7 -35.2)"><g class="ws-photo-pop"><circle class="ws-photo-ripple" r="19"/><g clip-path="url(#ws-photo-clip-p)"><image class="ws-photo-image" href="assets/reliquary/photo-1.jpg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice"/><image class="ws-photo-print" href="assets/reliquary/photo-1.jpg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice" filter="url(#ws-print)"/></g><circle class="ws-photo-ring" r="19"/><text class="ws-photo-km" x="26" y="4">0.22 km</text></g></g></g>
             <g class="ws-dot" transform="translate(60 500)"><circle r="6"/></g>
           </svg>
           <div class="walk-story-front">
@@ -1162,11 +1396,17 @@
           <svg class="walk-story-line walk-story-line--landscape" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
             <path class="ws-line" d="M330 820 C480 780 560 870 720 832 S1000 800 1180 834" pathLength="1"/>
             <g class="ws-pin" transform="translate(594 839)"><circle r="4"/></g>
+            <g class="ws-photo" style="--at:0.408" transform="translate(737.2 828.0)"><path class="ws-photo-stem" d="M0 0L2.3 20.6" pathLength="1"/><circle class="ws-photo-foot" r="3"/><g transform="translate(4.8 43.5)"><g class="ws-photo-pop"><circle class="ws-photo-ripple" r="23"/><g clip-path="url(#ws-photo-clip-l)"><image class="ws-photo-image" href="assets/reliquary/photo-2.jpg" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice"/><image class="ws-photo-print" href="assets/reliquary/photo-2.jpg" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice" filter="url(#ws-print)"/></g><circle class="ws-photo-ring" r="23"/><text class="ws-photo-km" x="31" y="4">0.65 km</text></g></g></g>
+            <g class="ws-photo" style="--at:0.578" transform="translate(907.2 806.2)"><path class="ws-photo-stem" d="M0 0L0.4 30.0" pathLength="1"/><circle class="ws-photo-foot" r="3"/><g transform="translate(0.8 53.0)"><g class="ws-photo-pop"><circle class="ws-photo-ripple" r="23"/><g clip-path="url(#ws-photo-clip-l)"><image class="ws-photo-image" href="assets/reliquary/photo-4.jpg" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice"/><image class="ws-photo-print" href="assets/reliquary/photo-4.jpg" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice" filter="url(#ws-print)"/></g><circle class="ws-photo-ring" r="23"/><text class="ws-photo-km" x="31" y="4">1.08 km</text></g></g></g>
+            <g class="ws-photo" style="--at:0.748" transform="translate(1078.4 817.1)"><path class="ws-photo-stem" d="M0 0L-2.1 29.9" pathLength="1"/><circle class="ws-photo-foot" r="3"/><g transform="translate(-3.7 52.9)"><g class="ws-photo-pop"><circle class="ws-photo-ripple" r="23"/><g clip-path="url(#ws-photo-clip-l)"><image class="ws-photo-image" href="assets/reliquary/photo-6.jpg" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice"/><image class="ws-photo-print" href="assets/reliquary/photo-6.jpg" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice" filter="url(#ws-print)"/></g><circle class="ws-photo-ring" r="23"/><text class="ws-photo-km" x="31" y="4">1.51 km</text></g></g></g>
             <g class="ws-dot" transform="translate(1180 834)"><circle r="6"/></g>
           </svg>
           <svg class="walk-story-line walk-story-line--portrait" viewBox="-10 -240 510 1100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false">
             <path class="ws-line" d="M60 500 C120 540 20 580 80 620 S150 680 110 720" pathLength="1"/>
             <g class="ws-pin" transform="translate(70 560)"><circle r="4"/></g>
+            <g class="ws-photo" style="--at:0.408" transform="translate(72.6 614.4)"><path class="ws-photo-stem" d="M0 0L8.5 -22.5" pathLength="1"/><circle class="ws-photo-foot" r="3"/><g transform="translate(15.2 -40.2)"><g class="ws-photo-pop"><circle class="ws-photo-ripple" r="19"/><g clip-path="url(#ws-photo-clip-p)"><image class="ws-photo-image" href="assets/reliquary/photo-2.jpg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice"/><image class="ws-photo-print" href="assets/reliquary/photo-2.jpg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice" filter="url(#ws-print)"/></g><circle class="ws-photo-ring" r="19"/><text class="ws-photo-km" x="26" y="4">0.65 km</text></g></g></g>
+            <g class="ws-photo" style="--at:0.578" transform="translate(115.8 647.0)"><path class="ws-photo-stem" d="M0 0L8.8 -22.3" pathLength="1"/><circle class="ws-photo-foot" r="3"/><g transform="translate(15.7 -40.0)"><g class="ws-photo-pop"><circle class="ws-photo-ripple" r="19"/><g clip-path="url(#ws-photo-clip-p)"><image class="ws-photo-image" href="assets/reliquary/photo-4.jpg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice"/><image class="ws-photo-print" href="assets/reliquary/photo-4.jpg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice" filter="url(#ws-print)"/></g><circle class="ws-photo-ring" r="19"/><text class="ws-photo-km" x="26" y="4">1.08 km</text></g></g></g>
+            <g class="ws-photo" style="--at:0.748" transform="translate(129.9 694.5)"><path class="ws-photo-stem" d="M0 0L-12.7 -20.4" pathLength="1"/><circle class="ws-photo-foot" r="3"/><g transform="translate(-22.7 -36.5)"><g class="ws-photo-pop"><circle class="ws-photo-ripple" r="19"/><g clip-path="url(#ws-photo-clip-p)"><image class="ws-photo-image" href="assets/reliquary/photo-6.jpg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice"/><image class="ws-photo-print" href="assets/reliquary/photo-6.jpg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice" filter="url(#ws-print)"/></g><circle class="ws-photo-ring" r="19"/><text class="ws-photo-km" x="26" y="4">1.51 km</text></g></g></g>
             <g class="ws-dot" transform="translate(110 720)"><circle r="6"/></g>
           </svg>
           <div class="walk-story-front">
@@ -1219,6 +1459,7 @@
               <p class="ws-kicker">03 · Stillness</p>
               <h2 id="scene-3-title">You stop, and <em>breathe</em>.</h2>
               <p class="ws-body">A breathing circle in your own rhythm, a voice guide if you want one. Your stillness is counted apart from your walking.</p>
+              <p class="ws-aside">Its bells, soundscapes and voice go on when your screen is dark.</p>
             </div>
             <div class="walk-story-phone" aria-hidden="true">
               <div class="ws-screen ws-screen--video">
@@ -1332,6 +1573,8 @@
               <ellipse class="ws-fog-dense" cx="760" cy="520" rx="130" ry="80" fill="url(#ws-fog-dense-l)"/>
             </g>
             <path class="ws-line" d="M1520 594.3 C1460 550 1340 755 1215 798" pathLength="1"/>
+            <g class="ws-photo" style="--at:0.136" transform="translate(1463.7 602.0)"><path class="ws-photo-stem" d="M0 0L8.4 28.8" pathLength="1"/><circle class="ws-photo-foot" r="3"/><g transform="translate(14.9 50.9)"><g class="ws-photo-pop"><circle class="ws-photo-ripple" r="23"/><g clip-path="url(#ws-photo-clip-l)"><image class="ws-photo-image" href="assets/reliquary/photo-3.jpg" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice"/><image class="ws-photo-print" href="assets/reliquary/photo-3.jpg" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice" filter="url(#ws-print)"/></g><circle class="ws-photo-ring" r="23"/><text class="ws-photo-km" x="-31" y="4" text-anchor="end">2.66 km</text></g></g></g>
+            <g class="ws-photo" style="--at:0.357" transform="translate(1389.0 666.2)"><path class="ws-photo-stem" d="M0 0L11.2 27.8" pathLength="1"/><circle class="ws-photo-foot" r="3"/><g transform="translate(19.7 49.2)"><g class="ws-photo-pop"><circle class="ws-photo-ripple" r="23"/><g clip-path="url(#ws-photo-clip-l)"><image class="ws-photo-image" href="assets/reliquary/photo-7.jpg" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice"/><image class="ws-photo-print" href="assets/reliquary/photo-7.jpg" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice" filter="url(#ws-print)"/></g><circle class="ws-photo-ring" r="23"/><text class="ws-photo-km" x="-31" y="4" text-anchor="end">3.10 km</text></g></g></g>
             <g class="ws-dot" transform="translate(1215 798)"><circle r="6"/><g class="ws-crescent-lean" style="--lean:-153deg"><circle class="ws-crescent" r="18" stroke-dasharray="34 80" stroke-dashoffset="17"/></g></g>
           </svg>
           <svg class="walk-story-line walk-story-line--portrait" viewBox="-10 -240 510 1100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false">
@@ -1345,6 +1588,8 @@
               <ellipse class="ws-fog-dense" cx="300" cy="440" rx="60" ry="40" fill="url(#ws-fog-dense-p)"/>
             </g>
             <path class="ws-line" d="M174 665.4 C160 610 110 570 60 560" pathLength="1"/>
+            <g class="ws-photo" style="--at:0.136" transform="translate(165.1 640.9)"><path class="ws-photo-stem" d="M0 0L12.8 -20.3" pathLength="1"/><circle class="ws-photo-foot" r="3"/><g transform="translate(22.9 -36.4)"><g class="ws-photo-pop"><circle class="ws-photo-ripple" r="19"/><g clip-path="url(#ws-photo-clip-p)"><image class="ws-photo-image" href="assets/reliquary/photo-3.jpg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice"/><image class="ws-photo-print" href="assets/reliquary/photo-3.jpg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice" filter="url(#ws-print)"/></g><circle class="ws-photo-ring" r="19"/><text class="ws-photo-km" x="26" y="4">2.66 km</text></g></g></g>
+            <g class="ws-photo" style="--at:0.357" transform="translate(141.1 606.0)"><path class="ws-photo-stem" d="M0 0L9.6 -22.0" pathLength="1"/><circle class="ws-photo-foot" r="3"/><g transform="translate(17.1 -39.4)"><g class="ws-photo-pop"><circle class="ws-photo-ripple" r="19"/><g clip-path="url(#ws-photo-clip-p)"><image class="ws-photo-image" href="assets/reliquary/photo-7.jpg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice"/><image class="ws-photo-print" href="assets/reliquary/photo-7.jpg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice" filter="url(#ws-print)"/></g><circle class="ws-photo-ring" r="19"/><text class="ws-photo-km" x="26" y="4">3.10 km</text></g></g></g>
             <g class="ws-dot" transform="translate(60 560)"><circle r="6"/><g class="ws-crescent-lean" style="--lean:-27deg"><circle class="ws-crescent" r="16" stroke-dasharray="30 71" stroke-dashoffset="15"/></g></g>
           </svg>
           <div class="walk-story-front">
@@ -1367,10 +1612,12 @@
         <section class="walk-story-scene" id="scene-6" data-scene="traces" data-sky="golden" aria-labelledby="scene-6-title">
           <svg class="walk-story-line walk-story-line--landscape" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
             <path class="ws-line" d="M1215 798 C1090 806 900 770 780 780" pathLength="1"/>
+            <g class="ws-photo" style="--at:0.7225" transform="translate(845.3 778.4)"><path class="ws-photo-stem" d="M0 0L-0.3 30.0" pathLength="1"/><circle class="ws-photo-foot" r="3"/><g transform="translate(-0.5 53.0)"><g class="ws-photo-pop"><circle class="ws-photo-ripple" r="23"/><g clip-path="url(#ws-photo-clip-l)"><image class="ws-photo-image" href="assets/reliquary/photo-5.jpg" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice"/><image class="ws-photo-print" href="assets/reliquary/photo-5.jpg" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid slice" filter="url(#ws-print)"/></g><circle class="ws-photo-ring" r="23"/><text class="ws-photo-km" x="31" y="4">3.49 km</text></g></g></g>
             <g class="ws-dot" transform="translate(780 780)"><circle r="6"/></g>
           </svg>
           <svg class="walk-story-line walk-story-line--portrait" viewBox="-10 -240 510 1100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false">
             <path class="ws-line" d="M60 560 C40 620 70 700 130 760" pathLength="1"/>
+            <g class="ws-photo" style="--at:0.7225" transform="translate(107.8 735.2)"><path class="ws-photo-stem" d="M0 0L10.4 -21.6" pathLength="1"/><circle class="ws-photo-foot" r="3"/><g transform="translate(18.7 -38.7)"><g class="ws-photo-pop"><circle class="ws-photo-ripple" r="19"/><g clip-path="url(#ws-photo-clip-p)"><image class="ws-photo-image" href="assets/reliquary/photo-5.jpg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice"/><image class="ws-photo-print" href="assets/reliquary/photo-5.jpg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice" filter="url(#ws-print)"/></g><circle class="ws-photo-ring" r="19"/><text class="ws-photo-km" x="26" y="4">3.49 km</text></g></g></g>
             <g class="ws-dot" transform="translate(130 760)"><circle r="6"/></g>
           </svg>
           <div class="walk-story-front">
@@ -1432,20 +1679,22 @@
         <!-- 07 · Home · dusk -->
         <section class="walk-story-scene" id="scene-7" data-scene="home" data-sky="dusk" aria-labelledby="scene-7-title">
           <svg class="walk-story-line walk-story-line--landscape" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
-            <path class="ws-line" d="M780 780 C650 780 560 690 560 770 A40 40 0 1 1 480 770 A40 40 0 1 1 560 770" pathLength="1"/>
-            <g transform="translate(520 770) scale(.62)"><g class="ws-seal"><g transform="translate(-50 -50)"><circle class="ws-seal-ink" cx="50" cy="50" r="44" stroke-width="3"/><circle class="ws-seal-ink" cx="50" cy="50" r="40" stroke-width="4" stroke-dasharray="1.6 19.34"/><circle class="ws-seal-ink" cx="50" cy="50" r="34" stroke-width="1.2"/><path class="ws-seal-ink" d="M32 54 C40 44 48 60 56 50 S66 45 70 48" stroke-width="2" stroke-linecap="round"/></g></g></g>
+            <path class="ws-line" d="M780 780 C650 780 560 690 560 770 A45 45 0 1 1 470 770 A45 45 0 1 1 560 770" pathLength="1"/>
+            <g transform="translate(515 770)"><g class="ws-seal"><g transform="translate(-43.18 -43.18)"><defs><filter id="ws-seal-l-rough"><feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="3" seed="99"/><feDisplacementMap in="SourceGraphic" scale="1.5"/></filter></defs><g transform="rotate(114.4 43.18 43.18)" filter="url(#ws-seal-l-rough)"><circle class="seal-ring" cx="43.18" cy="43.18" r="38.0" fill="none" stroke="#B8AFA2" stroke-width="1.5" opacity="0.70" /><circle class="seal-ring" cx="43.18" cy="43.18" r="34.5" fill="none" stroke="#B8AFA2" stroke-width="0.8" opacity="0.64" stroke-dasharray="5 2"/><circle class="seal-ring" cx="43.18" cy="43.18" r="30.8" fill="none" stroke="#B8AFA2" stroke-width="0.8" opacity="0.58" stroke-dasharray="9 6"/><line class="seal-line" x1="41.0" y1="32.5" x2="36.1" y2="8.9" stroke="#B8AFA2" stroke-width="0.5" opacity="0.33" stroke-linecap="round"/><line class="seal-line" x1="55.5" y1="36.7" x2="71.9" y2="28.1" stroke="#B8AFA2" stroke-width="0.5" opacity="0.49" stroke-linecap="round"/><line class="seal-line" x1="30.6" y1="49.0" x2="13.6" y2="56.9" stroke="#B8AFA2" stroke-width="0.5" opacity="0.31" stroke-linecap="round"/><line class="seal-line" x1="33.3" y1="32.3" x2="20.5" y2="18.3" stroke="#B8AFA2" stroke-width="0.8" opacity="0.53" stroke-linecap="round"/><line class="seal-line" x1="38.6" y1="33.2" x2="28.5" y2="11.4" stroke="#B8AFA2" stroke-width="0.8" opacity="0.38" stroke-linecap="round"/><line class="seal-line" x1="34.5" y1="54.1" x2="22.9" y2="68.5" stroke="#B8AFA2" stroke-width="1.1" opacity="0.53" stroke-linecap="round"/><line class="seal-line" x1="53.8" y1="34.3" x2="68.1" y2="22.1" stroke="#B8AFA2" stroke-width="1.1" opacity="0.53" stroke-linecap="round"/><circle class="seal-dot" cx="36.1" cy="26.4" r="2" fill="#B8AFA2" opacity="0.35"/><circle class="seal-dot" cx="16.4" cy="44.6" r="1" fill="#B8AFA2" opacity="0.35"/><circle class="seal-dot" cx="60.0" cy="51.5" r="2" fill="#B8AFA2" opacity="0.35"/><polygon points="43.2,17.3 53.2,19.1 61.8,24.6 67.8,33.0 70.1,43.2 68.4,53.6 62.7,62.7 53.9,69.0 43.2,71.4 32.2,69.7 22.6,63.7 16.0,54.5 13.3,43.2 15.2,31.6 21.5,21.5 31.3,14.5" fill="none" stroke="#B8AFA2" stroke-width="0.8" opacity="0.5"/></g><g transform="rotate(114.4 43.18 43.18)"><path id="ws-seal-l-top" d="M 12.090400000000002,43.18 A 31.089599999999997,31.089599999999997 0 0,1 74.2696,43.18" fill="none"/><text font-family="Lato, sans-serif" font-size="4.14528" fill="#B8AFA2" letter-spacing="3" opacity="0.7"><textPath href="#ws-seal-l-top" startOffset="50%" text-anchor="middle" style="text-transform:uppercase">PILGRIM · AUTUMN 2026</textPath></text><path id="ws-seal-l-bottom" d="M 74.2696,48.361599999999996 A 31.089599999999997,31.089599999999997 0 0,1 12.090400000000002,48.361599999999996" fill="none"/><text font-family="Lato, sans-serif" font-size="4.14528" fill="#B8AFA2" letter-spacing="3" opacity="0.7"><textPath href="#ws-seal-l-bottom" startOffset="50%" text-anchor="middle" style="text-transform:uppercase">MORNING WALK</textPath></text></g><circle cx="43.18" cy="43.18" r="3.8861999999999997" fill="#B8AFA2" opacity="0.55"/><path class="ws-seal-moon-shadow" d="M 43.18,39.2938 A 3.8861999999999997,3.8861999999999997 0 0,1 43.18,47.0662 C 44.6982993922578,45.31741 44.6982993922578,41.04259 43.18,39.2938 Z" fill="#1D1725" opacity="0.95"/><text x="43.18" y="41.452799999999996" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="14.6812" font-weight="300" fill="#B8AFA2" opacity="0.7">3.6</text><text x="43.18" y="51.816" text-anchor="middle" font-family="Lato, sans-serif" font-size="4.3180000000000005" fill="#B8AFA2" letter-spacing="2">KM</text></g></g></g>
             <g class="ws-dot" transform="translate(560 770)"><circle r="6"/></g>
           </svg>
           <svg class="walk-story-line walk-story-line--portrait" viewBox="-10 -240 510 1100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false">
             <path class="ws-line" d="M130 760 C150 790 183 792 180 810 A20 20 0 1 1 140 810 A20 20 0 1 1 180 810" pathLength="1"/>
-            <g transform="translate(160 810) scale(.3)"><g class="ws-seal"><g transform="translate(-50 -50)"><circle class="ws-seal-ink" cx="50" cy="50" r="44" stroke-width="3"/><circle class="ws-seal-ink" cx="50" cy="50" r="40" stroke-width="4" stroke-dasharray="1.6 19.34"/><circle class="ws-seal-ink" cx="50" cy="50" r="34" stroke-width="1.2"/><path class="ws-seal-ink" d="M32 54 C40 44 48 60 56 50 S66 45 70 48" stroke-width="2" stroke-linecap="round"/></g></g></g>
+            <g transform="translate(160 810)"><g class="ws-seal"><g transform="translate(-19.32 -19.32)"><defs><filter id="ws-seal-p-rough"><feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="3" seed="99"/><feDisplacementMap in="SourceGraphic" scale="1.5"/></filter></defs><g transform="rotate(114.4 19.32 19.32)" filter="url(#ws-seal-p-rough)"><circle class="seal-ring" cx="19.32" cy="19.32" r="17.0" fill="none" stroke="#B8AFA2" stroke-width="1.5" opacity="0.70" /><circle class="seal-ring" cx="19.32" cy="19.32" r="15.4" fill="none" stroke="#B8AFA2" stroke-width="0.8" opacity="0.64" stroke-dasharray="5 2"/><circle class="seal-ring" cx="19.32" cy="19.32" r="13.8" fill="none" stroke="#B8AFA2" stroke-width="0.8" opacity="0.58" stroke-dasharray="9 6"/><line class="seal-line" x1="18.3" y1="14.5" x2="16.2" y2="4.0" stroke="#B8AFA2" stroke-width="0.5" opacity="0.33" stroke-linecap="round"/><line class="seal-line" x1="24.8" y1="16.4" x2="32.2" y2="12.6" stroke="#B8AFA2" stroke-width="0.5" opacity="0.49" stroke-linecap="round"/><line class="seal-line" x1="13.7" y1="21.9" x2="6.1" y2="25.5" stroke="#B8AFA2" stroke-width="0.5" opacity="0.31" stroke-linecap="round"/><line class="seal-line" x1="14.9" y1="14.5" x2="9.2" y2="8.2" stroke="#B8AFA2" stroke-width="0.8" opacity="0.53" stroke-linecap="round"/><line class="seal-line" x1="17.3" y1="14.9" x2="12.8" y2="5.1" stroke="#B8AFA2" stroke-width="0.8" opacity="0.38" stroke-linecap="round"/><line class="seal-line" x1="15.4" y1="24.2" x2="10.2" y2="30.7" stroke="#B8AFA2" stroke-width="1.1" opacity="0.53" stroke-linecap="round"/><line class="seal-line" x1="24.1" y1="15.3" x2="30.5" y2="9.9" stroke="#B8AFA2" stroke-width="1.1" opacity="0.53" stroke-linecap="round"/><circle class="seal-dot" cx="16.1" cy="11.8" r="2" fill="#B8AFA2" opacity="0.35"/><circle class="seal-dot" cx="7.3" cy="20.0" r="1" fill="#B8AFA2" opacity="0.35"/><circle class="seal-dot" cx="26.9" cy="23.0" r="2" fill="#B8AFA2" opacity="0.35"/><polygon points="19.3,7.7 23.8,8.5 27.7,11.0 30.3,14.8 31.4,19.3 30.6,24.0 28.0,28.0 24.1,30.9 19.3,32.0 14.4,31.2 10.1,28.5 7.1,24.4 6.0,19.3 6.8,14.1 9.6,9.6 14.0,6.5" fill="none" stroke="#B8AFA2" stroke-width="0.8" opacity="0.5"/></g><g transform="rotate(114.4 19.32 19.32)"><path id="ws-seal-p-top" d="M 5.409600000000001,19.32 A 13.9104,13.9104 0 0,1 33.2304,19.32" fill="none"/><text font-family="Lato, sans-serif" font-size="1.8547200000000001" fill="#B8AFA2" letter-spacing="3" opacity="0.7"><textPath href="#ws-seal-p-top" startOffset="50%" text-anchor="middle" style="text-transform:uppercase">PILGRIM · AUTUMN 2026</textPath></text><path id="ws-seal-p-bottom" d="M 33.2304,21.6384 A 13.9104,13.9104 0 0,1 5.409600000000001,21.6384" fill="none"/><text font-family="Lato, sans-serif" font-size="1.8547200000000001" fill="#B8AFA2" letter-spacing="3" opacity="0.7"><textPath href="#ws-seal-p-bottom" startOffset="50%" text-anchor="middle" style="text-transform:uppercase">MORNING WALK</textPath></text></g><circle cx="19.32" cy="19.32" r="1.7388" fill="#B8AFA2" opacity="0.55"/><path class="ws-seal-moon-shadow" d="M 19.32,17.5812 A 1.7388,1.7388 0 0,1 19.32,21.0588 C 19.999331733636424,20.27634 19.999331733636424,18.36366 19.32,17.5812 Z" fill="#1D1725" opacity="0.95"/><text x="19.32" y="18.5472" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="6.5688" font-weight="300" fill="#B8AFA2" opacity="0.7">3.6</text><text x="19.32" y="23.184" text-anchor="middle" font-family="Lato, sans-serif" font-size="1.9320000000000002" fill="#B8AFA2" letter-spacing="2">KM</text></g></g></g>
             <g class="ws-dot" transform="translate(180 810)"><circle r="6"/></g>
           </svg>
           <div class="walk-story-front">
             <div class="walk-story-copy">
               <p class="ws-kicker">07 · Home</p>
               <h2 id="scene-7-title">You come home, and the walk <em>remembers</em>.</h2>
-              <p class="ws-body">Your route, what you said, the photos you took where you took them. A seal pressed from this walk alone. And over many walks, the words that keep returning.</p>
+              <p class="ws-body">Your route, what you said, the photos you took where you took them. A goshuin, the seal a temple gives a pilgrim, pressed from this walk alone. And over many walks, the words that keep returning.</p>
+              <p class="ws-aside">Your photos stay in your library, never copied.</p>
+              <p class="ws-photos"><button type="button" class="ws-photos-open">See the seven photos</button></p>
             </div>
             <div class="walk-story-phone" aria-hidden="true">
               <div class="ws-screen ws-screen--summary">
@@ -1454,9 +1703,13 @@
                   <div class="ws-nav"><p class="ws-nav-title">October 16, 2026</p><span class="ws-done">Done</span></div>
                   <div class="ws-summary-map">
                     <svg viewBox="0 0 390 320"><use href="#ws-streets" width="390" height="844" transform="translate(0 -60) scale(.5)"/><use href="#ws-streets" width="390" height="844" transform="translate(390 -60) scale(-.5 .5)"/><path class="ws-summary-path" d="M72 262 90 250 106 244 120 230 138 222 154 206 172 198 186 184 206 176 222 160 242 152 260 140 278 134 296 120 314 110 330 96" pathLength="1"/><path class="ws-summary-talk" style="--a:0.188;--b:0.3239" d="M120 230 138 222 154 206" pathLength="1"/><circle class="ws-summary-still" style="--at:0.5927" cx="222" cy="160" r="20"/><circle class="ws-summary-end" cx="72" cy="262" r="5"/></svg>
-                    <img class="ws-relic" style="--at:0.1244;left:27.18%;top:76.25%" src="assets/reliquary/photo-1.jpg" alt="" loading="lazy">
-                    <img class="ws-relic" style="--at:0.4508;left:47.69%;top:57.5%" src="assets/reliquary/photo-2.jpg" alt="" loading="lazy">
-                    <img class="ws-relic" style="--at:0.8656;left:75.9%;top:37.5%" src="assets/reliquary/photo-3.jpg" alt="" loading="lazy">
+                    <img class="ws-relic" style="--at:0.06;left:22.45%;top:78.64%" src="assets/reliquary/photo-1.jpg" data-full="assets/reliquary/full/photo-1.webp" data-km="0.22" alt="" loading="lazy">
+                    <img class="ws-relic" style="--at:0.18;left:30.32%;top:72.42%" src="assets/reliquary/photo-2.jpg" data-full="assets/reliquary/full/photo-2.webp" data-km="0.65" alt="" loading="lazy">
+                    <img class="ws-relic" style="--at:0.3;left:38.14%;top:66.02%" src="assets/reliquary/photo-4.jpg" data-full="assets/reliquary/full/photo-4.webp" data-km="1.08" alt="" loading="lazy">
+                    <img class="ws-relic" style="--at:0.42;left:45.95%;top:59.62%" src="assets/reliquary/photo-6.jpg" data-full="assets/reliquary/full/photo-6.webp" data-km="1.51" alt="" loading="lazy">
+                    <img class="ws-relic" style="--at:0.74;left:67.32%;top:43.48%" src="assets/reliquary/photo-3.jpg" data-full="assets/reliquary/full/photo-3.webp" data-km="2.66" alt="" loading="lazy">
+                    <img class="ws-relic" style="--at:0.86;left:75.55%;top:37.83%" src="assets/reliquary/photo-7.jpg" data-full="assets/reliquary/full/photo-7.webp" data-km="3.10" alt="" loading="lazy">
+                    <img class="ws-relic" style="--at:0.97;left:82.81%;top:31.92%" src="assets/reliquary/photo-5.jpg" data-full="assets/reliquary/full/photo-5.webp" data-km="3.49" alt="" loading="lazy">
                   </div>
                   <div class="ws-intention-card"><svg class="ws-icon"><use href="#ws-i-leaf"/></svg><p>water</p></div>
                   <div class="ws-elevation"><svg viewBox="0 0 358 34" preserveAspectRatio="none"><path class="ws-elev-fill" d="M0 32C40 30 70 26 100 22S150 12 180 14 240 6 270 5 330 3 358 4V34H0Z"/><path class="ws-elev-line" d="M0 32C40 30 70 26 100 22S150 12 180 14 240 6 270 5 330 3 358 4"/></svg><p><span>92 m</span><svg class="ws-icon"><use href="#ws-i-mountain"/></svg><span>341 m</span></p></div>
@@ -1612,383 +1865,33 @@
         </section>
       </div>
     </section>
+    <dialog class="ws-lightbox" id="ws-lightbox" aria-label="A photo from the walk">
+      <figure>
+        <img class="ws-lightbox-image" alt="">
+        <figcaption class="ws-lightbox-caption"></figcaption>
+      </figure>
+      <button type="button" class="ws-lightbox-step ws-lightbox-prev" aria-label="Previous photo"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+      <button type="button" class="ws-lightbox-step ws-lightbox-next" aria-label="Next photo"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="m7.5 4 6 6-6 6"/></svg></button>
+      <button type="button" class="ws-lightbox-close" aria-label="Close" autofocus><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 4l12 12M16 4 4 16"/></svg></button>
+    </dialog>
     <div id="after-walk-story"></div>
 
-    <!-- ==========================================
-         4.6. Reliquary — Where you stood
-         ========================================== -->
-    <section class="traces reliquary section" aria-label="Walk Reliquary">
-      <div class="section-inner traces-inner">
-        <h2 class="display-large reveal traces-heading">Where you stood</h2>
-        <p class="body-text reveal traces-lede">
-          The photos you take along a walk used to live orphaned in your photo library — disconnected from the walk that produced them. Pilgrim brings them home.
-        </p>
-
-        <!-- Route reveal: when this section scrolls into view, a footprint
-             trail walks across the card, seven photo pins drop onto the route
-             with ripples, each labeled with the time + distance it was taken.
-             Hover a pin (or its filmstrip twin below) to feel the
-             bidirectional coupling that the actual app implements between
-             carousel and map. Tap any pin or thumbnail to open a lightbox. -->
-        <div class="reliquary-route reveal">
-          <svg class="reliquary-route-svg" viewBox="0 0 600 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <defs>
-              <!-- Seven photo thumbnails from a real walk. Square crop
-                   via xMidYMid slice; portraits and landscapes both work. -->
-              <pattern id="reliquary-photo-1" patternContentUnits="objectBoundingBox" width="1" height="1">
-                <image href="assets/reliquary/photo-1.jpg" width="1" height="1" preserveAspectRatio="xMidYMid slice"/>
-              </pattern>
-              <pattern id="reliquary-photo-2" patternContentUnits="objectBoundingBox" width="1" height="1">
-                <image href="assets/reliquary/photo-2.jpg" width="1" height="1" preserveAspectRatio="xMidYMid slice"/>
-              </pattern>
-              <pattern id="reliquary-photo-3" patternContentUnits="objectBoundingBox" width="1" height="1">
-                <image href="assets/reliquary/photo-3.jpg" width="1" height="1" preserveAspectRatio="xMidYMid slice"/>
-              </pattern>
-              <pattern id="reliquary-photo-4" patternContentUnits="objectBoundingBox" width="1" height="1">
-                <image href="assets/reliquary/photo-4.jpg" width="1" height="1" preserveAspectRatio="xMidYMid slice"/>
-              </pattern>
-              <pattern id="reliquary-photo-5" patternContentUnits="objectBoundingBox" width="1" height="1">
-                <image href="assets/reliquary/photo-5.jpg" width="1" height="1" preserveAspectRatio="xMidYMid slice"/>
-              </pattern>
-              <pattern id="reliquary-photo-6" patternContentUnits="objectBoundingBox" width="1" height="1">
-                <image href="assets/reliquary/photo-6.jpg" width="1" height="1" preserveAspectRatio="xMidYMid slice"/>
-              </pattern>
-              <pattern id="reliquary-photo-7" patternContentUnits="objectBoundingBox" width="1" height="1">
-                <image href="assets/reliquary/photo-7.jpg" width="1" height="1" preserveAspectRatio="xMidYMid slice"/>
-              </pattern>
-
-              <!-- A soft drop shadow so pins sit ON the route,
-                   not float above it. -->
-              <filter id="reliquary-pin-shadow" x="-50%" y="-50%" width="200%" height="200%">
-                <feDropShadow dx="0" dy="1.2" stdDeviation="1.8" flood-color="#2c241a" flood-opacity="0.35"/>
-              </filter>
-
-              <!-- Elevation fill gradient under the route — faint,
-                   suggests terrain with depth. -->
-              <linearGradient id="reliquary-elevation" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%"   stop-color="#5c4f3d" stop-opacity="0.08"/>
-                <stop offset="100%" stop-color="#5c4f3d" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-
-            <!-- Faint elevation shade under the route — feels like terrain -->
-            <path class="reliquary-elevation-shade"
-                  d="M 30 125 C 100 65, 180 170, 300 100 C 400 55, 480 160, 570 110 L 570 200 L 30 200 Z"
-                  fill="url(#reliquary-elevation)"/>
-
-            <!-- Subtle horizon lines — the ground the walk happened on. -->
-            <g class="reliquary-route-horizon" aria-hidden="true">
-              <path d="M 0 178 Q 150 173 300 178 T 600 176"
-                    fill="none" stroke="#5c4f3d" stroke-width="0.6" opacity="0.18"/>
-              <path d="M 0 196 Q 200 191 400 194 T 600 192"
-                    fill="none" stroke="#5c4f3d" stroke-width="0.6" opacity="0.12"/>
-            </g>
-
-            <!-- The walking route — a very faint reference line. The
-                 footprints below are the main visual; this path is
-                 used by JS to compute footprint positions. -->
-            <path class="reliquary-route-line"
-                  d="M 30 125 C 100 65, 180 170, 300 100 C 400 55, 480 160, 570 110"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-dasharray="1 3"
-                  opacity="0.3"/>
-
-            <!-- Footprints: generated by JS from the reference path -->
-            <g class="reliquary-footprints" aria-hidden="true"></g>
-
-            <!-- Start marker: a small pulsing dot where the walk began -->
-            <g class="reliquary-endpoint reliquary-endpoint--start">
-              <circle class="reliquary-endpoint-pulse" cx="30" cy="125" r="4"/>
-              <circle class="reliquary-endpoint-core"  cx="30" cy="125" r="3.5"/>
-            </g>
-
-            <!-- End marker: a goshuin-style ink-wash seal where the walk ended -->
-            <g class="reliquary-endpoint reliquary-endpoint--end">
-              <circle class="reliquary-endpoint-seal-ring" cx="570" cy="110" r="6.5"/>
-              <path class="reliquary-endpoint-seal-mark"
-                    d="M 565 107 L 575 107 M 565 110 L 575 110 M 565 113 L 575 113"/>
-            </g>
-
-            <!-- Seven photo pins dropping into place along the route.
-                 Each carries a timestamp and distance label (a real
-                 walker's morning), and data attributes for the
-                 bidirectional coupling wired up in reliquary.js. -->
-            <g class="reliquary-pin-group" data-pin-index="0"
-               style="--pin-delay: 2.4s"
-               data-time="6:42 AM" data-distance="1.1 km">
-              <circle class="reliquary-pin-ripple" cx="60" cy="115" r="17"/>
-              <circle class="reliquary-pin-photo" cx="60" cy="115" r="17" fill="url(#reliquary-photo-1)" filter="url(#reliquary-pin-shadow)"/>
-              <text class="reliquary-pin-time" x="60" y="77" text-anchor="middle">6:42 AM</text>
-              <text class="reliquary-pin-dist" x="60" y="90" text-anchor="middle">1.1 km</text>
-            </g>
-            <g class="reliquary-pin-group" data-pin-index="1"
-               style="--pin-delay: 2.65s"
-               data-time="8:24 AM" data-distance="5.0 km">
-              <circle class="reliquary-pin-ripple" cx="145" cy="140" r="17"/>
-              <circle class="reliquary-pin-photo" cx="145" cy="140" r="17" fill="url(#reliquary-photo-2)" filter="url(#reliquary-pin-shadow)"/>
-              <text class="reliquary-pin-time" x="145" y="102" text-anchor="middle">8:24 AM</text>
-              <text class="reliquary-pin-dist" x="145" y="115" text-anchor="middle">5.0 km</text>
-            </g>
-            <g class="reliquary-pin-group" data-pin-index="2"
-               style="--pin-delay: 2.9s"
-               data-time="10:08 AM" data-distance="9.2 km">
-              <circle class="reliquary-pin-ripple" cx="225" cy="108" r="17"/>
-              <circle class="reliquary-pin-photo" cx="225" cy="108" r="17" fill="url(#reliquary-photo-3)" filter="url(#reliquary-pin-shadow)"/>
-              <text class="reliquary-pin-time" x="225" y="70" text-anchor="middle">10:08 AM</text>
-              <text class="reliquary-pin-dist" x="225" y="83" text-anchor="middle">9.2 km</text>
-            </g>
-            <g class="reliquary-pin-group" data-pin-index="3"
-               style="--pin-delay: 3.15s"
-               data-time="12:18 PM" data-distance="13.4 km">
-              <circle class="reliquary-pin-ripple" cx="305" cy="85" r="17"/>
-              <circle class="reliquary-pin-photo" cx="305" cy="85" r="17" fill="url(#reliquary-photo-4)" filter="url(#reliquary-pin-shadow)"/>
-              <text class="reliquary-pin-time" x="305" y="47" text-anchor="middle">12:18 PM</text>
-              <text class="reliquary-pin-dist" x="305" y="60" text-anchor="middle">13.4 km</text>
-            </g>
-            <g class="reliquary-pin-group" data-pin-index="4"
-               style="--pin-delay: 3.4s"
-               data-time="2:46 PM" data-distance="16.7 km">
-              <circle class="reliquary-pin-ripple" cx="385" cy="115" r="17"/>
-              <circle class="reliquary-pin-photo" cx="385" cy="115" r="17" fill="url(#reliquary-photo-5)" filter="url(#reliquary-pin-shadow)"/>
-              <text class="reliquary-pin-time" x="385" y="77" text-anchor="middle">2:46 PM</text>
-              <text class="reliquary-pin-dist" x="385" y="90" text-anchor="middle">16.7 km</text>
-            </g>
-            <g class="reliquary-pin-group" data-pin-index="5"
-               style="--pin-delay: 3.65s"
-               data-time="4:31 PM" data-distance="20.1 km">
-              <circle class="reliquary-pin-ripple" cx="465" cy="92" r="17"/>
-              <circle class="reliquary-pin-photo" cx="465" cy="92" r="17" fill="url(#reliquary-photo-6)" filter="url(#reliquary-pin-shadow)"/>
-              <text class="reliquary-pin-time" x="465" y="54" text-anchor="middle">4:31 PM</text>
-              <text class="reliquary-pin-dist" x="465" y="67" text-anchor="middle">20.1 km</text>
-            </g>
-            <g class="reliquary-pin-group" data-pin-index="6"
-               style="--pin-delay: 3.9s"
-               data-time="6:14 PM" data-distance="23.2 km">
-              <circle class="reliquary-pin-ripple" cx="545" cy="128" r="17"/>
-              <circle class="reliquary-pin-photo" cx="545" cy="128" r="17" fill="url(#reliquary-photo-7)" filter="url(#reliquary-pin-shadow)"/>
-              <text class="reliquary-pin-time" x="545" y="90" text-anchor="middle">6:14 PM</text>
-              <text class="reliquary-pin-dist" x="545" y="103" text-anchor="middle">23.2 km</text>
-            </g>
-          </svg>
-
-          <!-- Filmstrip: same 7 photos in a horizontal row. Hovering a
-               thumbnail highlights its twin on the route; hovering a pin
-               above highlights the corresponding thumbnail. Mirrors the
-               bidirectional carousel ↔ map coupling in the real app. -->
-          <ul class="reliquary-filmstrip" role="list">
-            <li><button type="button" class="reliquary-filmstrip-item" data-pin-index="0"
-                        aria-label="Photo taken at 6:42 AM, 1.1 km into the walk">
-              <img src="assets/reliquary/photo-1.jpg" alt=""/>
-            </button></li>
-            <li><button type="button" class="reliquary-filmstrip-item" data-pin-index="1"
-                        aria-label="Photo taken at 8:24 AM, 5.0 km into the walk">
-              <img src="assets/reliquary/photo-2.jpg" alt=""/>
-            </button></li>
-            <li><button type="button" class="reliquary-filmstrip-item" data-pin-index="2"
-                        aria-label="Photo taken at 10:08 AM, 9.2 km into the walk">
-              <img src="assets/reliquary/photo-3.jpg" alt=""/>
-            </button></li>
-            <li><button type="button" class="reliquary-filmstrip-item" data-pin-index="3"
-                        aria-label="Photo taken at 12:18 PM, 13.4 km into the walk">
-              <img src="assets/reliquary/photo-4.jpg" alt=""/>
-            </button></li>
-            <li><button type="button" class="reliquary-filmstrip-item" data-pin-index="4"
-                        aria-label="Photo taken at 2:46 PM, 16.7 km into the walk">
-              <img src="assets/reliquary/photo-5.jpg" alt=""/>
-            </button></li>
-            <li><button type="button" class="reliquary-filmstrip-item" data-pin-index="5"
-                        aria-label="Photo taken at 4:31 PM, 20.1 km into the walk">
-              <img src="assets/reliquary/photo-6.jpg" alt=""/>
-            </button></li>
-            <li><button type="button" class="reliquary-filmstrip-item" data-pin-index="6"
-                        aria-label="Photo taken at 6:14 PM, 23.2 km into the walk">
-              <img src="assets/reliquary/photo-7.jpg" alt=""/>
-            </button></li>
-          </ul>
-
-          <!-- Walk summary footer — a real walker's stat line -->
-          <p class="reliquary-stat-line">
-            <span>23.2&nbsp;km</span>
-            <span class="reliquary-stat-sep" aria-hidden="true">·</span>
-            <span>dawn&nbsp;to&nbsp;dusk</span>
-            <span class="reliquary-stat-sep" aria-hidden="true">·</span>
-            <span>7 relics pinned</span>
-          </p>
-        </div>
-
-        <!-- Lightbox dialog — tap any pin or thumbnail to open -->
-        <dialog class="reliquary-lightbox" id="reliquary-lightbox" aria-labelledby="reliquary-lightbox-time">
-          <button type="button" class="reliquary-lightbox-close" aria-label="Close">
-            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-              <path d="M 4 4 L 16 16 M 16 4 L 4 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-            </svg>
-          </button>
-          <figure>
-            <img class="reliquary-lightbox-image" alt=""/>
-            <figcaption>
-              <span class="reliquary-lightbox-time" id="reliquary-lightbox-time"></span>
-              <span class="reliquary-lightbox-dist"></span>
-            </figcaption>
-          </figure>
-        </dialog>
-
-        <div class="traces-cards traces-cards--single">
-          <div class="traces-card reveal reveal-delay-1">
-            <div class="traces-card-icon traces-card-icon--reliquary" aria-hidden="true">
-              <!-- A pin anchors a photo to the land. Two rings ripple
-                   outward from the pin's base in staggered succession,
-                   echoing the moment of anchoring; the photo inside
-                   breathes softly, a held memory. -->
-              <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <ellipse class="reliquary-anchor-ring" cx="24" cy="42" rx="7" ry="1.8"/>
-                <ellipse class="reliquary-anchor-ring" cx="24" cy="42" rx="7" ry="1.8"/>
-                <path class="reliquary-pin" d="M24 4 C16 4 10 10 10 18 C10 28 24 44 24 44 C24 44 38 28 38 18 C38 10 32 4 24 4 Z"/>
-                <circle class="reliquary-photo" cx="24" cy="18" r="5.5" fill="currentColor" stroke="none"/>
-              </svg>
-            </div>
-            <h3 class="traces-card-title traces-card-title--reliquary">The Walk Reliquary</h3>
-            <p>Photos from your walk's time window appear in a quiet carousel on your summary — gathered passively from your photo library, never copied; a photo leaves your phone only if you share the walk interactively. Long-press a photo and tap the pin to commit it as a relic: it becomes a circular thumbnail anchored to exactly where you stood when you took it. Scroll the carousel and the matching map pin glows. Tap a pin on the map and the carousel scrolls to meet it. Pinned photos also quietly shape your writing prompts — analyzed on-device, never sent anywhere. Opt-in. Default off.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Footprint divider -->
-    <div class="divider-footprints" aria-hidden="true">
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-    </div>
-
-    <!-- ==========================================
-         6. The Seasons
-         ========================================== -->
-    <section class="seasons section" aria-label="Seasons">
-      <div class="section-inner">
-        <h2 class="display-large reveal">A palette that breathes with the earth</h2>
-        <p class="seasons-description body-text reveal">
-          Pilgrim's colors shift with the seasons — warming in autumn, cooling in winter,
-          brightening through spring. The app feels different each time you open it,
-          because each day is different too.
-        </p>
-
-        <p class="seasons-description body-text reveal" style="font-style:italic">
-          This page uses the same seasonal engine. The colors you see right now
-          are tuned to today's date, time of day, and your hemisphere.
-        </p>
-
-        <div class="seasons-grid reveal">
-          <div class="season-swatch" data-season="spring" style="background: #E8E4D8;">
-            <div class="season-name" style="color: #6B7A5F;">Spring</div>
-            <div class="season-colors">
-              <span class="season-dot" style="background: #8B9B7F;"></span>
-              <span class="season-dot" style="background: #C4A574;"></span>
-              <span class="season-dot" style="background: #A87B63;"></span>
-            </div>
-          </div>
-
-          <div class="season-swatch" data-season="summer" style="background: #EDE6D0;">
-            <div class="season-name" style="color: #7A8B4F;">Summer</div>
-            <div class="season-colors">
-              <span class="season-dot" style="background: #8BA06F;"></span>
-              <span class="season-dot" style="background: #D4A87A;"></span>
-              <span class="season-dot" style="background: #B87355;"></span>
-            </div>
-          </div>
-
-          <div class="season-swatch" data-season="autumn" style="background: #E4D8C4;">
-            <div class="season-name" style="color: #A0634B;">Autumn</div>
-            <div class="season-colors">
-              <span class="season-dot" style="background: #8B7355;"></span>
-              <span class="season-dot" style="background: #C47E50;"></span>
-              <span class="season-dot" style="background: #7A7B6F;"></span>
-            </div>
-          </div>
-
-          <div class="season-swatch" data-season="winter" style="background: #DDD8D0;">
-            <div class="season-name" style="color: #6B7380;">Winter</div>
-            <div class="season-colors">
-              <span class="season-dot" style="background: #7A7B80;"></span>
-              <span class="season-dot" style="background: #A09080;"></span>
-              <span class="season-dot" style="background: #8B7060;"></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Seasonal haiku -->
+    <!-- The walk's last words: the season's haiku, unboxed. -->
     <section class="haiku section" aria-label="Seasonal poem">
-      <div class="section-inner" style="text-align:center">
+      <div class="section-inner">
         <p class="haiku-text reveal" id="seasonal-haiku"></p>
-      </div>
-    </section>
-
-    <!-- ==========================================
-         7. Goshuin
-         ========================================== -->
-    <section class="goshuin-section section" aria-label="Goshuin">
-      <div class="section-inner">
-        <h2 class="display-large reveal">Every walk leaves its mark</h2>
-
-        <p class="body-text reveal">
-          In Japan, pilgrims collect <em>goshuin</em> — vermilion ink stamps given at temples
-          along a route. Each one is unique, hand-brushed in the moment. Pilgrim generates
-          a digital seal for every walk, derived from the unique fingerprint of your journey.
-          No two are alike. No two could be.
-        </p>
-
-        <div class="goshuin-visual reveal">
-        </div>
-      </div>
-    </section>
-
-    <!-- ==========================================
-         8. Soundscape
-         ========================================== -->
-    <section class="soundscape-section section" aria-label="Soundscape">
-      <div class="section-inner">
-        <h2 class="display-large reveal">A landscape of sound</h2>
-
-        <p class="body-text reveal">
-          Forest canopy, rainfall, ocean shore — ambient soundscapes play softly as you walk.
-          Voice guides offer spoken meditation prompts. Bells mark the threshold between
-          stillness and motion. Everything continues in the background, even when your screen is dark.
-        </p>
-
-        <div class="soundscape-player reveal">
-          <div class="soundscape-controls">
-            <button type="button" class="soundscape-play-btn" id="soundscape-toggle" aria-label="Play ambient sound sample">
-              <span class="soundscape-play-icon">&#9654;</span>
-              <span class="soundscape-play-label">Close your eyes. Press play.</span>
-            </button>
-            <div class="soundscape-picker" id="soundscape-picker">
-              <button type="button" class="soundscape-option" data-id="deep-forest">Deep Forest</button>
-              <button type="button" class="soundscape-option" data-id="gentle-stream">Gentle Stream</button>
-              <button type="button" class="soundscape-option" data-id="ocean-waves">Ocean Waves</button>
-              <button type="button" class="soundscape-option" data-id="morning-birds">Morning Birds</button>
-              <button type="button" class="soundscape-option" data-id="rain-forest">Rain Forest</button>
-              <button type="button" class="soundscape-option" data-id="evening-crickets">Evening Crickets</button>
-              <button type="button" class="soundscape-option" data-id="crackling-fire">Crackling Fire</button>
-            </div>
-          </div>
-        </div>
+        <p class="haiku-poet reveal">Bashō</p>
       </div>
     </section>
 
     <!-- Footprint divider -->
     <div class="divider-footprints" aria-hidden="true">
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
+      <svg class="footprint footprint--l" style="--i:0" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-a)"/></svg>
+      <svg class="footprint footprint--r" style="--i:1" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-b)"/></svg>
+      <svg class="footprint footprint--l" style="--i:2" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-c)"/></svg>
+      <svg class="footprint footprint--r" style="--i:3" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-a)"/></svg>
+      <svg class="footprint footprint--l" style="--i:4" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-b)"/></svg>
+      <svg class="footprint footprint--r" style="--i:5" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-c)"/></svg>
     </div>
 
     <!-- ==========================================
@@ -2040,17 +1943,42 @@
     <!-- ==========================================
          10. The Collective Trail
          ========================================== -->
-    <section class="trail-section section" aria-label="Collective trail">
-      <div class="trail-wide">
-        <svg class="trail-svg" id="trail-svg" viewBox="0 0 1000 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <section class="trail-section section" aria-labelledby="trail-milestone">
+      <div class="trail" id="trail">
+        <div class="trail-map-cell" id="trail-map-cell">
+          <div class="trail-map" id="trail-map" aria-hidden="true">
+            <svg class="trail-svg" id="trail-svg"></svg>
+            <div class="trail-labels" id="trail-labels"></div>
+          </div>
+          <p class="trail-caption" id="trail-caption" aria-hidden="true"></p>
+        </div>
+        <div class="trail-words trail-info">
+          <p class="trail-kicker" id="trail-kicker"></p>
+          <p class="trail-milestone" id="trail-milestone"></p>
+          <p class="trail-place" id="trail-place" hidden></p>
+          <p class="trail-sky" id="trail-sky" hidden></p>
+          <p class="trail-since" id="trail-since" hidden></p>
+          <p class="trail-question" id="trail-question" hidden></p>
+          <p class="trail-stats" id="trail-stats"></p>
+          <p class="trail-walking" id="trail-walking"></p>
+        </div>
       </div>
-      <div class="section-inner trail-info">
-        <p class="trail-milestone" id="trail-milestone"></p>
-        <p class="trail-stats" id="trail-stats"></p>
-        <p class="trail-streak" id="trail-streak"></p>
-        <p class="trail-walking" id="trail-walking"></p>
-        <p class="trail-credit"><em>route data: <a href="https://github.com/walktalkmeditate/open-pilgrimages" target="_blank" rel="noopener noreferrer">open-pilgrimages</a> &middot; ODbL</em></p>
+      <div class="trail-band trail-info" id="trail-band" hidden>
+        <div class="trail-band-marks trail-band-marks--above" id="trail-band-above"></div>
+        <div class="trail-band-strip" id="trail-band-strip" tabindex="0" role="slider" aria-label="The days the path has been unbroken, each in that day's photographed sky">
+          <svg class="trail-band-svg" id="trail-band-svg" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+          <span class="trail-band-cursor" id="trail-band-cursor" hidden></span>
+        </div>
+        <div class="trail-band-marks" id="trail-band-marks"></div>
+        <p class="trail-band-caption">
+          <span class="trail-band-streak" id="trail-band-streak"></span>
+          <span class="trail-band-readout" id="trail-band-readout" aria-hidden="true"></span>
+          <span class="trail-band-next" id="trail-band-next"></span>
+        </p>
       </div>
+      <div class="trail-passport trail-info" id="trail-passport" role="group" aria-label="Every road, and how often we have walked it together"></div>
+      <p class="trail-tomorrow trail-info" id="trail-tomorrow"></p>
+      <p class="trail-credit trail-info"><em>route data: <a href="https://github.com/walktalkmeditate/open-pilgrimages" target="_blank" rel="noopener noreferrer">open-pilgrimages</a> &middot; ODbL &middot; skies: <a href="https://ig.fz.ax/" target="_blank" rel="noopener noreferrer">ig.fz.ax</a> &middot; CC0</em></p>
     </section>
 
     <!-- ==========================================
@@ -2136,6 +2064,7 @@
       <a href="mailto:walk@plgr.im" data-umami-event="click-contact-footer">Contact</a>
     </div>
 
+    <p class="horizon-season">This page's colors are today's, tuned like the app's to the date, the hour and your hemisphere.</p>
     <p class="horizon-signoff reveal">crafted with intention</p>
     <a class="horizon-duck" href="/walk" aria-label="a question cannot be asked unless there is already the potentiality of the answer">
       <img class="horizon-duck-static" src="assets/duck/duck-24.png" srcset="assets/duck/duck-24.png 1x, assets/duck/duck-48.png 2x" width="24" height="24" alt="">
@@ -2191,286 +2120,24 @@
   <script src="js/turnings.js"></script>
   <script src="js/universe.js"></script>
   <script src="js/main.js"></script>
-  <script src="js/seal-core.js"></script>
-  <script src="js/seal.js"></script>
-  <script src="js/reliquary.js" defer></script>
   <script src="js/home-sunpath-teaser.js" defer></script>
   <script src="js/collective-routes.js"></script>
   <script src="js/collective-trail.js"></script>
+  <script src="js/collective-trail-view.js" defer></script>
   <script src="js/traces-glyphs.js" defer></script>
   <script src="js/traces-cairn.js" defer></script>
   <script src="js/clearing-core.js" defer></script>
   <script src="js/clearing.js" defer></script>
   <script src="js/walk-story-core.js" defer></script>
   <script src="js/walk-story.js" defer></script>
+  <script src="js/walk-story-sound.js" defer></script>
+  <script src="js/walk-story-relics.js" defer></script>
+  <script src="js/walk-story-alive.js" defer></script>
   <script src="js/hero-field-core.js?v=monthly-whisper" defer></script>
   <script src="js/hero-field.js?v=monthly-whisper" defer></script>
   <script src="js/path-line-core.js" defer></script>
   <script src="js/path-line.js" defer></script>
   <script>
-    (function() {
-      var svg = document.getElementById('trail-svg');
-      var milestoneEl = document.getElementById('trail-milestone');
-      var statsEl = document.getElementById('trail-stats');
-      var streakEl = document.getElementById('trail-streak');
-      var walkingEl = document.getElementById('trail-walking');
-      var infoEl = document.querySelector('.trail-info');
-      if (!svg || !milestoneEl || !statsEl) return;
-
-      var imperial = false;
-      var cachedStats = null;
-      var NS = 'http://www.w3.org/2000/svg';
-
-      var COLLECTIVE = null; // { pilgrimages, horizons }, fetched once
-      var assetSettled = false;
-      var trailObserver = null;
-      var trailRevealed = false;
-
-      function renderMilestone(km) {
-        milestoneEl.replaceChildren();
-        if (!COLLECTIVE) { milestoneEl.textContent = 'The path is beginning.'; return; }
-        var m = CollectiveRoutes.select(km, new Date(), COLLECTIVE);
-        var name = m.entry && m.entry.nameEn;
-        // Link only the day's real route to its daylight page; cosmic horizons
-        // and the cold-start line carry no href, so they stay plain text.
-        var idx = (m.daylightHref && name) ? m.label.indexOf(name) : -1;
-        if (idx === -1) { milestoneEl.textContent = m.label; return; }
-        milestoneEl.appendChild(document.createTextNode(m.label.slice(0, idx)));
-        var a = document.createElement('a');
-        a.href = m.daylightHref;
-        a.textContent = name;
-        a.setAttribute('data-umami-event', 'click-trail-daylight');
-        milestoneEl.appendChild(a);
-        milestoneEl.appendChild(document.createTextNode(m.label.slice(idx + name.length)));
-      }
-
-      function pointOnPath(pathEl, frac) {
-        var len = pathEl.getTotalLength();
-        var pt = pathEl.getPointAtLength(len * frac);
-        return { x: pt.x, y: pt.y };
-      }
-
-      function drawTrail(km, isWalkingNow) {
-        if (trailObserver) { trailObserver.disconnect(); trailObserver = null; }
-
-        var geo = CollectiveTrail.trailGeometry(km);
-        var pts = geo.pts;
-
-        while (svg.firstChild) svg.removeChild(svg.firstChild);
-
-        var pathEl = document.createElementNS(NS, 'path');
-        pathEl.setAttribute('d', geo.d);
-        pathEl.setAttribute('class', 'trail-path');
-        svg.appendChild(pathEl);
-
-        var totalLen = pathEl.getTotalLength();
-        var last = pts[pts.length - 1];
-
-        var reached = CollectiveTrail.reachedRoutes(COLLECTIVE, km, geo).map(function(route) {
-          var pt = pointOnPath(pathEl, route.frac);
-          return { x: pt.x, y: pt.y, name: route.name };
-        });
-
-        reached.forEach(function(m) {
-          var marker = document.createElementNS(NS, 'circle');
-          marker.setAttribute('cx', m.x);
-          marker.setAttribute('cy', m.y);
-          marker.setAttribute('r', '3');
-          marker.setAttribute('class', 'trail-marker');
-          svg.appendChild(marker);
-        });
-
-        // Close route lengths put labels on top of one another; the layout
-        // (js/collective-trail.js) moves each to a free spot above or below
-        // its marker, clear of the others and of the trail's line and head.
-        var labels = reached.map(function(m) {
-          var label = document.createElementNS(NS, 'text');
-          label.setAttribute('x', m.x);
-          label.setAttribute('text-anchor', 'middle');
-          label.setAttribute('class', 'trail-marker-label');
-          label.textContent = m.name;
-          svg.appendChild(label);
-          try { m.width = label.getBBox().width; } catch (e) { m.width = m.name.length * 4.8; }
-          return label;
-        });
-        // The head's ripples grow to five times its radius as they fade;
-        // a label keeps clear of the part still visible.
-        var headBox = { x0: last[0] - 12, x1: last[0] + 12, y0: last[1] - 12, y1: last[1] + 12 };
-        var obstacles = [headBox].concat(CollectiveTrail.trailLineBoxes(geo));
-        CollectiveTrail.layoutTrailLabels(reached, obstacles).forEach(function(p, i) {
-          labels[i].setAttribute('y', p.y);
-        });
-
-        var head = document.createElementNS(NS, 'circle');
-        head.setAttribute('cx', last[0]);
-        head.setAttribute('cy', last[1]);
-        head.setAttribute('r', '4');
-        head.setAttribute('class', 'trail-head');
-        svg.appendChild(head);
-
-        for (var r = 1; r <= 3; r++) {
-          var ripple = document.createElementNS(NS, 'circle');
-          ripple.setAttribute('cx', last[0]);
-          ripple.setAttribute('cy', last[1]);
-          ripple.setAttribute('r', '4');
-          ripple.setAttribute('class', 'trail-ripple trail-ripple-' + r);
-          svg.appendChild(ripple);
-        }
-
-        pathEl.style.strokeDasharray = totalLen;
-
-        if (trailRevealed) {
-          pathEl.style.strokeDashoffset = '0';
-          if (infoEl) infoEl.classList.add('visible');
-        } else {
-          pathEl.style.strokeDashoffset = totalLen;
-          trailObserver = new IntersectionObserver(function(entries) {
-            if (entries[0].isIntersecting) {
-              pathEl.style.transition = 'stroke-dashoffset 3s ease';
-              pathEl.style.strokeDashoffset = '0';
-              if (infoEl) infoEl.classList.add('visible');
-              trailRevealed = true;
-              trailObserver.disconnect();
-            }
-          }, { threshold: 0.2 });
-          trailObserver.observe(svg);
-        }
-      }
-
-      function renderStats(stats) {
-        var km = stats.total_distance_km || 0;
-        renderMilestone(km);
-
-        var dist = imperial ? km * 0.621371 : km;
-        var unit = imperial ? 'mi' : 'km';
-        var walks = (stats.total_walks || 0).toLocaleString();
-        var distStr = Math.floor(dist).toLocaleString();
-        var hours = Math.floor((stats.total_meditation_min || 0) / 60);
-        var parts = [walks + ' walks', distStr + ' ' + unit];
-        if (hours > 0) parts.push(hours + ' hrs stillness');
-        statsEl.textContent = parts.join(' \u00B7 ');
-
-        var streak = stats.streak_days || 0;
-        if (streakEl && streak > 1) {
-          streakEl.textContent = '';
-          var flame = document.createElement('span');
-          flame.className = 'trail-flame';
-          var fsvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-          fsvg.setAttribute('width', '16');
-          fsvg.setAttribute('height', '20');
-          fsvg.setAttribute('viewBox', '0 0 16 20');
-          var defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-          var grad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
-          grad.setAttribute('id', 'flameGrad');
-          grad.setAttribute('x1', '0');
-          grad.setAttribute('y1', '1');
-          grad.setAttribute('x2', '0');
-          grad.setAttribute('y2', '0');
-          var s1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-          s1.setAttribute('offset', '0%');
-          s1.setAttribute('stop-color', '#A87B63');
-          var s2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-          s2.setAttribute('offset', '50%');
-          s2.setAttribute('stop-color', '#C4A574');
-          var s3 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-          s3.setAttribute('offset', '100%');
-          s3.setAttribute('stop-color', 'rgba(196,165,116,0.2)');
-          grad.appendChild(s1);
-          grad.appendChild(s2);
-          grad.appendChild(s3);
-          defs.appendChild(grad);
-          fsvg.appendChild(defs);
-          var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          path.setAttribute('d', 'M8 0C8 0 2 7 2 12C2 15.3 4.7 18 8 18C11.3 18 14 15.3 14 12C14 7 8 0 8 0Z');
-          path.setAttribute('fill', 'url(#flameGrad)');
-          fsvg.appendChild(path);
-          var inner = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          inner.setAttribute('d', 'M8 6C8 6 5 10 5 13C5 14.7 6.3 16 8 16C9.7 16 11 14.7 11 13C11 10 8 6 8 6Z');
-          inner.setAttribute('fill', 'rgba(245,235,220,0.4)');
-          fsvg.appendChild(inner);
-          flame.appendChild(fsvg);
-          streakEl.appendChild(flame);
-          streakEl.appendChild(document.createTextNode(' ' + streak + ' days, the path unbroken'));
-        }
-
-        var isWalkingNow = false;
-        if (stats.last_walk_at) {
-          var lastWalk = new Date(stats.last_walk_at);
-          var diffMs = Date.now() - lastWalk.getTime();
-          if (diffMs < 3600000) {
-            isWalkingNow = true;
-            var footerLogo = document.getElementById('footer-logo');
-            if (footerLogo) footerLogo.classList.add('heartbeat');
-          }
-        }
-
-        // The hero's field lights a lantern for each walker (js/hero-field.js).
-        window.PilgrimWalkers = { active: stats.estimated_active || 0, recent: isWalkingNow };
-        window.dispatchEvent(new CustomEvent('pilgrim:walkers', { detail: window.PilgrimWalkers }));
-
-        if (walkingEl) {
-          walkingEl.replaceChildren();
-          var active = stats.estimated_active || 0;
-          if (active > 0 || isWalkingNow) {
-            var nowLink = document.createElement('a');
-            nowLink.href = '/now';
-            nowLink.textContent = active > 0
-              ? 'about ' + active + ' people walking with you right now →'
-              : 'someone walked within the last hour →';
-            walkingEl.appendChild(nowLink);
-          }
-        }
-
-        drawTrail(km, isWalkingNow);
-      }
-
-      statsEl.addEventListener('click', function() {
-        imperial = !imperial;
-        maybeRenderStats();
-      });
-
-      function maybeRenderStats() {
-        if (cachedStats && assetSettled) renderStats(cachedStats);
-      }
-
-      // The CDN copy is what `scripts/publish-collective-routes` updates, so a
-      // route edit reaches this page the moment it reaches the apps — no deploy
-      // in between. The committed copy is the fallback: when the CDN is
-      // unreachable, or sends no CORS header for this origin (which is every
-      // origin but pilgrimapp.org), the trail still draws from real routes.
-      var ROUTES_CDN = 'https://cdn.pilgrimapp.org/collective/routes.json';
-      var ROUTES_LOCAL = '/assets/collective-routes.json';
-
-      function fetchRoutes(url) {
-        return fetch(url).then(function(r) {
-          if (!r.ok) throw new Error(r.status);
-          return r.json();
-        });
-      }
-
-      fetchRoutes(ROUTES_CDN)
-        .catch(function() { return fetchRoutes(ROUTES_LOCAL); })
-        .then(function(asset) { COLLECTIVE = asset; })
-        .catch(function() {
-          // both copies failed — COLLECTIVE stays null; renderMilestone()/drawTrail() fall back gracefully
-        })
-        .then(function() {
-          assetSettled = true;
-          maybeRenderStats();
-        });
-
-      fetch('https://walk.pilgrimapp.org/api/now')
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-          cachedStats = data;
-          maybeRenderStats();
-        })
-        .catch(function() {
-          milestoneEl.textContent = 'The path is beginning.';
-          if (infoEl) infoEl.classList.add('visible');
-        });
-    })();
-
     (function() {
       var haiku = {
         spring: 'Old pond —\na frog jumps in,\nsound of water.',
@@ -2512,81 +2179,6 @@
       }, 8000);
     })();
 
-    (function() {
-      var btn = document.getElementById('soundscape-toggle');
-      var picker = document.getElementById('soundscape-picker');
-      if (!btn || !picker) return;
-
-      var audio = null, playing = false;
-      var currentId = 'deep-forest';
-      var names = {
-        'deep-forest': 'Deep Forest', 'gentle-stream': 'Gentle Stream',
-        'ocean-waves': 'Ocean Waves', 'morning-birds': 'Morning Birds',
-        'rain-forest': 'Rain Forest', 'evening-crickets': 'Evening Crickets',
-        'crackling-fire': 'Crackling Fire'
-      };
-      var holdTimer = null;
-
-      function play(id) {
-        if (audio) { audio.pause(); audio = null; }
-        currentId = id;
-        audio = new Audio('https://cdn.pilgrimapp.org/audio/soundscape/' + id + '.aac');
-        audio.loop = true;
-        audio.play().catch(function() {});
-        playing = true;
-        btn.classList.add('playing');
-        btn.querySelector('.soundscape-play-icon').textContent = '\u25A0';
-        btn.querySelector('.soundscape-play-label').textContent = names[id] + ' \u2014 playing';
-        updatePickerActive();
-      }
-
-      function stop() {
-        if (audio) { audio.pause(); audio = null; }
-        playing = false;
-        btn.classList.remove('playing');
-        btn.querySelector('.soundscape-play-icon').textContent = '\u25B6';
-        btn.querySelector('.soundscape-play-label').textContent = 'Close your eyes. Press play.';
-      }
-
-      function updatePickerActive() {
-        picker.querySelectorAll('.soundscape-option').forEach(function(o) {
-          o.classList.toggle('active', o.dataset.id === currentId);
-        });
-      }
-      updatePickerActive();
-
-      btn.addEventListener('pointerdown', function() {
-        holdTimer = setTimeout(function() {
-          holdTimer = null;
-          picker.classList.toggle('open');
-        }, 500);
-      });
-
-      btn.addEventListener('pointerup', function() {
-        if (holdTimer !== null) {
-          clearTimeout(holdTimer);
-          holdTimer = null;
-          if (!playing) { play(currentId); } else { stop(); }
-        }
-      });
-
-      btn.addEventListener('pointerleave', function() {
-        if (holdTimer !== null) { clearTimeout(holdTimer); holdTimer = null; }
-      });
-
-      picker.querySelectorAll('.soundscape-option').forEach(function(o) {
-        o.addEventListener('click', function() {
-          play(o.dataset.id);
-          picker.classList.remove('open');
-        });
-      });
-
-      document.addEventListener('click', function(e) {
-        if (!btn.contains(e.target) && !picker.contains(e.target)) {
-          picker.classList.remove('open');
-        }
-      });
-    })();
   </script>
 </body>
 </html>

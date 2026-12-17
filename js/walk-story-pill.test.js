@@ -232,15 +232,24 @@ function matMul(a, b) {
 function apply(m, p) {
   return [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
 }
+// rotate(a cx cy) turns about (cx, cy): translate there, turn, translate back.
+function rotation(v) {
+  const a = v[0] * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+  const cx = v[1] || 0, cy = v[2] || 0;
+  return matMul(matMul([1, 0, 0, 1, cx, cy], [cos, sin, -sin, cos, 0, 0]), [1, 0, 0, 1, -cx, -cy]);
+}
+
 function parseTransform(t) {
   let m = [1, 0, 0, 1, 0, 0];
-  (t || '').replace(/(translate|scale)\(([^)]*)\)/g, function (_, fn, args) {
+  (t || '').replace(/(translate|scale|rotate)\(([^)]*)\)/g, function (_, fn, args) {
     const v = args.trim().split(/[\s,]+/).map(Number);
-    const step = fn === 'translate' ? [1, 0, 0, 1, v[0], v[1] || 0] : [v[0], 0, 0, v.length > 1 ? v[1] : v[0], 0, 0];
+    const step = fn === 'translate' ? [1, 0, 0, 1, v[0], v[1] || 0]
+      : fn === 'rotate' ? rotation(v)
+      : [v[0], 0, 0, v.length > 1 ? v[1] : v[0], 0, 0];
     m = matMul(m, step);
     return _;
   });
-  if (/(rotate|matrix|skew)/.test(t || '')) throw new Error('unsupported transform: ' + t);
+  if (/(matrix|skew)/.test(t || '')) throw new Error('unsupported transform: ' + t);
   return m;
 }
 
@@ -330,6 +339,8 @@ const STROKE = {
 const WALKER_SCALE = { landscape: 1, portrait: cssNumber(/\.walk-story-line--portrait \.ws-dot > circle \{ transform: scale\(([\d.]+)\); \}/, 1) };
 const BREATH = cssNumber(/@keyframes ws-breath \{.*?50% \{ transform: scale\(([\d.]+)\)/, 1);
 const SEAL_PRESS = cssNumber(/\.ws-seal \{[^}]*transform: scale\(calc\(([\d.]+) -/, 1);
+// A photo's ripple swells from its ring to 1 + this before it fades.
+const RIPPLE = 1 + cssNumber(/\.ws-photo-ripple \{[^}]*transform: scale\(calc\(1 \+ ([\d.]+) \*/, 0);
 
 // Everything a scene draws in one geometry, in viewBox units: polylines
 // with the half-width they are drawn at (a line's is its walker, which
@@ -354,21 +365,21 @@ function drawings(svg, geometry) {
     const k = Math.hypot(here[0], here[1]);
     if (name === 'g' && !selfClosing) { stack.push(here); classes.push(cls); continue; }
     if (/\bws-(fog|moon)/.test(cls + ' ' + inside) || name === 'ellipse') continue;
-    if (name === 'path' && /\bws-(line|follower|honor-theirs)\b/.test(cls)) {
+    if (name === 'path' && /\bws-(line|follower|honor-theirs|photo-stem)\b/.test(cls)) {
       const walker = 6 * WALKER_SCALE[geometry];
       const half = /\bws-line\b/.test(cls) ? Math.max(walker, STROKE[geometry] / 2) : STROKE[geometry] / 2;
       lines.push({ what: cls, half: half, pts: samplePath(attr(rest, 'd')).map(function (p) { return apply(here, p); }) });
-    } else if (name === 'path' && /\bws-seal-ink\b/.test(cls)) {
-      continue;
     } else if (name === 'circle') {
       let r = +attr(rest, 'r');
       if (/\bws-ring\b/.test(cls)) r = r * BREATH + 1;
-      else if (/\bws-seal-ink\b/.test(cls)) r = (r + 2) * SEAL_PRESS;
+      else if (/\bws-seal\b/.test(inside)) r = (r + 1) * SEAL_PRESS;
+      else if (/\bws-photo-ripple\b/.test(cls)) r = r * RIPPLE + 1;
+      else if (/\bws-photo-ring\b/.test(cls)) r += 1.5;
       else if (/\bws-crescent\b/.test(cls)) r += 1.25;
       else if (/\bws-dot\b/.test(inside)) r *= WALKER_SCALE[geometry];
       const at = apply(here, [+(attr(rest, 'cx') || 0), +(attr(rest, 'cy') || 0)]);
       circles.push({ what: (cls || inside.split(' ').pop()), c: at, r: r * k });
-    } else if (name === 'text' && /\bws-moment-(label|ja)\b/.test(cls)) {
+    } else if (name === 'text' && /\bws-(moment-label|moment-ja|photo-km)\b/.test(cls)) {
       const text = m[5];
       const perChar = /ws-moment-ja/.test(cls) ? 12 : 6.3;
       const w = text.length * perChar;
@@ -434,7 +445,7 @@ const viewportMeta = (html.match(/<meta name="viewport"[^>]*>/) || [''])[0];
 ok(viewportMeta && viewportMeta.indexOf('viewport-fit=cover') === -1,
   'the page is not viewport-fit=cover, so env(safe-area-inset-bottom) is 0 and the pill sits where its CSS says');
 ok(STROKE.landscape > 0 && STROKE.portrait > 0, 'the line\'s stroke is read from the stylesheet in both geometries  (' + STROKE.landscape + ', ' + STROKE.portrait + ')');
-ok(BREATH > 1 && SEAL_PRESS > 1, 'the ring\'s breath and the seal\'s press are read at their largest  (' + BREATH + ', ' + SEAL_PRESS + ')');
+ok(BREATH > 1 && SEAL_PRESS > 1 && RIPPLE > 1, 'the ring\'s breath, the seal\'s press and a photo\'s ripple are read at their largest  (' + BREATH + ', ' + SEAL_PRESS + ', ' + RIPPLE + ')');
 // Chrome's own boxes at 1024x768 (getBoundingClientRect, scenes 02 and
 // 01): the derived boxes must hold them, or the check below is too kind.
 function holds(outer, inner) {
