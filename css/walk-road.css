@@ -145,7 +145,6 @@ body.constellation {
 /* The margin: sacred places, regions, mist */
 .walk-road-margin { position: absolute; inset: 0; pointer-events: none; }
 .walk-site { position: absolute; display: flex; align-items: center; gap: 6px; transform: translateY(-50%); z-index: 1; }
-.walk-site::after { content: ""; width: 9px; height: 2px; background: var(--walk-ink); opacity: 0.5; }
 .walk-site-seal { width: 26px; height: 26px; flex: none; }
 .walk-site-name { font-size: 12px; letter-spacing: 0.14em; color: var(--road-muted); }
 .walk-site-name:lang(ja) { writing-mode: vertical-rl; font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", serif; }
@@ -161,6 +160,19 @@ body.constellation {
   background: radial-gradient(50% 50% at 50% 50%, var(--road-mist), transparent);
 }
 .walk-mist--gold { background: radial-gradient(50% 50% at 50% 50%, var(--road-mist-gold), transparent); }
+
+/* A sacred place crosses the road as a small bar, drawn as the ink
+   reaches it; its seal stamps, a halo blooming from the seal's center. */
+.walk-road-cross { position: absolute; overflow: visible; pointer-events: none; z-index: 2; }
+.walk-road-cross path { fill: none; stroke: var(--walk-ink); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.85; }
+.walk-road-cross.is-inked path { stroke-dashoffset: 0; }
+[data-theme="dark"] .walk-road-cross path { stroke: #ece6d8; }
+.walk-seal, .walk-site-seal { overflow: visible; }
+.walk-seal-halo { transform-box: fill-box; transform-origin: center; pointer-events: none; }
+
+/* The walker: a small henro duck at the reader's front (js/walk-road.js). */
+.walk-road-walker { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -54px 0 0 -32px; pointer-events: none; z-index: 4; transform-origin: 50% 85%; }
+.walk-road-walker.is-sitting { margin-top: -40px; }
 
 /* Where it began */
 .walk-origin { margin: 0 0 12svh; padding-left: calc(var(--road-x) + 44px); font-style: italic; font-size: 0.95rem; color: var(--road-muted); }
@@ -189,7 +201,16 @@ body.constellation {
 @media (prefers-reduced-motion: no-preference) {
   .walk-station-dot { transform: scale(0.2); opacity: 0; transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1), opacity 700ms ease; }
   .walk-station .walk-seal { opacity: 0; transform: scale(1.5) rotate(-12deg); transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease; }
-  .walk-station-body { opacity: 0; transform: translateY(14px); transition: opacity 900ms ease, transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+  /* A day's words write themselves in, left to right, a blur clearing;
+     a jump past many days shows them at once. */
+  .walk-station-body {
+    opacity: 0;
+    -webkit-mask-image: linear-gradient(90deg, #000 42%, transparent 58%); mask-image: linear-gradient(90deg, #000 42%, transparent 58%);
+    -webkit-mask-size: 320% 100%; mask-size: 320% 100%; -webkit-mask-position: 100% 0; mask-position: 100% 0;
+  }
+  .walk-station.is-inked .walk-station-body { animation: walk-write-in 1.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .walk-station.is-quiet .walk-station-body { animation: none; -webkit-mask-image: none; mask-image: none; }
+  .walk-road-cross.is-inked path { transition: stroke-dashoffset 520ms cubic-bezier(0.45, 0.05, 0.3, 1); }
   .walk-enso { opacity: 0; transform: rotate(-30deg) scale(0.9); transition: opacity 1.2s ease, transform 1.6s cubic-bezier(0.16, 1, 0.3, 1); }
   .walk-site { opacity: 0; transition: opacity 800ms ease; }
   .walk-station.is-inked .walk-station-dot,
@@ -199,6 +220,10 @@ body.constellation {
   .walk-station.is-inked .walk-seal { opacity: 0.92; transform: rotate(-6deg); }
   .walk-station-rain::before { animation: walk-rain-fall 0.9s linear infinite; }
   .walk-mist { animation: walk-mist-drift 30s ease-in-out infinite alternate; }
+}
+@keyframes walk-write-in {
+  from { opacity: 1; -webkit-mask-position: 100% 0; mask-position: 100% 0; filter: blur(1.4px); }
+  to { opacity: 1; -webkit-mask-position: 0 0; mask-position: 0 0; filter: none; }
 }
 @keyframes walk-rain-fall { to { transform: translateY(46px); } }
 @keyframes walk-mist-drift { to { transform: translateX(-8%); } }
@@ -222,7 +247,8 @@ body.constellation {
   .walk-site { gap: 0; }
   .walk-station-rain { display: none; }
   .walk-region span { opacity: 0.045; }
-  .walk-site::after { display: none; }
+  .walk-road-walker { width: 52px; height: 52px; margin: -44px 0 0 -26px; }
+  .walk-road-walker.is-sitting { margin-top: -32px; }
   .walk-origin, .walk-empty { padding-left: calc(var(--road-x) + 34px); }
   .walk-shelf { padding-left: 0; }
   .walk-unfurl-note { padding-left: calc(var(--road-x) + 34px); }

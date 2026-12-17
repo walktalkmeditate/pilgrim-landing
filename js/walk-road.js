@@ -28,6 +28,25 @@
   var NARROW = 640;
   var SWAY = { wide: 60, narrow: 22 };
   var RESIZE_MS = 180;
+  // A day's ceremony: more than this many days inked in one frame is a jump,
+  // and they ink at once, without the show.
+  var BURST = 2;
+  // The walker eases to the reader's front, sits within this reach of a
+  // rest's ensō, holds its step a few frames before it sits, and leans into
+  // the road's slope.
+  var EASE_S = 0.11;
+  var REST_REACH = 70;
+  var SETTLE_FRAMES = 6;
+  var LEAN = { span: 6, gain: 20, most: 8 };
+  var STEP_PX = 11;
+  var BOW_AFTER_MS = 600;
+  var STAMP = { ms: 520, haloMs: 1400, bellMs: 240 };
+  // The shapes laid across the road at a sacred place.
+  var CROSS = {
+    torii: 'M-15 -6 Q0 -9 15 -6 M-11 -1 L11 -1 M-8 -6 L-8 8 M8 -6 L8 8',
+    roof: 'M-16 -1 Q-6 -4 0 -9 Q6 -4 16 -1 M-12 -1 L12 -1',
+    cross: 'M-12 0 L12 0'
+  };
   // The fixed top bar covers this much; the reader's place is below it.
   var TOPBAR = 72;
   var KANJI_AT = {
@@ -279,17 +298,28 @@
     }
   }
 
+  // A small torii, temple roof or cross laid across the stroke at a sacred
+  // place, drawn as the ink reaches it.
+  function crossbar(s, p) {
+    var kind = C.siteMark(p.site.kind) || (typeof p.site.n === 'number' ? 'roof' : 'torii');
+    var c = svg('svg', { class: 'walk-road-cross', viewBox: '-20 -12 40 24', width: 40, height: 24, 'aria-hidden': 'true' }, s.margin);
+    c.style.left = (s.xAt(p.y) - 20).toFixed(1) + 'px';
+    c.style.top = (p.y - 12) + 'px';
+    svg('path', { d: CROSS[kind] || CROSS.cross, pathLength: 1 }, c);
+    return c;
+  }
+
   function margins(s, width, tops) {
     while (s.margin.firstChild) s.margin.removeChild(s.margin.firstChild);
     s.marks = [];
     R.sitesAlong(s.sites, s.anchors, SITE_GAP).forEach(function (p) {
       var m = el('div', 'walk-site', s.margin);
-      if (typeof p.site.n === 'number') seal({ kind: 'number', text: String(p.site.n) }, m, 'walk-site-seal');
+      var sealEl = typeof p.site.n === 'number' ? seal({ kind: 'number', text: String(p.site.n) }, m, 'walk-site-seal') : null;
       var name = el('span', 'walk-site-name', m, p.site.ja || p.site.name);
       if (p.site.ja) name.lang = 'ja';
       m.style.top = p.y + 'px';
-      m.style.right = Math.round(width - s.xAt(p.y) + 12) + 'px';
-      s.marks.push({ el: m, y: p.y });
+      m.style.right = Math.round(width - s.xAt(p.y) + 26) + 'px';
+      s.marks.push({ el: m, y: p.y, cross: crossbar(s, p), seal: sealEl });
     });
     s.regionCount = 0;
     R.regionsAlong(s.regions, s.anchors, s.offName).forEach(function (run) {
@@ -346,6 +376,30 @@
     tick(s, true);
   }
 
+  function onScreen(s, y) {
+    var docY = s.top + y;
+    return docY > seen.y - 40 && docY < seen.y + seen.h + 40;
+  }
+
+  // The seal is pressed: it drops, overshoots and settles, a vermilion halo
+  // blooms from its own center, and with sound on a bell rings.
+  function stamp(s, el, bellIndex, soft) {
+    if (!el || s.reduce) return;
+    s.stamps++;
+    var rot = el.classList.contains('walk-site-seal') ? 0 : -6;
+    el.animate([
+      { transform: 'translateY(-10px) scale(1.55) rotate(' + (rot + 12) + 'deg)', filter: 'blur(1.2px)', opacity: 0 },
+      { transform: 'scale(0.93) rotate(' + rot + 'deg)', filter: 'blur(0)', opacity: 1, offset: 0.6 },
+      { transform: 'scale(1.025) rotate(' + rot + 'deg)', offset: 0.82 },
+      { transform: 'rotate(' + rot + 'deg)', opacity: 0.92 }
+    ], { duration: STAMP.ms, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });
+    var halo = svg('circle', { cx: 20, cy: 20, r: 28, fill: 'url(#seal-halo)', class: 'walk-seal-halo' });
+    el.insertBefore(halo, el.firstChild);
+    halo.animate([{ transform: 'scale(.4)', opacity: 0.55 }, { transform: 'scale(1.9)', opacity: 0 }],
+      { duration: STAMP.haloMs, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }).onfinish = function () { halo.remove(); };
+    setTimeout(function () { if (window.WalkSound) window.WalkSound.bell(bellIndex, soft); }, STAMP.bellMs);
+  }
+
   function tick(s, force) {
     if (!s.anchors.length) return;
     var f = s.reduce ? Infinity : seen.y + seen.h * FRONT - s.top;
@@ -358,22 +412,72 @@
       var h = Math.max(0, Math.min(TILE, Math.ceil(front - t.top)));
       if (h !== t.shown) { t.rect.setAttribute('height', h); t.shown = h; }
     });
-    while (s.next < s.anchors.length && s.anchors[s.next].y < front + 8) s.anchors[s.next++].li.classList.add('is-inked');
-    while (s.markNext < s.marks.length && s.marks[s.markNext].y < front) s.marks[s.markNext++].el.classList.add('is-inked');
+    var from = s.next;
+    while (s.next < s.anchors.length && s.anchors[s.next].y < front + 8) s.next++;
+    var crossed = s.next - from;
+    for (var i = from; i < s.next; i++) {
+      var a = s.anchors[i];
+      if (force || crossed > BURST) a.li.classList.add('is-quiet');
+      else if (onScreen(s, a.y)) stamp(s, a.li.querySelector('.walk-seal'), i, false);
+      a.li.classList.add('is-inked');
+    }
+    var markFrom = s.markNext;
+    while (s.markNext < s.marks.length && s.marks[s.markNext].y < front) s.markNext++;
+    for (var j = markFrom; j < s.markNext; j++) {
+      var m = s.marks[j];
+      m.el.classList.add('is-inked');
+      m.cross.classList.add('is-inked');
+      if (!force && s.markNext - markFrom <= BURST && onScreen(s, m.y)) stamp(s, m.seal, j + 2, true);
+    }
     var y = Math.min(s.H, Math.max(s.inkTop, front));
     var k = Math.max(0, Math.min(s.widths.length - 1, Math.round((y - s.inkTop) / STEP)));
     s.head.style.transform = 'translate(' + s.xAt(y).toFixed(1) + 'px, ' + Math.round(y) + 'px) scale(' + ((s.widths[k] || R.BASE_W) / R.BASE_W).toFixed(2) + ')';
     s.head.classList.toggle('is-done', front >= s.H);
   }
 
+  // The duck walks the road at the reader's front: it steps only while the
+  // page moves, sits in each rest's ensō, and bows where the road began.
+  function walk(s, dt) {
+    if (!s.walker || !s.anchors.length) return false;
+    var target = Math.min(s.H, Math.max(s.inkTop, seen.y + seen.h * FRONT - s.top));
+    var prev = s.at === undefined ? target : s.at;
+    s.at = prev + (target - prev) * (1 - Math.exp(-dt / EASE_S));
+    var y = s.at, restAt = null;
+    for (var i = 0; i < s.anchors.length; i++) {
+      var a = s.anchors[i];
+      if (a.item.kind === 'stillness' && Math.abs(y - a.y) < REST_REACH) { restAt = a; break; }
+    }
+    var end = y >= s.H - 3;
+    s.settle = restAt || end ? s.settle + 1 : 0;
+    var sitting = s.settle > SETTLE_FRAMES;
+    var py = sitting && restAt ? restAt.y : y;
+    var lean = sitting ? 0 : Math.max(-LEAN.most, Math.min(LEAN.most, (s.xAt(py + LEAN.span) - s.xAt(py - LEAN.span)) / (2 * LEAN.span) * LEAN.gain));
+    s.walkerBox.style.transform = 'translate(' + s.xAt(py).toFixed(1) + 'px,' + py.toFixed(1) + 'px) rotate(' + lean.toFixed(1) + 'deg)';
+    s.walkerBox.classList.toggle('is-sitting', sitting);
+    s.walker.pose(sitting ? 'gassho' : 'walking');
+    if (!sitting && Math.abs(s.at - prev) > 0.25) s.walker.step(y / STEP_PX); else s.walker.still();
+    if (end && sitting && !s.bowed) {
+      s.bowed = true;
+      setTimeout(function () { s.walker.bow(); }, BOW_AFTER_MS);
+    }
+    if (!end) s.bowed = false;
+    return Math.abs(target - s.at) > 0.5 || (s.settle > 0 && !sitting);
+  }
+
+  var lastNow = 0;
+  function frameLoop(now) {
+    frame = 0;
+    var dt = Math.min(0.05, (now - (lastNow || now)) / 1000);
+    lastNow = now;
+    seen.y = window.scrollY;
+    seen.h = window.innerHeight;
+    var more = false;
+    roads.forEach(function (s) { tick(s, false); if (walk(s, dt || 0.016)) more = true; });
+    if (more) frame = requestAnimationFrame(frameLoop); else lastNow = 0;
+  }
+
   function onScroll() {
-    if (frame) return;
-    frame = requestAnimationFrame(function () {
-      frame = 0;
-      seen.y = window.scrollY;
-      seen.h = window.innerHeight;
-      roads.forEach(function (s) { tick(s, false); });
-    });
+    if (!frame) frame = requestAnimationFrame(frameLoop);
   }
 
   // Where the reader is, from positions measured at the last draw and the
@@ -453,8 +557,15 @@
       offName: (o.scroll && o.scroll.nameJa) || null,
       reduce: !!o.reduce,
       front: o.reduce ? Infinity : 0,
-      anchors: [], tiles: [], marks: [], widths: [], regionCount: 0, next: 0, markNext: 0, size: ''
+      anchors: [], tiles: [], marks: [], widths: [], regionCount: 0, next: 0, markNext: 0, size: '',
+      stamps: 0, settle: 0
     };
+    if (o.walker && window.WalkDuck && !o.reduce) {
+      s.walkerBox = hidden(el('div', 'walk-road-walker', road));
+      s.walker = window.WalkDuck.create({ pose: 'walking' });
+      s.walker.el.classList.add('is-walking');
+      s.walkerBox.appendChild(s.walker.el);
+    }
     road.addEventListener('focusin', function (e) {
       var li = e.target.closest && e.target.closest('.walk-station');
       if (!li) return;
@@ -469,6 +580,7 @@
       document.fonts.ready.then(function () { if (roads.indexOf(s) >= 0) draw(s); });
     }
     listen();
+    onScroll();
     return {
       redraw: function () { draw(s); },
       destroy: function () { var i = roads.indexOf(s); if (i >= 0) roads.splice(i, 1); }
@@ -477,7 +589,10 @@
 
   function debug() {
     return roads.map(function (s) {
-      return { top: s.top, height: s.H, front: s.front, inked: s.next, stations: s.anchors.length, sites: s.marks.length, regions: s.regionCount, tiles: s.tiles.length };
+      return {
+        top: s.top, height: s.H, front: s.front, inked: s.next, stations: s.anchors.length, sites: s.marks.length, regions: s.regionCount, tiles: s.tiles.length,
+        stamps: s.stamps, walker: s.walker ? { y: Math.round(s.at || 0), sitting: s.walkerBox.classList.contains('is-sitting'), bowed: !!s.bowed } : null
+      };
     });
   }
 

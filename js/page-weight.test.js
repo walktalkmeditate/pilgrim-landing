@@ -274,7 +274,8 @@ const BASELINE_KB = {
   // +2.11 (95.95): one wind through the sky — shooting stars (more on a shower's nights), geese or swallows, a cloud crossing the light, motes the lantern warms, a tap's ink ring, the duck looking up at each (js/walk-sky-life.js +1.54, js/walk-opening.js +0.63), the cedars swayed by the wind instead of their own loop (css/walk.css -0.05).
   // +1.62 (97.57): Listen — bells synthesized on request and the falls' hiss, no audio files and no audio context before the press (js/walk-sound.js +1.29, js/walk-opening.js +0.15, css/walk.css +0.14, walk.html +0.03).
   // +1.07 (98.64): the road is a brush from the duck's feet — a path drawn down from the hero into the first station, a ribbon that pools and swells with dry edges and bristles, pale in the dark, a wet bead at its tip (js/walk-opening.js +0.87, css/walk.css +0.17, js/walk-road.js +0.03, css/walk-road.css +0.01, walk.html +0.01), less the road's own duck link (js/walk.js -0.02).
-  'walk.html':                                  98.64,
+  // +2.32 (100.96): the duck walks the road with the reader — a henro at the ink's front that sits in each rest's ensō and bows at the foot, seals that stamp with a halo as the ink arrives, words that write themselves in, sacred places across the stroke; a jump inks without the show (js/walk-road.js +1.85, css/walk-road.css +0.42, walk.html +0.05, js/walk.js +0.01).
+  'walk.html':                                  100.96,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,

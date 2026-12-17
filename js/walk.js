@@ -366,6 +366,7 @@
           routeName: feed.duck.routeName,
         },
         reduce: reducedMotion(),
+        walker: true,
       });
       window.WalkOpening.path();
       if (document.fonts) document.fonts.ready.then(() => window.WalkOpening.path());

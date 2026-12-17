@@ -105,5 +105,21 @@ ok(/WalkOpening\.path\(\)/.test(walk) && /fonts\.ready\.then/.test(walk), 'drawn
 const pathAt = read('js/walk-opening.js').indexOf('function drawPath(');
 ok(pathAt > 0 && /R\.ribbonPath\(/.test(read('js/walk-opening.js').slice(pathAt, pathAt + 2600)), 'the path is the same brush as the road');
 
+console.log('\n=== the walker and a day\'s ceremony ===\n');
+ok(/WalkDuck\.create\(\{ pose: 'walking' \}\)/.test(road) && /o\.walker && window\.WalkDuck && !o\.reduce/.test(road), 'a small henro duck walks the road, never with motion reduced');
+ok(/s\.walkerBox = hidden\(/.test(road), 'the walker is decoration');
+ok(/a\.item\.kind === 'stillness' && Math\.abs\(y - a\.y\) < REST_REACH/.test(road), 'it sits in gassho inside each rest\'s ensō');
+ok(/s\.walker\.bow\(\)/.test(road), 'and bows at the road\'s foot');
+const stampAt = road.indexOf('function stamp(');
+const stampBody = road.slice(stampAt, road.indexOf('\n  }\n', stampAt));
+ok(stampAt > 0 && !/getBoundingClientRect|offset(Top|Left|Width|Height)/.test(stampBody), 'a stamp\'s halo is drawn inside its seal, never measured');
+ok(/insertBefore\(halo, el\.firstChild\)/.test(stampBody) && /url\(#seal-halo\)/.test(stampBody) && /<radialGradient id="seal-halo"/.test(html), 'the halo blooms from the seal\'s own center');
+ok(/crossed > BURST/.test(road), 'a jump past many days inks them at once, without the show');
+const walkAt = road.indexOf('function walk(');
+const walkBody = road.slice(walkAt, road.indexOf('\n  }\n', walkAt));
+ok(walkAt > 0 && !/getBoundingClientRect|offset(Top|Height|Width|Left)|client(Width|Height)|getComputedStyle/.test(walkBody), 'a walker frame never reads a box');
+ok(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?walk-write-in/.test(css) && /\.walk-station\.is-quiet \.walk-station-body \{[^}]*animation: none/.test(css), 'the words write themselves in only when motion is allowed, and not on a jump');
+ok(/function crossbar\(/.test(road) && /pathLength: 1/.test(road) && /\.walk-road-cross path \{[^}]*stroke-dashoffset: 1/.test(css), 'sacred places cross the road as small bars, drawn as the ink reaches them');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

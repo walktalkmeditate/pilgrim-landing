@@ -209,6 +209,31 @@ async function main() {
     ok(folded.open === 'false' && folded.hidden && folded.roads === 1, 'tapped again, it folds away and stops being drawn');
     await shelf.close();
 
+    console.log('\n=== the walker, and a jump without the show ===\n');
+    const walker = await page(c, base, SHIKOKU, 1280, 800, false, { theme: 'light' });
+    const roadOf = `window.WalkRoad.debug()[0]`;
+    await walker.run(`scrollTo({ top: ${roadOf}.top + 400 - innerHeight * 0.74, behavior: 'instant' })`);
+    await sleep(900);
+    const mid = await walker.run(`${roadOf}.walker`);
+    await walker.run(`scrollBy({ top: 500, behavior: 'instant' })`);
+    await sleep(900);
+    const moved = await walker.run(`${roadOf}.walker`);
+    ok(mid && moved && moved.y > mid.y + 300, 'the walker walks with the reader: ' + JSON.stringify([mid, moved]));
+    const shown = `document.querySelectorAll('#walk-road .walk-station.is-inked:not(.is-quiet)').length`;
+    const stampsBefore = await walker.run(`${roadOf}.stamps`);
+    const shownBefore = await walker.run(shown);
+    await walker.run(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
+    await sleep(2200);
+    const foot = await walker.run(`({ w: ${roadOf}.walker, stamps: ${roadOf}.stamps, inked: ${roadOf}.inked, stations: ${roadOf}.stations, shown: ${shown} })`);
+    ok(foot.inked === foot.stations && foot.stamps === stampsBefore && foot.shown === shownBefore, 'a jump to the foot inks every day at once, with no ceremony (review focus 3): ' + JSON.stringify({ stamps: foot.stamps - stampsBefore, ceremonies: foot.shown - shownBefore, inked: foot.inked, of: foot.stations }));
+    ok(foot.w && foot.w.sitting && foot.w.bowed, 'and the walker sits at the foot and bows: ' + JSON.stringify(foot.w));
+    await walker.close();
+    const stepped = await page(c, base, SHIKOKU, 1280, 800, false, { theme: 'light' });
+    await stepped.run(`scrollTo({ top: ${roadOf}.top - innerHeight * 0.5, behavior: 'instant' })`);
+    for (let i = 0; i < 6; i++) { await stepped.run(`scrollBy({ top: 120, behavior: 'instant' })`); await sleep(350); }
+    ok(await stepped.run(`${roadOf}.stamps`) >= 1, 'read slowly, a day\'s seal stamps as the ink arrives');
+    await stepped.close();
+
     console.log('\n=== one road from the duck, through a resize and a theme switch ===\n');
     const joined = `(() => {
       const duck = document.getElementById('walk-opening-duck').getBoundingClientRect();
