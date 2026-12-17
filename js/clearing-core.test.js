@@ -98,8 +98,9 @@ eq(C.placementPct(HOST, TIGHT, 50, 112, COL[0], COL[1]), 50,
 
 console.log('\n=== ZONES — curated calm spots, all below the seek door ===\n');
 
-// Three since the Reliquary, the goshuin and the soundscape folded into
-// the walk story (docs/superpowers/specs/2026-12-17-one-walk-told-once-design.md).
+// Three since the sections under the walk story folded into it
+// (docs/superpowers/specs/2026-12-17-one-walk-told-once-design.md): the
+// haiku, the story and the almanac are what is calm below it now.
 ok(Array.isArray(C.ZONES) && C.ZONES.length >= 3, 'at least three zones so return visits differ');
 ok(C.ZONES.every(function (z) { return z.side === 'left' || z.side === 'right'; }),
   'every zone hugs a margin, left or right');
@@ -119,7 +120,7 @@ ok(C.GLYPH_PATH.indexOf('m223 18') === 0, 'path data starts where the iOS path s
 ok(C.GLYPH_PATH.indexOf('fill') === -1, 'no fill rides along inside the path data');
 ok(C.GLYPH_PATH.length > 3000, 'the whole path came across, not a truncation');
 
-console.log('\n=== season colours — the warm dot of each swatch ===\n');
+console.log('\n=== season colours — the plume the field wears ===\n');
 
 ['spring', 'summer', 'autumn', 'winter'].forEach(function (s) {
   ok(/^#[0-9A-F]{6}$/i.test(C.SEASON_COLORS[s] || ''), s + ' has a colour');

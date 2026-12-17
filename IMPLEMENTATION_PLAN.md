@@ -24,10 +24,10 @@ Design: `docs/superpowers/specs/2026-12-17-one-walk-told-once-design.md`
 **Goal**: The swatches go, the haiku closes the walk, the seasonal-engine line lives in the footer.
 **Success Criteria**: Clearing still finds room at 390 and 1440 widths.
 **Tests**: clearing tests re-pinned; weight ratcheted.
-**Status**: In Progress
+**Status**: Complete
 
 ## Stage 5: Footprints
 **Goal**: Ink-pressed soles with a real stride, pressing in and fading.
 **Success Criteria**: Two divider sets; reduced motion static.
 **Tests**: markup test for count, alternation and stride.
-**Status**: Not Started
+**Status**: In Progress

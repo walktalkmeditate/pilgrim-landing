@@ -82,19 +82,20 @@
     return null;
   }
 
-  // Calm sections below the seek door. topPct is the preferred spot;
-  // placementPct has the final say. Sides alternate so the rider's
-  // lean varies between visits. The trail section is absent: measured
-  // at both 390px and 845px, it never has a content-free band.
+  // Calm places below the walk story, where the seek door is. topPct is
+  // the preferred spot; placementPct has the final say. Sides alternate
+  // so the rider's lean varies between visits. The trail section is
+  // absent: measured at both 390px and 845px, it never has a
+  // content-free band.
   var ZONES = [
-    { selector: '.seasons.section', side: 'left', topPct: 80 },
     { selector: '.haiku.section', side: 'right', topPct: 40 },
-    { selector: '.story.section', side: 'right', topPct: 50 }
+    { selector: '.story.section', side: 'left', topPct: 50 },
+    { selector: '.home-almanac', side: 'right', topPct: 30 }
   ];
 
-  // The warm middle dot of each season swatch in the seasons section
-  // — the same palette the visitor is shown, worn by the rider. The
-  // wiring test holds these to the swatch markup so they cannot fork.
+  // The season's plume in the hero's field (js/hero-field-core.js), worn
+  // by the rider; the wiring test holds the two together so they cannot
+  // fork.
   var SEASON_COLORS = {
     spring: '#C4A574',
     summer: '#D4A87A',

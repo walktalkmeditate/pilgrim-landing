@@ -351,53 +351,52 @@
       margin: 0;
     }
 
-    /* Seasonal haiku */
+    /* Seasonal haiku — the walk's last words, unboxed: a brush-stroke,
+       the season's poem in ink, and the poet. */
     .haiku {
-      padding: 2rem 0;
-      display: flex;
-      justify-content: center;
+      padding-top: 5rem;
+      padding-bottom: 1rem;
+      text-align: center;
     }
 
     .haiku-text {
       font-family: var(--font-display);
       font-style: italic;
       font-weight: 300;
-      font-size: 1.1875rem;
-      line-height: 2.2;
-      color: #3D3428;
+      font-size: 1.375rem;
+      line-height: 2;
+      color: var(--ink);
       white-space: pre-line;
-      padding: 3rem 2.5rem;
-      position: relative;
-      transform: rotate(-0.8deg);
-      background:
-        radial-gradient(ellipse at 20% 80%, rgba(180, 160, 130, 0.15) 0%, transparent 60%),
-        radial-gradient(ellipse at 85% 20%, rgba(160, 140, 110, 0.12) 0%, transparent 50%),
-        linear-gradient(175deg, #F0E8D8 0%, #EDE4D2 30%, #E8DCC8 60%, #E5D8C2 100%);
-      box-shadow:
-        0 1px 3px rgba(0, 0, 0, 0.08),
-        0 6px 20px rgba(0, 0, 0, 0.12),
-        inset 0 0 40px rgba(180, 160, 130, 0.1);
     }
 
     .haiku-text::before {
       content: '';
-      position: absolute;
-      top: 0.75rem;
-      left: 50%;
-      transform: translateX(-50%);
+      display: block;
       width: 40px;
-      height: 2px;
+      height: 1px;
+      margin: 0 auto 1.75rem;
       background: linear-gradient(90deg, transparent, var(--rust), transparent);
-      opacity: 0.35;
-      border-radius: 1px;
+      opacity: 0.6;
     }
 
-    .haiku-text::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse at center, transparent 40%, rgba(100, 75, 45, 0.35) 100%);
-      pointer-events: none;
+    .haiku-poet {
+      margin-top: 1.25rem;
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--stone);
+    }
+
+    .horizon-season {
+      max-width: 24rem;
+      text-wrap: balance;
+      margin: 0 auto 0.75rem;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--ink-fog);
     }
 
     .trail-section {
@@ -1447,76 +1446,11 @@
     </section>
     <div id="after-walk-story"></div>
 
-    <!-- Footprint divider -->
-    <div class="divider-footprints" aria-hidden="true">
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-    </div>
-
-    <!-- ==========================================
-         6. The Seasons
-         ========================================== -->
-    <section class="seasons section" aria-label="Seasons">
-      <div class="section-inner">
-        <h2 class="display-large reveal">A palette that breathes with the earth</h2>
-        <p class="seasons-description body-text reveal">
-          Pilgrim's colors shift with the seasons — warming in autumn, cooling in winter,
-          brightening through spring. The app feels different each time you open it,
-          because each day is different too.
-        </p>
-
-        <p class="seasons-description body-text reveal" style="font-style:italic">
-          This page uses the same seasonal engine. The colors you see right now
-          are tuned to today's date, time of day, and your hemisphere.
-        </p>
-
-        <div class="seasons-grid reveal">
-          <div class="season-swatch" data-season="spring" style="background: #E8E4D8;">
-            <div class="season-name" style="color: #6B7A5F;">Spring</div>
-            <div class="season-colors">
-              <span class="season-dot" style="background: #8B9B7F;"></span>
-              <span class="season-dot" style="background: #C4A574;"></span>
-              <span class="season-dot" style="background: #A87B63;"></span>
-            </div>
-          </div>
-
-          <div class="season-swatch" data-season="summer" style="background: #EDE6D0;">
-            <div class="season-name" style="color: #7A8B4F;">Summer</div>
-            <div class="season-colors">
-              <span class="season-dot" style="background: #8BA06F;"></span>
-              <span class="season-dot" style="background: #D4A87A;"></span>
-              <span class="season-dot" style="background: #B87355;"></span>
-            </div>
-          </div>
-
-          <div class="season-swatch" data-season="autumn" style="background: #E4D8C4;">
-            <div class="season-name" style="color: #A0634B;">Autumn</div>
-            <div class="season-colors">
-              <span class="season-dot" style="background: #8B7355;"></span>
-              <span class="season-dot" style="background: #C47E50;"></span>
-              <span class="season-dot" style="background: #7A7B6F;"></span>
-            </div>
-          </div>
-
-          <div class="season-swatch" data-season="winter" style="background: #DDD8D0;">
-            <div class="season-name" style="color: #6B7380;">Winter</div>
-            <div class="season-colors">
-              <span class="season-dot" style="background: #7A7B80;"></span>
-              <span class="season-dot" style="background: #A09080;"></span>
-              <span class="season-dot" style="background: #8B7060;"></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Seasonal haiku -->
+    <!-- The walk's last words: the season's haiku, unboxed. -->
     <section class="haiku section" aria-label="Seasonal poem">
-      <div class="section-inner" style="text-align:center">
+      <div class="section-inner">
         <p class="haiku-text reveal" id="seasonal-haiku"></p>
+        <p class="haiku-poet reveal">Bashō</p>
       </div>
     </section>
 
@@ -1674,6 +1608,7 @@
       <a href="mailto:walk@plgr.im" data-umami-event="click-contact-footer">Contact</a>
     </div>
 
+    <p class="horizon-season">This page's colors are today's, tuned like the app's to the date, the hour and your hemisphere.</p>
     <p class="horizon-signoff reveal">crafted with intention</p>
     <a class="horizon-duck" href="/walk" aria-label="a question cannot be asked unless there is already the potentiality of the answer">
       <img class="horizon-duck-static" src="assets/duck/duck-24.png" srcset="assets/duck/duck-24.png 1x, assets/duck/duck-48.png 2x" width="24" height="24" alt="">

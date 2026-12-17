@@ -412,7 +412,7 @@ gates were written for.
 | | gzipped (Node `zlib`, level 9, per file) |
 |---|---|
 | `/sunpath` at `b270938` (spec only, no code) | 90.63 KB |
-| **after §A** | **104.67 KB — +8.79 KB** |
+| **after §A** | **104.38 KB — +8.51 KB** |
 | budget | 12.00 KB, plus 0.10 KB for each archive year after 2027 (12.10 KB with 2028) |
 | §B, had it shipped | +10.50 KB → 22.36 KB total, over |
 
@@ -437,8 +437,9 @@ is not the trade D9 was written to force, so each archive year after 2027 adds 0
 the budget. The allowance and its reason live in `js/sunpath-budget.test.js`, which counts
 the years from the page itself; nothing else raises the budget.
 
-On 2026-12-17 the row fell by 3.03 KB: the homepage's Reliquary section folded into the
-walk story, and its rules left the shared `css/styles.css` this page also loads.
+On 2026-12-17 the row fell by 3.32 KB: the homepage's Reliquary section folded into the
+walk story and its palette swatches went, and their rules and script left the shared
+`css/styles.css` and `js/main.js` this page also loads.
 
 ### Contrast
 

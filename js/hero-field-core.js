@@ -25,8 +25,9 @@
   var WIND = (function () { var l = Math.sqrt(1 + 0.24 * 0.24); return [1 / l, 0.24 / l]; })();
   var WIND_ANGLE = Math.atan2(WIND[1], WIND[0]);
 
-  // The Seasons section's own swatch dots: the first for the stem, the warm
-  // middle one for the plume (js/hero-field-wiring.test.js holds them).
+  // The page's season palette, once shown as the Seasons section's
+  // swatches: a stem colour and a warm plume; the hidden clearing's rider
+  // wears the plume (js/clearing-wiring.test.js holds the two together).
   var SEASON_COLORS = {
     spring: { stem: '#8B9B7F', plume: '#C4A574' },
     summer: { stem: '#8BA06F', plume: '#D4A87A' },

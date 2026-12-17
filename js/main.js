@@ -317,13 +317,6 @@
   }
 
   // --- Seasons Highlight ---
-  function initSeasonsHighlight() {
-    if (!window.SeasonalEngine) return;
-    var current = window.SeasonalEngine.getCurrentSeason();
-    var swatch = document.querySelector('.season-swatch[data-season="' + current + '"]');
-    if (swatch) swatch.classList.add('active');
-  }
-
   // --- Footprint Walk Animation ---
   function initFootprints() {
     var dividers = document.querySelectorAll('.divider-footprints');
@@ -794,7 +787,6 @@
     initQuotes();
     initScrollReveal();
     initScrollTracker();
-    initSeasonsHighlight();
     initParallax();
     initFootprints();
     initCursorTrail();

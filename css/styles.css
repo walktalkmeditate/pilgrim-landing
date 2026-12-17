@@ -465,74 +465,6 @@ a:focus-visible {
 }
 
 /* =============================================
-   Seasons
-   ============================================= */
-.seasons {
-  padding-top: 3rem;
-  padding-bottom: 5rem;
-}
-
-.seasons h2 {
-  margin-bottom: var(--padding-md);
-}
-
-.seasons-description {
-  color: var(--stone);
-  margin-bottom: var(--padding-lg);
-  max-width: 480px;
-}
-
-.seasons-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--padding-md);
-}
-
-.season-swatch {
-  border-radius: var(--radius-md);
-  padding: var(--padding-lg) var(--padding-md);
-  text-align: center;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.season-swatch.active {
-  transform: scale(1.06);
-  animation: season-breathe 6s ease-in-out infinite;
-}
-
-@keyframes season-breathe {
-  0%, 100% {
-    box-shadow:
-      0 0 8px 1px rgba(196, 165, 116, 0.15),
-      0 0 20px 4px rgba(196, 165, 116, 0.08);
-  }
-  50% {
-    box-shadow:
-      0 0 14px 3px rgba(196, 165, 116, 0.3),
-      0 0 36px 10px rgba(196, 165, 116, 0.12);
-  }
-}
-
-.season-name {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.875rem;
-  margin-bottom: var(--padding-sm);
-}
-
-.season-colors {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-}
-
-.season-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-}
-
-/* =============================================
    Story
    ============================================= */
 .story {
@@ -1128,11 +1060,6 @@ a:focus-visible {
     grid-template-columns: 1fr;
   }
 
-  .seasons-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: var(--padding-sm);
-  }
-
   .moon-phase {
     top: var(--padding-md);
     right: var(--padding-md);
@@ -1156,13 +1083,6 @@ a:focus-visible {
     font-size: 1rem;
   }
 
-  .seasons-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .season-swatch {
-    padding: var(--padding-md) var(--padding-sm);
-  }
 }
 
 .horizon-duck {
