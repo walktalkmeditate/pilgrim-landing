@@ -231,6 +231,8 @@ async function main() {
     await night.close();
     const daylight = await page(c, base, KUMANO, 1280, 800, false, { theme: 'light' });
     ok(await daylight.run(`document.documentElement.getAttribute('data-theme')`) === 'light', 'by day the visitor\'s light theme stands');
+    const heard = await daylight.run(`(() => { const b = document.getElementById('walk-listen'); const before = b.getAttribute('aria-pressed') + '/' + window.WalkSound.on; b.click(); const on = b.getAttribute('aria-pressed') + '/' + window.WalkSound.on; b.click(); return [before, on, b.getAttribute('aria-pressed') + '/' + window.WalkSound.on, b.textContent]; })()`);
+    ok(JSON.stringify(heard) === JSON.stringify(['false/false', 'true/true', 'false/false', 'Listen']), 'Listen is off until pressed, says when it is on, and keeps its name: ' + JSON.stringify(heard));
     await daylight.close();
     // Chrome keeps the page in its back-forward cache: a page restored from
     // there must not be left hidden or mid-arrival.

@@ -272,7 +272,8 @@ const BASELINE_KB = {
   // +5.29 (90.75): the duck, drawn — a layered SVG with poses, a bow, a lantern and snow, in the hero as the link to chiefrubberduck.com (js/walk-duck.js +3.34, css/walk-duck.css +1.06, js/walk-opening.js +0.53, walk.html +0.03), and the theme-true skies, a wash on the visitor's paper at every hour (css/walk.css +0.33).
   // +3.09 (93.84): the hero arrives — far to near through haze, a mist the cursor parts, the ranges at their own depths, the sun and moon as lights with a bloom, tonight's phase and shower beneath (js/walk-opening.js +2.01, css/walk.css +1.06, walk.html +0.01).
   // +2.11 (95.95): one wind through the sky — shooting stars (more on a shower's nights), geese or swallows, a cloud crossing the light, motes the lantern warms, a tap's ink ring, the duck looking up at each (js/walk-sky-life.js +1.54, js/walk-opening.js +0.63), the cedars swayed by the wind instead of their own loop (css/walk.css -0.05).
-  'walk.html':                                  95.95,
+  // +1.62 (97.57): Listen — bells synthesized on request and the falls' hiss, no audio files and no audio context before the press (js/walk-sound.js +1.29, js/walk-opening.js +0.15, css/walk.css +0.14, walk.html +0.03).
+  'walk.html':                                  97.57,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,

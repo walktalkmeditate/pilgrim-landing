@@ -787,6 +787,15 @@ body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge
 body[data-topbar-on-paper] .walk-topbar::before { opacity: 1; }
 
 
+/* Listen (js/walk-sound.js): off until pressed, it says so. */
+.walk-listen {
+  position: absolute; left: max(6vw, 1.5rem); bottom: 3.5svh; z-index: 3; min-height: 44px; padding: 0 1rem; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--op-muted) 40%, transparent); border-radius: 999px; background: transparent; color: var(--op-muted);
+  font-family: var(--font-ui, "Lato"), "Helvetica Neue", sans-serif; font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+}
+.walk-listen[aria-pressed="true"] { color: var(--op-ink); border-color: var(--op-ink); }
+.walk-listen:focus-visible { outline: 2px solid var(--op-ink); outline-offset: 3px; }
+
 /* Arrival (js/walk-opening.js), far to near, only when motion is allowed:
    paper, the hour's sky, the ranges rising through haze, the light, the
    words inked one by one with a blur clearing, the duck settling. */
@@ -826,6 +835,7 @@ body[data-topbar-on-paper] .walk-topbar::before { opacity: 1; }
 @media (max-width: 640px) {
   .walk-opening { padding: 4.5rem 1.25rem calc(22svh + 2rem); }
   .walk-opening-note { display: none; }
+  .walk-listen { left: auto; right: 1.25rem; }
 }
 
 /* The door from the homepage's horizon-duck (css/walk-story.css). */

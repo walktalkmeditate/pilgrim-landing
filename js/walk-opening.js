@@ -342,6 +342,22 @@
     addEventListener('resize', place, { passive: true });
   }
 
+  // Listen: off until pressed. By the falls it adds the water, but only
+  // while the hero is on screen.
+  function listen(opening, watch) {
+    var button = document.getElementById('walk-listen');
+    if (!button || !window.WalkSound) return;
+    var falls = !!watch && watch.kind === 'falls';
+    button.addEventListener('click', function () {
+      button.setAttribute('aria-pressed', String(window.WalkSound.toggle()));
+    });
+    if (falls && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        window.WalkSound.water(entries[0].isIntersecting);
+      }).observe(opening);
+    }
+  }
+
   // The ranges, the scene and the light move at their own depths: a mouse
   // sways them and parts the mist; scrolling sinks them at their own rates.
   function depth(opening) {
@@ -550,6 +566,7 @@
         if (sky) sky.resize();
       }, RELAYOUT_MS);
     }, { passive: true });
+    listen(opening, watch);
     depth(opening);
     arrive(opening);
     watchTopbar(opening);
