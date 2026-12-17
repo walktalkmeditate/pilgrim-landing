@@ -455,6 +455,41 @@
       opacity: 0.8;
     }
 
+    /* The apps' versions, quiet beside their source, and the newest
+       release by its name under the store badges
+       (scripts/bake-app-releases.mjs writes both every morning). */
+    .link-version {
+      margin-left: 0.4em;
+      font-size: 0.8em;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.6;
+    }
+
+    .store-news {
+      margin: calc(var(--padding-lg) * -0.45) auto var(--padding-lg);
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--ink-fog);
+    }
+
+    .store-news:empty { display: none; }
+
+    .store-news a {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+      transition: color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .store-news a:is(:hover, :focus-visible) {
+      color: var(--ink);
+      border-bottom-color: currentColor;
+    }
+
+    .store-news em { color: var(--ink); }
+
     /* The Play triangle is solid, so it is set smaller to weigh the same. */
     .link-mark--solid {
       font-size: 0.68em;
@@ -1951,10 +1986,10 @@
             Inspired by the practice of Walk, Talk, Meditate <span class="link-mark" aria-hidden="true">&#8258;</span>
           </a>
           <a href="https://github.com/walktalkmeditate/pilgrim-ios" target="_blank" rel="noopener noreferrer">
-            iOS source on GitHub <span class="link-mark" aria-hidden="true">&#8984;</span>
+            iOS source on GitHub <span class="link-mark" aria-hidden="true">&#8984;</span> <span class="link-version" data-app-release="ios">2.1.0</span>
           </a>
           <a href="https://github.com/walktalkmeditate/pilgrim-android" target="_blank" rel="noopener noreferrer">
-            Android source on GitHub <span class="link-mark link-mark--solid" aria-hidden="true">&#9658;</span>
+            Android source on GitHub <span class="link-mark link-mark--solid" aria-hidden="true">&#9658;</span> <span class="link-version" data-app-release="android">2.1.0</span>
           </a>
           <a href="/press">
             Press Kit <span class="link-mark" aria-hidden="true">&#10086;</span>
@@ -2066,6 +2101,7 @@
         </span>
       </a>
     </div>
+    <p class="store-news" data-app-release="news"><a href="https://github.com/walktalkmeditate/pilgrim-ios/releases/tag/v2.1.0" target="_blank" rel="noopener noreferrer" data-umami-event="click-release-notes">New in 2.1 — <em>A pilgrimage, one tap away</em> &rarr;</a></p>
 
     <p class="almanac-index">
       <a href="/sunpath" data-umami-event="footer-instrument-sunpath">Sun Path</a> ·

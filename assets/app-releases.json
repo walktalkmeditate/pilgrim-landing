@@ -1,0 +1,16 @@
+{
+  "ios": {
+    "repo": "walktalkmeditate/pilgrim-ios",
+    "version": "2.1.0",
+    "title": "A pilgrimage, one tap away",
+    "url": "https://github.com/walktalkmeditate/pilgrim-ios/releases/tag/v2.1.0",
+    "published": "2026-10-31"
+  },
+  "android": {
+    "repo": "walktalkmeditate/pilgrim-android",
+    "version": "2.1.0",
+    "title": null,
+    "url": "https://github.com/walktalkmeditate/pilgrim-android/releases/tag/v2.1.0",
+    "published": "2026-10-30"
+  }
+}
