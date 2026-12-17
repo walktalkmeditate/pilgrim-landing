@@ -263,7 +263,8 @@ const BASELINE_KB = {
   // +1.07 (73.69): the shelf — finished roads that unfurl below the duck's own (js/walk.js +0.74, css/walk-road.css +0.29, walk.html +0.04).
   // +1.27 (74.96): the hero's choices, pure — what the duck watches, each sacred place's mark, what lives in the sky, the ridges from the road's ground, what lies next and when night darkens the page (js/walk-core.js +1.27).
   // +3.95 (78.91): the hero — the road's real hills, its sacred places and lamps, what the duck watches, the place in kanji and what lies next (js/walk-opening.js +2.90, css/walk.css +1.07, walk.html +0.11, js/walk.js -0.13).
-  'walk.html':                                  78.91,
+  // +3.13 (82.04): the hero's living sky — stars and their falling, the falls' water, the season's drift (js/walk-sky-life.js +2.61, js/walk-opening.js +0.48, walk.html +0.03, css/walk.css +0.01).
+  'walk.html':                                  82.04,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,

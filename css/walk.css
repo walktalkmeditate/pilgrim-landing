@@ -628,6 +628,7 @@ body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge
 .walk-opening-scene { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 62svh; pointer-events: none; }
 .walk-opening-ridges { z-index: -4; }
 .walk-opening-scene { z-index: -3; }
+.walk-opening-life { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
 .walk-ridge--far { fill: rgba(var(--ridge), var(--ridge-far)); }
 .walk-ridge--mid { fill: rgba(var(--ridge), var(--ridge-mid)); }
 .walk-scene-site { position: absolute; width: 12px; height: 11px; transform: translate(-50%, -100%); }

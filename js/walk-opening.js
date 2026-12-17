@@ -39,6 +39,9 @@
   var CLIFF = 'M0 100 C6 84 10 70 18 62 C24 56 26 40 31 30 C34 22 40 18 44 6 L47 4 L49 10 L51 4 L54 7 C58 20 63 24 66 34 C70 46 76 52 82 64 C88 74 94 86 100 100 Z';
   var CLIFF_SEAMS = 'M38 30 C40 44 41 60 40 80 M60 28 C59 42 61 58 63 78';
   var CEDAR = 'M10 0 L13 22 L11 22 L15 46 L12 46 L17 74 L12 74 L12 100 L8 100 L8 74 L3 74 L8 46 L5 46 L9 22 L7 22 Z';
+  // Where the falls leave the cliff (its summit notch) and how wide they
+  // fall, in the cliff's own box and the opening's width.
+  var FALLS = { x: 0.49, top: 0.08, width: 0.016 };
 
   function node(tag, cls, parent, text) {
     var e = document.createElement(tag);
@@ -202,6 +205,21 @@
     });
   }
 
+  // The sky behind the words, kept clear of stars.
+  function wordsBox(opening) {
+    var o = opening.getBoundingClientRect();
+    var r = opening.querySelector('.walk-opening-words').getBoundingClientRect();
+    return { left: r.left - o.left - 12, top: r.top - o.top - 12, right: r.right - o.left + 12, bottom: r.bottom - o.top + 12 };
+  }
+
+  function fallsBox(watch, opening) {
+    if (!watch || watch.kind !== 'falls') return null;
+    var o = opening.getBoundingClientRect();
+    var r = watch.parts[0].el.getBoundingClientRect();
+    var w = Math.max(5, o.width * FALLS.width);
+    return { x: r.left - o.left + r.width * FALLS.x - w / 2, w: w, top: r.top - o.top + r.height * FALLS.top, base: r.bottom - o.top - 4 };
+  }
+
   function moonSpot(moon, opening) {
     var box = opening.getBoundingClientRect();
     if (box.width >= NARROW) {
@@ -273,10 +291,26 @@
     var watch = renderWatch(C.watchKind(state.stale ? null : feed.duck.watch));
     layoutWatch(watch);
     renderMoon(state.moon, opts.now, state.darkSky, opening);
+    var star = function () { return document.body.classList.contains('constellation'); };
+    var lifeOf = function () {
+      return C.skyLife({ sky: state.sky, weather: state.weather, season: C.seasonOf(new Date(opts.now).toISOString()), star: star() });
+    };
+    var canvas = document.getElementById('walk-opening-life');
+    var sky = canvas && window.WalkSkyLife ? window.WalkSkyLife.start(canvas, {
+      host: opening,
+      life: lifeOf(),
+      dark: state.darkSky,
+      falls: function () { return fallsBox(watch, opening); },
+      clear: function () { return wordsBox(opening); },
+      reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    }) : null;
     var timer = 0;
     addEventListener('resize', function () {
       clearTimeout(timer);
-      timer = setTimeout(function () { layoutWatch(watch); }, RELAYOUT_MS);
+      timer = setTimeout(function () {
+        layoutWatch(watch);
+        if (sky) sky.resize();
+      }, RELAYOUT_MS);
     }, { passive: true });
     watchTopbar(opening);
     keepDoorForBack(duck);

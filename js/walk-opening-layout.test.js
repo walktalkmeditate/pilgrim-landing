@@ -12,6 +12,8 @@ const html = read('walk.html');
 const css = read('css/walk.css');
 const opening = read('js/walk-opening.js');
 const walk = read('js/walk.js');
+const lifeFile = path.join(__dirname, '..', 'js', 'walk-sky-life.js');
+const life = fs.existsSync(lifeFile) ? fs.readFileSync(lifeFile, 'utf8') : '';
 
 let passed = 0, failed = 0;
 const failures = [];
@@ -59,6 +61,16 @@ ok(/C\.departureLine\(/.test(opening) && /quarterMoons\(/.test(opening), 'restin
 ok(/C\.nextSite\(/.test(opening), 'walking: the next sacred place ahead');
 ok(/!state\.stale && duck\.mode === 'resting'/.test(opening), 'a stale feed promises nothing next');
 ok(/\.walk-opening \{[^}]*justify-content: flex-start/.test(css) && /\.walk-opening-words \{ width: min\(100%, 36rem\); margin: 0; \}/.test(css), 'the words stand at the left, under the sky');
+
+console.log('\n=== the hero: its living sky ===\n');
+ok(/<canvas class="walk-opening-life" id="walk-opening-life" aria-hidden="true"><\/canvas>/.test(html), 'one canvas for the sky\'s life');
+ok(html.indexOf('src="js/walk-sky-life.js"') > 0 && html.indexOf('src="js/walk-sky-life.js"') < html.indexOf('src="js/walk-opening.js"'), 'loaded before the opening');
+ok(/MAX_DPR = 2/.test(life) && /Math\.min\(MAX_DPR/.test(life), 'drawn at no more than twice the screen\'s density');
+ok(/IntersectionObserver/.test(life) && /visibilitychange/.test(life) && /document\.hidden/.test(life), 'it runs only while the opening is on screen and the tab is seen');
+ok(/if \(o\.reduce\) draw\(/.test(life) && /if \(o\.reduce \|\| raf/.test(life), 'with motion reduced it draws one still frame and never loops');
+ok(/STAR_BAND/.test(life), 'stars keep to the sky above the highest crest');
+ok(/C\.skyLife\(/.test(opening) && /fallsBox\(watch, opening\)/.test(opening), 'the opening asks the core what lives in its sky, and where the falls are');
+ok(!/innerHTML/.test(life), 'it writes no markup');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

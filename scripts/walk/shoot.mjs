@@ -69,6 +69,13 @@ export const SHOTS = [
   { name: 'hero-star-night', fixture: 'feed-kumano-views', at: JST('2026-12-19', '23:00'), theme: 'star' },
   { name: 'hero-shikoku', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00') },
   { name: 'hero-no-scroll-file', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), route: 'a-road-not-baked' },
+  { name: 'life-autumn-day', at: JST(DAY, '11:00') },
+  { name: 'life-spring-day', at: JST('2027-04-10', '11:00') },
+  { name: 'life-summer-night', at: JST('2027-07-10', '23:00') },
+  { name: 'life-winter-night-falls', fixture: 'feed-kumano-views', at: JST('2026-12-19', '23:00'), almanac: 'almanac-kumano-resting', weather: 'clear, 2°C' },
+  { name: 'life-rain-night', at: JST(DAY, '23:00'), weather: 'rain, 9°C' },
+  { name: 'perf-hero-night-laptop', fixture: 'feed-kumano-views', at: JST('2026-12-19', '23:00'), weather: 'clear, 2°C', perf: 'hero' },
+  { name: 'perf-hero-night-phone-4x', fixture: 'feed-kumano-views', at: JST('2026-12-19', '23:00'), weather: 'clear, 2°C', size: 'phone', perf: 'hero', throttle: 4 },
   { name: 'shelf-unfurled', fixture: 'feed-two-seals', at: JST(DAY, '11:00'), shelf: 0 },
   { name: 'perf-shikoku-laptop', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), perf: 'road' },
   { name: 'perf-shikoku-phone-4x', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), size: 'phone', perf: 'road', throttle: 4 },
@@ -227,6 +234,21 @@ async function shoot(c, base, shot, outDir) {
       }
       times.sort((a, b) => a - b);
       return { p50: times[120].toFixed(1), p95: times[228].toFixed(1), max: times[times.length - 1].toFixed(1) };
+    })()` });
+    console.log('    frames: ' + JSON.stringify(timing.result.value));
+  }
+  if (shot.perf === 'hero') {
+    const timing = await s('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async () => {
+      const times = [];
+      let last = performance.now();
+      for (let i = 0; i < 180; i++) {
+        await new Promise((r) => requestAnimationFrame(r));
+        const now = performance.now();
+        times.push(now - last);
+        last = now;
+      }
+      times.sort((a, b) => a - b);
+      return { p50: times[90].toFixed(1), p95: times[171].toFixed(1), max: times[179].toFixed(1), life: window.WalkSkyLife && window.WalkSkyLife.debug() };
     })()` });
     console.log('    frames: ' + JSON.stringify(timing.result.value));
   }
