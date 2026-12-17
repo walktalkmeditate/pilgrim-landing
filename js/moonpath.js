@@ -1782,7 +1782,7 @@
 
     // Speed cycle: 0 = paused, 1 = 1×, 2 = 2×, 3 = 4×.
     var SPEEDS = [
-      { label: '▶',   step: 0 },     // paused (glyph only)
+      { label: '►',   step: 0 },     // paused (glyph only)
       { label: '1×',  step: 160 },   // ~80 s sweep across 1001 ticks
       { label: '2×',  step: 80 },    // ~40 s sweep
       { label: '4×',  step: 40 }     // ~20 s sweep

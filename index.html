@@ -445,6 +445,57 @@
       .footprint.visible use { animation: none; }
     }
 
+    /* Each of the story's links ends in its own mark: three for walk, talk
+       and meditate, Apple's command key, Google Play's triangle and a
+       printer's fleuron. None has an emoji form, so no device draws one as
+       an emoji (js/emoji-safe.test.js). */
+    .link-mark {
+      display: inline-block;
+      margin-left: 0.15em;
+      opacity: 0.8;
+    }
+
+    /* The apps' versions, quiet beside their source, and the newest
+       release by its name under the store badges
+       (scripts/bake-app-releases.mjs writes both every morning). */
+    .link-version {
+      margin-left: 0.4em;
+      font-size: 0.8em;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.6;
+    }
+
+    .store-news {
+      margin: calc(var(--padding-lg) * -0.45) auto var(--padding-lg);
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--ink-fog);
+    }
+
+    .store-news:empty { display: none; }
+
+    .store-news a {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+      transition: color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .store-news a:is(:hover, :focus-visible) {
+      color: var(--ink);
+      border-bottom-color: currentColor;
+    }
+
+    .store-news em { color: var(--ink); }
+
+    /* The Play triangle is solid, so it is set smaller to weigh the same. */
+    .link-mark--solid {
+      font-size: 0.68em;
+      vertical-align: 0.1em;
+    }
+
     .horizon-season {
       max-width: 24rem;
       text-wrap: balance;
@@ -1751,7 +1802,7 @@
                   <p class="ws-share-place" style="--i:2">Tanabe</p>
                   <p class="ws-share-weather" style="--i:3">Clear · waxing crescent ☽ · 18°C</p>
                   <p class="ws-share-epigraph" style="--i:4">“the light on the water keeps changing, and I keep trying to hold it still”</p>
-                  <p class="ws-share-doors" style="--i:5"><span class="ws-pill ws-pill--solid">▶&nbsp;&nbsp;walk with me</span><span class="ws-pill">as it happened · 2h 41m</span><span class="ws-pill"><img src="assets/pilgrim-logo.png" alt="" width="20" height="20">walk this</span></p>
+                  <p class="ws-share-doors" style="--i:5"><span class="ws-pill ws-pill--solid">►&nbsp;&nbsp;walk with me</span><span class="ws-pill">as it happened · 2h 41m</span><span class="ws-pill"><img src="assets/pilgrim-logo.png" alt="" width="20" height="20">walk this</span></p>
                 </div>
                 <p class="ws-safari">walk.pilgrimapp.org</p>
               </div>
@@ -1932,16 +1983,16 @@
 
         <div class="story-links reveal">
           <a href="https://walktalkmeditate.org" target="_blank" rel="noopener noreferrer">
-            Inspired by the practice of Walk, Talk, Meditate &#8599;
+            Inspired by the practice of Walk, Talk, Meditate <span class="link-mark" aria-hidden="true">&#8258;</span>
           </a>
           <a href="https://github.com/walktalkmeditate/pilgrim-ios" target="_blank" rel="noopener noreferrer">
-            iOS source on GitHub &#8599;
+            iOS source on GitHub <span class="link-mark" aria-hidden="true">&#8984;</span> <span class="link-version" data-app-release="ios">2.1.0</span>
           </a>
           <a href="https://github.com/walktalkmeditate/pilgrim-android" target="_blank" rel="noopener noreferrer">
-            Android source on GitHub &#8599;
+            Android source on GitHub <span class="link-mark link-mark--solid" aria-hidden="true">&#9658;</span> <span class="link-version" data-app-release="android">2.1.0</span>
           </a>
           <a href="/press">
-            Press Kit &#8599;
+            Press Kit <span class="link-mark" aria-hidden="true">&#10086;</span>
           </a>
         </div>
       </div>
@@ -2050,6 +2101,7 @@
         </span>
       </a>
     </div>
+    <p class="store-news" data-app-release="news"><a href="https://github.com/walktalkmeditate/pilgrim-ios/releases/tag/v2.1.0" target="_blank" rel="noopener noreferrer" data-umami-event="click-release-notes">New in 2.1 — <em>A pilgrimage, one tap away</em> &rarr;</a></p>
 
     <p class="almanac-index">
       <a href="/sunpath" data-umami-event="footer-instrument-sunpath">Sun Path</a> ·
