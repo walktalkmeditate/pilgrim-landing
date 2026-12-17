@@ -20,7 +20,7 @@ line and its photos more alive.
 **Goal**: wet ink behind the walker that dries as it goes, and dries in place when the reader stops; the walk waits (walker shifts its weight, newest ripple pulses once).
 **Success Criteria**: only while pinned, never under reduced motion; no layout reads in the scroll frame.
 **Tests**: wet segment dash maths; idle after the pause, cleared on scroll.
-**Status**: Not Started
+**Status**: Complete
 
 ## Stage 4: The sky on the line
 **Goal**: dew at dawn, motes at golden hour, fireflies at dusk and night, rising from the walked line of the active scene.

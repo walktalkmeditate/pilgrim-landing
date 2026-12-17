@@ -8,6 +8,10 @@
    - the newest photo the walk has reached is the one marked, in both
      geometries: the active scene's as far as its hold, once surfaced, or
      else the last of an earlier scene;
+   - each walked line gets its wet stretch and sheen, keeping the line's
+     own ink end;
+   - held still for a moment the scene on stage waits, and any move, a
+     new scene or leaving wakes it;
    - nothing is marked off the stage, in a hidden tab or under reduced
      motion, and a page opened inside the story starts at once.
    ============================================= */
@@ -52,7 +56,20 @@ function story(opts) {
   const rootClasses = new Set(opts.pinned === false ? ['walk-story'] : ['walk-story', 'walk-story--pinned']);
   const bodyClasses = new Set(opts.inside ? ['walk-story-pinned'] : []);
   const photos = [];
+  let now = 0;
   const scenes = SCENES.map(function (list, i) {
+    const svgs = [0, 1].map(function () {
+      const kids = [];
+      const svg = { kids: kids, insertBefore: function (n, ref) { const at = ref ? kids.indexOf(ref) : -1; if (at === -1) kids.push(n); else kids.splice(at, 0, n); } };
+      const line = {
+        classList: classList(new Set(i === 3 ? ['ws-line', 'ws-honor-yours'] : ['ws-line'])),
+        getAttribute: function () { return 'M0 0L10 0'; }, parentNode: svg
+      };
+      kids.push(line, { tag: 'dot' });
+      Object.defineProperty(line, 'nextSibling', { get: function () { return kids[kids.indexOf(line) + 1] || null; } });
+      svg.querySelector = function () { return line; };
+      return svg;
+    });
     const style = {};
     const classes = new Set(opts.inside && i === opts.inside ? ['is-active'] : []);
     const g = [];
@@ -68,8 +85,8 @@ function story(opts) {
     });
     return {
       style: { getPropertyValue: function (k) { return k === '--hold' && style.hold != null ? String(style.hold) : ''; } },
-      classList: classList(classes),
-      querySelectorAll: function () { return g; },
+      classList: classList(classes), classes: classes, svgs: svgs,
+      querySelectorAll: function (sel) { return sel === '.walk-story-line' ? svgs : g; },
       setHold: function (h) { style.hold = h; }
     };
   });
@@ -82,13 +99,18 @@ function story(opts) {
     hidden: false,
     body: { classList: classList(bodyClasses) },
     querySelector: function () { return root; },
-    addEventListener: function (t, f) { (docListeners[t] = docListeners[t] || []).push(f); }
+    addEventListener: function (t, f) { (docListeners[t] = docListeners[t] || []).push(f); },
+    createElementNS: function (ns, tag) {
+      const attrs = {}, props = {};
+      return { tag: tag, attrs: attrs, props: props, setAttribute: function (k, v) { attrs[k] = v; }, style: { setProperty: function (k, v) { props[k] = v; } } };
+    }
   };
   const win = {
     document: doc,
     matchMedia: function () { return { matches: !!opts.reduce, addEventListener: function () {} }; },
     setInterval: function (f) { timers.push(f); return timers.length; },
-    clearInterval: function (id) { if (id) timers[id - 1] = null; }
+    clearInterval: function (id) { if (id) timers[id - 1] = null; },
+    Date: { now: function () { return now; } }
   };
   win.window = win;
   vm.createContext(win);
@@ -96,7 +118,8 @@ function story(opts) {
   return {
     scenes: scenes, photos: photos, doc: doc,
     fire: function (t, detail) { (listeners[t] || []).forEach(function (f) { f({ detail: detail }); }); },
-    tick: function () { timers.forEach(function (f) { if (f) f(); }); },
+    tick: function (ms) { now += ms || 200; timers.forEach(function (f) { if (f) f(); }); },
+    waiting: function () { return scenes.map(function (sc, i) { return sc.classes.has('is-waiting') ? i : -1; }).filter(function (i) { return i >= 0; }); },
     marked: function () { return Array.from(new Set(photos.filter(function (p) { return p.classes.has('is-newest'); }).map(function (p) { return p.file.slice(-11); }))); },
     markedCount: function () { return photos.filter(function (p) { return p.classes.has('is-newest'); }).length; },
     visible: function (hidden) { doc.hidden = hidden; (docListeners.visibilitychange || []).forEach(function (f) { f(); }); }
@@ -124,6 +147,39 @@ a.scenes[2].setHold(0.5);
 a.fire('walkstory:scene', { index: 2 });
 eq(a.marked().join(), s2[2].file, 'a scene with no photos keeps the last one before it');
 
+console.log('\n=== wet ink ===\n');
+
+const wet = a.scenes[1].svgs[0].kids.map(function (k) { return k.attrs ? k.attrs.class : (k.tag || 'line'); });
+eq(wet.join(' '), 'line ws-line-wet ws-line-wet ws-line-wet--fresh ws-line-sheen dot', 'each walked line gets its wet stretch, its fresher end and their sheen, drawn over it and under the walker');
+ok(a.scenes[1].svgs[0].kids[1].attrs.pathLength === '1' && a.scenes[1].svgs[0].kids[1].attrs.d === 'M0 0L10 0', 'the same path, measured as the line is');
+eq(a.scenes[1].svgs[0].kids[1].props['--ink-end'] + ' ' + a.scenes[3].svgs[1].kids[1].props['--ink-end'], '0.85 0.88', 'ending where its line\'s ink does, Honor\'s later');
+const lines = a.scenes.reduce(function (n, sc) { return n + sc.svgs.reduce(function (m, svg) { return m + svg.kids.length; }, 0); }, 0);
+a.fire('walkstory:leave'); a.fire('walkstory:enter');
+eq(a.scenes.reduce(function (n, sc) { return n + sc.svgs.reduce(function (m, svg) { return m + svg.kids.length; }, 0); }, 0), lines, 'drawn once, however often the reader comes back');
+
+console.log('\n=== the walk waits ===\n');
+
+const w = story();
+w.fire('walkstory:enter');
+w.scenes[1].setHold(0.4);
+w.fire('walkstory:scene', { index: 1 });
+w.tick(1000);
+eq(w.waiting().length, 0, 'a moment\'s pause is not yet waiting');
+w.tick(1000);
+eq(w.waiting().join(), '1', 'held still, the scene on stage waits');
+w.scenes[1].setHold(0.41);
+w.tick();
+eq(w.waiting().length, 0, 'any move wakes it');
+w.tick(2000);
+eq(w.waiting().join(), '1', 'and it waits again');
+w.scenes[2].setHold(0);
+w.fire('walkstory:scene', { index: 2 });
+eq(w.waiting().length, 0, 'a new scene starts awake');
+w.tick(2000); w.tick();
+eq(w.waiting().join(), '2', 'and waits in its turn');
+w.fire('walkstory:leave');
+eq(w.waiting().length, 0, 'leaving the story ends the wait');
+
 console.log('\n=== only while the story is on stage ===\n');
 
 a.fire('walkstory:leave');
@@ -140,6 +196,7 @@ still.fire('walkstory:enter');
 still.scenes[1].setHold(1);
 still.fire('walkstory:scene', { index: 1 });
 eq(still.markedCount(), 0, 'under reduced motion, nothing moves');
+ok(still.scenes[1].svgs[0].kids.length === 2, 'and no wet ink is drawn');
 
 const stacked = story({ pinned: false });
 stacked.fire('walkstory:enter');
