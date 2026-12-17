@@ -24,6 +24,7 @@
   var ROUTES_CDN = 'https://cdn.pilgrimapp.org/collective/routes.json';
   var ROUTES_LOCAL = '/assets/collective-routes.json';
   var ROADS = '/assets/trail-roads.json';
+  var SKIES = '/assets/sunpath/sky-days.json';
   var STATS = 'https://walk.pilgrimapp.org/api/now';
   var MAX_WALKERS = 5;
   var WIDE = 1.8;
@@ -32,13 +33,16 @@
   var mapCell = byId('trail-map-cell'), mapBox = byId('trail-map'), svg = byId('trail-svg');
   var labelsBox = byId('trail-labels'), captionEl = byId('trail-caption');
   var kickerEl = byId('trail-kicker'), milestoneEl = byId('trail-milestone'), placeEl = byId('trail-place');
-  var questionEl = byId('trail-question'), statsEl = byId('trail-stats'), streakEl = byId('trail-streak');
+  var questionEl = byId('trail-question'), statsEl = byId('trail-stats');
   var walkingEl = byId('trail-walking'), passportEl = byId('trail-passport');
+  var bandEl = byId('trail-band'), bandStrip = byId('trail-band-strip'), bandSvg = byId('trail-band-svg');
+  var bandCursor = byId('trail-band-cursor'), bandMarks = byId('trail-band-marks'), bandReadoutEl = byId('trail-band-readout');
+  var bandStreakEl = byId('trail-band-streak'), bandNextEl = byId('trail-band-next'), bandAbove = byId('trail-band-above');
   var skyEl = byId('trail-sky'), sinceEl = byId('trail-since'), tomorrowEl = byId('trail-tomorrow');
   var VISIT_KEY = 'pilgrim-trail-visit';
   var READER_TZ = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } })();
 
-  var stats = null, routes = null, roads = null, baseline = null;
+  var stats = null, routes = null, roads = null, baseline = null, skies = null;
   var routesSettled = false, roadsAsked = false;
   var shownId = null, imperial = false, revealed = false, current = null;
 
@@ -139,19 +143,113 @@
     statsEl.textContent = parts.join(' · ');
   }
 
-  function renderStreak() {
-    var streak = stats.streak_days || 0;
-    streakEl.replaceChildren();
-    if (streak <= 1) return;
-    var flame = document.createElement('span');
-    flame.className = 'trail-flame';
-    flame.innerHTML = '<svg width="16" height="20" viewBox="0 0 16 20" aria-hidden="true"><defs><linearGradient id="flameGrad" x1="0" y1="1" x2="0" y2="0">' +
-      '<stop offset="0%" stop-color="#A87B63"/><stop offset="50%" stop-color="#C4A574"/><stop offset="100%" stop-color="rgba(196,165,116,0.2)"/></linearGradient></defs>' +
-      '<path d="M8 0C8 0 2 7 2 12C2 15.3 4.7 18 8 18C11.3 18 14 15.3 14 12C14 7 8 0 8 0Z" fill="url(#flameGrad)"/>' +
-      '<path d="M8 6C8 6 5 10 5 13C5 14.7 6.3 16 8 16C9.7 16 11 14.7 11 13C11 10 8 6 8 6Z" fill="rgba(245,235,220,0.4)"/></svg>';
-    streakEl.appendChild(flame);
-    streakEl.appendChild(document.createTextNode(' ' + streak + ' days, the path unbroken'));
+  // --- the sky band: the streak's days, each in its photographed sky ---
+
+  var band = [], bandAt = -1;
+  var BAND_HINT = 'drag along the days';
+
+  function bandLastDay() {
+    var last = stats.last_walk_at ? new Date(stats.last_walk_at) : new Date();
+    return (isNaN(last) ? new Date() : last).toISOString().slice(0, 10);
   }
+
+  function renderBand() {
+    var streak = stats.streak_days || 0;
+    bandEl.hidden = streak <= 1;
+    if (streak <= 1) return;
+    bandStreakEl.textContent = streak + ' days, the path unbroken';
+    var today = new Date().toISOString().slice(0, 10);
+    var marks = T.bandTurnings(skies ? T.bandDays(streak, bandLastDay(), skies.days) : [], today);
+    bandNextEl.replaceChildren();
+    if (marks.next) {
+      var a = document.createElement('a');
+      a.href = marks.next.href;
+      a.textContent = marks.next.name + (marks.next.inDays === 0 ? ' today' : marks.next.inDays === 1 ? ' tomorrow' : ' in ' + marks.next.inDays + ' days') + ' →';
+      a.setAttribute('data-umami-event', 'click-trail-turning');
+      bandNextEl.appendChild(a);
+    }
+    bandStrip.hidden = !skies;
+    if (!skies) return;
+    band = T.bandDays(streak, bandLastDay(), skies.days);
+    while (bandSvg.firstChild) bandSvg.removeChild(bandSvg.firstChild);
+    bandSvg.setAttribute('viewBox', '0 0 ' + band.length + ' 1');
+    band.forEach(function (d, i) {
+      var r = make('rect', { x: i, y: 0, width: 1.06, height: 1 }, bandSvg);
+      if (d.color) r.setAttribute('fill', d.color);
+      else r.setAttribute('class', 'trail-band-plain');
+    });
+    bandMarks.replaceChildren();
+    bandAbove.replaceChildren();
+    var pct = function (i) { return ((i + 0.5) / band.length * 100) + '%'; };
+    var edge = function (n, i) { var at = (i + 0.5) / band.length; if (at > 0.85) n.classList.add('is-end'); else if (at < 0.15) n.classList.add('is-start'); };
+    marks.inBand.forEach(function (m) {
+      var link = document.createElement('a');
+      link.className = 'trail-band-mark';
+      link.href = m.href;
+      link.textContent = m.name;
+      link.style.left = pct(m.i);
+      link.setAttribute('data-umami-event', 'click-trail-turning');
+      edge(link, m.i);
+      bandMarks.appendChild(link);
+    });
+    var visited = baseline ? new Date(baseline.at).toISOString().slice(0, 10) : null;
+    var vi = visited ? band.map(function (d) { return d.date; }).indexOf(visited) : -1;
+    if (vi !== -1) {
+      var you = document.createElement('span');
+      you.className = 'trail-band-mark trail-band-mark--you';
+      you.textContent = 'you were here';
+      you.style.left = pct(vi);
+      edge(you, vi);
+      bandAbove.appendChild(you);
+    }
+    bandStrip.setAttribute('aria-valuemin', '1');
+    bandStrip.setAttribute('aria-valuemax', String(band.length));
+    pointAt(-1);
+  }
+
+  /* Read one day of the band, or none (-1): the cursor, the readout, and
+     the slider's value for a screen reader. */
+  function pointAt(i) {
+    bandAt = i;
+    if (i < 0 || !band[i]) {
+      bandCursor.hidden = true;
+      bandReadoutEl.textContent = BAND_HINT;
+      bandStrip.setAttribute('aria-valuenow', String(band.length));
+      bandStrip.setAttribute('aria-valuetext', band.length ? T.bandReadout(band[band.length - 1]) : '');
+      return;
+    }
+    var text = T.bandReadout(band[i]);
+    bandCursor.hidden = false;
+    bandCursor.style.left = ((i + 0.5) / band.length * 100) + '%';
+    bandReadoutEl.textContent = text;
+    bandStrip.setAttribute('aria-valuenow', String(i + 1));
+    bandStrip.setAttribute('aria-valuetext', text);
+  }
+
+  function dayUnder(clientX) {
+    var box = bandStrip.getBoundingClientRect();
+    return Math.max(0, Math.min(band.length - 1, Math.floor((clientX - box.left) / box.width * band.length)));
+  }
+
+  bandStrip.addEventListener('pointerdown', function (e) {
+    if (!band.length) return;
+    if (bandStrip.setPointerCapture) bandStrip.setPointerCapture(e.pointerId);
+    pointAt(dayUnder(e.clientX));
+  });
+  bandStrip.addEventListener('pointermove', function (e) {
+    if (band.length && (e.pointerType === 'mouse' || e.buttons)) pointAt(dayUnder(e.clientX));
+  });
+  bandStrip.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') pointAt(-1); });
+  bandStrip.addEventListener('keydown', function (e) {
+    if (!band.length) return;
+    var from = bandAt < 0 ? band.length - 1 : bandAt;
+    var to = e.key === 'ArrowLeft' ? from - 1 : e.key === 'ArrowRight' ? from + 1
+      : e.key === 'Home' ? 0 : e.key === 'End' ? band.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    pointAt(Math.max(0, Math.min(band.length - 1, to)));
+  });
+  bandStrip.addEventListener('blur', function () { pointAt(-1); });
 
   function walkingNow() {
     if (!stats.last_walk_at) return false;
@@ -416,13 +514,13 @@
     if (!routes) {
       milestoneEl.textContent = 'The path is beginning.';
       renderStats();
-      renderStreak();
+      renderBand();
       renderWalking();
       trail.classList.add('trail--no-map', 'is-drawn');
       return;
     }
     renderStats();
-    renderStreak();
+    renderBand();
     renderWalking();
     draw(false);
   }
@@ -484,6 +582,9 @@
     fetchJson(ROADS)
       .then(function (asset) { roads = asset; render(); })
       .catch(function () { /* the words and the sky scenes still draw */ });
+    fetchJson(SKIES)
+      .then(function (asset) { skies = asset; if (stats) renderBand(); })
+      .catch(function () { /* the streak is still said, without its skies */ });
   }
 
   if ('IntersectionObserver' in window) {

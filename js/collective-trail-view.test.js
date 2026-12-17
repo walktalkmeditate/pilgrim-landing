@@ -15,6 +15,8 @@
      back; the numbers switch to miles and back;
    - a return visit hears how far we've walked since, and sees it inked;
      the lantern's place gives its hour and light; tomorrow's road is named;
+   - the streak as its days in their skies: a bar a day, turnings linked,
+     the day read by touch, pointer or arrow keys, the last visit marked;
    - with no word from the community, the path is only beginning.
    ============================================= */
 
@@ -28,6 +30,7 @@ var ROOT = path.join(__dirname, '..');
 var read = function (p) { return fs.readFileSync(path.join(ROOT, p), 'utf8'); };
 var ROUTES = JSON.parse(read('assets/collective-routes.json'));
 var ROADS = JSON.parse(read('assets/trail-roads.json'));
+var SKIES = JSON.parse(read('assets/sunpath/sky-days.json'));
 var Core = require('./collective-trail.js');
 var Routes = require('./collective-routes.js');
 
@@ -60,6 +63,7 @@ function el(tag) {
     removeAttribute: function (k) { delete this.attrs[k]; },
     addEventListener: function (t, f) { (this.listeners[t] = this.listeners[t] || []).push(f); },
     click: function () { (this.listeners.click || []).forEach(function (f) { f({}); }); },
+    fire: function (type, e) { (this.listeners[type] || []).forEach(function (f) { f(e); }); },
     getBoundingClientRect: function () { return { left: 100, right: 160, top: 100, bottom: 112, width: 60, height: 12 }; },
     found: {},
     querySelector: function (sel) { return this.found[sel] || (this.found[sel] = el('span')); }
@@ -73,7 +77,9 @@ function text(n) { return (n.textContent || '') + n.children.map(text).join('');
 function page(opts) {
   var ids = {};
   ['trail', 'trail-map-cell', 'trail-map', 'trail-svg', 'trail-labels', 'trail-caption', 'trail-kicker',
-    'trail-milestone', 'trail-place', 'trail-question', 'trail-stats', 'trail-streak', 'trail-walking',
+    'trail-milestone', 'trail-place', 'trail-question', 'trail-stats', 'trail-walking',
+    'trail-band', 'trail-band-strip', 'trail-band-svg', 'trail-band-cursor', 'trail-band-marks', 'trail-band-readout',
+    'trail-band-streak', 'trail-band-next', 'trail-band-above',
     'trail-passport', 'trail-sky', 'trail-since', 'trail-tomorrow', 'footer-logo'].forEach(function (id) { ids[id] = el('div'); });
   var section = el('section');
   var observers = [], dispatched = [], asked = [], ticks = [];
@@ -81,6 +87,7 @@ function page(opts) {
     'https://cdn.pilgrimapp.org/collective/routes.json': null,
     '/assets/collective-routes.json': ROUTES,
     '/assets/trail-roads.json': ROADS,
+    '/assets/sunpath/sky-days.json': SKIES,
     'https://walk.pilgrimapp.org/api/now': opts.stats
   };
   var win = {
@@ -227,6 +234,37 @@ var STATS = { total_walks: 494, total_distance_km: 1253.8, total_meditation_min:
   }
   ok(p.ticks.some(function (t) { return t.ms === 60000; }), 'its clock moves on each minute');
   eq(p.ids['trail-tomorrow'].textContent, Core.tomorrowLine(Routes.chooseEntry(new Date(Date.now() + 864e5), ROUTES), today), "tomorrow's road");
+
+  console.log('\n=== the streak, in its skies ===\n');
+
+  var bandSvg = p.ids['trail-band-svg'];
+  ok(!p.ids['trail-band'].hidden, 'a streak of 270 days shows its band');
+  eq(bandSvg.children.length, 270, 'a bar for each day');
+  var lastDay = STATS.last_walk_at.slice(0, 10);
+  var days = Core.bandDays(270, lastDay, SKIES.days);
+  ok(bandSvg.children.every(function (r, i) { return days[i].color ? r.attrs.fill === days[i].color : r.attrs.class === 'trail-band-plain'; }),
+    'each in its sky, or plain where there was no photo');
+  eq(p.ids['trail-band-streak'].textContent, '270 days, the path unbroken', 'the streak, said under it');
+  var marks = Core.bandTurnings(days, new Date().toISOString().slice(0, 10));
+  eq(p.ids['trail-band-marks'].children.filter(function (c) { return c.tag === 'a'; }).map(function (c) { return c.href; }).join(' '),
+    marks.inBand.map(function (m) { return m.href; }).join(' '), 'the turnings on it link to their pages');
+  ok(!marks.next || text(p.ids['trail-band-next']).indexOf(marks.next.name) === 0, 'and the next is named, past the end  (' + text(p.ids['trail-band-next']) + ')');
+
+  var strip = p.ids['trail-band-strip'];
+  strip.getBoundingClientRect = function () { return { left: 0, width: 270, right: 270, top: 0, bottom: 18, height: 18 }; };
+  strip.fire('pointerdown', { clientX: 200.5, pointerId: 1 });
+  eq(p.ids['trail-band-readout'].textContent, Core.bandReadout(days[200]), 'a touch reads its day');
+  eq(strip.getAttribute('aria-valuetext'), Core.bandReadout(days[200]), 'and a screen reader hears it');
+  strip.fire('keydown', { key: 'ArrowLeft', preventDefault: function () {} });
+  eq(strip.getAttribute('aria-valuenow'), '200', 'the arrow keys step a day');
+  strip.fire('keydown', { key: 'Home', preventDefault: function () {} });
+  eq(p.ids['trail-band-readout'].textContent, Core.bandReadout(days[0]), 'Home goes to the first day');
+  ok(p.ids['trail-band-above'].children.length === 0, 'a first visit marks no last one');
+  ok(again.ids['trail-band-above'].children.some(function (c) { return c.textContent === 'you were here'; }), 'a return marks the day you were last here, above the band');
+
+  var short = page({ stats: Object.assign({}, STATS, { streak_days: 1 }) });
+  await settle();
+  ok(short.ids['trail-band'].hidden, 'a streak of one day shows no band');
 
   console.log('\n=== no word from the community ===\n');
 

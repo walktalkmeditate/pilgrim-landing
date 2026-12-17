@@ -722,46 +722,127 @@
       margin-bottom: var(--padding-xs);
     }
 
-    .trail-streak {
+    /* The sky band: the streak's days, each in the colour of that day's
+       sky photo (assets/sunpath/sky-days.json); plain before the photos
+       began and on days without one. */
+    .trail-band {
+      max-width: 920px;
+      margin: var(--padding-xl) auto 0;
+      padding: 0 var(--padding-lg);
+    }
+
+    .trail-band-strip {
+      position: relative;
+      height: 18px;
+      border-radius: 3px;
+      overflow: hidden;
+      cursor: ew-resize;
+      touch-action: pan-y;
+    }
+
+    .trail-band-strip:focus-visible {
+      outline: 1px solid var(--stone);
+      outline-offset: 4px;
+    }
+
+    .trail-band-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .trail-band-plain { fill: var(--stone); opacity: 0.2; }
+
+    .trail-band-cursor {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      margin-left: -1px;
+      background: var(--ink);
+      box-shadow: 0 0 0 1px var(--parchment);
+      pointer-events: none;
+    }
+
+    .trail-band-marks {
+      position: relative;
+      height: 1.6rem;
+    }
+
+    .trail-band-mark {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      padding-top: 7px;
+      font-family: var(--font-ui);
+      font-size: 0.6875rem;
+      letter-spacing: 0.02em;
+      color: var(--ink-fog);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .trail-band-mark::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 1px;
+      height: 5px;
+      background: currentColor;
+    }
+
+    .trail-band-marks--above { height: 1.3rem; }
+
+    .trail-band-marks--above .trail-band-mark {
+      top: auto;
+      bottom: 0;
+      padding-top: 0;
+      padding-bottom: 6px;
+    }
+
+    .trail-band-marks--above .trail-band-mark::before { top: auto; bottom: 0; }
+
+    .trail-band-mark.is-end { transform: translateX(calc(-100% + 0.5px)); }
+    .trail-band-mark.is-end::before { left: auto; right: 0; }
+    .trail-band-mark.is-start { transform: translateX(-0.5px); }
+    .trail-band-mark.is-start::before { left: 0; }
+    a.trail-band-mark:hover,
+    a.trail-band-mark:focus-visible { color: var(--ink); }
+    .trail-band-mark--you { color: color-mix(in srgb, var(--dawn) 75%, var(--ink-fog)); }
+
+    .trail-band-caption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--padding-xs) var(--padding-md);
+    }
+
+    .trail-band-streak {
       font-family: var(--font-display);
       font-style: italic;
-      font-size: 0.875rem;
+      font-size: 0.9375rem;
       color: var(--stone);
     }
 
-    .trail-walking {
+    .trail-band-readout {
       font-family: var(--font-ui);
       font-size: 0.75rem;
       color: var(--ink-fog);
-      margin-top: var(--padding-sm);
+      font-variant-numeric: tabular-nums;
     }
 
-    .trail-walking a {
-      color: inherit;
+    .trail-band-next a {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.9375rem;
+      color: var(--ink-fog);
       text-decoration: none;
     }
 
-    .trail-walking a:hover,
-    .trail-walking a:focus-visible { color: var(--ink); }
-
-    .trail-flame {
-      display: inline-block;
-      vertical-align: middle;
-      margin-right: 3px;
-      animation: flame-dance 2.5s ease-in-out infinite alternate;
-    }
-
-    .trail-flame svg {
-      display: block;
-      filter: drop-shadow(0 0 3px rgba(196, 140, 80, 0.4));
-    }
-
-    @keyframes flame-dance {
-      0% { transform: scaleY(0.92) scaleX(0.97) rotate(-1deg); }
-      33% { transform: scaleY(1.06) scaleX(1.01) rotate(1.5deg); }
-      66% { transform: scaleY(0.96) scaleX(0.99) rotate(-0.5deg); }
-      100% { transform: scaleY(1.03) scaleX(1) rotate(0.5deg); }
-    }
+    .trail-band-next a:hover,
+    .trail-band-next a:focus-visible { color: var(--ink); }
 
     /* The passport: every road as its own outline, and how often we've
        walked it; a stamp turns the map to its road. */
@@ -874,10 +955,11 @@
       .trail-words { text-align: center; }
       .trail-question::before { margin-inline: auto; }
 
-      .trail-passport {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        padding: 0 var(--padding-md);
-      }
+      .trail-passport,
+      .trail-band { padding: 0 var(--padding-md); }
+
+      .trail-passport { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .trail-band-caption { justify-content: center; text-align: center; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -886,7 +968,6 @@
       .trail-info { transition: none; }
       .trail-ripple { animation: none; opacity: 0; }
       .trail-walker { animation: none; opacity: 0.6; }
-      .trail-flame { animation: none; }
     }
 
     /* The way into /seek, in the walk story's scene 05. Its breath is
@@ -1869,13 +1950,25 @@
           <p class="trail-since" id="trail-since" hidden></p>
           <p class="trail-question" id="trail-question" hidden></p>
           <p class="trail-stats" id="trail-stats"></p>
-          <p class="trail-streak" id="trail-streak"></p>
           <p class="trail-walking" id="trail-walking"></p>
         </div>
       </div>
+      <div class="trail-band trail-info" id="trail-band" hidden>
+        <div class="trail-band-marks trail-band-marks--above" id="trail-band-above"></div>
+        <div class="trail-band-strip" id="trail-band-strip" tabindex="0" role="slider" aria-label="The days the path has been unbroken, each in that day's photographed sky">
+          <svg class="trail-band-svg" id="trail-band-svg" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+          <span class="trail-band-cursor" id="trail-band-cursor" hidden></span>
+        </div>
+        <div class="trail-band-marks" id="trail-band-marks"></div>
+        <p class="trail-band-caption">
+          <span class="trail-band-streak" id="trail-band-streak"></span>
+          <span class="trail-band-readout" id="trail-band-readout" aria-hidden="true"></span>
+          <span class="trail-band-next" id="trail-band-next"></span>
+        </p>
+      </div>
       <div class="trail-passport trail-info" id="trail-passport" role="group" aria-label="Every road, and how often we have walked it together"></div>
       <p class="trail-tomorrow trail-info" id="trail-tomorrow"></p>
-      <p class="trail-credit trail-info"><em>route data: <a href="https://github.com/walktalkmeditate/open-pilgrimages" target="_blank" rel="noopener noreferrer">open-pilgrimages</a> &middot; ODbL</em></p>
+      <p class="trail-credit trail-info"><em>route data: <a href="https://github.com/walktalkmeditate/open-pilgrimages" target="_blank" rel="noopener noreferrer">open-pilgrimages</a> &middot; ODbL &middot; skies: <a href="https://ig.fz.ax/" target="_blank" rel="noopener noreferrer">ig.fz.ax</a> &middot; CC0</em></p>
     </section>
 
     <!-- ==========================================

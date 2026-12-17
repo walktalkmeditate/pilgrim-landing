@@ -272,12 +272,78 @@
     return { state: state, rising: rising, alt: alt, text: text };
   }
 
+  // --- the sky band ---
+
+  /* The days of the streak, each in its sky: assets/sunpath/sky-days.json
+     (the daily sky photos at ig.fz.ax, one colour and clock time a day,
+     baked every morning by the Daily sky strip Action). Days before the
+     photos began, or without one, are plain. The photos colour days, never
+     places: the band says nothing of the road. */
+  var DAY_MS = 864e5;
+  function isoDay(ms){ return new Date(ms).toISOString().slice(0, 10); }
+
+  function bandDays(streak, lastDay, skyDays){
+    var byDate = {};
+    (skyDays || []).forEach(function (d) { byDate[d[0]] = d; });
+    var began = skyDays && skyDays.length ? skyDays[0][0] : null;
+    var end = Date.parse(lastDay + 'T00:00:00Z'), out = [];
+    for (var i = streak - 1; i >= 0; i--) {
+      var date = isoDay(end - i * DAY_MS), sky = byDate[date];
+      out.push(sky ? { date: date, color: sky[1], time: sky[2], state: 'photo' }
+        : { date: date, color: null, time: null, state: !began || date < began ? 'before' : 'none' });
+    }
+    return out;
+  }
+
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function dayName(iso){
+    var d = new Date(iso + 'T00:00:00Z');
+    return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()];
+  }
+
+  function bandReadout(day){
+    return dayName(day.date) + ' · ' + (day.state === 'photo' ? 'the sky at ' + day.time
+      : day.state === 'before' ? 'before the daily sky photos began' : 'no photograph this day');
+  }
+
+  /* The turnings that have pages (/sunpath/<year>-<key>/), by the UTC date
+     of their instant; js/collective-trail.test.js holds this list to the
+     pages, so a new year of pages asks for its dates here. */
+  var TURNINGS = [
+    ['2026-03-20', '2026-spring-equinox'], ['2026-06-21', '2026-summer-solstice'], ['2026-09-23', '2026-autumn-equinox'], ['2026-12-21', '2026-winter-solstice'],
+    ['2027-03-20', '2027-spring-equinox'], ['2027-06-21', '2027-summer-solstice'], ['2027-09-23', '2027-autumn-equinox'], ['2027-12-22', '2027-winter-solstice'],
+    ['2028-03-20', '2028-spring-equinox'], ['2028-06-20', '2028-summer-solstice'], ['2028-09-22', '2028-autumn-equinox'], ['2028-12-21', '2028-winter-solstice']
+  ];
+
+  function turning(t){
+    var key = t[1].slice(5);
+    return { date: t[0], slug: t[1], href: '/sunpath/' + t[1] + '/', name: key.replace('-', ' ') };
+  }
+
+  /* The turnings inside the band, at their day, and the next one after
+     `today`, with how many days off it is. */
+  function bandTurnings(days, today){
+    var first = days.length ? days[0].date : today, last = days.length ? days[days.length - 1].date : today;
+    var inBand = [];
+    TURNINGS.forEach(function (t) {
+      if (t[0] < first || t[0] > last) return;
+      var mark = turning(t);
+      mark.i = Math.round((Date.parse(t[0]) - Date.parse(first)) / DAY_MS);
+      inBand.push(mark);
+    });
+    var next = TURNINGS.filter(function (t) { return t[0] > today; })[0];
+    var ahead = next ? turning(next) : null;
+    if (ahead) ahead.inDays = Math.round((Date.parse(next[0]) - Date.parse(today)) / DAY_MS);
+    return { inBand: inBand, next: ahead };
+  }
+
   var api = {
     points: points, arcs: arcs, pointAt: pointAt, stretch: stretch, pathD: pathD,
     place: place, ordinal: ordinal, templeReached: templeReached, placeLine: placeLine,
     stamp: stamp, cosmicScene: cosmicScene,
     visitStep: visitStep, whenAgo: whenAgo, since: since, tomorrowLine: tomorrowLine,
-    lanternWhere: lanternWhere, sunAltitude: sunAltitude, sky: sky
+    lanternWhere: lanternWhere, sunAltitude: sunAltitude, sky: sky,
+    bandDays: bandDays, bandReadout: bandReadout, bandTurnings: bandTurnings, TURNINGS: TURNINGS
   };
 
   if (typeof module !== 'undefined' && module.exports) {

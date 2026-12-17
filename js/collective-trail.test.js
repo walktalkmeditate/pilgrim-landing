@@ -15,7 +15,8 @@
    - Earth, Moon and Sun keep their distances true;
    - since your last visit: how far, between which places, which stretch;
    - tomorrow's road in a sentence;
-   - the sun at the lantern's place, its clock, and the line for its light.
+   - the sun at the lantern's place, its clock, and the line for its light;
+   - the streak's days in their photographed skies, and the turnings on it.
    ============================================= */
 
 'use strict';
@@ -180,6 +181,39 @@ var dawn = T.sky(greenwich, Date.UTC(2026, 11, 17, 7, 40), 'New Moon');
 ok(dawn.state === 'twilight' && dawn.rising && /lightening before sunrise\.$/.test(dawn.text), 'before sunrise, lightening  (' + dawn.alt.toFixed(1) + '°)');
 var dusk = T.sky(greenwich, Date.UTC(2026, 11, 17, 16, 15), 'New Moon');
 ok(dusk.state === 'twilight' && !dusk.rising && /light going after sunset\.$/.test(dusk.text), 'after sunset, the light going  (' + dusk.alt.toFixed(1) + '°)');
+
+console.log('\n=== the sky band ===\n');
+
+var skyDays = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'sunpath', 'sky-days.json'), 'utf8')).days;
+var band = T.bandDays(270, '2026-12-17', skyDays);
+eq(band.length, 270, 'a day for each day of the streak');
+ok(band[0].date === '2026-03-23' && band[269].date === '2026-12-17', 'ending on the last day walked  (' + band[0].date + ' to ' + band[269].date + ')');
+var began = skyDays[0][0];
+ok(band.every(function (d) { return d.date < began ? d.state === 'before' && !d.color : true; }), 'before the photos began, plain  (' + began + ')');
+var photo = band.filter(function (d) { return d.state === 'photo'; });
+ok(photo.length > 200 && photo.every(function (d) {
+  var s = skyDays.filter(function (x) { return x[0] === d.date; })[0];
+  return s && s[1] === d.color && s[2] === d.time;
+}), 'each photographed day in its own colour, at its own time  (' + photo.length + ' days)');
+var gap = T.bandDays(3, '2026-05-06', [['2026-05-04', '#123456', '07:00'], ['2026-05-06', '#654321', '08:00']]);
+eq(gap.map(function (d) { return d.state; }).join(), 'photo,none,photo', 'a day without a photo, plain, and said to be');
+
+eq(T.bandReadout(gap[0]), '4 May · the sky at 07:00', 'the readout: the day and the photo\'s time');
+eq(T.bandReadout(gap[1]), '5 May · no photograph this day', 'or that there was none');
+eq(T.bandReadout(T.bandDays(1, '2026-04-01', skyDays)[0]), '1 April · before the daily sky photos began', 'or that the photos had not begun');
+
+var marks = T.bandTurnings(band, '2026-12-17');
+eq(marks.inBand.map(function (m) { return m.slug + '@' + m.i; }).join(' '), '2026-summer-solstice@90 2026-autumn-equinox@184', 'the turnings in the band, at their days');
+ok(marks.next.slug === '2026-winter-solstice' && marks.next.inDays === 4 && marks.next.href === '/sunpath/2026-winter-solstice/', 'and the next, four days off, with its page');
+eq(marks.next.name, 'winter solstice', 'named in words');
+
+var pages = fs.readdirSync(path.join(ROOT, 'sunpath')).filter(function (d) { return /^\d{4}-/.test(d); }).sort();
+var listed = T.TURNINGS.map(function (t) { return t[1]; }).sort();
+ok(JSON.stringify(pages) === JSON.stringify(listed), 'every turning page is in the list, and nothing else  (' + pages.length + ' pages)');
+ok(T.TURNINGS.every(function (t) {
+  var d = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'sunpath', 'turnings', t[1] + '.json'), 'utf8'));
+  return d.instantUTC.slice(0, 10) === t[0];
+}), 'each at the UTC date of its instant');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) {

@@ -259,7 +259,8 @@ const BASELINE_KB = {
   // +0.73 (160.04): the footprints become bare soles pressed in ink — one sole and three grains drawn once, twelve prints that press in and settle, their rules moved here from the shared stylesheet (index.html +0.84, css/styles.css -0.10).
   // +5.47 (165.51): where we are today — the collective trail draws the day's real road with the lantern where everyone's km reach, the place and its question, and a passport of every road and horizon (js/collective-trail-view.js +6.40, new, which also now owns the /api/now fetch the hero's lanterns hear; the core, rewritten from the sine trail's layout, js/collective-trail.js +0.72), less the sine trail's inline script and styles (index.html -1.67). The roads themselves (assets/trail-roads.json) are fetched only when the section is near.
   // +3.50 (169.01): the trail keeps time — since your last visit, how far and between which places, inked warmer on the road; the lantern's hour and light where it stands (the sun's altitude there, the moon's phase); tomorrow's road (js/collective-trail.js +2.30, js/collective-trail-view.js +0.88, index.html +0.32).
-  'index.html':                                 169.01,
+  // +2.63 (171.64): the streak becomes its days, each in that day's photographed sky (assets/sunpath/sky-days.json, fetched with the roads), read by touch, pointer or arrow keys, with the turnings linked and the last visit marked; the flame goes (js/collective-trail.js +1.15, js/collective-trail-view.js +0.97, index.html +0.52).
+  'index.html':                                 171.64,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).
