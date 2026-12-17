@@ -267,7 +267,8 @@ const BASELINE_KB = {
   // +0.57 (82.61): night follows the duck for the visit, star mode silences the opening's own stars, and stars behind the words are faint rather than gone (js/walk-opening.js +0.49, js/walk-sky-life.js +0.08).
   // +0.91 (83.52): the polish pass — the moon through the weather, a gentler bend onto the track, a paper fade under the top bar, keyboard rings and 44 px targets, readable footer, a heading per finished road, six-kanji seals, the falls drawn for the dark they are on, the hills fading into the paper (css/walk.css +0.39, js/walk-opening.js +0.15, js/walk-core.js +0.11, css/walk-road.css +0.10, js/walk.js +0.09, js/walk-road.js +0.08).
   // +0.61 (84.13): the final review's fixes — a rest as tall as its tallest day so stepping moves nothing, the same sky across a resize that changes nothing, the toggle's moon drawn for the theme it shows, place kept by a cut (js/walk-road.js +0.24, js/walk-sky-life.js +0.16, js/walk-opening.js +0.15, css/walk-road.css +0.05).
-  'walk.html':                                  84.13,
+  // +0.13 (84.26): the deferred pass — the duck's glyphs pressed into the ink's tone, no transitions under reduced motion, a road that cannot be drawn says so, resting Next holds only what is next (css/walk-road.css +0.10, js/walk-opening.js +0.02, js/walk.js +0.01).
+  'walk.html':                                  84.26,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,

@@ -89,5 +89,11 @@ ok(/\.walk-shelf-seal span \{[^}]*text-decoration: underline dotted/.test(css) &
 ok(/\.walk-duck-link::before \{[^}]*inset: -4px/.test(css), 'the duck at the head of the road is big enough to touch');
 ok(/:root \{[^}]*--road-mist-gold: rgba\(236, 220, 182, 0\.4\)/.test(css), 'the light gold mist is a haze, not a highlighter');
 ok(/window\.scrollTo\(\{ top: [^}]*behavior: 'instant' \}\)/.test(road), 'keeping the reader\'s place is a jump cut, never the site\'s smooth scroll (review)');
+
+console.log('\n=== the deferred pass ===\n');
+ok(/\.walk-station-glyph \{[^}]*filter: grayscale\(1\)/.test(css), 'the duck\'s glyphs are set in the ink\'s own tone, not full color');
+ok(/@media \(prefers-reduced-motion: reduce\) \{[^@]*\.walk-shelf-seal-mark,\s*\.walk-station-rain \{ transition: none; \}/.test(css), 'with motion reduced, the shelf seal and the margin rain do not ease either');
+ok(/try \{\s*unfurled = window\.WalkRoad\.mount\(/.test(walk), 'an archive that cannot be drawn says so like one that cannot be fetched');
+ok(!/walk-road|WalkRoad/.test(read('css/styles.css')) && !/Shikoku Henro/.test(html), 'the page no longer says the duck is on the Shikoku Henro: its road changes');
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

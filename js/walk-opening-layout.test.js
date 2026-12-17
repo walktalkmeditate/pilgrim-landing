@@ -80,12 +80,16 @@ ok(/new MutationObserver\(function \(\) \{[\s\S]*?star\(\)[\s\S]*?sky\.set\(life
 
 ok(/C\.moonVeil\(state\.weather\)/.test(opening) && /\.walk-opening-moon\[data-veil="veiled"\]/.test(css), 'the moon is veiled by cloud and not drawn in fog, rain or snow');
 ok(/toggleAttribute\('data-topbar-on-paper', !entries\[0\]\.isIntersecting\)/.test(opening) && /body\[data-topbar-on-paper\] \.walk-topbar::before \{[^}]*opacity: 1/.test(css), 'past the opening, the top bar rests on paper, so the road\'s words never run under it');
-ok(/renderStats\(state\.stale \? \{\} : duck\)/.test(opening), 'a stale feed claims no day and no distance either');
 ok(/\.walk-back:focus-visible,\s*\.walk-moon:focus-visible,\s*\.walk-source a:focus-visible \{[^}]*outline: 2px solid/.test(css), 'the back link, the theme toggle and the source link show a ring when the keyboard reaches them');
 
 ok(/dark: function \(\) \{ return state\.darkSky \|\| document\.documentElement\.getAttribute\('data-theme'\) === 'dark'; \}/.test(opening) && /o\.dark\(\)/.test(life), 'the falls\' water is drawn for the dark it is on, sky or theme');
 ok(/\.walk-moon \{[^}]*width: 44px;[^}]*height: 44px/.test(css), 'the theme toggle is big enough to touch');
 ok(/\.walk-opening-ridges,\s*\.walk-opening-scene \{[^}]*mask-image: linear-gradient/.test(css), 'the hills fade into the paper at the opening\'s foot');
 ok(/redrawToggle\(toggle, 'Switch to light mode'\)/.test(opening) && /redrawToggle\(toggle, ownLabel\)/.test(opening), 'under the duck\'s night the toggle says what pressing it will do');
+
+ok(/var MOON_PHONE_X = 58;/.test(opening), 'on a phone the moon stands in the title\'s row, well clear of the toggle\'s own moon');
+ok(/renderStats\(state\.stale \|\| duck\.mode === 'resting' \? \{\} : duck\)/.test(opening), 'resting, Next on the road holds only what is next; the plate below says how far the road was');
+ok(/opts\.departure >= today/.test(opening), 'a departure day already past is not promised as one to come');
+ok(!/data-walk-night/.test(opening), 'no attribute set that nothing reads');
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

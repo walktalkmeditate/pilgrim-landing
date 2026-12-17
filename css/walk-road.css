@@ -82,7 +82,9 @@ body.constellation {
 }
 .walk-station-place span { margin-left: 0.45rem; }
 .walk-station-sub { margin: 0 0 0.6rem; font-size: 0.82rem; font-style: italic; color: var(--road-muted); }
-.walk-station-glyph { margin: 0 0 0.3rem; font-size: 1.15rem; }
+/* The duck's glyphs are color emoji; on an ink page they are pressed
+   into the ink's tone, the way a stamp takes the color of its pad. */
+.walk-station-glyph { margin: 0 0 0.3rem; font-size: 1.15rem; filter: grayscale(1) sepia(0.25); opacity: 0.7; }
 .walk-station-text { max-width: 32rem; font-size: 1.18rem; line-height: 1.55; color: var(--walk-ink); text-wrap: pretty; }
 .walk-station-text p, p.walk-station-text { margin: 0; }
 .walk-station-text p + p { margin-top: 0.7rem; }
@@ -209,6 +211,8 @@ body.constellation {
   .walk-duck-link img, .walk-bead { transition: none; }
   .walk-duck-link:hover img, .walk-duck-link:active img { transform: none; }
   .walk-duck-plink { display: none; }
+  .walk-shelf-seal-mark,
+  .walk-station-rain { transition: none; }
 }
 
 @media (max-width: 640px) {

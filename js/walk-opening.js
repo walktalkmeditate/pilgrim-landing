@@ -21,7 +21,7 @@
   // can rise to 40% of it, so the moon keeps to the sky above and right.
   var MOON_SKY_BOTTOM = 40;
   var MOON_MIN_X = 62;
-  var MOON_PHONE_X = 82;
+  var MOON_PHONE_X = 58;
   var NARROW = 640;
   var VIEW = { w: 1000, h: 620 };
   var FAR = { base: 300, amp: 190 };
@@ -107,10 +107,11 @@
     var C = window.WalkCore, duck = feed.duck;
     var line = document.getElementById('walk-next-line');
     var moons = document.getElementById('walk-next-moons');
-    renderStats(state.stale ? {} : duck);
+    renderStats(state.stale || duck.mode === 'resting' ? {} : duck);
     line.textContent = '';
     moons.textContent = '';
-    if (!state.stale && duck.mode === 'resting' && opts.departure) {
+    var today = new Date(opts.now).toISOString().slice(0, 10);
+    if (!state.stale && duck.mode === 'resting' && opts.departure && opts.departure >= today) {
       line.textContent = C.departureLine(opts.departure, window.Moon ? window.Moon.getMoonPhase : null);
       drawMoons(moons, opts.now, opts.departure);
     } else if (!state.stale && duck.mode !== 'resting' && opts.scroll && typeof opts.duckKm === 'number') {
@@ -300,7 +301,6 @@
     var toggle = document.getElementById('moon-toggle');
     var ownLabel = toggle ? toggle.getAttribute('aria-label') : null;
     root.setAttribute('data-theme', 'dark');
-    root.setAttribute('data-walk-night', '');
     if (bar) bar.content = NIGHT_BAR;
     // main.js's own words for what a press does from a light page's night.
     redrawToggle(toggle, 'Switch to light mode');
@@ -308,7 +308,6 @@
       if (!e.target.closest || !e.target.closest('#moon-toggle')) return;
       document.removeEventListener('click', giveBack, true);
       e.stopImmediatePropagation();
-      root.removeAttribute('data-walk-night');
       root.setAttribute('data-theme', own || 'light');
       if (bar && ownBar) bar.content = ownBar;
       redrawToggle(toggle, ownLabel);

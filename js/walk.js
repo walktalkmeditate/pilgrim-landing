@@ -259,14 +259,23 @@
     note.remove();
     const host = document.createElement("div");
     box.append(host);
-    unfurled = window.WalkRoad.mount(host, {
-      items: Core.groupRest(archive.entries || []),
-      scroll,
-      label: `The duck’s days on the ${p.name}`,
-      plate: p,
-      origin: { first, routeName: p.name },
-      reduce: reducedMotion(),
-    });
+    try {
+      unfurled = window.WalkRoad.mount(host, {
+        items: Core.groupRest(archive.entries || []),
+        scroll,
+        label: `The duck’s days on the ${p.name}`,
+        plate: p,
+        origin: { first, routeName: p.name },
+        reduce: reducedMotion(),
+      });
+    } catch (err) {
+      console.error(err);
+      fold(shelf, box);
+      box.hidden = false;
+      note.textContent = "The road could not be unfurled just now.";
+      box.append(note);
+      return;
+    }
     // The reader goes where the road went, not left behind on the shelf.
     const name = host.querySelector(".walk-road-plate-title");
     if (name) {
