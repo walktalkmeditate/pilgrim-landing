@@ -608,7 +608,7 @@
       var label = timelapseBtn.querySelector('.sunpath-timelapse-label');
       var icon = timelapseBtn.querySelector('.sunpath-timelapse-icon');
       if (label) label.textContent = 'play 24 hours';
-      if (icon) icon.textContent = '▶';
+      if (icon) icon.textContent = '►';
     }
     // Restore the pre-play scrub state so the globe doesn't strand mid-sweep.
     scrubDate = timelapsePrevScrub;

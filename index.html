@@ -445,6 +445,22 @@
       .footprint.visible use { animation: none; }
     }
 
+    /* Each of the story's links ends in its own mark: three for walk, talk
+       and meditate, Apple's command key, Google Play's triangle and a
+       printer's fleuron. None has an emoji form, so no device draws one as
+       an emoji (js/emoji-safe.test.js). */
+    .link-mark {
+      display: inline-block;
+      margin-left: 0.15em;
+      opacity: 0.8;
+    }
+
+    /* The Play triangle is solid, so it is set smaller to weigh the same. */
+    .link-mark--solid {
+      font-size: 0.68em;
+      vertical-align: 0.1em;
+    }
+
     .horizon-season {
       max-width: 24rem;
       text-wrap: balance;
@@ -1751,7 +1767,7 @@
                   <p class="ws-share-place" style="--i:2">Tanabe</p>
                   <p class="ws-share-weather" style="--i:3">Clear · waxing crescent ☽ · 18°C</p>
                   <p class="ws-share-epigraph" style="--i:4">“the light on the water keeps changing, and I keep trying to hold it still”</p>
-                  <p class="ws-share-doors" style="--i:5"><span class="ws-pill ws-pill--solid">▶&nbsp;&nbsp;walk with me</span><span class="ws-pill">as it happened · 2h 41m</span><span class="ws-pill"><img src="assets/pilgrim-logo.png" alt="" width="20" height="20">walk this</span></p>
+                  <p class="ws-share-doors" style="--i:5"><span class="ws-pill ws-pill--solid">►&nbsp;&nbsp;walk with me</span><span class="ws-pill">as it happened · 2h 41m</span><span class="ws-pill"><img src="assets/pilgrim-logo.png" alt="" width="20" height="20">walk this</span></p>
                 </div>
                 <p class="ws-safari">walk.pilgrimapp.org</p>
               </div>
@@ -1932,16 +1948,16 @@
 
         <div class="story-links reveal">
           <a href="https://walktalkmeditate.org" target="_blank" rel="noopener noreferrer">
-            Inspired by the practice of Walk, Talk, Meditate &#8599;
+            Inspired by the practice of Walk, Talk, Meditate <span class="link-mark" aria-hidden="true">&#8258;</span>
           </a>
           <a href="https://github.com/walktalkmeditate/pilgrim-ios" target="_blank" rel="noopener noreferrer">
-            iOS source on GitHub &#8599;
+            iOS source on GitHub <span class="link-mark" aria-hidden="true">&#8984;</span>
           </a>
           <a href="https://github.com/walktalkmeditate/pilgrim-android" target="_blank" rel="noopener noreferrer">
-            Android source on GitHub &#8599;
+            Android source on GitHub <span class="link-mark link-mark--solid" aria-hidden="true">&#9658;</span>
           </a>
           <a href="/press">
-            Press Kit &#8599;
+            Press Kit <span class="link-mark" aria-hidden="true">&#10086;</span>
           </a>
         </div>
       </div>

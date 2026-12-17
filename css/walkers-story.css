@@ -256,6 +256,8 @@ body.walker-story a { color: inherit; }
 .ph-pills { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
 .ph-pills span { padding: 7px 14px; border-radius: 16px; background: var(--parch2); font: 400 11px var(--ui); }
 .ph-pills span.is-hl { box-shadow: 0 0 0 1.5px var(--dawn); }
+/* Lato's up arrow turned north-east: U+2197 is not in the font, and iOS draws it as an emoji. */
+.ph-ext { display: inline-block; font-style: normal; transform: rotate(45deg); }
 
 /* letter */
 .s-letter { position: absolute; left: 64%; top: 50%; width: min(520px, 86vw); transform: translate(-50%, -44%) rotate(-1.2deg); background: #F3EDE2; color: #2C241E; border-radius: 4px; padding: 38px 44px; font: italic 400 21px/1.55 var(--serif); box-shadow: 0 30px 80px rgba(0,0,0,.55); opacity: 0; transition: opacity .7s, transform .7s; pointer-events: none; }
