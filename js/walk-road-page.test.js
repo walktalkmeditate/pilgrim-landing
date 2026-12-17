@@ -37,7 +37,6 @@ ok(/'An earlier day of rest'/.test(road) && /aria-disabled/.test(road), 'a rest\
 ok(/\.walk-rest-step \{[^}]*width: 2\.75rem;[^}]*height: 2\.75rem/.test(css), 'and are big enough to touch');
 ok(/'watching ' \+ watch\.name/.test(road) && /line\.heard/.test(road), 'a rest names what the duck watches, and keeps what it heard');
 ok(/kmSinceLastEntry/.test(road) && /e\.author/.test(road), 'a station keeps the old journal\'s weather, distance and a letter\'s author');
-ok(/a\.target = '_blank'/.test(road) && /'The duck’s own site, chiefrubberduck\.org'/.test(road), 'the duck at the head of the road is a named link');
 ok(/--sway/.test(road) && /var\(--sway, 0px\)/.test(css), 'each station\'s dot sits on the brush, wherever it sways');
 ok(!/walk-road|WalkRoad/.test(read('css/styles.css') + read('js/main.js')), 'nothing lands in the shared files');
 
@@ -86,7 +85,6 @@ ok(/5: \[\[27, 12\.5\]/.test(road) && /slice\(0, 6\)/.test(road), 'a place of fi
 ok(/\.walk-station-body \{[^}]*max-width: 31rem/.test(css), 'a day\'s words stop short of the region\'s name in the margin');
 ok(/max-width: 640px\)[\s\S]*\.walk-station-rain \{ display: none; \}/.test(css), 'on a phone the margin\'s rain no longer crosses the words; the stroke\'s bleed says it');
 ok(/\.walk-shelf-seal span \{[^}]*text-decoration: underline dotted/.test(css) && /\.walk-shelf-seal-mark \{[^}]*rotate\(-2deg\)/.test(css), 'a shelf seal looks like something to open, even without hover');
-ok(/\.walk-duck-link::before \{[^}]*inset: -4px/.test(css), 'the duck at the head of the road is big enough to touch');
 ok(/:root \{[^}]*--road-mist-gold: rgba\(236, 220, 182, 0\.4\)/.test(css), 'the light gold mist is a haze, not a highlighter');
 ok(/window\.scrollTo\(\{ top: [^}]*behavior: 'instant' \}\)/.test(road), 'keeping the reader\'s place is a jump cut, never the site\'s smooth scroll (review)');
 
@@ -95,5 +93,17 @@ ok(/\.walk-station-glyph \{[^}]*filter: grayscale\(1\)/.test(css), 'the duck\'s 
 ok(/@media \(prefers-reduced-motion: reduce\) \{[^@]*\.walk-shelf-seal-mark,\s*\.walk-station-rain \{ transition: none; \}/.test(css), 'with motion reduced, the shelf seal and the margin rain do not ease either');
 ok(/try \{\s*unfurled = window\.WalkRoad\.mount\(/.test(walk), 'an archive that cannot be drawn says so like one that cannot be fetched');
 ok(!/walk-road|WalkRoad/.test(read('css/styles.css')) && !/Shikoku Henro/.test(html), 'the page no longer says the duck is on the Shikoku Henro: its road changes');
+console.log('\n=== the road, a brush ===\n');
+ok(/R\.brushWidths\(/.test(road) && /R\.ribbonPath\(/.test(road), 'the road is a brush ribbon, widened by the core');
+ok(/walk-road-ribbon/.test(road) && /walk-road-bristle/.test(road) && /walk-road-glow/.test(road), 'with dry-brush edges, faint bristles and a glow for the dark');
+ok(/baseFrequency: '0\.35 0\.05'/.test(road), 'its edges are displaced like a dry brush');
+ok(/walk-road-bead/.test(road) && /R\.BASE_W/.test(road), 'a wet bead rides the tip, as wide as the brush there');
+ok(!/duckLink|walk-duck-link|chiefrubberduck\.org/.test(road + css) && !/duck: \{ still/.test(walk), 'the road no longer carries its own duck link; the hero\'s duck is the link');
+ok(/\[data-theme="dark"\][^{]*\.walk-road-ribbon \{[^}]*fill:/.test(css), 'in the dark the brush is a pale moonlit line');
+ok(/<svg class="walk-trail" id="walk-trail" aria-hidden="true"><\/svg>/.test(html), 'one path runs from the duck into the road');
+ok(/WalkOpening\.path\(\)/.test(walk) && /fonts\.ready\.then/.test(walk), 'drawn after the road mounts, and again once the fonts settle');
+const pathAt = read('js/walk-opening.js').indexOf('function drawPath(');
+ok(pathAt > 0 && /R\.ribbonPath\(/.test(read('js/walk-opening.js').slice(pathAt, pathAt + 2600)), 'the path is the same brush as the road');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

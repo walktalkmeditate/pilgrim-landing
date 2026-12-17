@@ -352,7 +352,6 @@
       if (empty) empty.hidden = false;
       return;
     }
-    const stale = Core.isStale(feed, STALE_FEED_DAYS, nowMs());
     try {
       window.WalkRoad.mount(host, {
         items,
@@ -362,13 +361,14 @@
         plate: feed.duck.mode === "resting" ? (feed.pilgrimages || []).find((p) => p.route === feed.duck.route) || null : null,
         ongoingRest: feed.duck.mode === "resting",
         watch: feed.duck.watch ? { name: feed.duck.watch, ja: feed.duck.watchJa || null } : null,
-        duck: { still: stale || feed.duck.mode === "resting" || items[0].kind === "meditation" || items[0].kind === "stillness" },
         origin: {
           first: !(feed.pilgrimages || []).some((p) => p.route !== feed.duck.route),
           routeName: feed.duck.routeName,
         },
         reduce: reducedMotion(),
       });
+      window.WalkOpening.path();
+      if (document.fonts) document.fonts.ready.then(() => window.WalkOpening.path());
     } catch (err) {
       console.error(err);
     }

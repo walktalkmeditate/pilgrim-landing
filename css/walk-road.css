@@ -29,7 +29,8 @@ body.constellation {
 .walk-empty { padding-left: calc(var(--road-x) + 44px); font-style: italic; color: var(--road-muted); }
 
 /* The plate: a finished road's seal and colophon */
-.walk-road-plate { display: flex; align-items: center; gap: 1.2rem; margin: 0 0 14svh calc(var(--road-x) - 29px); }
+/* The plate stands beside the road, so the path from the duck runs past it. */
+.walk-road-plate { display: flex; align-items: center; gap: 1.2rem; margin: 0 0 14svh calc(var(--road-x) + 44px); }
 .walk-plate-seal { flex: none; width: 58px; height: 58px; transform: rotate(-4deg); }
 .walk-road-plate-words p { margin: 0; font-size: 1rem; line-height: 1.6; color: var(--road-muted); }
 .walk-road-plate-title { margin: 0; font-weight: inherit; font-size: 1.15rem; line-height: 1.6; color: var(--walk-ink); }
@@ -46,13 +47,24 @@ body.constellation {
 .walk-road { position: relative; }
 .walk-road-ink { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
 .walk-road-tile { position: absolute; left: 0; overflow: visible; }
-.walk-road-stroke { fill: none; stroke: var(--walk-ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+/* A brush, not a line (js/walk-road.js): a ribbon that pools where each day
+   begins and swells on climbs, dry-edged, with faint bristles alongside; in
+   the dark a pale moonlit line with a soft glow. */
+.walk-road-ribbon { fill: var(--walk-ink); opacity: 0.88; }
+.walk-road-glow { fill: none; stroke: var(--walk-ink); stroke-width: 14; opacity: 0.04; stroke-linecap: round; }
+.walk-road-bristle { fill: none; stroke: var(--walk-ink); stroke-width: 1.1; stroke-dasharray: 7 3 2 5 11 4; opacity: 0.26; }
+.walk-road-bristle--r { stroke-dasharray: 3 6 9 2 5 7; opacity: 0.12; }
+[data-theme="dark"] .walk-road-ribbon { fill: #ece6d8; opacity: 0.82; }
+[data-theme="dark"] .walk-road-glow { stroke: #ece6d8; opacity: 0.09; }
+[data-theme="dark"] .walk-road-bristle { stroke: #ece6d8; }
 .walk-road-bleed { fill: none; stroke: var(--walk-ink); stroke-width: 9; stroke-linecap: round; opacity: 0.14; }
-.walk-road-head {
-  position: absolute; left: -4.5px; top: -4.5px; width: 9px; height: 9px; border-radius: 50%;
-  background: var(--walk-ink); opacity: 0.55; pointer-events: none; transition: opacity 600ms ease;
+/* The wet bead at the brush's tip. */
+.walk-road-bead {
+  position: absolute; left: -4px; top: -6px; width: 8px; height: 12px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.5), transparent 40%), var(--walk-ink);
+  opacity: 0.9; pointer-events: none; transition: opacity 600ms ease;
 }
-.walk-road-head.is-done { opacity: 0; }
+.walk-road-bead.is-done { opacity: 0; }
 
 /* Stations */
 .walk-station-body { max-width: 31rem; }
@@ -130,20 +142,6 @@ body.constellation {
   color: var(--road-muted);
 }
 
-/* The duck at the head of the road: hover bob, a press, a plink ring */
-.walk-duck-link { position: absolute; z-index: 2; left: calc(var(--road-x) + var(--sway, 0px) - 18px); top: -10px; width: 36px; height: 36px; border: 0; border-radius: 50%; }
-.walk-station--rest .walk-duck-link { top: 4px; }
-.walk-duck-link::before { content: ""; position: absolute; inset: -4px; }
-.walk-duck-link img { display: block; width: 100%; height: 100%; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
-.walk-duck-link:hover img { transform: translateY(-2px) scale(1.06); }
-.walk-duck-link:active img { transform: scale(0.88); transition-duration: 110ms; }
-.walk-duck-link:focus-visible { outline: 2px solid var(--walk-ink-soft); outline-offset: 3px; }
-.walk-duck-plink {
-  position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
-  border: 1.3px solid var(--walk-ink); opacity: 0; pointer-events: none; animation: walk-plink 620ms ease-out forwards;
-}
-@keyframes walk-plink { 0% { opacity: 0.6; transform: scale(1); } 100% { opacity: 0; transform: scale(5.5); } }
-
 /* The margin: sacred places, regions, mist */
 .walk-road-margin { position: absolute; inset: 0; pointer-events: none; }
 .walk-site { position: absolute; display: flex; align-items: center; gap: 6px; transform: translateY(-50%); z-index: 1; }
@@ -193,12 +191,10 @@ body.constellation {
   .walk-station .walk-seal { opacity: 0; transform: scale(1.5) rotate(-12deg); transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease; }
   .walk-station-body { opacity: 0; transform: translateY(14px); transition: opacity 900ms ease, transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
   .walk-enso { opacity: 0; transform: rotate(-30deg) scale(0.9); transition: opacity 1.2s ease, transform 1.6s cubic-bezier(0.16, 1, 0.3, 1); }
-  .walk-duck-link { opacity: 0; transition: opacity 900ms ease; }
   .walk-site { opacity: 0; transition: opacity 800ms ease; }
   .walk-station.is-inked .walk-station-dot,
   .walk-station.is-inked .walk-station-body,
   .walk-station.is-inked .walk-enso,
-  .walk-station.is-inked .walk-duck-link,
   .walk-site.is-inked { opacity: 1; transform: none; }
   .walk-station.is-inked .walk-seal { opacity: 0.92; transform: rotate(-6deg); }
   .walk-station-rain::before { animation: walk-rain-fall 0.9s linear infinite; }
@@ -207,23 +203,20 @@ body.constellation {
 @keyframes walk-rain-fall { to { transform: translateY(46px); } }
 @keyframes walk-mist-drift { to { transform: translateX(-8%); } }
 @media (prefers-reduced-motion: reduce) {
-  .walk-road-head { display: none; }
-  .walk-duck-link img, .walk-bead { transition: none; }
-  .walk-duck-link:hover img, .walk-duck-link:active img { transform: none; }
-  .walk-duck-plink { display: none; }
+  .walk-road-bead { display: none; }
+  .walk-bead { transition: none; }
   .walk-shelf-seal-mark,
   .walk-station-rain { transition: none; }
 }
 
 @media (max-width: 640px) {
   .walk-road-section { --road-x: 46px; padding-left: 12px; padding-right: 16px; }
-  .walk-road-plate { margin-left: 0; }
+  .walk-road-plate { margin-left: calc(var(--road-x) + 34px); }
   .walk-station { padding-left: calc(var(--road-x) + 34px); }
   .walk-station[data-kind="threshold"] { margin-top: 40px; }
   .walk-station .walk-seal { left: calc(var(--road-x) + 34px); top: -44px; width: 32px; height: 32px; }
   .walk-station--rest { padding-left: calc(var(--road-x) + 56px); }
   .walk-enso { left: calc(var(--road-x) + var(--sway, 0px) - 42px); top: -28px; width: 84px; height: 84px; }
-  .walk-station--rest .walk-duck-link { top: -4px; }
   .walk-site-seal { width: 22px; height: 22px; }
   .walk-site-seal + .walk-site-name, .walk-site-name:not(:lang(ja)) { display: none; }
   .walk-site { gap: 0; }

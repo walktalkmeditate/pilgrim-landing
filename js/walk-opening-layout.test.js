@@ -109,7 +109,7 @@ const arriveAt = opening.indexOf('function arrive(');
 ok(arriveAt > 0 && /is-arriving/.test(opening) && /reduced\(\)/.test(opening.slice(arriveAt, arriveAt + 400)), 'the hero arrives far to near, never with motion reduced');
 ok(/e\.persisted/.test(opening) && /getEntriesByType\('navigation'\)/.test(opening), 'a page come back to does not arrive again (review focus 5)');
 ok(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\.walk-opening\.is-arriving/.test(css), 'arrival is motion-only CSS');
-ok(/is-before/.test(css) && !/is-before|is-arriving|animation:[^;]*walk-mist-drift/.test(outsideMotion(css)), 'nothing is hidden, moved or drifted for arrival outside the motion block');
+ok(/is-before/.test(css) && !/is-before|is-arriving|animation:[^;]*walk-sky-mist-drift/.test(outsideMotion(css)), 'nothing is hidden, moved or drifted for arrival outside the motion block');
 ok(/function renderLight\(/.test(opening) && /walk-light--/.test(opening) && /R\.moonPath\(/.test(opening), 'by night the moon at its phase, by day the sun, each with a bloom');
 ok(/C\.moonVeil\(state\.weather\)/.test(opening), 'the light is veiled by cloud and hidden in fog, rain and snow');
 const depthAt = opening.indexOf('function depth(');

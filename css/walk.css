@@ -746,11 +746,11 @@ body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge
 .walk-opening-mist i:last-child { top: 64svh; }
 @media (prefers-reduced-motion: no-preference) {
   .walk-scene-lamp { animation: walk-lamp 3.2s ease-in-out infinite; }
-  .walk-opening[data-sky] .walk-opening-mist i:first-child { animation: walk-mist-left 6s cubic-bezier(0.22, 1, 0.36, 1) forwards, walk-mist-drift 64s 6s ease-in-out infinite alternate; }
-  .walk-opening[data-sky] .walk-opening-mist i:last-child { animation: walk-mist-right 7s cubic-bezier(0.22, 1, 0.36, 1) forwards, walk-mist-drift 82s 7s ease-in-out infinite alternate-reverse; }
+  .walk-opening[data-sky] .walk-opening-mist i:first-child { animation: walk-mist-left 6s cubic-bezier(0.22, 1, 0.36, 1) forwards, walk-sky-mist-drift 64s 6s ease-in-out infinite alternate; }
+  .walk-opening[data-sky] .walk-opening-mist i:last-child { animation: walk-mist-right 7s cubic-bezier(0.22, 1, 0.36, 1) forwards, walk-sky-mist-drift 82s 7s ease-in-out infinite alternate-reverse; }
 }
 @keyframes walk-lamp { 0%, 100% { opacity: 0.9; } 40% { opacity: 0.55; } 60% { opacity: 1; } }
-@keyframes walk-mist-drift { from { translate: 0 0; } to { translate: -9% 0; } }
+@keyframes walk-sky-mist-drift { from { translate: 0 0; } to { translate: -9% 0; } }
 @keyframes walk-mist-left { from { transform: translateX(10%); } to { transform: translateX(-28%); opacity: 0.6; } }
 @keyframes walk-mist-right { from { transform: translateX(-10%); } to { transform: translateX(26%); opacity: 0.55; } }
 
@@ -786,6 +786,15 @@ body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge
 }
 body[data-topbar-on-paper] .walk-topbar::before { opacity: 1; }
 
+
+/* The path from the duck's feet into the road (js/walk-opening.js), over
+   the hero's foot and the plate, the same brush as the road below. */
+.walk-trail { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; overflow: visible; }
+.walk-trail-ink { fill: var(--walk-ink); opacity: 0.86; }
+.walk-trail-glow { fill: none; stroke: var(--walk-ink); stroke-width: 12; opacity: 0.05; stroke-linecap: round; }
+.walk-trail-reveal { fill: none; stroke: #fff; stroke-width: 40; stroke-dasharray: 1 1.2; stroke-dashoffset: 0; }
+[data-theme="dark"] .walk-trail-ink { fill: #ece6d8; opacity: 0.82; }
+[data-theme="dark"] .walk-trail-glow { stroke: #ece6d8; opacity: 0.08; }
 
 /* Listen (js/walk-sound.js): off until pressed, it says so. */
 .walk-listen {

@@ -273,7 +273,8 @@ const BASELINE_KB = {
   // +3.09 (93.84): the hero arrives — far to near through haze, a mist the cursor parts, the ranges at their own depths, the sun and moon as lights with a bloom, tonight's phase and shower beneath (js/walk-opening.js +2.01, css/walk.css +1.06, walk.html +0.01).
   // +2.11 (95.95): one wind through the sky — shooting stars (more on a shower's nights), geese or swallows, a cloud crossing the light, motes the lantern warms, a tap's ink ring, the duck looking up at each (js/walk-sky-life.js +1.54, js/walk-opening.js +0.63), the cedars swayed by the wind instead of their own loop (css/walk.css -0.05).
   // +1.62 (97.57): Listen — bells synthesized on request and the falls' hiss, no audio files and no audio context before the press (js/walk-sound.js +1.29, js/walk-opening.js +0.15, css/walk.css +0.14, walk.html +0.03).
-  'walk.html':                                  97.57,
+  // +1.07 (98.64): the road is a brush from the duck's feet — a path drawn down from the hero into the first station, a ribbon that pools and swells with dry edges and bristles, pale in the dark, a wet bead at its tip (js/walk-opening.js +0.87, css/walk.css +0.17, js/walk-road.js +0.03, css/walk-road.css +0.01, walk.html +0.01), less the road's own duck link (js/walk.js -0.02).
+  'walk.html':                                  98.64,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,

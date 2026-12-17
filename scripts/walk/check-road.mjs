@@ -209,6 +209,31 @@ async function main() {
     ok(folded.open === 'false' && folded.hidden && folded.roads === 1, 'tapped again, it folds away and stops being drawn');
     await shelf.close();
 
+    console.log('\n=== one road from the duck, through a resize and a theme switch ===\n');
+    const joined = `(() => {
+      const duck = document.getElementById('walk-opening-duck').getBoundingClientRect();
+      const trail = document.querySelector('#walk-trail .walk-trail-glow');
+      const dot = document.querySelector('#walk-road .walk-station-dot, #walk-road .walk-enso');
+      if (!trail || !dot) return null;
+      const a = trail.getPointAtLength(0), b = trail.getPointAtLength(trail.getTotalLength());
+      const m = trail.getScreenCTM(), at = (p) => ({ x: p.x * m.a + m.e, y: p.y * m.d + m.f });
+      const A = at(a), B = at(b), d = dot.getBoundingClientRect();
+      return { fromFeet: Math.round(Math.hypot(A.x - (duck.left + duck.width / 2), A.y - (duck.top + duck.height * 0.84))), toStation: Math.round(Math.hypot(B.x - (d.left + d.width / 2), B.y - (d.top + d.height / 2))) };
+    })()`;
+    const brush = await page(c, base, KUMANO, 1280, 800, false, { theme: 'light' });
+    const wideJoin = await brush.run(joined);
+    ok(wideJoin && wideJoin.fromFeet <= 6 && wideJoin.toStation <= 6, 'the brush leaves the duck\'s feet and meets the first station: ' + JSON.stringify(wideJoin));
+    await brush.size(390, 844, true);
+    await sleep(900);
+    const narrowJoin = await brush.run(joined);
+    ok(narrowJoin && narrowJoin.fromFeet <= 6 && narrowJoin.toStation <= 6, 'and still does after the screen narrows (review focus 2): ' + JSON.stringify(narrowJoin));
+    const lightFill = await brush.run(`getComputedStyle(document.querySelector('.walk-road-ribbon')).fill`);
+    await brush.run(`document.getElementById('moon-toggle').click()`);
+    await sleep(400);
+    const switched = await brush.run(`({ fill: getComputedStyle(document.querySelector('.walk-road-ribbon')).fill, trail: getComputedStyle(document.querySelector('.walk-trail-ink')).fill, again: ['is-before', 'is-arriving'].some((c) => document.querySelector('.walk-opening').classList.contains(c)) })`);
+    ok(switched.fill !== lightFill && switched.fill === switched.trail && !switched.again, 'a theme switch recolors the brush and the path in place, and the hero does not arrive again (review focus 1): ' + JSON.stringify({ lightFill, switched }));
+    await brush.close();
+
     console.log('\n=== the visitor\'s theme is the page\'s, at any hour ===\n');
     const night = await page(c, base, NIGHT, 1280, 800, false, { theme: 'light' });
     const kept = await night.run(`({ theme: document.documentElement.getAttribute('data-theme'), cookie: document.cookie, sky: document.querySelector('.walk-opening').dataset.sky, bar: document.querySelector('meta[name="theme-color"]').content, label: document.getElementById('moon-toggle').getAttribute('aria-label') })`);

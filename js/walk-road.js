@@ -13,9 +13,6 @@
   var C = window.WalkCore;
   var R = window.WalkRoadCore;
   var SVG = 'http://www.w3.org/2000/svg';
-  var DUCK_LINK = 'https://chiefrubberduck.org';
-  var DUCK_GIF = 'assets/duck/duck.gif';
-  var DUCK_STILL = 'assets/duck/duck-still.png';
   // The ink's leading edge, as a share of the screen's height.
   var FRONT = 0.74;
   // The stroke is drawn in bands this tall, each with its own filter: one
@@ -23,6 +20,10 @@
   var TILE = 1600;
   var OVERLAP = 12;
   var STEP = 6;
+  // Room past the last day for the bead, and the gap from the ribbon's edge
+  // to its faint bristle lines.
+  var BEAD_ROOM = 40;
+  var BRISTLE_GAP = 1.6;
   var SITE_GAP = 30;
   var NARROW = 640;
   var SWAY = { wide: 60, narrow: 22 };
@@ -117,27 +118,8 @@
     svg('circle', { cx: 15, cy: 15, r: 8, class: 'walk-station-dot-ink', filter: 'url(#sumi-dot)' }, g);
   }
 
-  function duckLink(li, still) {
-    var a = el('a', 'walk-duck-link', li);
-    a.href = DUCK_LINK;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.setAttribute('aria-label', 'The duck’s own site, chiefrubberduck.org');
-    var img = el('img', '', a);
-    img.src = still ? DUCK_STILL : DUCK_GIF;
-    img.alt = '';
-    img.width = 36;
-    img.height = 36;
-    // The site opens in a new tab, so this page keeps running and the ring
-    // finishes.
-    a.addEventListener('click', function () {
-      var ring = hidden(el('span', 'walk-duck-plink', a));
-      setTimeout(function () { ring.remove(); }, 700);
-    });
-  }
-
-  function day(li, e, duck) {
-    if (duck) duckLink(li, duck.still); else dot(li);
+  function day(li, e) {
+    dot(li);
     var ja = C.kanjiFor(e);
     if (e.kind === 'threshold' && ja) seal({ kind: 'kanji', text: ja }, li, 'walk-seal');
     var body = el('div', 'walk-station-body', li);
@@ -168,7 +150,7 @@
 
   // A rest is one still place: an ensō with a bead for each day there, and
   // one day's view at a time, stepped through with ‹ ›.
-  function rest(li, item, ongoing, watch, duck) {
+  function rest(li, item, ongoing, watch) {
     var lines = item.lines.slice().reverse();
     var b = R.beads(lines.length);
     var enso = svg('svg', { class: 'walk-enso', viewBox: '0 0 140 140', 'aria-hidden': 'true' }, li);
@@ -181,7 +163,6 @@
       var p = ensoPoint(ENSO.beadR, ENSO.a0 + 0.25 + (k + 0.5) / b.count * (ENSO.sweep - 0.5));
       dots.push(svg('circle', { cx: p[0], cy: p[1], r: b.r, class: 'walk-bead' }, enso));
     }
-    if (duck) duckLink(li, duck.still);
     var body = el('div', 'walk-station-body', li);
     el('p', 'walk-station-date', body, C.stillnessSpan(item, ongoing));
     placeLine(body, item.stageName, C.kanjiFor(item));
@@ -254,7 +235,7 @@
   }
 
   function line(pts) {
-    return 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1]; }).join('L');
+    return 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L');
   }
 
   function tiles(s, pts, width) {
@@ -266,7 +247,7 @@
       if (i < s.anchors.length - 1 && C.weatherCondition(a.item.weather) === 'rain') wet.push([a.y, s.anchors[i + 1].y]);
     });
     var tall = TILE + OVERLAP;
-    for (var top = Math.floor(s.inkTop / TILE) * TILE; top < s.H; top += TILE) {
+    for (var top = Math.floor(s.inkTop / TILE) * TILE; top < s.H + BEAD_ROOM; top += TILE) {
       var key = s.id + '-' + (top / TILE);
       var tile = svg('svg', { class: 'walk-road-tile', width: width, height: tall, viewBox: '0 ' + top + ' ' + width + ' ' + tall }, s.ink);
       tile.style.top = top + 'px';
@@ -274,18 +255,26 @@
       // Over the whole band in user space: a level stretch of road has no
       // height for a bounding-box filter region to grow from.
       var fiber = svg('filter', { id: key + '-fiber', filterUnits: 'userSpaceOnUse', x: 0, y: top, width: width, height: tall }, defs);
-      svg('feTurbulence', { type: 'fractalNoise', baseFrequency: 0.85, numOctaves: 2, seed: 11, result: 'n' }, fiber);
-      svg('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 1.6 }, fiber);
+      // Stretched along the road, so the ribbon's edges break like a dry brush.
+      svg('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.35 0.05', numOctaves: 2, seed: 11, result: 'n' }, fiber);
+      svg('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 1.8 }, fiber);
       var clip = svg('clipPath', { id: key + '-clip' }, defs);
       var rect = svg('rect', { x: 0, y: top, width: width, height: 0 }, clip);
-      var g = svg('g', { 'clip-path': 'url(#' + key + '-clip)', filter: 'url(#' + key + '-fiber)' }, tile);
-      var lo = top - STEP, hi = top + tall + STEP;
-      var slice = pts.filter(function (p) { return p[1] >= lo && p[1] <= hi; });
-      if (slice.length > 1) svg('path', { class: 'walk-road-stroke', d: line(slice) }, g);
-      wet.forEach(function (span) {
-        var bit = slice.filter(function (p) { return p[1] >= span[0] && p[1] <= span[1]; });
-        if (bit.length > 1) svg('path', { class: 'walk-road-bleed', d: line(bit) }, g);
-      });
+      var g = svg('g', { 'clip-path': 'url(#' + key + '-clip)' }, tile);
+      var lo = top - STEP, hi = top + tall + STEP, idx = [];
+      pts.forEach(function (p, i) { if (p[1] >= lo && p[1] <= hi) idx.push(i); });
+      if (idx.length > 1) {
+        var slice = idx.map(function (i) { return pts[i]; }), ws = idx.map(function (i) { return s.widths[i]; });
+        var edge = function (side) { return line(slice.map(function (p, k) { return [p[0] + side * (ws[k] / 2 + BRISTLE_GAP), p[1]]; })); };
+        svg('path', { class: 'walk-road-glow', d: line(slice) }, g);
+        svg('path', { class: 'walk-road-ribbon', d: R.ribbonPath(slice, ws), filter: 'url(#' + key + '-fiber)' }, g);
+        svg('path', { class: 'walk-road-bristle', d: edge(-1) }, g);
+        svg('path', { class: 'walk-road-bristle walk-road-bristle--r', d: edge(1) }, g);
+        wet.forEach(function (span) {
+          var bit = slice.filter(function (p) { return p[1] >= span[0] && p[1] <= span[1]; });
+          if (bit.length > 1) svg('path', { class: 'walk-road-bleed', d: line(bit) }, g);
+        });
+      }
       s.tiles.push({ top: top, rect: rect, shown: -1 });
     }
   }
@@ -333,19 +322,23 @@
     s.top = box.top + window.scrollY;
     var tops = s.lis.map(function (li) { return li.getBoundingClientRect().top - box.top; });
     s.anchors = s.lis.map(function (li, i) {
-      var mark = li.querySelector('.walk-station-dot, .walk-duck-link, .walk-enso');
+      var mark = li.querySelector('.walk-station-dot, .walk-enso');
       var r = mark.getBoundingClientRect();
       return { y: Math.round(r.top + r.height / 2 - box.top), km: s.kms[i], li: li, item: s.items[i] };
     });
     s.inkTop = s.anchors[0].y;
     s.H = s.anchors[s.anchors.length - 1].y;
-    var pts = R.strokePoints(s.anchors, s.height, amp, s.inkTop, Math.max(s.inkTop, s.H), STEP);
+    var sway = R.strokePoints(s.anchors, s.height, amp, s.inkTop, Math.max(s.inkTop, s.H), STEP);
     s.xAt = function (y) {
-      var k = Math.max(0, Math.min(pts.length - 1, Math.round((y - s.inkTop) / STEP)));
-      return axis + pts[k][0];
+      var k = Math.max(0, Math.min(sway.length - 1, Math.round((y - s.inkTop) / STEP)));
+      return axis + sway[k][0];
     };
     s.anchors.forEach(function (a) { a.li.style.setProperty('--sway', (s.xAt(a.y) - axis).toFixed(1) + 'px'); });
-    tiles(s, pts.map(function (p) { return [axis + p[0], p[1]]; }), width);
+    var pts = sway.map(function (p) { return [axis + p[0], p[1]]; });
+    s.widths = R.brushWidths(pts, s.anchors.map(function (a) { return a.y; }), function (y) {
+      return !!s.height && R.kmAtY(s.anchors, y) === null;
+    }, width < NARROW);
+    tiles(s, pts, width);
     margins(s, width, tops);
     s.size = sizeOf(s);
     s.next = 0;
@@ -368,7 +361,8 @@
     while (s.next < s.anchors.length && s.anchors[s.next].y < front + 8) s.anchors[s.next++].li.classList.add('is-inked');
     while (s.markNext < s.marks.length && s.marks[s.markNext].y < front) s.marks[s.markNext++].el.classList.add('is-inked');
     var y = Math.min(s.H, Math.max(s.inkTop, front));
-    s.head.style.transform = 'translate(' + s.xAt(y).toFixed(1) + 'px, ' + Math.round(y) + 'px)';
+    var k = Math.max(0, Math.min(s.widths.length - 1, Math.round((y - s.inkTop) / STEP)));
+    s.head.style.transform = 'translate(' + s.xAt(y).toFixed(1) + 'px, ' + Math.round(y) + 'px) scale(' + ((s.widths[k] || R.BASE_W) / R.BASE_W).toFixed(2) + ')';
     s.head.classList.toggle('is-done', front >= s.H);
   }
 
@@ -431,7 +425,7 @@
     if (o.plate) plate(host, o.plate);
     var road = el('div', 'walk-road', host);
     var ink = hidden(el('div', 'walk-road-ink', road));
-    var head = hidden(el('span', 'walk-road-head', road));
+    var head = hidden(el('span', 'walk-road-bead', road));
     var margin = hidden(el('div', 'walk-road-margin', road));
     var list = el('ol', 'walk-stations', road);
     list.setAttribute('aria-label', o.label || 'The duck’s days');
@@ -440,12 +434,11 @@
       li.dataset.kind = item.kind;
       li.dataset.date = item.date;
       li.dataset.season = C.seasonOf(item.date);
-      var duck = i === 0 && o.duck ? o.duck : null;
       if (item.kind === 'stillness') {
         li.classList.add('walk-station--rest');
-        rest(li, item, i === 0 && !!o.ongoingRest, o.watch || null, duck);
+        rest(li, item, i === 0 && !!o.ongoingRest, o.watch || null);
       } else {
-        day(li, item, duck);
+        day(li, item);
       }
       return li;
     });
@@ -460,7 +453,7 @@
       offName: (o.scroll && o.scroll.nameJa) || null,
       reduce: !!o.reduce,
       front: o.reduce ? Infinity : 0,
-      anchors: [], tiles: [], marks: [], regionCount: 0, next: 0, markNext: 0, size: ''
+      anchors: [], tiles: [], marks: [], widths: [], regionCount: 0, next: 0, markNext: 0, size: ''
     };
     road.addEventListener('focusin', function (e) {
       var li = e.target.closest && e.target.closest('.walk-station');

@@ -43,6 +43,9 @@
   var LANTERN = { x: 150, y: 467, grid: 594 };
   var PEEK = { reach: 0.4, lift: 1.6, ms: 2600 };
   var WADDLE = 4.6;
+  // The path from the duck's feet into the road: thin at the duck, swelling
+  // toward the reader by the hero's foot, drawn down after the duck settles.
+  var PATH = { samples: 90, from: 0.8, swell: 4.6, drift: 14, drawMs: 2200, delayMs: 1300 };
   var CEDAR_SWAY = { gust: 1.8, own: 0.6, rate: 0.9 };
   // What the sky's life reads every frame is kept here, measured only when
   // the opening is laid out.
@@ -342,6 +345,46 @@
     addEventListener('resize', place, { passive: true });
   }
 
+  // One road from the duck to the oldest day: a brush path from the duck's
+  // feet, past the plate, to the first station, where the road takes over.
+  // Measured on mount, when the fonts settle and on resize, never per frame.
+  function drawPath() {
+    var R = window.WalkRoadCore;
+    var path = document.getElementById('walk-trail');
+    var opening = document.getElementById('walk-opening');
+    var first = document.querySelector('#walk-road .walk-station');
+    var mark = first && first.querySelector('.walk-station-dot, .walk-enso');
+    if (!path || !opening || !mark || !hero.duckAt || !R) return;
+    var ob = opening.getBoundingClientRect(), mr = mark.getBoundingClientRect();
+    var x0 = ob.left + hero.duckAt.x + window.scrollX, y0 = ob.top + hero.duckAt.y + window.scrollY + 2;
+    var x1 = mr.left + mr.width / 2 + window.scrollX, y1 = mr.top + mr.height / 2 + window.scrollY;
+    var heroBottom = ob.bottom + window.scrollY;
+    var tall = Math.ceil(y1 + 4);
+    path.setAttribute('width', document.documentElement.clientWidth);
+    path.setAttribute('height', tall);
+    path.style.height = tall + 'px';
+    while (path.firstChild) path.removeChild(path.firstChild);
+    var pts = [], widths = [];
+    for (var i = 0; i <= PATH.samples; i++) {
+      var t = i / PATH.samples, y = y0 + (y1 - y0) * t;
+      var drift = Math.sin(t * Math.PI * 1.6) * PATH.drift * (1 - t);
+      pts.push([x0 + (x1 - x0) * (t * t * (3 - 2 * t)) + drift, y]);
+      var near = Math.min(1, (y - y0) / Math.max(1, heroBottom - y0));
+      widths.push((PATH.from + PATH.swell * near * near) * (0.86 + 0.14 * Math.sin(i * 0.9) * Math.sin(i * 0.31)));
+    }
+    var center = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L');
+    var mask = svgNode('mask', { id: 'walk-trail-mask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: '100%', height: tall }, svgNode('defs', {}, path));
+    var reveal = svgNode('path', { d: center, pathLength: 1, class: 'walk-trail-reveal' }, mask);
+    svgNode('path', { d: center, class: 'walk-trail-glow' }, path);
+    svgNode('path', { d: R.ribbonPath(pts, widths), class: 'walk-trail-ink', mask: 'url(#walk-trail-mask)' }, path);
+    if (!reduced() && !cameBack() && !hero.pathDrawn) {
+      reveal.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: PATH.drawMs, delay: PATH.delayMs, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'both' });
+    } else {
+      reveal.style.strokeDashoffset = '0';
+    }
+    hero.pathDrawn = true;
+  }
+
   // Listen: off until pressed. By the falls it adds the water, but only
   // while the hero is on screen.
   function listen(opening, watch) {
@@ -563,6 +606,7 @@
       timer = setTimeout(function () {
         layoutWatch(watch);
         placeDuck(opening, link);
+        drawPath();
         if (sky) sky.resize();
       }, RELAYOUT_MS);
     }, { passive: true });
@@ -573,5 +617,5 @@
     keepDoorForBack(link);
   }
 
-  window.WalkOpening = { render: render };
+  window.WalkOpening = { render: render, path: drawPath };
 })();
