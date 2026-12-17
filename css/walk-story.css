@@ -1003,9 +1003,12 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
 /* 06 — the wisp brightens as the line passes it. */
 .ws-act--traces .wisp-well { opacity: calc(0.55 + 0.45 * clamp(0, (var(--hold, 1) - 0.2) / 0.3, 1)); }
 
-/* 07 — once the line has closed its ring, the seal presses into it. */
+/* 07 — once the line has closed its ring, the goshuin presses into it. */
 .ws-seal { transform-box: fill-box; transform-origin: center; opacity: clamp(0, calc((var(--hold, 1) - 0.86) / 0.08), 1); transform: scale(calc(1.15 - 0.15 * clamp(0, (var(--hold, 1) - 0.86) / 0.08, 1))); }
-.ws-seal-ink { fill: none; stroke: #C4553A; }
+/* The seal's moon is cut from the sky it is pressed on: dusk, then night
+   once the walk goes on past it. */
+.ws-seal-moon-shadow { fill: var(--ws-dusk-base); }
+.walk-story--pinned .walk-story-stage[data-sky="night"] .ws-seal-moon-shadow { fill: var(--ws-night-base); }
 
 /* 07 — the summary's own reveal: the line draws, coloured by what you
    were doing, the photos surface where they were taken, then the words

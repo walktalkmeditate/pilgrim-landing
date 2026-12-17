@@ -232,15 +232,24 @@ function matMul(a, b) {
 function apply(m, p) {
   return [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
 }
+// rotate(a cx cy) turns about (cx, cy): translate there, turn, translate back.
+function rotation(v) {
+  const a = v[0] * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+  const cx = v[1] || 0, cy = v[2] || 0;
+  return matMul(matMul([1, 0, 0, 1, cx, cy], [cos, sin, -sin, cos, 0, 0]), [1, 0, 0, 1, -cx, -cy]);
+}
+
 function parseTransform(t) {
   let m = [1, 0, 0, 1, 0, 0];
-  (t || '').replace(/(translate|scale)\(([^)]*)\)/g, function (_, fn, args) {
+  (t || '').replace(/(translate|scale|rotate)\(([^)]*)\)/g, function (_, fn, args) {
     const v = args.trim().split(/[\s,]+/).map(Number);
-    const step = fn === 'translate' ? [1, 0, 0, 1, v[0], v[1] || 0] : [v[0], 0, 0, v.length > 1 ? v[1] : v[0], 0, 0];
+    const step = fn === 'translate' ? [1, 0, 0, 1, v[0], v[1] || 0]
+      : fn === 'rotate' ? rotation(v)
+      : [v[0], 0, 0, v.length > 1 ? v[1] : v[0], 0, 0];
     m = matMul(m, step);
     return _;
   });
-  if (/(rotate|matrix|skew)/.test(t || '')) throw new Error('unsupported transform: ' + t);
+  if (/(matrix|skew)/.test(t || '')) throw new Error('unsupported transform: ' + t);
   return m;
 }
 
@@ -360,12 +369,10 @@ function drawings(svg, geometry) {
       const walker = 6 * WALKER_SCALE[geometry];
       const half = /\bws-line\b/.test(cls) ? Math.max(walker, STROKE[geometry] / 2) : STROKE[geometry] / 2;
       lines.push({ what: cls, half: half, pts: samplePath(attr(rest, 'd')).map(function (p) { return apply(here, p); }) });
-    } else if (name === 'path' && /\bws-seal-ink\b/.test(cls)) {
-      continue;
     } else if (name === 'circle') {
       let r = +attr(rest, 'r');
       if (/\bws-ring\b/.test(cls)) r = r * BREATH + 1;
-      else if (/\bws-seal-ink\b/.test(cls)) r = (r + 2) * SEAL_PRESS;
+      else if (/\bws-seal\b/.test(inside)) r = (r + 1) * SEAL_PRESS;
       else if (/\bws-photo-ripple\b/.test(cls)) r = r * RIPPLE + 1;
       else if (/\bws-photo-ring\b/.test(cls)) r += 1.5;
       else if (/\bws-crescent\b/.test(cls)) r += 1.25;

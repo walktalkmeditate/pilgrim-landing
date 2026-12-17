@@ -12,13 +12,13 @@ Design: `docs/superpowers/specs/2026-12-17-one-walk-told-once-design.md`
 **Goal**: Scene 07 presses the real goshuin, baked from the scroll's walk; the goshuin section is gone.
 **Success Criteria**: The seal in the ensō is `SealCore`'s for the scroll's walk; stacked story shows it.
 **Tests**: markup equals the bake; pill test still clears.
-**Status**: In Progress
+**Status**: Complete
 
 ## Stage 3: Walk with sound
 **Goal**: An opt-in sound that follows the scroll's hours; the soundscape section is gone.
 **Success Criteria**: Nothing loads before the press; crossfades at scene turns; bell at stillness; silence at the end.
 **Tests**: core sound table (scene → sound, bell moments) tested in node; wiring test for no preload.
-**Status**: Not Started
+**Status**: In Progress
 
 ## Stage 4: Palette out, haiku unboxed, clearing re-homed
 **Goal**: The swatches go, the haiku closes the walk, the seasonal-engine line lives in the footer.
