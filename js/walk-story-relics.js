@@ -45,12 +45,34 @@
     return o;
   }
 
+  /* One image shows every photo, and a browser goes on painting the last
+     one until the next has loaded; so the image hides the moment another
+     is asked for, and shows again only when that one is whole. A photo
+     stepped past that finishes late shows nothing. */
+  var asked = 0, fetched = {};
+
+  function fetchAhead(i) {
+    var p = photos[(i + photos.length) % photos.length];
+    if (fetched[p.full] || typeof window.Image !== 'function') return;
+    fetched[p.full] = true;
+    new window.Image().src = p.full;
+  }
+
   function show(i) {
     at = (i + photos.length) % photos.length;
     var p = photos[at];
+    var ticket = ++asked;
+    fetched[p.full] = true;
+    image.classList.add('is-loading');
     image.src = p.full;
     image.alt = 'Photo ' + p.n + ' of ' + photos.length + ' from the walk, ' + p.km + ' km in';
     caption.textContent = 'Photo ' + p.n + ' of ' + photos.length + ' · ' + p.km + ' km into the walk';
+    var whole = image.decode ? image.decode() : window.Promise.resolve();
+    whole.catch(function () {}).then(function () {
+      if (ticket === asked) image.classList.remove('is-loading');
+    });
+    fetchAhead(at - 1);
+    fetchAhead(at + 1);
   }
 
   function open(i) {

@@ -1149,7 +1149,9 @@ body.walk-story-pinned .page-walker-figure { pointer-events: none; }
   border-radius: 4px;
   background: var(--parchment-tertiary);
   box-shadow: 0 30px 80px -30px rgba(20, 14, 8, 0.55);
+  transition: opacity 0.35s ease;
 }
+.ws-lightbox-image.is-loading { opacity: 0; transition: none; }
 .ws-lightbox-caption {
   font-family: var(--font-display);
   font-style: italic;

@@ -12,6 +12,9 @@
    - the arrows, the buttons and the keys step through all seven in walk
      order, round again at the ends;
    - Close, or a tap beside the photo, closes it;
+   - a photo asked for never shows the last one first: it stays hidden
+     until it is whole, a late one stepped past shows nothing, and its
+     neighbours are fetched ahead;
    - a photo not yet reached shows no pointer.
    ============================================= */
 
@@ -48,6 +51,8 @@ function el(tag, cls, attrs, parent) {
     querySelectorAll(sel) { return all(this).filter(function (x) { return x !== n && matches(x, sel); }); }
   };
   n.classList = {
+    add: function (c) { n.classes.add(c); },
+    remove: function (c) { n.classes.delete(c); },
     contains: function (c) { return n.classes.has(c); },
     toggle: function (c, on) { if (on) n.classes.add(c); else n.classes.delete(c); }
   };
@@ -83,6 +88,10 @@ function page() {
   const prev = el('button', 'ws-lightbox-prev', {}, box);
   const next = el('button', 'ws-lightbox-next', {}, box);
   const close = el('button', 'ws-lightbox-close', {}, box);
+  // Each decode waits until the test lets it finish.
+  const decodes = [];
+  img.decode = function () { let done; const pr = new Promise(function (res, rej) { done = { res: res, rej: rej, src: img.src }; }); decodes.push(done); return pr; };
+  const fetched = [];
   box.open = false;
   box.showModal = function () { this.open = true; };
   box.close = function () { this.open = false; };
@@ -96,13 +105,15 @@ function page() {
       elementsFromPoint: function () { return under; }
     },
     getComputedStyle: function (n) { return { opacity: String(n.opacity) }; },
+    Image: function () { const me = this; Object.defineProperty(me, 'src', { set: function (v) { fetched.push(v); } }); },
+    Promise: Promise,
     umami: { track: function (name, data) { tracked.push([name, data]); } }
   };
   win.window = win;
   vm.createContext(win);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', 'walk-story-relics.js'), 'utf8'), win);
   return {
-    root: root, box: box, img: img, opener: opener, caption: caption, prev: prev, next: next, close: close, relics: relics, tracked: tracked,
+    root: root, box: box, img: img, opener: opener, decodes: decodes, fetched: fetched, caption: caption, prev: prev, next: next, close: close, relics: relics, tracked: tracked,
     shownPhoto: shownPhoto, unreached: unreached, over: over,
     tap: function (target, stack) { under = stack || [target]; root.fire('click', { target: target, clientX: 10, clientY: 10 }); }
   };
@@ -137,6 +148,31 @@ b.opener.fire('click', {});
 ok(b.box.open && b.img.src === 'assets/reliquary/full/photo-' + relicTags.map(function (t) { return /photo-(\d)/.exec(attr(t, 'src'))[1]; })[0] + '.webp',
   "scene 07's button opens the first photo, for a keyboard or a screen reader");
 
+console.log('\n=== never the last photo first ===\n');
+
+function settle() { return new Promise(function (r) { setTimeout(r, 0); }); }
+(async function () {
+  const f = page();
+  f.tap(f.relics[0]);
+  ok(f.img.classes.has('is-loading'), 'a photo asked for hides the one before it at once');
+  f.decodes[0].res();
+  await settle();
+  ok(!f.img.classes.has('is-loading'), 'and shows itself once it is whole');
+  f.next.fire('click', {});
+  f.next.fire('click', {});
+  ok(f.img.classes.has('is-loading'), 'stepping on hides it again');
+  f.decodes[1].rej(new Error('superseded'));
+  await settle();
+  ok(f.img.classes.has('is-loading'), 'a photo stepped past, finishing late, shows nothing');
+  f.decodes[2].res();
+  await settle();
+  ok(!f.img.classes.has('is-loading') && f.img.src === 'assets/reliquary/full/photo-' + order[2] + '.webp', 'the one asked for last is the one shown');
+  ok(f.fetched.indexOf('assets/reliquary/full/photo-' + order[3] + '.webp') !== -1 && f.fetched.indexOf('assets/reliquary/full/photo-' + order[1] + '.webp') !== -1,
+    'its neighbours are fetched ahead, so a step is instant');
+  ok(new Set(f.fetched).size === f.fetched.length, 'each only once');
+  finish();
+})();
+
 console.log('\n=== only what shows ===\n');
 
 const q = page();
@@ -163,9 +199,11 @@ r.box.fire('keydown', { key: 'ArrowRight', preventDefault: function () { stopped
 eq(r.img.src, 'assets/reliquary/full/photo-' + order[6] + '.webp', 'the right arrow steps on');
 ok(stopped === 2, 'and neither scrolls the page behind');
 
-console.log('\n' + passed + ' passed, ' + failed + ' failed');
-if (failed) {
-  console.log('\nFailures:');
-  failures.forEach(function (f) { console.log('  - ' + f); });
-  process.exit(1);
+function finish() {
+  console.log('\n' + passed + ' passed, ' + failed + ' failed');
+  if (failed) {
+    console.log('\nFailures:');
+    failures.forEach(function (f) { console.log('  - ' + f); });
+    process.exit(1);
+  }
 }
