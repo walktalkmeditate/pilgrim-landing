@@ -1,0 +1,69 @@
+# Once a day, carries the apps' latest GitHub releases onto the homepage:
+# each source link's version, and the newest release by its name under the
+# footer's store badges (scripts/bake-app-releases.mjs). "Run workflow" on
+# the Actions tab runs it at once, the day a release ships.
+
+name: App releases
+
+on:
+  schedule:
+    # 06:30 UTC, after the daily sky strip.
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: app-releases
+  cancel-in-progress: false
+
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bake the latest releases
+        id: bake
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/bake-app-releases.mjs
+          if git diff --quiet -- assets/app-releases.json index.html; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No new release; nothing to publish."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The gates a hand-made change to the homepage passes.
+      - name: Check the build
+        if: steps.bake.outputs.changed == 'true'
+        run: |
+          node scripts/bake-app-releases.test.mjs
+          node scripts/bake-app-releases.mjs --check
+          node scripts/validate-metadata.mjs
+          node js/emoji-safe.test.js
+          node js/page-weight.test.js
+
+      # A push made with this job's own token may not start the Pages
+      # deploy, so the build is requested outright. The sky strip may have
+      # pushed since the checkout, so this commit goes on top of it.
+      - name: Publish
+        if: steps.bake.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          now=$(node -p "const r = require('./assets/app-releases.json'); 'iOS ' + r.ios.version + ', Android ' + r.android.version")
+          git add assets/app-releases.json index.html
+          git commit -q -m "content(home): the apps at $now"
+          git pull --rebase -q origin main
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
