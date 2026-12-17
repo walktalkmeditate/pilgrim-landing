@@ -31,6 +31,8 @@
   --walk-sky-night-glow: rgba(40, 48, 82, 0.6);
   --walk-sky-ink-light: #2C241E;
   --walk-sky-muted-light: #4F4943;
+  /* The light theme's dusk and night washes need a deeper second ink. */
+  --walk-sky-muted-wash: #3D3630;
   --walk-sky-ink-dark: #F0EBE1;
   --walk-sky-muted-dark: #C9C1B6;
 }
@@ -463,8 +465,6 @@ body.constellation #moon-toggle canvas {
   overflow: hidden;
   color: var(--op-ink);
 }
-.walk-opening[data-sky="dusk"],
-.walk-opening[data-sky="night"],
 [data-theme="dark"] .walk-opening {
   --op-ink: var(--walk-sky-ink-dark);
   --op-muted: var(--walk-sky-muted-dark);
@@ -476,6 +476,26 @@ body.constellation #moon-toggle canvas {
 .walk-opening[data-sky="golden"] .walk-opening-sky { background: radial-gradient(120% 85% at 82% 108%, var(--walk-sky-golden-glow), transparent 64%), var(--walk-sky-golden-base); }
 .walk-opening[data-sky="dusk"] .walk-opening-sky { background: radial-gradient(120% 80% at 70% 110%, var(--walk-sky-dusk-glow), transparent 66%), var(--walk-sky-dusk-base); }
 .walk-opening[data-sky="night"] .walk-opening-sky { background: radial-gradient(90% 70% at 80% 12%, var(--walk-sky-night-glow), transparent 60%), var(--walk-sky-night-base); }
+/* In the light theme the duck's hour is a wash on the visitor's own paper:
+   dawn rose, day pale, golden amber, dusk a violet ink, night a deeper ink.
+   The words keep the theme's ink at every hour. */
+:root:not([data-theme="dark"]) .walk-opening[data-sky] .walk-opening-sky { background: var(--walk-parchment); }
+:root:not([data-theme="dark"]) .walk-opening[data-sky="dawn"] .walk-opening-sky {
+  background: radial-gradient(120% 80% at 86% 108%, rgba(240, 168, 138, 0.42), transparent 62%), var(--walk-parchment);
+}
+:root:not([data-theme="dark"]) .walk-opening[data-sky="day"] .walk-opening-sky {
+  background: radial-gradient(120% 85% at 50% 110%, rgba(251, 238, 205, 0.7), transparent 62%), var(--walk-parchment);
+}
+:root:not([data-theme="dark"]) .walk-opening[data-sky="golden"] .walk-opening-sky {
+  background: radial-gradient(120% 85% at 82% 110%, rgba(230, 168, 88, 0.48), transparent 64%), var(--walk-parchment);
+}
+:root:not([data-theme="dark"]) .walk-opening[data-sky="dusk"] .walk-opening-sky {
+  background: linear-gradient(to bottom, rgba(70, 56, 96, 0.32), rgba(70, 56, 96, 0.1) 52%, transparent 82%),
+    radial-gradient(110% 70% at 22% 112%, rgba(214, 140, 96, 0.34), transparent 60%), var(--walk-parchment);
+}
+:root:not([data-theme="dark"]) .walk-opening[data-sky="night"] .walk-opening-sky {
+  background: linear-gradient(to bottom, rgba(24, 30, 50, 0.36), rgba(24, 30, 50, 0.18) 48%, rgba(24, 30, 50, 0.04) 82%), var(--walk-parchment);
+}
 body.constellation .walk-opening-sky { background: transparent; }
 /* Before the feed says where the duck is, the opening is bare paper with
    the duck on its ground (the door lands it there); the hour's sky and the
@@ -493,6 +513,7 @@ body[data-sky="day"] { --walk-sky-now: var(--walk-sky-day-base); }
 body[data-sky="golden"] { --walk-sky-now: var(--walk-sky-golden-base); }
 body[data-sky="dusk"] { --walk-sky-now: var(--walk-sky-dusk-base); }
 body[data-sky="night"] { --walk-sky-now: var(--walk-sky-night-base); }
+:root:not([data-theme="dark"]) body[data-sky] { --walk-sky-now: var(--walk-parchment); }
 .walk-opening-after {
   height: 16svh;
   background: linear-gradient(to bottom, var(--walk-sky-now, var(--walk-parchment)), var(--walk-parchment));
@@ -506,8 +527,6 @@ body.constellation .walk-opening-after { display: none; }
   background: linear-gradient(to bottom, color-mix(in srgb, var(--op-muted) 20%, transparent), transparent 55%);
 }
 .walk-opening { --op-mist: rgba(255, 255, 255, 0.72); }
-.walk-opening[data-sky="dusk"],
-.walk-opening[data-sky="night"],
 [data-theme="dark"] .walk-opening { --op-mist: rgba(201, 193, 182, 0.16); }
 .walk-opening[data-weather="fog"] .walk-opening-weather {
   background:
@@ -630,11 +649,17 @@ body.constellation .walk-opening-after { display: none; }
 /* The opening's scene (js/walk-opening.js): the road's real hills, its
    sacred places with lamps at dusk and night, what the duck watches, and
    two bands of mist that part as the hour arrives. */
-.walk-opening { --ridge: 44, 36, 30; --ridge-far: 0.11; --ridge-mid: 0.2; --scene: 0.34; }
+.walk-opening { --ridge: 44, 36, 30; --ridge-far: 0.13; --ridge-mid: 0.24; --scene: 0.38; }
 [data-theme="dark"] .walk-opening { --ridge: 6, 5, 4; --ridge-far: 0.4; --ridge-mid: 0.55; --scene: 0.7; }
 :root:not([data-theme="dark"]) .walk-opening[data-sky="golden"] { --ridge: 60, 40, 24; }
-.walk-opening[data-sky="dusk"] { --ridge: 14, 10, 18; --ridge-far: 0.55; --ridge-mid: 0.74; --scene: 0.92; }
-.walk-opening[data-sky="night"],
+/* The light theme's dusk and night: crisp ink ridges under the wash. */
+:root:not([data-theme="dark"]) .walk-opening[data-sky="dusk"],
+:root:not([data-theme="dark"]) .walk-opening[data-sky="night"] {
+  --ridge: 26, 28, 40; --ridge-far: 0.32; --ridge-mid: 0.52; --scene: 0.72; --op-mist: rgba(222, 220, 230, 0.32);
+  --op-muted: var(--walk-sky-muted-wash);
+}
+[data-theme="dark"] .walk-opening[data-sky="dusk"] { --ridge: 14, 10, 18; --ridge-far: 0.55; --ridge-mid: 0.74; --scene: 0.92; }
+[data-theme="dark"] .walk-opening[data-sky="night"],
 body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge-mid: 0.74; --scene: 0.92; }
 .walk-opening-ridges,
 .walk-opening-scene {
@@ -712,13 +737,6 @@ body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge
 }
 body[data-topbar-on-paper] .walk-topbar::before { opacity: 1; }
 
-/* The fixed top bar sits over the opening's sky until the paper scrolls
-   under it (js/walk-opening.js sets data-topbar-on-sky). */
-body[data-topbar-on-sky][data-sky="dusk"] .walk-topbar,
-body[data-topbar-on-sky][data-sky="night"] .walk-topbar {
-  --walk-ink: var(--walk-sky-ink-dark);
-  --walk-ink-soft: rgba(240, 235, 225, 0.62);
-}
 
 @media (max-width: 640px) {
   .walk-opening { padding: 4.5rem 1.25rem calc(22svh + 2rem); }

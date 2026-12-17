@@ -209,18 +209,13 @@ async function main() {
     ok(folded.open === 'false' && folded.hidden && folded.roads === 1, 'tapped again, it folds away and stops being drawn');
     await shelf.close();
 
-    console.log('\n=== night follows the duck, and the visitor can take it back ===\n');
+    console.log('\n=== the visitor\'s theme is the page\'s, at any hour ===\n');
     const night = await page(c, base, NIGHT, 1280, 800, false, { theme: 'light' });
-    const darkened = await night.run(`({ theme: document.documentElement.getAttribute('data-theme'), cookie: document.cookie, bar: document.querySelector('meta[name="theme-color"]').content })`);
-    ok(darkened.theme === 'dark' && /theme=light/.test(darkened.cookie) && darkened.bar === '#1C1914', 'at the duck\'s night the page is dark, and nothing is saved: ' + JSON.stringify(darkened));
-    ok(await night.run(`document.getElementById('moon-toggle').getAttribute('aria-label')`) === 'Switch to light mode', 'and the toggle says pressing it gives light back');
-    const sameMoon = (dark) => `(() => {
-      const t = document.getElementById('moon-toggle').querySelector('canvas');
-      const d = document.createElement('div');
-      window.Moon.renderMoon(d, undefined, { isDark: ${dark} });
-      return !!t && t.toDataURL() === d.querySelector('canvas').toDataURL();
-    })()`;
-    ok(await night.run(sameMoon(true)), 'the toggle\'s own moon is drawn for the night, not in daylight colors (review)');
+    const kept = await night.run(`({ theme: document.documentElement.getAttribute('data-theme'), cookie: document.cookie, sky: document.querySelector('.walk-opening').dataset.sky, bar: document.querySelector('meta[name="theme-color"]').content, label: document.getElementById('moon-toggle').getAttribute('aria-label') })`);
+    ok(kept.theme === 'light' && kept.sky === 'night' && /theme=light/.test(kept.cookie), 'at the duck\'s night a light visitor keeps a light page: ' + JSON.stringify(kept));
+    ok(kept.label === 'Switch to dark mode' && kept.bar.toLowerCase() === '#f5f0e8', 'and the toggle and the bar say light: ' + kept.label + ' ' + kept.bar);
+    const wordsInk = await night.run(`getComputedStyle(document.querySelector('.walk-opening-words')).color`);
+    ok(wordsInk === 'rgb(44, 36, 30)', 'the words keep the light theme\'s ink under a night wash: ' + wordsInk);
     const seedsBefore = await night.run(`window.WalkSkyLife.debug().seeds`);
     await night.run(`dispatchEvent(new Event('resize'))`);
     await sleep(600);
@@ -228,13 +223,7 @@ async function main() {
     ok(typeof seedsBefore === 'number' && seedsAfter === seedsBefore, 'a resize that changes nothing (iOS hiding its bar) leaves every star where it was (review): ' + seedsBefore + ' → ' + seedsAfter);
     await night.run(`document.getElementById('moon-toggle').click()`);
     await sleep(300);
-    const theirs = await night.run(`({ theme: document.documentElement.getAttribute('data-theme'), bar: document.querySelector('meta[name="theme-color"]').content })`);
-    ok(theirs.theme === 'light' && theirs.bar.toLowerCase() === '#f5f0e8', 'one press gives the visitor their own theme back: ' + JSON.stringify(theirs));
-    ok(await night.run(`document.getElementById('moon-toggle').getAttribute('aria-label')`) === 'Switch to dark mode', 'and the toggle\'s own words come back with it');
-    ok(await night.run(sameMoon(false)), 'and its moon in the visitor\'s own colors (review)');
-    await night.run(`document.getElementById('moon-toggle').click()`);
-    await sleep(300);
-    ok(await night.run(`document.documentElement.getAttribute('data-theme')`) === 'dark', 'after that the toggle cycles as on every page');
+    ok(await night.run(`document.documentElement.getAttribute('data-theme')`) === 'dark', 'the toggle cycles as on every page');
     await night.run(`document.getElementById('moon-toggle').click()`);
     await sleep(600);
     const starred = await night.run(`({ star: document.body.classList.contains('constellation'), life: window.WalkSkyLife.debug() })`);
