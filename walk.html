@@ -11,6 +11,13 @@
       }
     })();
   </script>
+  <script>
+    // Entered through the homepage's door (a view transition), the door is
+    // the arrival: js/walk-opening.js then lets the hero stand as it lands.
+    addEventListener('pagereveal', function (e) {
+      if (e.viewTransition) document.documentElement.setAttribute('data-door', '');
+    });
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 

@@ -49,7 +49,7 @@
   var CEDAR_SWAY = { gust: 1.8, own: 0.6, rate: 0.9 };
   // What the sky's life reads every frame is kept here, measured only when
   // the opening is laid out.
-  var hero = { duckAt: null, lanternAt: null, lightAt: null, lit: false, width: 1, height: 1, lamps: [], shower: null };
+  var hero = { duckAt: null, lanternAt: null, lightAt: null, lit: false, width: 1, height: 1, lamps: [], shower: null, pathStart: null };
   var MARKS = {
     torii: 'M0.5 2.2h11M2 4.4h8M3 2.2v8.6M9 2.2v8.6',
     roof: 'M0.5 5L6 1.5L11.5 5M2 5v5.6M10 5v5.6M1 10.6h10',
@@ -377,12 +377,15 @@
     var reveal = svgNode('path', { d: center, pathLength: 1, class: 'walk-trail-reveal' }, mask);
     svgNode('path', { d: center, class: 'walk-trail-glow' }, path);
     svgNode('path', { d: R.ribbonPath(pts, widths), class: 'walk-trail-ink', mask: 'url(#walk-trail-mask)' }, path);
-    if (!reduced() && !cameBack() && !hero.pathDrawn) {
-      reveal.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: PATH.drawMs, delay: PATH.delayMs, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'both' });
+    // Drawn down once, after the duck settles; a redraw while it is still
+    // drawing (the fonts settling, a resize) carries on from where it was.
+    if (hero.pathStart === null && !reduced() && !cameBack()) hero.pathStart = performance.now();
+    var elapsed = hero.pathStart === null ? Infinity : performance.now() - hero.pathStart;
+    if (elapsed < PATH.delayMs + PATH.drawMs) {
+      reveal.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: PATH.drawMs, delay: PATH.delayMs, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'both' }).currentTime = elapsed;
     } else {
       reveal.style.strokeDashoffset = '0';
     }
-    hero.pathDrawn = true;
   }
 
   // Listen: off until pressed. By the falls it adds the water, but only
@@ -452,7 +455,7 @@
   // inked one by one, the duck settling, then the lamps lit one by one.
   // Never with motion reduced, and never again over a page come back to.
   function arrive(opening) {
-    if (reduced() || cameBack()) return;
+    if (reduced() || cameBack() || document.documentElement.hasAttribute('data-door')) return;
     opening.classList.add('is-before');
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {

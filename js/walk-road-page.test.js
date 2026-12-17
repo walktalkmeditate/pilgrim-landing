@@ -115,10 +115,12 @@ const stampBody = road.slice(stampAt, road.indexOf('\n  }\n', stampAt));
 ok(stampAt > 0 && !/getBoundingClientRect|offset(Top|Left|Width|Height)/.test(stampBody), 'a stamp\'s halo is drawn inside its seal, never measured');
 ok(/insertBefore\(halo, el\.firstChild\)/.test(stampBody) && /url\(#seal-halo\)/.test(stampBody) && /<radialGradient id="seal-halo"/.test(html), 'the halo blooms from the seal\'s own center');
 ok(/crossed > BURST/.test(road), 'a jump past many days inks them at once, without the show');
+ok(/running \|\| crossed > BURST/.test(road) && /JUMP = \{ screens: 1\.5, ms: 400 \}/.test(road), 'and a smooth jump, judged by distance over time, is a jump too (review)');
 const walkAt = road.indexOf('function walk(');
 const walkBody = road.slice(walkAt, road.indexOf('\n  }\n', walkAt));
 ok(walkAt > 0 && !/getBoundingClientRect|offset(Top|Height|Width|Left)|client(Width|Height)|getComputedStyle/.test(walkBody), 'a walker frame never reads a box');
 ok(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?walk-write-in/.test(css) && /\.walk-station\.is-quiet \.walk-station-body \{[^}]*animation: none/.test(css), 'the words write themselves in only when motion is allowed, and not on a jump');
+ok(!/\.walk-station-body \{[^}]*mask-image/.test(css.replace(/@keyframes walk-write-in \{[\s\S]*?\n\}/, '')), 'a written day keeps no mask: the mask lives only in the write-in (review)');
 ok(/function crossbar\(/.test(road) && /pathLength: 1/.test(road) && /\.walk-road-cross path \{[^}]*stroke-dashoffset: 1/.test(css), 'sacred places cross the road as small bars, drawn as the ink reaches them');
 
 console.log('\n=== time passing, and the road\'s end ===\n');

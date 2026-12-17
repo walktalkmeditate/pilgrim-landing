@@ -11,6 +11,7 @@ import { join, extname, dirname, normalize } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { readPng, contrast } from './pixels.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -90,9 +91,37 @@ async function page(c, base, path, w, h, mobile, opts) {
     const logged = console.error.bind(console);
     console.error = (...a) => { __errors.push(a.map(String).join(' ')); logged(...a); };` });
   await s('Page.navigate', { url: base + path });
-  await sleep(3000);
+  await sleep(o.wait || 3000);
   const run = async (expression) => (await s('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.value;
-  return { run, size, close: () => c.send('Target.closeTarget', { targetId }) };
+  const shot = async (clip) => Buffer.from((await s('Page.captureScreenshot', { format: 'png', clip: Object.assign({ scale: 1 }, clip) })).data, 'base64');
+  return { run, size, shot, close: () => c.send('Target.closeTarget', { targetId }) };
+}
+
+// The worst contrast between an element's text and the ground painted under
+// it: the text is hidden, the ground under the text's own box photographed,
+// and every pixel read.
+// The sky's drifting motes are hidden too; they pass, the ground stays.
+async function textContrast(p, selector) {
+  const box = await p.run(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const r = range.getBoundingClientRect(), cs = getComputedStyle(el);
+    const color = cs.color.match(/[\\d.]+/g).map(Number);
+    el.style.setProperty('color', 'transparent', 'important');
+    document.getElementById('walk-opening-life').style.visibility = 'hidden';
+    return { x: Math.round(r.left), y: Math.round(r.top), width: Math.max(1, Math.round(r.width)), height: Math.max(1, Math.round(r.height)), color: color.slice(0, 3), alpha: (color[3] === undefined ? 1 : color[3]) * Number(cs.opacity) };
+  })()`);
+  await sleep(120);
+  const im = readPng(await p.shot({ x: box.x, y: box.y, width: box.width, height: box.height }));
+  await p.run(`(document.querySelector(${JSON.stringify(selector)}).style.removeProperty('color'), document.getElementById('walk-opening-life').style.visibility = '')`);
+  let worst = Infinity;
+  for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) {
+    const ground = im.at(x, y);
+    const ink = box.color.map((v, k) => v * box.alpha + ground[k] * (1 - box.alpha));
+    worst = Math.min(worst, contrast(ink, ground));
+  }
+  return Math.round(worst * 100) / 100;
 }
 
 // The station a reader is on: the first whose dot is below the top bar.
@@ -244,10 +273,24 @@ async function main() {
     ok(foot.inked === foot.stations && foot.stamps === stampsBefore && foot.shown === shownBefore, 'a jump to the foot inks every day at once, with no ceremony (review focus 3): ' + JSON.stringify({ stamps: foot.stamps - stampsBefore, ceremonies: foot.shown - shownBefore, inked: foot.inked, of: foot.stations }));
     ok(foot.w && foot.w.sitting && foot.w.bowed, 'and the walker sits at the foot and bows: ' + JSON.stringify(foot.w));
     await walker.close();
+    const glide = await page(c, base, SHIKOKU, 1280, 800, false, { theme: 'light' });
+    await glide.run(`scrollTo({ top: ${roadOf}.top + 400 - innerHeight * 0.74, behavior: 'instant' })`);
+    await sleep(900);
+    const glideBefore = await glide.run(`({ stamps: ${roadOf}.stamps, shown: ${shown} })`);
+    await glide.run(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' })`);
+    await sleep(3000);
+    const glided = await glide.run(`({ stamps: ${roadOf}.stamps, shown: ${shown}, inked: ${roadOf}.inked, stations: ${roadOf}.stations })`);
+    // Only the first few days write themselves in: those crossed before the
+    // pace shows the scroll is a jump; none stamps or rings.
+    ok(glided.inked === glided.stations && glided.stamps === glideBefore.stamps && glided.shown - glideBefore.shown <= 5, 'a smooth jump to the foot (the site scrolls smoothly) is a jump too: no stamp, no bell, at most the first days written in (review): ' + JSON.stringify({ stamps: glided.stamps - glideBefore.stamps, ceremonies: glided.shown - glideBefore.shown }));
+    await glide.close();
     const stepped = await page(c, base, SHIKOKU, 1280, 800, false, { theme: 'light' });
     await stepped.run(`scrollTo({ top: ${roadOf}.top - innerHeight * 0.5, behavior: 'instant' })`);
     for (let i = 0; i < 6; i++) { await stepped.run(`scrollBy({ top: 120, behavior: 'instant' })`); await sleep(350); }
     ok(await stepped.run(`${roadOf}.stamps`) >= 1, 'read slowly, a day\'s seal stamps as the ink arrives');
+    await sleep(1900);
+    const settled = await stepped.run(`(() => { const done = [...document.querySelectorAll('#walk-road .walk-station.is-inked:not(.is-quiet) .walk-station-body')]; return { written: done.length, masked: done.filter((b) => getComputedStyle(b).maskImage !== 'none').length }; })()`);
+    ok(settled.written > 0 && settled.masked === 0, 'written in, a day keeps no mask, so a focus ring is never clipped (review): ' + JSON.stringify(settled));
     await stepped.close();
 
     console.log('\n=== one road from the duck, through a resize and a theme switch ===\n');
@@ -261,12 +304,19 @@ async function main() {
       const A = at(a), B = at(b), d = dot.getBoundingClientRect();
       return { fromFeet: Math.round(Math.hypot(A.x - (duck.left + duck.width / 2), A.y - (duck.top + duck.height * 0.84))), toStation: Math.round(Math.hypot(B.x - (d.left + d.width / 2), B.y - (d.top + d.height / 2))) };
     })()`;
+    const early = await page(c, base, KUMANO, 1280, 800, false, { theme: 'light', wait: 1400 });
+    const drawing = await early.run(`(() => { const r = document.querySelector('.walk-trail-reveal'); const a = r && r.getAnimations()[0]; return a ? a.playState : 'none'; })()`);
+    ok(drawing === 'running', 'during arrival the path draws down from the duck\'s feet (review): ' + drawing);
+    await early.close();
+    const landing = `(() => { const d = document.getElementById('walk-opening-duck'); const placed = d.getBoundingClientRect().left; const left = d.style.left; d.style.left = ''; const before = d.getBoundingClientRect().left; d.style.left = left; return Math.round(Math.abs(placed - before)); })()`;
     const brush = await page(c, base, KUMANO, 1280, 800, false, { theme: 'light' });
+    ok(await brush.run(landing) <= 2, 'the duck stands where the door landed it, before any script (review): ' + await brush.run(landing) + ' px');
     const wideJoin = await brush.run(joined);
     ok(wideJoin && wideJoin.fromFeet <= 6 && wideJoin.toStation <= 6, 'the brush leaves the duck\'s feet and meets the first station: ' + JSON.stringify(wideJoin));
     await brush.size(390, 844, true);
     await sleep(900);
     const narrowJoin = await brush.run(joined);
+    ok(await brush.run(landing) <= 2, 'and on a phone (review): ' + await brush.run(landing) + ' px');
     ok(narrowJoin && narrowJoin.fromFeet <= 6 && narrowJoin.toStation <= 6, 'and still does after the screen narrows (review focus 2): ' + JSON.stringify(narrowJoin));
     const lightFill = await brush.run(`getComputedStyle(document.querySelector('.walk-road-ribbon')).fill`);
     await brush.run(`document.getElementById('moon-toggle').click()`);
@@ -274,6 +324,18 @@ async function main() {
     const switched = await brush.run(`({ fill: getComputedStyle(document.querySelector('.walk-road-ribbon')).fill, trail: getComputedStyle(document.querySelector('.walk-trail-ink')).fill, again: ['is-before', 'is-arriving'].some((c) => document.querySelector('.walk-opening').classList.contains(c)) })`);
     ok(switched.fill !== lightFill && switched.fill === switched.trail && !switched.again, 'a theme switch recolors the brush and the path in place, and the hero does not arrive again (review focus 1): ' + JSON.stringify({ lightFill, switched }));
     await brush.close();
+
+    console.log('\n=== text outside the words, read from the pixels ===\n');
+    for (const [hour, hm, sizes] of [['golden', '15:50', ['phone']], ['dusk', '16:55', ['laptop', 'phone']], ['night', '23:00', ['laptop', 'phone']]]) {
+      for (const size of sizes) {
+        const [w, h, m] = size === 'phone' ? [390, 844, true] : [1280, 800, false];
+        const lit = await page(c, base, '/walk.html?feed=/scripts/fixtures/walk/feed-nakahechi.json&at=2026-11-29T' + hm + ':00%2B09:00', w, h, m, { theme: 'light', wait: 5200 });
+        const listenAt = await textContrast(lit, '#walk-listen');
+        const backAt = await textContrast(lit, '.walk-back');
+        ok(listenAt >= 4.5 && backAt >= 4.5, 'light ' + hour + ' on a ' + size + ': Listen ' + listenAt + ', the back link ' + backAt + ' (review)');
+        await lit.close();
+      }
+    }
 
     console.log('\n=== the visitor\'s theme is the page\'s, at any hour ===\n');
     const night = await page(c, base, NIGHT, 1280, 800, false, { theme: 'light' });

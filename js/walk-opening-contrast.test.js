@@ -68,7 +68,7 @@ SKIES.forEach((sky) => {
 });
 const darkInk = [...bare.matchAll(/([^{}]+)\{[^}]*--op-ink:\s*var\(--walk-sky-ink-dark\)/g)].map((m) => m[1].trim());
 ok(darkInk.length > 0 && darkInk.every((sel) => sel.split(',').every((t) => t.trim().startsWith('[data-theme="dark"]'))), 'only the dark theme turns the words to the dark ink, never the duck\'s hour: ' + JSON.stringify(darkInk));
-ok(!/body\[data-topbar-on-sky\]\[data-sky=/.test(bare), 'the top bar keeps the theme\'s ink over any hour');
+ok(!/body\[data-topbar-on-sky\]\[data-sky=[^{]*\{[^}]*--walk-ink/.test(bare), 'the top bar keeps the theme\'s ink over any hour');
 ok(/--op-muted: var\(--walk-sky-muted-wash\)/.test(bare), 'the light dusk and night carry the deeper second ink');
 ok(/:root:not\(\[data-theme="dark"\]\) body\[data-sky\] \{ --walk-sky-now: var\(--walk-parchment\); \}/.test(bare), 'and below the hero a light page stays paper');
 

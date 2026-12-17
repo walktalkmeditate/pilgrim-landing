@@ -640,11 +640,13 @@ body.constellation .walk-opening-after { display: none; }
 
 /* The drawn duck (js/walk-duck.js) stands where the road's axis meets the
    ground line; js/walk-opening.js measures the line and sets left and top.
-   Before script, the still duck stands on the line's middle. It is the link
-   to the duck's own site. */
+   Before script it already stands on that axis (the road section's 860 px
+   column, 24 px padding and --road-x of 170 px, in css/walk-road.css), so
+   the homepage's door lands it where it stays. It is the link to the duck's
+   own site. */
 .walk-opening-duck {
   position: absolute;
-  left: 50%;
+  left: clamp(12%, calc((100% - min(100%, 860px)) / 2 + 24px + 170px), 46%);
   bottom: calc(10svh + 12svh * 38 / 120 - 18px);
   width: 128px;
   height: 128px;
@@ -656,7 +658,7 @@ body.constellation .walk-opening-after { display: none; }
 .walk-opening-duck img { display: block; width: 100%; height: 100%; }
 .walk-opening-duck:focus-visible { outline: 2px solid var(--op-ink); outline-offset: 4px; }
 @media (max-width: 640px) {
-  .walk-opening-duck { width: 96px; height: 96px; margin-left: -48px; }
+  .walk-opening-duck { left: clamp(12%, calc(12px + 46px), 46%); width: 96px; height: 96px; margin-left: -48px; }
 }
 
 .walk-opening-words { width: min(100%, 36rem); margin: 0; }
@@ -785,6 +787,9 @@ body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge
   transition: opacity 300ms ease;
 }
 body[data-topbar-on-paper] .walk-topbar::before { opacity: 1; }
+/* Over the light theme's dusk and night washes the way back is full ink. */
+:root:not([data-theme="dark"]) body[data-topbar-on-sky][data-sky="dusk"] .walk-back,
+:root:not([data-theme="dark"]) body[data-topbar-on-sky][data-sky="night"] .walk-back { opacity: 1; }
 
 
 /* The path from the duck's feet into the road (js/walk-opening.js), over
@@ -799,7 +804,9 @@ body[data-topbar-on-paper] .walk-topbar::before { opacity: 1; }
 /* Listen (js/walk-sound.js): off until pressed, it says so. */
 .walk-listen {
   position: absolute; left: max(6vw, 1.5rem); bottom: 3.5svh; z-index: 3; min-height: 44px; padding: 0 1rem; cursor: pointer;
-  border: 1px solid color-mix(in srgb, var(--op-muted) 40%, transparent); border-radius: 999px; background: transparent; color: var(--op-muted);
+  border: 1px solid color-mix(in srgb, var(--op-muted) 40%, transparent); border-radius: 999px; color: var(--op-muted);
+  /* A paper backing, so its word reads over the ridges at every hour. */
+  background: color-mix(in srgb, var(--walk-parchment) 86%, transparent);
   font-family: var(--font-ui, "Lato"), "Helvetica Neue", sans-serif; font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
 }
 .walk-listen[aria-pressed="true"] { color: var(--op-ink); border-color: var(--op-ink); }

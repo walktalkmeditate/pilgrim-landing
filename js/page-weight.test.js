@@ -276,7 +276,8 @@ const BASELINE_KB = {
   // +1.07 (98.64): the road is a brush from the duck's feet — a path drawn down from the hero into the first station, a ribbon that pools and swells with dry edges and bristles, pale in the dark, a wet bead at its tip (js/walk-opening.js +0.87, css/walk.css +0.17, js/walk-road.js +0.03, css/walk-road.css +0.01, walk.html +0.01), less the road's own duck link (js/walk.js -0.02).
   // +2.32 (100.96): the duck walks the road with the reader — a henro at the ink's front that sits in each rest's ensō and bows at the foot, seals that stamp with a halo as the ink arrives, words that write themselves in, sacred places across the stroke; a jump inks without the show (js/walk-road.js +1.85, css/walk-road.css +0.42, walk.html +0.05, js/walk.js +0.01).
   // +1.58 (102.54): time and the road's end — a quiet note of the days that passed and the season begun, its kanji beside the stroke, an ensō at the road's foot the walker settles in, the province's wash, region names whole in one column (js/walk-road.js +1.08, css/walk-road.css +0.34, js/walk.js +0.14, walk.html +0.02).
-  'walk.html':                                  102.54,
+  // +0.83 (103.37): the alive round's review fixes and polish — the path draws in during arrival, a smooth jump inks without the show, Listen and the way back readable over the light theme's dusk and night, focus rings never clipped by the write-in, the door lands the duck where it stays, the sky's events behind the words, star mode's universe behind the hero (js/walk-road.js +0.18, css/walk.css +0.18 and +0.16 in the polish, walk.html +0.15, js/walk-opening.js +0.13, css/walk-road.css +0.04, js/walk.js +0.01).
+  'walk.html':                                  103.37,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,

@@ -29,8 +29,11 @@
   var SWAY = { wide: 60, narrow: 22 };
   var RESIZE_MS = 180;
   // A day's ceremony: more than this many days inked in one frame is a jump,
-  // and they ink at once, without the show.
+  // and so is a front that runs more than a screen and a half in 0.4 s (the
+  // site scrolls smoothly, so a jump arrives a few days a frame); either
+  // way they ink at once, without the show.
   var BURST = 2;
+  var JUMP = { screens: 1.5, ms: 400 };
   var SEASON_KANJI = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
   // A region's name stands in one column: its box is at least as tall as the
   // name at its largest, and tall enough for the name to stick.
@@ -462,8 +465,13 @@
     if (!s.anchors.length) return;
     var f = s.reduce ? Infinity : seen.y + seen.h * FRONT - s.top;
     if (f <= s.front && !force) return;
+    var was = s.front;
     if (f > s.front) s.front = f;
     var front = s.front;
+    var now = performance.now();
+    s.pace.push({ t: now, front: was });
+    while (s.pace.length > 1 && s.pace[0].t < now - JUMP.ms) s.pace.shift();
+    var running = front - s.pace[0].front > seen.h * JUMP.screens;
     s.tiles.forEach(function (t) {
       // Each band shows only its own 1600 px; the overlap is room for the
       // filter, and drawn twice it would darken every seam.
@@ -475,7 +483,7 @@
     var crossed = s.next - from;
     for (var i = from; i < s.next; i++) {
       var a = s.anchors[i];
-      if (force || crossed > BURST) a.li.classList.add('is-quiet');
+      if (force || running || crossed > BURST) a.li.classList.add('is-quiet');
       else if (onScreen(s, a.y)) stamp(s, a.li.querySelector('.walk-seal'), i, false);
       a.li.classList.add('is-inked');
     }
@@ -485,7 +493,7 @@
       var m = s.marks[j];
       m.el.classList.add('is-inked');
       m.cross.classList.add('is-inked');
-      if (!force && s.markNext - markFrom <= BURST && onScreen(s, m.y)) stamp(s, m.seal, j + 2, true);
+      if (!force && !running && s.markNext - markFrom <= BURST && onScreen(s, m.y)) stamp(s, m.seal, j + 2, true);
     }
     while (s.noteNext < s.notes.length && s.notes[s.noteNext].y < front) s.notes[s.noteNext++].el.classList.add('is-inked');
     var y = Math.min(s.H, Math.max(s.inkTop, front));
@@ -632,7 +640,7 @@
       reduce: !!o.reduce,
       front: o.reduce ? Infinity : 0,
       anchors: [], tiles: [], marks: [], widths: [], regionCount: 0, next: 0, markNext: 0, size: '',
-      stamps: 0, settle: 0, homing: 0, notes: [], noteNext: 0, onRegion: o.onRegion || null
+      stamps: 0, settle: 0, homing: 0, pace: [], notes: [], noteNext: 0, onRegion: o.onRegion || null
     };
     if (o.walker && window.WalkDuck && !o.reduce) {
       s.walkerBox = hidden(el('div', 'walk-road-walker', road));

@@ -370,7 +370,7 @@
         onRegion: washFor,
       });
       window.WalkOpening.path();
-      if (document.fonts) document.fonts.ready.then(() => window.WalkOpening.path());
+      if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => window.WalkOpening.path());
     } catch (err) {
       console.error(err);
     }
