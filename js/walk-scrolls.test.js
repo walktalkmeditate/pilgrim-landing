@@ -41,6 +41,8 @@ for (const f of files) {
     ok(s.sites.every((x, i) => x.km >= 0 && x.km <= s.km && typeof x.name === 'string' && (i === 0 || x.km >= s.sites[i - 1].km)), 'sites on the road, in order');
   }
   ok(s.zones.length > 0 && s.zones[0][0] === 0 && s.zones.every((z) => validZone(z[1])), 'zones start at 0 and are real IANA zones');
+  ok(Array.isArray(s.regions) && s.regions.every((r, i) => r[0] >= 0 && r[0] <= s.km && typeof r[1] === 'string' && [...r[1]].length >= 1 && [...r[1]].length <= 4 && (i === 0 || r[0] > s.regions[i - 1][0])),
+    'regions: short names, in order along the road');
 }
 
 console.log('\n=== the duck\'s roads so far ===\n');
@@ -51,6 +53,8 @@ for (let n = 1; n <= 88; n++) if (!numbers.has(n)) missing.push(n);
 ok(missing.length === 0, 'all 88 temples are on the Shikoku scroll' + (missing.length ? ' (missing ' + missing.join(', ') + ')' : ''));
 ok(shikoku.companion === 'dogyo-ninin' && shikoku.zones.length === 1 && shikoku.zones[0][1] === 'Asia/Tokyo', 'Shikoku walks with a companion, on Tokyo time');
 const naka = read('kumano-kodo-nakahechi.json');
+ok(JSON.stringify(shikoku.regions.map((r) => r[1])) === JSON.stringify(['阿波', '土佐', '伊予', '讃岐']) && shikoku.regions[0][0] === 0, 'Shikoku crosses its four provinces in order');
+ok(JSON.stringify(naka.regions) === JSON.stringify([[0, '中辺路']]), 'the Nakahechi is one stretch, 中辺路');
 const at = (name) => (naka.sites.find((x) => x.name === name) || {}).km;
 ok(at('Takijiri-oji') <= 0.2, 'Takijiri-oji opens the Nakahechi (the track starts ~100 m before it)');
 ok(at('Chikatsuyu-oji') >= 12 && at('Chikatsuyu-oji') <= 14, 'Chikatsuyu-oji sits where the duck\'s stages put it (12.6), not at the guidebook\'s 17');

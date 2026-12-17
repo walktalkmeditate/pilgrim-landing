@@ -64,13 +64,15 @@ try { zonesFor(stages, () => undefined); } catch (e) { threw = /stage 0/.test(e.
 ok(threw, 'a stage with no zone fails loudly');
 
 console.log('\n=== joinLegs ===\n');
-const legA = { km: 3, profile: [[0, 1, 0, 0], [1, 2, 0, 0], [2, 3, 0, 0], [3, 4, 0, 0]], sites: [{ km: 3, name: 'Gate', kind: 'temple', n: 23 }], zones: [[0, 'Asia/Tokyo']] };
-const legB = { km: 2, profile: [[0, 4, 0, 0], [1, 5, 0, 0], [2, 6, 0, 0]], sites: [{ km: 0, name: 'Gate', kind: 'temple', n: 23 }, { km: 1.5, name: 'Pine', kind: 'temple', n: 24 }], zones: [[0, 'Asia/Tokyo']] };
+const legA = { km: 3, profile: [[0, 1, 0, 0], [1, 2, 0, 0], [2, 3, 0, 0], [3, 4, 0, 0]], sites: [{ km: 3, name: 'Gate', kind: 'temple', n: 23 }], zones: [[0, 'Asia/Tokyo']], regions: [[0, '阿波']] };
+const legB = { km: 2, profile: [[0, 4, 0, 0], [1, 5, 0, 0], [2, 6, 0, 0]], sites: [{ km: 0, name: 'Gate', kind: 'temple', n: 23 }, { km: 1.5, name: 'Pine', kind: 'temple', n: 24 }], zones: [[0, 'Asia/Tokyo']], regions: [[0, '土佐']] };
 const joined = joinLegs([legA, legB]);
 eq(joined.km, 5, 'legs add up');
 eq(joined.profile.map((p) => p[0]), [0, 1, 2, 3, 4, 5], 'a leg starts where the last ended: no repeated km');
 eq(joined.sites, [{ km: 3, name: 'Gate', kind: 'temple', n: 23 }, { km: 4.5, name: 'Pine', kind: 'temple', n: 24 }], 'a site shared at the seam appears once');
 eq(joined.zones, [[0, 'Asia/Tokyo']], 'zones merge');
+eq(joined.regions, [[0, '阿波'], [3, '土佐']], 'each leg names its ground from where it starts');
+eq(joinLegs([{ km: 2, profile: [], sites: [], zones: [[0, 'UTC']] }]).regions, [], 'a leg with no name adds none');
 
 console.log('\n=== stepFor ===\n');
 eq([36, 63.2, 111.6, 150, 763.7].map(stepFor), [0.25, 0.5, 0.75, 1, 1], 'short roads are sampled finer, in quarter kilometers');

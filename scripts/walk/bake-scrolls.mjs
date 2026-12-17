@@ -44,16 +44,19 @@ async function bakeSection({ dir, id, pilgrimage, road, elevate, zoneOf }) {
   const km = round(stages.reduce((sum, s) => sum + s.distanceKm, 0), 1);
   const length = cum[cum.length - 1];
   const zones = zonesFor(stages, (i) => zoneOf(id, pilgrimage.id, i));
+  // Named from roads.json alone: open-pilgrimages' name.ja can be a whole
+  // sentence (the Camino's), too long to stand beside a stretch of road.
+  const regions = road.regions && road.regions[id] ? [[0, road.regions[id]]] : [];
   if (length / km > FOLD_RATIO) {
     const note = 'track is ' + (length / km).toFixed(2) + '× its stages and folds back on itself; drawn flat';
-    return { meta, scroll: { km, profile: [], sites: [], zones, note } };
+    return { meta, scroll: { km, profile: [], sites: [], zones, regions, note } };
   }
   const scale = km / length;
   const samples = resample(track, cum, stepFor(km));
   const heights = await elevate(samples.map((s) => [s[1], s[2]]), datasetOf(meta));
   return {
     meta,
-    scroll: { km, profile: profileFrom(samples, heights, scale), sites: pickSites(features, road, track, cum, scale), zones },
+    scroll: { km, profile: profileFrom(samples, heights, scale), sites: pickSites(features, road, track, cum, scale), zones, regions },
   };
 }
 

@@ -1,6 +1,8 @@
 {
   "camino-de-santiago": { "kinds": ["cathedral", "church", "cross", "wayside_cross"] },
-  "kumano-kodo": { "kinds": ["oji", "taisha", "shrine", "waterfall"], "companion": { "id": "yatagarasu", "practice": "Yatagarasu" } },
-  "shikoku-88": { "kinds": ["temple"], "numbered": true, "companion": { "id": "dogyo-ninin", "practice": "Dōgyō Ninin" } },
+  "kumano-kodo": { "kinds": ["oji", "taisha", "shrine", "waterfall"], "companion": { "id": "yatagarasu", "practice": "Yatagarasu" },
+    "regions": { "kumano-kodo-nakahechi": "中辺路", "kumano-kodo-kohechi": "小辺路" } },
+  "shikoku-88": { "kinds": ["temple"], "numbered": true, "companion": { "id": "dogyo-ninin", "practice": "Dōgyō Ninin" },
+    "regions": { "shikoku-88-awa": "阿波", "shikoku-88-tosa": "土佐", "shikoku-88-iyo": "伊予", "shikoku-88-sanuki": "讃岐" } },
   "st-olav-ways": { "kinds": ["cathedral", "church", "stave_church", "church_ruins", "chapel"] }
 }

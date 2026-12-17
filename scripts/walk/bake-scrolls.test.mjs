@@ -39,7 +39,10 @@ put('routes/leg-2/metadata.json', { name: { en: 'Leg 2' } });
 put('routes/leg-2/waypoints.geojson', { features: [site(0.04, 0, { name: 'Two', subtype: 'temple', templeNumber: 2 })] });
 put('routes/multi/route.geojson', { features: [line([[0, 0], [1, 0]], { type: 'main' }), line([[1, 0], [2, 0]], { type: 'main' })] });
 
-const roads = { alt: { kinds: ['oji'], companion: { id: 'crow', practice: 'Crow' } }, legs: { kinds: ['temple'], numbered: true } };
+const roads = {
+  alt: { kinds: ['oji'], companion: { id: 'crow', practice: 'Crow' }, regions: { 'alt-a': '甲', 'alt-fold': '折' } },
+  legs: { kinds: ['temple'], numbered: true, regions: { 'leg-1': '一', 'leg-2': '二' } },
+};
 const datasets = [];
 const elevate = async (points, dataset) => { datasets.push(dataset); return points.map((_, i) => 100 + i); };
 const zoneOf = () => 'Asia/Tokyo';
@@ -70,6 +73,12 @@ const fold = files['alt-fold'];
 eq([fold.profile, fold.sites, fold.zones], [[], [], [[0, 'Asia/Tokyo']]], 'a folded track is drawn flat, keeping its zones');
 ok(/folds back/.test(fold.note) && /3\.\d\d×/.test(fold.note), 'and says why, with its ratio');
 eq(datasets.length, 3, 'a folded track asks for no elevations');
+eq(a.regions, [[0, '甲']], 'a section named in roads.json carries its ground');
+eq(fold.regions, [[0, '折']], 'and keeps it when drawn flat');
+eq(files['leg-2'].regions, [[0, '二']], 'a leg on its own scroll starts at 0');
+eq(legs.regions, [[0, '一'], [2, '二']], 'joined legs name each stretch from where it starts');
+const bare = await bakeAll({ opRoot: root, roads: { alt: { kinds: ['oji'] }, legs: { kinds: ['temple'] } }, elevate, zoneOf, log: () => {} });
+eq(bare.files['alt-a'].regions, [], 'a section the table does not name has no region');
 
 console.log('\n=== loud failures ===\n');
 let noRoad = false;
