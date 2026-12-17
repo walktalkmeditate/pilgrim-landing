@@ -34,10 +34,13 @@
   var kickerEl = byId('trail-kicker'), milestoneEl = byId('trail-milestone'), placeEl = byId('trail-place');
   var questionEl = byId('trail-question'), statsEl = byId('trail-stats'), streakEl = byId('trail-streak');
   var walkingEl = byId('trail-walking'), passportEl = byId('trail-passport');
+  var skyEl = byId('trail-sky'), sinceEl = byId('trail-since'), tomorrowEl = byId('trail-tomorrow');
+  var VISIT_KEY = 'pilgrim-trail-visit';
+  var READER_TZ = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } })();
 
-  var stats = null, routes = null, roads = null;
+  var stats = null, routes = null, roads = null, baseline = null;
   var routesSettled = false, roadsAsked = false;
-  var shownId = null, imperial = false, revealed = false;
+  var shownId = null, imperial = false, revealed = false, current = null;
 
   function make(tag, attrs, parent) {
     var n = document.createElementNS(NS, tag);
@@ -85,6 +88,7 @@
   }
 
   function renderWords(entry, isToday, at) {
+    current = { entry: entry, isToday: isToday, at: at };
     var cosmic = entry.kind === 'cosmic';
     kickerEl.textContent = isToday
       ? (cosmic ? "Today's horizon" : "Today's road")
@@ -104,6 +108,25 @@
     }
     questionEl.hidden = !questionEl.textContent;
     placeEl.hidden = !placeEl.textContent;
+    renderSky(entry, at);
+    var road = !cosmic && at ? roads.roads[entry.id] : null;
+    var s = (cosmic || road) ? T.since(road, entry.km, baseline, total(), Date.now(), READER_TZ, imperial) : null;
+    sinceEl.textContent = s ? s.text : '';
+    sinceEl.hidden = !s;
+    return s;
+  }
+
+  /* The light where the lantern stands, now. Toward a horizon there is no
+     place, so no sky. */
+  function renderSky(entry, at) {
+    var road = entry.kind !== 'cosmic' && at && roads && roads.roads[entry.id];
+    if (!road) { skyEl.textContent = ''; skyEl.hidden = true; trail.removeAttribute('data-sky'); return; }
+    var now = new Date();
+    var moon = window.Moon ? window.Moon.getMoonPhaseName(window.Moon.getMoonPhase(now)) : 'New Moon';
+    var sky = T.sky(T.lanternWhere(road, at), now.getTime(), moon);
+    skyEl.textContent = sky.text;
+    skyEl.hidden = false;
+    trail.setAttribute('data-sky', sky.state === 'twilight' || sky.state === 'low' ? (sky.rising ? 'dawn' : 'dusk') : sky.state);
   }
 
   function renderStats() {
@@ -220,6 +243,9 @@
     var grad = make('radialGradient', { id: 'trail-glow' }, d);
     make('stop', { offset: '0', style: 'stop-color: var(--dawn); stop-opacity: 0.55' }, grad);
     make('stop', { offset: '1', style: 'stop-color: var(--dawn); stop-opacity: 0' }, grad);
+    var wash = make('radialGradient', { id: 'trail-wash' }, d);
+    make('stop', { offset: '0', style: 'stop-color: var(--trail-sky, transparent); stop-opacity: var(--trail-sky-a, 0)' }, wash);
+    make('stop', { offset: '1', style: 'stop-color: var(--trail-sky, transparent); stop-opacity: 0' }, wash);
   }
 
   function clearMap() {
@@ -228,7 +254,7 @@
     captionEl.textContent = '';
   }
 
-  function drawRoad(entry, at) {
+  function drawRoad(entry, at, since) {
     var road = roads.roads[entry.id];
     var pad = Math.max(road.w, road.h) * 0.045;
     var vb = [-pad, -pad, road.w + 2 * pad, road.h + 2 * pad];
@@ -237,8 +263,12 @@
     clearMap();
     defs();
     var pts = at.pts;
+    make('circle', { class: 'trail-wash', cx: at.point[0], cy: at.point[1], r: 150 * k }, svg);
     make('path', { class: 'trail-road', d: T.pathD(pts), 'stroke-width': 1.3 * k }, svg);
     if (at.arc > 0) make('path', { class: 'trail-ink', d: T.pathD(T.stretch(pts, at.at, 0, at.arc)), 'stroke-width': 2.2 * k, pathLength: 1 }, svg);
+    (since ? since.spans : []).forEach(function (span) {
+      if (span[1] - span[0] > 0) make('path', { class: 'trail-since-ink', d: T.pathD(T.stretch(pts, at.at, span[0], span[1])), 'stroke-width': 2.8 * k }, svg);
+    });
 
     var stops = road.temples || road.stages.slice(1);
     stops.forEach(function (s) {
@@ -358,12 +388,13 @@
     var road = shown.kind !== 'cosmic' && roads && roads.roads[shown.id];
     var at = road ? T.place(road, shown.km, total()) : null;
 
-    renderWords(shown, isToday, at);
+    var since = renderWords(shown, isToday, at);
     trail.classList.toggle('trail--no-map', !(road || shown.kind === 'cosmic'));
-    if (road) drawRoad(shown, at);
+    if (road) drawRoad(shown, at, since);
     else if (shown.kind === 'cosmic') drawCosmic(shown);
     else clearMap();
     renderPassport(today, shown);
+    tomorrowEl.textContent = T.tomorrowLine(R.chooseEntry(new Date(Date.now() + 864e5), routes), today);
 
     if (quick && revealed) {
       trail.classList.remove('is-drawn');
@@ -398,6 +429,17 @@
 
   // --- the community, and who is walking now ---
 
+  /* What the last visit stored, and this one in its place. */
+  function remember() {
+    var km = total();
+    if (!(km > 0)) return;
+    var saved = null;
+    try { saved = JSON.parse(window.localStorage.getItem(VISIT_KEY)); } catch (e) { saved = null; }
+    var step = T.visitStep(saved, km, Date.now());
+    baseline = step.baseline;
+    try { window.localStorage.setItem(VISIT_KEY, JSON.stringify(step.next)); } catch (e) { /* private mode: no line */ }
+  }
+
   function tellThePage() {
     var recent = walkingNow();
     if (recent) {
@@ -410,8 +452,18 @@
 
   statsEl.addEventListener('click', function () {
     imperial = !imperial;
-    if (stats) renderStats();
+    if (!stats) return;
+    renderStats();
+    if (current) {
+      var s = T.since(current.entry.kind === 'cosmic' ? null : roads && roads.roads[current.entry.id], current.entry.km, baseline, total(), Date.now(), READER_TZ, imperial);
+      if (s) sinceEl.textContent = s.text;
+    }
   });
+
+  // The lantern's clock moves on while the page is open.
+  setInterval(function () {
+    if (current && !document.hidden) renderSky(current.entry, current.at);
+  }, 60000);
 
   fetchJson(ROUTES_CDN)
     .catch(function () { return fetchJson(ROUTES_LOCAL); })
@@ -420,7 +472,7 @@
     .then(function () { routesSettled = true; render(); });
 
   fetchJson(STATS)
-    .then(function (data) { stats = data; tellThePage(); render(); })
+    .then(function (data) { stats = data; remember(); tellThePage(); render(); })
     .catch(function () {
       milestoneEl.textContent = 'The path is beginning.';
       trail.classList.add('trail--no-map', 'is-drawn');

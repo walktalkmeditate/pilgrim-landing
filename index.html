@@ -560,6 +560,28 @@
 
     .trail.is-drawn .trail-ink { stroke-dashoffset: 0; }
 
+    .trail-since-ink {
+      fill: none;
+      stroke: var(--dawn);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transition: opacity 0.9s ease 2.2s;
+    }
+
+    .trail.is-drawn .trail-since-ink { opacity: 0.9; }
+    .trail.is-quick .trail-since-ink { transition-duration: 0.5s; transition-delay: 1s; }
+
+    /* The light at the lantern's place now (js/collective-trail.js sky()). */
+    .trail-wash { fill: url(#trail-wash); }
+    .trail[data-sky="day"] { --trail-sky: #f3dca2; --trail-sky-a: 0.22; }
+    .trail[data-sky="dawn"] { --trail-sky: #e6a98c; --trail-sky-a: 0.2; }
+    .trail[data-sky="dusk"] { --trail-sky: #c98a6c; --trail-sky-a: 0.2; }
+    .trail[data-sky="night"] { --trail-sky: #4f6a9c; --trail-sky-a: 0.24; }
+    /* On paper the night is a cooler blue, and thinner, or it reads as grey. */
+    [data-theme="light"] .trail[data-sky="night"] { --trail-sky: #6f8fc8; --trail-sky-a: 0.13; }
+    [data-theme="light"] .trail[data-sky="day"] { --trail-sky: #e9b85c; --trail-sky-a: 0.18; }
+
     .trail-stop { fill: var(--stone); opacity: 0.45; }
     .trail-stop.is-passed { fill: var(--ink); opacity: 0.6; }
     .trail-stop--temple { fill: var(--parchment); stroke: var(--stone); opacity: 0.9; }
@@ -655,6 +677,20 @@
       text-wrap: balance;
       margin-bottom: var(--padding-lg);
     }
+
+    .trail-sky,
+    .trail-since {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      color: var(--ink-fog);
+      text-wrap: balance;
+      margin-top: calc(var(--padding-md) * -0.5);
+      margin-bottom: var(--padding-md);
+    }
+
+    .trail-since { color: color-mix(in srgb, var(--dawn) 70%, var(--ink-fog)); }
 
     .trail-question {
       font-family: var(--font-display);
@@ -804,6 +840,17 @@
       font-size: 0.9375rem;
       line-height: 1;
     }
+
+    .trail-tomorrow {
+      margin-top: var(--padding-md);
+      text-align: center;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.9375rem;
+      color: var(--ink-fog);
+    }
+
+    .trail-tomorrow:empty { display: none; }
 
     .trail-credit {
       margin-top: var(--padding-xl);
@@ -1818,6 +1865,8 @@
           <p class="trail-kicker" id="trail-kicker"></p>
           <p class="trail-milestone" id="trail-milestone"></p>
           <p class="trail-place" id="trail-place" hidden></p>
+          <p class="trail-sky" id="trail-sky" hidden></p>
+          <p class="trail-since" id="trail-since" hidden></p>
           <p class="trail-question" id="trail-question" hidden></p>
           <p class="trail-stats" id="trail-stats"></p>
           <p class="trail-streak" id="trail-streak"></p>
@@ -1825,6 +1874,7 @@
         </div>
       </div>
       <div class="trail-passport trail-info" id="trail-passport" role="group" aria-label="Every road, and how often we have walked it together"></div>
+      <p class="trail-tomorrow trail-info" id="trail-tomorrow"></p>
       <p class="trail-credit trail-info"><em>route data: <a href="https://github.com/walktalkmeditate/open-pilgrimages" target="_blank" rel="noopener noreferrer">open-pilgrimages</a> &middot; ODbL</em></p>
     </section>
 

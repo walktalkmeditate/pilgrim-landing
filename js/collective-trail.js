@@ -144,10 +144,140 @@
     };
   }
 
+  // --- since you were last here ---
+
+  /* A visit is one sitting: loads within 30 minutes of the last continue
+     it, so a reload keeps the line it showed. `saved` is what the last
+     visit stored ({km, at, prevKm, prevAt}); returns the km to measure
+     from (or null on a first visit) and what to store now. */
+  var SAME_VISIT_MS = 30 * 60 * 1000;
+  function visitStep(saved, km, now){
+    var valid = saved && isFinite(saved.km) && saved.km >= 0 && isFinite(saved.at);
+    if (!valid) return { baseline: null, next: { km: km, at: now } };
+    if (now - saved.at > SAME_VISIT_MS) {
+      return { baseline: { km: saved.km, at: saved.at }, next: { km: km, at: now, prevKm: saved.km, prevAt: saved.at } };
+    }
+    var had = isFinite(saved.prevKm) && isFinite(saved.prevAt);
+    return {
+      baseline: had ? { km: saved.prevKm, at: saved.prevAt } : null,
+      next: had ? { km: km, at: now, prevKm: saved.prevKm, prevAt: saved.prevAt } : { km: km, at: now }
+    };
+  }
+
+  var NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  function dayKey(ms, tz){
+    return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: tz }).format(new Date(ms));
+  }
+  /* "earlier today", "yesterday", "four days ago", by the reader's calendar. */
+  function whenAgo(at, now, tz){
+    var days = Math.round((Date.parse(dayKey(now, tz)) - Date.parse(dayKey(at, tz))) / 864e5);
+    if (days <= 0) return 'earlier today';
+    if (days === 1) return 'yesterday';
+    return (days <= 10 ? NUMBER_WORDS[days] : days) + ' days ago';
+  }
+
+  /* The nearest named place to a lantern: its stage's start or end, or on
+     Shikoku the last temple reached. */
+  function nearPlace(road, at){
+    var temple = templeReached(road, at);
+    if (temple) return 'Temple ' + temple.n;
+    var s = road.stages[at.stage];
+    return at.within < 0.5 ? s.from : s.to;
+  }
+
+  function distanceText(km, imperial){
+    var d = imperial ? km * 0.621371 : km;
+    return (d < 10 ? Math.round(d * 10) / 10 : Math.round(d)).toLocaleString('en-US') + (imperial ? ' mi' : ' km');
+  }
+
+  /* The line, and the stretches of the drawn road walked since. `road` is
+     null toward a horizon, where there are no places to name. */
+  var SINCE_MIN_KM = 0.5;
+  function since(road, routeKm, baseline, km, now, tz, imperial){
+    if (!baseline || !(km - baseline.km >= SINCE_MIN_KM)) return null;
+    var walked = km - baseline.km;
+    var head = 'Since you were here ' + whenAgo(baseline.at, now, tz) + ", we've walked " + distanceText(walked, imperial);
+    if (!road) return { text: head + '.', spans: [] };
+    var a = place(road, routeKm, baseline.km), b = place(road, routeKm, km);
+    if (walked >= routeKm) return { text: head + ', more than the whole road.', spans: [[0, b.length]] };
+    var from = nearPlace(road, a), to = nearPlace(road, b);
+    var spans = b.passes === a.passes ? [[a.arc, b.arc]] : [[a.arc, a.length], [0, b.arc]];
+    return { text: head + (from === to ? ', near ' + to : ', from ' + from + ' to ' + to) + '.', spans: spans };
+  }
+
+  // --- tomorrow ---
+
+  function roadName(entry){
+    return /'s /.test(entry.nameEn) ? entry.nameEn : 'the ' + entry.nameEn;
+  }
+
+  function tomorrowLine(tomorrow, today){
+    if (tomorrow.id === today.id) return tomorrow.kind === 'cosmic' ? 'Tomorrow, this horizon again.' : 'Tomorrow, this road again.';
+    if (tomorrow.kind === 'cosmic') return 'Tomorrow, ' + (tomorrow.preposition === 'around' ? 'around ' : 'toward ') + tomorrow.body + '.';
+    return 'Tomorrow, ' + roadName(tomorrow) + '.';
+  }
+
+  // --- the sky over the lantern ---
+
+  /* Where the lantern stands on the earth: between its stage's start and
+     the next stage's (or the road's end), by how far into the stage. */
+  function lanternWhere(road, at){
+    var s = road.stages[at.stage];
+    var next = road.stages[at.stage + 1] || road.end;
+    return { lat: s.lat + (next.lat - s.lat) * at.within, lon: s.lon + (next.lon - s.lon) * at.within, tz: s.tz };
+  }
+
+  /* The sun's altitude in degrees (the low-precision solar position of the
+     Astronomical Almanac, good to about a hundredth of a degree's worth of
+     a lantern line: well inside a tenth of a degree). */
+  var RAD = Math.PI / 180;
+  function sunAltitude(ms, lat, lon){
+    var d = (ms - Date.UTC(2000, 0, 1, 12)) / 864e5;
+    var g = (357.529 + 0.98560028 * d) * RAD;
+    var q = 280.459 + 0.98564736 * d;
+    var L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * RAD;
+    var e = (23.439 - 0.00000036 * d) * RAD;
+    var ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
+    var dec = Math.asin(Math.sin(e) * Math.sin(L));
+    var gmst = (18.697374558 + 24.06570982441908 * d) * 15;
+    var H = (gmst + lon) * RAD - ra;
+    return Math.asin(Math.sin(lat * RAD) * Math.sin(dec) + Math.cos(lat * RAD) * Math.cos(dec) * Math.cos(H)) / RAD;
+  }
+
+  /* js/moon.js's phase names, as the end of "the moon is …". */
+  var MOON_WORDS = {
+    'waxing crescent': 'a waxing crescent', 'first quarter': 'at first quarter', 'waxing gibbous': 'waxing gibbous',
+    'full moon': 'full', 'waning gibbous': 'waning gibbous', 'last quarter': 'at last quarter', 'waning crescent': 'a waning crescent'
+  };
+
+  function clock(ms, tz){
+    return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: tz }).format(new Date(ms))
+      .replace(/\s?AM$/, ' a.m.').replace(/\s?PM$/, ' p.m.');
+  }
+
+  /* The light at the lantern now, and one line for it. `moonName` is
+     js/moon.js's phase name; the line says what the moon is, never that it
+     is up. */
+  function sky(where, ms, moonName){
+    var alt = sunAltitude(ms, where.lat, where.lon);
+    var rising = sunAltitude(ms + 10 * 60000, where.lat, where.lon) > alt;
+    var state = alt > 6 ? 'day' : alt > 0 ? 'low' : alt > -6 ? 'twilight' : 'night';
+    var at = 'It is ' + clock(ms, where.tz) + ' there';
+    var phase = MOON_WORDS[String(moonName).toLowerCase()];
+    var moon = phase ? 'the moon is ' + phase : 'there is no moon';
+    var text = state === 'day' ? at + ', the sun ' + Math.round(alt) + '° up.'
+      : state === 'low' ? at + (rising ? ', the sun just up.' : ', the sun low and going down.')
+      : state === 'twilight' ? at + (rising ? ', the sky lightening before sunrise.' : ', the light going after sunset.')
+      : at + ', and dark; ' + moon + '.';
+    return { state: state, rising: rising, alt: alt, text: text };
+  }
+
   var api = {
     points: points, arcs: arcs, pointAt: pointAt, stretch: stretch, pathD: pathD,
     place: place, ordinal: ordinal, templeReached: templeReached, placeLine: placeLine,
-    stamp: stamp, cosmicScene: cosmicScene
+    stamp: stamp, cosmicScene: cosmicScene,
+    visitStep: visitStep, whenAgo: whenAgo, since: since, tomorrowLine: tomorrowLine,
+    lanternWhere: lanternWhere, sunAltitude: sunAltitude, sky: sky
   };
 
   if (typeof module !== 'undefined' && module.exports) {

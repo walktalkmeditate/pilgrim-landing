@@ -13,6 +13,8 @@
      the road drawn, a stamp for every road and horizon, today's marked;
    - a stamp turns the map to its road and says so, and today's turns it
      back; the numbers switch to miles and back;
+   - a return visit hears how far we've walked since, and sees it inked;
+     the lantern's place gives its hour and light; tomorrow's road is named;
    - with no word from the community, the path is only beginning.
    ============================================= */
 
@@ -55,6 +57,7 @@ function el(tag) {
     replaceChildren: function () { this.children = []; this.textContent = ''; },
     setAttribute: function (k, v) { this.attrs[k] = String(v); },
     getAttribute: function (k) { return this.attrs[k]; },
+    removeAttribute: function (k) { delete this.attrs[k]; },
     addEventListener: function (t, f) { (this.listeners[t] = this.listeners[t] || []).push(f); },
     click: function () { (this.listeners.click || []).forEach(function (f) { f({}); }); },
     getBoundingClientRect: function () { return { left: 100, right: 160, top: 100, bottom: 112, width: 60, height: 12 }; },
@@ -71,9 +74,9 @@ function page(opts) {
   var ids = {};
   ['trail', 'trail-map-cell', 'trail-map', 'trail-svg', 'trail-labels', 'trail-caption', 'trail-kicker',
     'trail-milestone', 'trail-place', 'trail-question', 'trail-stats', 'trail-streak', 'trail-walking',
-    'trail-passport', 'footer-logo'].forEach(function (id) { ids[id] = el('div'); });
+    'trail-passport', 'trail-sky', 'trail-since', 'trail-tomorrow', 'footer-logo'].forEach(function (id) { ids[id] = el('div'); });
   var section = el('section');
-  var observers = [], dispatched = [], asked = [];
+  var observers = [], dispatched = [], asked = [], ticks = [];
   var answers = {
     'https://cdn.pilgrimapp.org/collective/routes.json': null,
     '/assets/collective-routes.json': ROUTES,
@@ -101,14 +104,22 @@ function page(opts) {
     addEventListener: function () {},
     requestAnimationFrame: function (f) { f(); },
     innerWidth: 1440, innerHeight: 900,
-    setTimeout: setTimeout, clearTimeout: clearTimeout, Promise: Promise, Date: Date, Math: Math, JSON: JSON, Object: Object
+    localStorage: {
+      store: Object.assign({}, opts.stored ? { 'pilgrim-trail-visit': JSON.stringify(opts.stored) } : {}),
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(this.store, k) ? this.store[k] : null; },
+      setItem: function (k, v) { this.store[k] = String(v); }
+    },
+    setInterval: function (f, ms) { ticks.push({ f: f, ms: ms }); return ticks.length; },
+    setTimeout: setTimeout, clearTimeout: clearTimeout, Promise: Promise, Date: Date, Math: Math, JSON: JSON, Object: Object, Intl: Intl
   };
   win.window = win;
   vm.createContext(win);
+  win.document.hidden = false;
+  vm.runInContext(read('js/moon.js'), win);
   vm.runInContext(read('js/collective-routes.js'), win);
   vm.runInContext(read('js/collective-trail.js'), win);
   vm.runInContext(read('js/collective-trail-view.js'), win);
-  return { ids: ids, observers: observers, dispatched: dispatched, asked: asked, win: win };
+  return { ids: ids, observers: observers, dispatched: dispatched, asked: asked, win: win, ticks: ticks };
 }
 
 function settle() { return new Promise(function (r) { setTimeout(r, 20); }); }
@@ -184,6 +195,38 @@ var STATS = { total_walks: 494, total_distance_km: 1253.8, total_meditation_min:
   eq(p.ids['trail-stats'].textContent, '494 walks · 779 mi · 8 hrs stillness', 'a tap gives miles');
   p.ids['trail-stats'].click();
   ok(/1,253 km/.test(p.ids['trail-stats'].textContent), 'and another, km again');
+
+  console.log('\n=== since you were last here, the sky there, and tomorrow ===\n');
+
+  var stored = JSON.parse(p.win.localStorage.getItem('pilgrim-trail-visit'));
+  ok(stored && stored.km === 1253.8 && !('prevKm' in stored), 'a first visit is remembered, with nothing before it');
+  ok(p.ids['trail-since'].hidden, 'and says nothing of a last visit');
+
+  var fourDays = Date.now() - 4 * 864e5;
+  var again = page({ stats: STATS, stored: { km: 1169.8, at: fourDays } });
+  await settle();
+  var nearAgain = again.observers.filter(function (o) { return o.margin; })[0];
+  nearAgain.fn([{ isIntersecting: true }], nearAgain.io);
+  await settle();
+  var expectSince = today.kind === 'cosmic'
+    ? Core.since(null, today.km, { km: 1169.8, at: fourDays }, 1253.8, Date.now(), Intl.DateTimeFormat().resolvedOptions().timeZone, false)
+    : Core.since(ROADS.roads[today.id], today.km, { km: 1169.8, at: fourDays }, 1253.8, Date.now(), Intl.DateTimeFormat().resolvedOptions().timeZone, false);
+  eq(again.ids['trail-since'].textContent, expectSince.text, 'coming back, how far we have walked since');
+  ok(again.ids['trail-svg'].children.some(function (c) { return c.attrs.class === 'trail-since-ink'; }) || today.kind === 'cosmic', 'and that stretch is inked on the road');
+  var after = JSON.parse(again.win.localStorage.getItem('pilgrim-trail-visit'));
+  ok(after.km === 1253.8 && after.prevKm === 1169.8, 'this visit is stored, keeping the last for a reload');
+  again.ids['trail-stats'].click();
+  ok(/ mi[,.]/.test(again.ids['trail-since'].textContent), 'in miles, when the numbers are');
+
+  if (today.kind !== 'cosmic') {
+    var road = ROADS.roads[today.id], at2 = Core.place(road, today.km, 1253.8);
+    var moonName = p.win.Moon.getMoonPhaseName(p.win.Moon.getMoonPhase(new Date()));
+    var sky = Core.sky(Core.lanternWhere(road, at2), Date.now(), moonName);
+    eq(p.ids['trail-sky'].textContent, sky.text, 'the hour and the light where the lantern stands');
+    ok(/^(day|dawn|dusk|night)$/.test(p.ids.trail.getAttribute('data-sky')), 'and the map takes that light  (' + p.ids.trail.getAttribute('data-sky') + ')');
+  }
+  ok(p.ticks.some(function (t) { return t.ms === 60000; }), 'its clock moves on each minute');
+  eq(p.ids['trail-tomorrow'].textContent, Core.tomorrowLine(Routes.chooseEntry(new Date(Date.now() + 864e5), ROUTES), today), "tomorrow's road");
 
   console.log('\n=== no word from the community ===\n');
 

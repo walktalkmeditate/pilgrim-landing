@@ -12,7 +12,10 @@
    - the sentence names the right time round and the right towns, and on
      Shikoku the last temple reached;
    - a stamp counts whole times, or how much of the first;
-   - Earth, Moon and Sun keep their distances true.
+   - Earth, Moon and Sun keep their distances true;
+   - since your last visit: how far, between which places, which stretch;
+   - tomorrow's road in a sentence;
+   - the sun at the lantern's place, its clock, and the line for its light.
    ============================================= */
 
 'use strict';
@@ -108,6 +111,75 @@ var sun = T.cosmicScene(route('to-the-sun'), 1253.8);
 ok(Math.abs((sun.body.cx - sun.earth.cx) / sun.unit - 149600000) < 1e-3, 'Earth to Sun is 149.6 million km at its scale');
 ok(sun.enlarged.join() === 'Earth', 'Earth is too small to see there, so it is drawn larger, and said to be');
 ok((sun.lantern[0] - (sun.earth.cx + sun.earth.r)) < 0.01, 'and all we have walked does not move the lantern a hundredth of the scene');
+
+console.log('\n=== since you were last here ===\n');
+
+var NOW = Date.UTC(2026, 11, 17, 15, 0);
+var first = T.visitStep(null, 1253.8, NOW);
+ok(first.baseline === null && first.next.km === 1253.8 && first.next.at === NOW, 'a first visit has nothing to measure from, and is remembered');
+var back = T.visitStep({ km: 1169.8, at: NOW - 4 * 864e5 }, 1253.8, NOW);
+ok(back.baseline.km === 1169.8 && back.next.prevKm === 1169.8 && back.next.km === 1253.8, 'coming back days later measures from the last visit');
+var reload = T.visitStep(back.next, 1254.1, NOW + 10 * 60000);
+ok(reload.baseline.km === 1169.8 && reload.next.at === NOW + 10 * 60000, 'a reload within half an hour keeps the same line, and the visit goes on');
+ok(T.visitStep({ km: 1250, at: NOW - 60000 }, 1253.8, NOW).baseline === null, 'a reload on a first visit still has nothing to measure from');
+ok(T.visitStep({ km: NaN, at: NOW }, 1253.8, NOW).baseline === null && T.visitStep({ km: -3, at: NOW - 864e6 }, 1, NOW).baseline === null,
+  'what cannot have been stored is read as a first visit');
+
+eq(T.whenAgo(NOW - 3600000, NOW, 'UTC'), 'earlier today', 'an hour ago, the same day');
+eq(T.whenAgo(NOW - 864e5, NOW, 'UTC'), 'yesterday', 'the day before');
+eq(T.whenAgo(NOW - 4 * 864e5, NOW, 'UTC'), 'four days ago', 'four days, in words');
+eq(T.whenAgo(NOW - 12 * 864e5, NOW, 'UTC'), '12 days ago', 'twelve, in figures');
+eq(T.whenAgo(Date.UTC(2026, 11, 16, 23, 30), Date.UTC(2026, 11, 17, 0, 30), 'UTC'), 'yesterday', 'by the calendar, not the hours');
+
+var sinceOlav = T.since(olav, olavKm, { km: 1169.8, at: NOW - 4 * 864e5 }, 1253.8, NOW, 'UTC', false);
+eq(sinceOlav.text, "Since you were here four days ago, we've walked 84 km, from Hæverstølen to Heggen.", 'how far, and from where to where');
+var from = T.place(olav, olavKm, 1169.8);
+ok(sinceOlav.spans.length === 1 && sinceOlav.spans[0][0] === from.arc && sinceOlav.spans[0][1] === today.arc, 'one stretch of the drawn road, from then to now');
+var wrap = T.since(olav, olavKm, { km: 600, at: NOW - 864e5 }, 700, NOW, 'UTC', false);
+ok(wrap.spans.length === 2 && wrap.spans[0][1] === T.place(olav, olavKm, 600).length && wrap.spans[1][0] === 0, 'across the end of a pass: to the end, then from the start');
+ok(/more than the whole road\.$/.test(T.since(olav, olavKm, { km: 0, at: NOW - 864e5 }, 700, NOW, 'UTC', false).text), 'more than a whole road, said so');
+ok(T.since(olav, olavKm, { km: 1253.5, at: NOW - 864e5 }, 1253.8, NOW, 'UTC', false) === null, 'under half a km, nothing said');
+eq(T.since(null, 384400, { km: 1169.8, at: NOW - 864e5 }, 1253.8, NOW, 'UTC', true).text, "Since you were here yesterday, we've walked 52 mi.", 'toward a horizon, no places; in miles when asked');
+ok(/from Temple \d+ to Temple 19\.$/.test(T.since(shikoku, shikokuKm, { km: 1200, at: NOW - 864e5 }, 1253.8, NOW, 'UTC', false).text), 'on Shikoku, by its temples');
+
+console.log('\n=== tomorrow ===\n');
+
+eq(T.tomorrowLine(route('kumano-kodo'), route('st-olav-ways')), 'Tomorrow, the Kumano Kodō.', 'a road');
+eq(T.tomorrowLine(route('st-olav-ways'), route('kumano-kodo')), "Tomorrow, St. Olav's Way.", "a name that is someone's takes no article");
+eq(T.tomorrowLine(route('to-the-moon'), route('kumano-kodo')), 'Tomorrow, toward the Moon.', 'toward a horizon');
+eq(T.tomorrowLine(route('around-earth'), route('kumano-kodo')), 'Tomorrow, around the Earth.', 'or around it');
+eq(T.tomorrowLine(route('kumano-kodo'), route('kumano-kodo')), 'Tomorrow, this road again.', 'the same road two days running');
+
+console.log('\n=== the sky over the lantern ===\n');
+
+var where0 = T.lanternWhere(olav, zero);
+ok(where0.lat === olav.stages[0].lat && where0.lon === olav.stages[0].lon && where0.tz === 'Europe/Oslo', 'at the start, the first stage\'s place and clock');
+var end = T.place(olav, olavKm, olavKm - 1e-9);
+var whereEnd = T.lanternWhere(olav, end);
+ok(Math.abs(whereEnd.lat - olav.end.lat) < 0.01 && Math.abs(whereEnd.lon - olav.end.lon) < 0.01, 'at the end, the road\'s end');
+eq(T.lanternWhere(roads['camino-portugues'], T.place(roads['camino-portugues'], 243, 5)).tz, 'Europe/Lisbon', 'in Portugal, Lisbon\'s clock');
+eq(T.lanternWhere(roads['camino-portugues'], T.place(roads['camino-portugues'], 243, 240)).tz, 'Europe/Madrid', 'over the border, Madrid\'s');
+
+var noon = -90;
+for (var m = 0; m < 240; m++) noon = Math.max(noon, T.sunAltitude(Date.UTC(2026, 5, 21, 10, 0) + m * 60000, 51.4769, 0));
+ok(Math.abs(noon - 61.96) < 0.1, 'the sun at Greenwich, midsummer noon  (' + noon.toFixed(2) + '°, 61.96° expected)');
+var north = -90;
+for (var n = 0; n < 1440; n++) north = Math.max(north, T.sunAltitude(Date.UTC(2026, 11, 21) + n * 60000, 63.43, 10.40));
+ok(Math.abs(north - 3.13) < 0.2, 'and at Nidaros, midwinter noon, barely up  (' + north.toFixed(2) + '°)');
+
+var greenwich = { lat: 51.4769, lon: 0, tz: 'Europe/London' };
+eq(T.sky(greenwich, Date.UTC(2026, 5, 21, 12, 2), 'Waxing Crescent').text, 'It is 1:02 p.m. there, the sun 62° up.', 'day: the hour and how high');
+eq(T.sky(greenwich, Date.UTC(2026, 11, 17, 23, 0), 'Waxing Crescent').text, 'It is 11:00 p.m. there, and dark; the moon is a waxing crescent.', 'night: what the moon is, never that it is up');
+eq(T.sky(greenwich, Date.UTC(2026, 11, 17, 23, 0), 'Full Moon').text, 'It is 11:00 p.m. there, and dark; the moon is full.', 'a full moon');
+eq(T.sky(greenwich, Date.UTC(2026, 11, 17, 23, 0), 'New Moon').text, 'It is 11:00 p.m. there, and dark; there is no moon.', 'and none');
+eq(['First Quarter', 'Waxing Gibbous', 'Waning Gibbous', 'Last Quarter', 'Waning Crescent'].map(function (name) {
+  return T.sky(greenwich, Date.UTC(2026, 11, 17, 23, 0), name).text.replace(/^.*; /, '');
+}).join(' | '), 'the moon is at first quarter. | the moon is waxing gibbous. | the moon is waning gibbous. | the moon is at last quarter. | the moon is a waning crescent.',
+  'every phase, said as it is said');
+var dawn = T.sky(greenwich, Date.UTC(2026, 11, 17, 7, 40), 'New Moon');
+ok(dawn.state === 'twilight' && dawn.rising && /lightening before sunrise\.$/.test(dawn.text), 'before sunrise, lightening  (' + dawn.alt.toFixed(1) + '°)');
+var dusk = T.sky(greenwich, Date.UTC(2026, 11, 17, 16, 15), 'New Moon');
+ok(dusk.state === 'twilight' && !dusk.rising && /light going after sunset\.$/.test(dusk.text), 'after sunset, the light going  (' + dusk.alt.toFixed(1) + '°)');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) {

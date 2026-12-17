@@ -18,7 +18,7 @@ Spec: `docs/superpowers/specs/2026-12-17-where-we-are-today-design.md`
 **Goal**: since you were last here, tomorrow's road, the sky over the lantern.
 **Success Criteria**: one line each; warm segment on the map; reloads within 30 min keep the line.
 **Tests**: visit step, since-line towns across a pass boundary, tomorrow phrasing (road/cosmic/same), sun altitude vs a known value, sky state wording.
-**Status**: Not Started
+**Status**: Complete
 
 ## Stage 4: The sky band
 **Goal**: the streak as 270 days of photographed sky, scrubbable, turnings and last visit marked.
