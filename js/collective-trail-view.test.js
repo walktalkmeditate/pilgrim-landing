@@ -219,11 +219,33 @@ var STATS = { total_walks: 494, total_distance_km: 1253.8, total_meditation_min:
     ? Core.since(null, today.km, { km: 1169.8, at: fourDays }, 1253.8, Date.now(), Intl.DateTimeFormat().resolvedOptions().timeZone, false)
     : Core.since(ROADS.roads[today.id], today.km, { km: 1169.8, at: fourDays }, 1253.8, Date.now(), Intl.DateTimeFormat().resolvedOptions().timeZone, false);
   eq(again.ids['trail-since'].textContent, expectSince.text, 'coming back, how far we have walked since');
-  ok(again.ids['trail-svg'].children.some(function (c) { return c.attrs.class === 'trail-since-ink'; }) || today.kind === 'cosmic', 'and that stretch is inked on the road');
+  function seams(pg, state) { return pg.ids['trail-svg'].children.filter(function (c) { return c.attrs.class === 'trail-seam trail-seam--' + state; }); }
+  ok(seams(again, 'wet').length > 0 || today.kind === 'cosmic', 'and that stretch is laid on the road in wet lacquer');
+  ok(seams(again, 'dried').length === 0, 'with nothing dried on a first return');
   var after = JSON.parse(again.win.localStorage.getItem('pilgrim-trail-visit'));
   ok(after.km === 1253.8 && after.prevKm === 1169.8, 'this visit is stored, keeping the last for a reload');
   again.ids['trail-stats'].click();
   ok(/ mi[,.]/.test(again.ids['trail-since'].textContent), 'in miles, when the numbers are');
+
+  var nineDays = Date.now() - 9 * 864e5;
+  var third = page({ stats: STATS, stored: { km: 1169.8, at: fourDays, prevKm: 1100, prevAt: nineDays } });
+  await settle();
+  var nearThird = third.observers.filter(function (o) { return o.margin; })[0];
+  nearThird.fn([{ isIntersecting: true }], nearThird.io);
+  await settle();
+  var expectThird = Core.since(today.kind === 'cosmic' ? null : ROADS.roads[today.id], today.km, { km: 1169.8, at: fourDays, before: 1100 }, 1253.8, Date.now(), Intl.DateTimeFormat().resolvedOptions().timeZone, false);
+  eq(third.ids['trail-since'].textContent, expectThird.text, 'a return after a return: last time\'s stretch, said to have dried');
+  if (today.kind !== 'cosmic') {
+    var dried = seams(third, 'dried'), wet = seams(third, 'wet');
+    ok(dried.length === expectThird.dried.length && wet.length === expectThird.spans.length, 'drawn: the dried stretch, and this one wet  (' + dried.length + ' + ' + wet.length + ')');
+    var kids = third.ids['trail-svg'].children;
+    ok(kids.indexOf(dried[dried.length - 1]) < kids.indexOf(wet[0]), 'the wet lacquer over the gold');
+    ok(dried.every(function (g) { return g.children.some(function (c) { return c.attrs.class === 'trail-seam-gold'; }) && g.children.some(function (c) { return c.tag === 'g' && c.attrs.class === 'trail-seam-dust' && c.children.length > 0; }); }),
+      'gold, with dust to settle on it');
+    ok(wet.every(function (g) { return !g.children.some(function (c) { return c.attrs.class === 'trail-seam-gold'; }); }), 'and no gold on the wet');
+  }
+  var storedThird = JSON.parse(third.win.localStorage.getItem('pilgrim-trail-visit'));
+  ok(storedThird.prevKm === 1169.8 && storedThird.beforeKm === 1100, 'stored: the last visit, and the one it measured from');
 
   if (today.kind !== 'cosmic') {
     var road = ROADS.roads[today.id], at2 = Core.place(road, today.km, 1253.8);

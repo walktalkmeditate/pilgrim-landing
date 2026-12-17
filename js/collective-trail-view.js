@@ -352,6 +352,27 @@
     captionEl.textContent = '';
   }
 
+  /* A stretch walked while you were away, mended like a cracked bowl: red
+     lacquer, wet the visit it appears; the next visit it comes back with
+     gold dust settling on it and dries to gold. */
+  function seam(pts, at, span, state, k) {
+    if (!(span[1] - span[0] > 0)) return;
+    var line = T.stretch(pts, at.at, span[0], span[1]), d = T.pathD(line);
+    var g = make('g', { class: 'trail-seam trail-seam--' + state }, svg);
+    make('path', { class: 'trail-seam-lacquer', d: d, 'stroke-width': 2.8 * k, pathLength: 1 }, g);
+    if (state === 'wet') {
+      make('path', { class: 'trail-seam-wet', d: d, 'stroke-width': 0.8 * k, pathLength: 1 }, g);
+      return;
+    }
+    make('path', { class: 'trail-seam-gold', d: d, 'stroke-width': 2.8 * k }, g);
+    make('path', { class: 'trail-seam-shine', d: d, 'stroke-width': 0.9 * k }, g);
+    make('path', { class: 'trail-seam-sheen', d: d, 'stroke-width': 1.8 * k, pathLength: 1 }, g);
+    var dust = make('g', { class: 'trail-seam-dust' }, g);
+    T.dustAlong(line, 9 * k, 40).forEach(function (p, i) {
+      make('circle', { cx: p[0], cy: p[1], r: (0.7 + (i % 3) * 0.25) * k, style: '--i:' + i }, dust);
+    });
+  }
+
   function drawRoad(entry, at, since) {
     var road = roads.roads[entry.id];
     var pad = Math.max(road.w, road.h) * 0.045;
@@ -364,9 +385,10 @@
     make('circle', { class: 'trail-wash', cx: at.point[0], cy: at.point[1], r: 150 * k }, svg);
     make('path', { class: 'trail-road', d: T.pathD(pts), 'stroke-width': 1.3 * k }, svg);
     if (at.arc > 0) make('path', { class: 'trail-ink', d: T.pathD(T.stretch(pts, at.at, 0, at.arc)), 'stroke-width': 2.2 * k, pathLength: 1 }, svg);
-    (since ? since.spans : []).forEach(function (span) {
-      if (span[1] - span[0] > 0) make('path', { class: 'trail-since-ink', d: T.pathD(T.stretch(pts, at.at, span[0], span[1])), 'stroke-width': 2.8 * k }, svg);
-    });
+    if (since) {
+      since.dried.forEach(function (span) { seam(pts, at, span, 'dried', k); });
+      since.spans.forEach(function (span) { seam(pts, at, span, 'wet', k); });
+    }
 
     var stops = road.temples || road.stages.slice(1);
     stops.forEach(function (s) {
