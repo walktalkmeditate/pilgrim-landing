@@ -146,6 +146,23 @@ async function main() {
     ok(long.steps >= 100 && long.beads <= 108 && long.now === 0, 'a rest of ' + (long.steps + 1) + ' days: every day reachable, ' + long.beads + ' beads, the first lit at the end');
     await shikoku.close();
 
+    console.log('\n=== stepping a rest moves nothing below it (review) ===\n');
+    const stepper = await page(c, base, SHIKOKU, 390, 844, true);
+    const below = `Math.round(document.querySelectorAll('#walk-road .walk-station')[1].getBoundingClientRect().top + scrollY)`;
+    const before1 = await stepper.run(below);
+    const buttonTop = `Math.round(document.querySelector('#walk-road .walk-station--rest .walk-rest-step').getBoundingClientRect().top + scrollY)`;
+    const buttonBefore = await stepper.run(buttonTop);
+    await stepper.run(`(() => { const b = document.querySelector('#walk-road .walk-station--rest .walk-rest-step'); for (let i = 0; i < 6; i++) b.click(); })()`);
+    await sleep(400);
+    ok(await stepper.run(below) === before1 && await stepper.run(buttonTop) === buttonBefore, 'six steps back through the rest: the next day and the rest\'s own buttons stay where they were');
+    await stepper.run(SCROLL_TO(40));
+    await sleep(900);
+    const yBefore = await stepper.run(`scrollY`);
+    await stepper.run(`dispatchEvent(new Event('resize'))`);
+    await sleep(700);
+    ok(await stepper.run(`scrollY`) === yBefore, 'and iOS hiding its bar afterwards moves nothing');
+    await stepper.close();
+
     console.log('\n=== a phone turning sideways and back ===\n');
     const phone = await page(c, base, SHIKOKU, 390, 844, true);
     await phone.run(SCROLL_TO(40));
@@ -197,11 +214,24 @@ async function main() {
     const darkened = await night.run(`({ theme: document.documentElement.getAttribute('data-theme'), cookie: document.cookie, bar: document.querySelector('meta[name="theme-color"]').content })`);
     ok(darkened.theme === 'dark' && /theme=light/.test(darkened.cookie) && darkened.bar === '#1C1914', 'at the duck\'s night the page is dark, and nothing is saved: ' + JSON.stringify(darkened));
     ok(await night.run(`document.getElementById('moon-toggle').getAttribute('aria-label')`) === 'Switch to light mode', 'and the toggle says pressing it gives light back');
+    const sameMoon = (dark) => `(() => {
+      const t = document.getElementById('moon-toggle').querySelector('canvas');
+      const d = document.createElement('div');
+      window.Moon.renderMoon(d, undefined, { isDark: ${dark} });
+      return !!t && t.toDataURL() === d.querySelector('canvas').toDataURL();
+    })()`;
+    ok(await night.run(sameMoon(true)), 'the toggle\'s own moon is drawn for the night, not in daylight colors (review)');
+    const seedsBefore = await night.run(`window.WalkSkyLife.debug().seeds`);
+    await night.run(`dispatchEvent(new Event('resize'))`);
+    await sleep(600);
+    const seedsAfter = await night.run(`window.WalkSkyLife.debug().seeds`);
+    ok(typeof seedsBefore === 'number' && seedsAfter === seedsBefore, 'a resize that changes nothing (iOS hiding its bar) leaves every star where it was (review): ' + seedsBefore + ' → ' + seedsAfter);
     await night.run(`document.getElementById('moon-toggle').click()`);
     await sleep(300);
     const theirs = await night.run(`({ theme: document.documentElement.getAttribute('data-theme'), bar: document.querySelector('meta[name="theme-color"]').content })`);
     ok(theirs.theme === 'light' && theirs.bar.toLowerCase() === '#f5f0e8', 'one press gives the visitor their own theme back: ' + JSON.stringify(theirs));
     ok(await night.run(`document.getElementById('moon-toggle').getAttribute('aria-label')`) === 'Switch to dark mode', 'and the toggle\'s own words come back with it');
+    ok(await night.run(sameMoon(false)), 'and its moon in the visitor\'s own colors (review)');
     await night.run(`document.getElementById('moon-toggle').click()`);
     await sleep(300);
     ok(await night.run(`document.documentElement.getAttribute('data-theme')`) === 'dark', 'after that the toggle cycles as on every page');

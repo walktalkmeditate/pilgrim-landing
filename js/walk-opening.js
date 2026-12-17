@@ -280,6 +280,17 @@
   // chosen light theme cannot be told from a default one. The first press
   // of the toggle gives the visitor their own theme back; after that,
   // main.js cycles it as on every page.
+  // main.js drew the toggle's moon for the page's theme at load; drawn
+  // again for the theme it now shows, so it never disagrees with the real
+  // moon beside it. moon.js names the phase on the button, so the label
+  // that says what a press does goes back on after it.
+  function redrawToggle(toggle, label) {
+    if (!toggle || !window.Moon) return;
+    while (toggle.firstChild) toggle.removeChild(toggle.firstChild);
+    window.Moon.renderMoon(toggle);
+    if (label) toggle.setAttribute('aria-label', label);
+  }
+
   function followNight(darkSky) {
     var root = document.documentElement;
     var own = root.getAttribute('data-theme');
@@ -288,11 +299,11 @@
     var ownBar = bar ? bar.content : null;
     var toggle = document.getElementById('moon-toggle');
     var ownLabel = toggle ? toggle.getAttribute('aria-label') : null;
-    // main.js's own words for what a press does from a light page's night.
-    if (toggle) toggle.setAttribute('aria-label', 'Switch to light mode');
     root.setAttribute('data-theme', 'dark');
     root.setAttribute('data-walk-night', '');
     if (bar) bar.content = NIGHT_BAR;
+    // main.js's own words for what a press does from a light page's night.
+    redrawToggle(toggle, 'Switch to light mode');
     document.addEventListener('click', function giveBack(e) {
       if (!e.target.closest || !e.target.closest('#moon-toggle')) return;
       document.removeEventListener('click', giveBack, true);
@@ -300,7 +311,7 @@
       root.removeAttribute('data-walk-night');
       root.setAttribute('data-theme', own || 'light');
       if (bar && ownBar) bar.content = ownBar;
-      if (toggle && ownLabel) toggle.setAttribute('aria-label', ownLabel);
+      redrawToggle(toggle, ownLabel);
     }, true);
   }
 

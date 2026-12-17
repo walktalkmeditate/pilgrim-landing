@@ -88,5 +88,6 @@ ok(/max-width: 640px\)[\s\S]*\.walk-station-rain \{ display: none; \}/.test(css)
 ok(/\.walk-shelf-seal span \{[^}]*text-decoration: underline dotted/.test(css) && /\.walk-shelf-seal-mark \{[^}]*rotate\(-2deg\)/.test(css), 'a shelf seal looks like something to open, even without hover');
 ok(/\.walk-duck-link::before \{[^}]*inset: -4px/.test(css), 'the duck at the head of the road is big enough to touch');
 ok(/:root \{[^}]*--road-mist-gold: rgba\(236, 220, 182, 0\.4\)/.test(css), 'the light gold mist is a haze, not a highlighter');
+ok(/window\.scrollTo\(\{ top: [^}]*behavior: 'instant' \}\)/.test(road), 'keeping the reader\'s place is a jump cut, never the site\'s smooth scroll (review)');
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

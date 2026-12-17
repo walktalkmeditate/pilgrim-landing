@@ -34,8 +34,12 @@
     var stars = [], motes = [], streaks = [];
     var shooting = null, untilShoot = 4;
     var visible = true, raf = 0, then = 0, t0 = performance.now();
+    var drawn = '', seeds = 0;
 
+    // The same size always gives the same sky.
     function seed() {
+      R = rng(SEED);
+      seeds++;
       stars = [];
       motes = [];
       streaks = [];
@@ -176,6 +180,11 @@
 
     function resize() {
       var dpr = Math.min(MAX_DPR, window.devicePixelRatio || 1);
+      // iOS resizes the window as its bar hides; the opening, and so its
+      // sky, stays the same size, and every star should stay where it is.
+      var size = canvas.clientWidth + 'x' + canvas.clientHeight + '@' + dpr;
+      if (size === drawn) return;
+      drawn = size;
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = Math.round(w * dpr);
@@ -200,7 +209,8 @@
       stars: function () { return stars.length; },
       motes: function () { return motes.length; },
       running: function () { return !!raf; },
-      falls: function () { return !!falls; }
+      falls: function () { return !!falls; },
+      seeds: function () { return seeds; }
     };
     return {
       resize: resize,
@@ -213,7 +223,7 @@
   }
 
   function debug() {
-    return last && { stars: last.stars(), motes: last.motes(), running: last.running(), falls: last.falls() };
+    return last && { stars: last.stars(), motes: last.motes(), running: last.running(), falls: last.falls(), seeds: last.seeds() };
   }
 
   window.WalkSkyLife = { start: start, debug: debug };

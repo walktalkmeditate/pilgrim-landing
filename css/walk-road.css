@@ -110,6 +110,10 @@ body.constellation {
 .walk-enso-dry { fill: none; stroke: var(--walk-parchment); stroke-width: 1.4; stroke-dasharray: 2 9 5 7; opacity: 0.5; }
 .walk-bead { fill: var(--walk-ink); opacity: 0.25; transform-box: fill-box; transform-origin: center; transition: opacity 300ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
 .walk-bead.is-now { opacity: 0.9; transform: scale(1.45); }
+.walk-rest-view { display: grid; }
+.walk-rest-live, .walk-rest-sizer { grid-area: 1 / 1; }
+.walk-rest-sizer { display: grid; visibility: hidden; pointer-events: none; }
+.walk-rest-sizer > div { grid-area: 1 / 1; }
 .walk-station-watch { margin: 0 0 0.6rem; font-style: italic; color: var(--road-muted); }
 .walk-rest-steps { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.9rem; }
 .walk-rest-step {

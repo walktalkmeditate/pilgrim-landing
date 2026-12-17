@@ -192,9 +192,23 @@
         el('span', '', w, watch.ja).lang = 'ja';
       }
     }
-    var glyph = hidden(el('p', 'walk-station-glyph', body));
-    var text = el('p', 'walk-station-text', body);
-    var heard = el('p', 'walk-station-heard', body);
+    // Every day's view lies unseen in the same cell, so the rest is as tall
+    // as its tallest day: stepping never moves the road below it, nor the
+    // buttons under the reader's finger.
+    var view = el('div', 'walk-rest-view', body);
+    var live = el('div', 'walk-rest-live', view);
+    var glyph = hidden(el('p', 'walk-station-glyph', live));
+    var text = el('p', 'walk-station-text', live);
+    var heard = el('p', 'walk-station-heard', live);
+    if (lines.length > 1) {
+      var sizer = hidden(el('div', 'walk-rest-sizer', view));
+      lines.forEach(function (line) {
+        var each = el('div', '', sizer);
+        el('p', 'walk-station-glyph', each, line.glyph || '◯');
+        el('p', 'walk-station-text', each, line.text);
+        if (line.heard) el('p', 'walk-station-heard', each, '— ' + line.heard);
+      });
+    }
     var steps = lines.length > 1 ? el('div', 'walk-rest-steps', body) : null;
     var earlier = steps && stepButton(steps, '‹', 'An earlier day of rest');
     var when = steps && el('time', '', steps);
@@ -385,7 +399,9 @@
 
   function keepPlace(place) {
     if (!place || roads.indexOf(place.road) < 0 || !place.road.anchors[place.index]) return;
-    window.scrollTo(0, Math.max(0, place.road.top + place.road.anchors[place.index].y - place.offset));
+    // A cut, not the site's smooth scroll: the reader should not watch the
+    // page travel back to where they already were.
+    window.scrollTo({ top: Math.max(0, place.road.top + place.road.anchors[place.index].y - place.offset), behavior: 'instant' });
   }
 
   function listen() {

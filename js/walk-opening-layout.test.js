@@ -86,6 +86,6 @@ ok(/\.walk-back:focus-visible,\s*\.walk-moon:focus-visible,\s*\.walk-source a:fo
 ok(/dark: function \(\) \{ return state\.darkSky \|\| document\.documentElement\.getAttribute\('data-theme'\) === 'dark'; \}/.test(opening) && /o\.dark\(\)/.test(life), 'the falls\' water is drawn for the dark it is on, sky or theme');
 ok(/\.walk-moon \{[^}]*width: 44px;[^}]*height: 44px/.test(css), 'the theme toggle is big enough to touch');
 ok(/\.walk-opening-ridges,\s*\.walk-opening-scene \{[^}]*mask-image: linear-gradient/.test(css), 'the hills fade into the paper at the opening\'s foot');
-ok(/toggle\.setAttribute\('aria-label', 'Switch to light mode'\)/.test(opening) && /toggle\.setAttribute\('aria-label', ownLabel\)/.test(opening), 'under the duck\'s night the toggle says what pressing it will do');
+ok(/redrawToggle\(toggle, 'Switch to light mode'\)/.test(opening) && /redrawToggle\(toggle, ownLabel\)/.test(opening), 'under the duck\'s night the toggle says what pressing it will do');
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }
