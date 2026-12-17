@@ -297,6 +297,32 @@ async function main() {
     const settled = await stepped.run(`(() => { const done = [...document.querySelectorAll('#walk-road .walk-station.is-inked:not(.is-quiet) .walk-station-body')]; return { written: done.length, masked: done.filter((b) => getComputedStyle(b).maskImage !== 'none').length }; })()`);
     ok(settled.written > 0 && settled.masked === 0, 'written in, a day keeps no mask, so a focus ring is never clipped (review): ' + JSON.stringify(settled));
     await stepped.close();
+    // Where the walker sits, the yellow of its drawn body is read from the
+    // pixels and set against the middle of the ensō it sits in.
+    const seated = async (p, ring) => {
+      const r = await p.run(`(() => { const e = ${ring}.getBoundingClientRect(); return { x: e.left + e.width / 2, y: e.top + e.height / 2 + scrollY, half: Math.round(e.width / 2) }; })()`);
+      const left = Math.max(0, Math.round(r.x - r.half)), top = Math.round(r.y - r.half);
+      const im = readPng(await p.shot({ x: left, y: top, width: 2 * r.half, height: 2 * r.half }));
+      let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+      for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) {
+        const [R, G, B] = im.at(x, y);
+        if (R > 200 && G > 140 && B < 110) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      }
+      return x1 < 0 ? null : { dx: (x0 + x1) / 2 + left - r.x, dy: (y0 + y1) / 2 + top - r.y };
+    };
+    const centered = (d) => d && Math.abs(d.dx) <= 2 && Math.abs(d.dy) <= 2;
+    for (const [size, w, h, m] of [['laptop', 1280, 800, false], ['phone', 390, 844, true]]) {
+      const sits = await page(c, base, KUMANO, w, h, m, { theme: 'dark' });
+      const rest = `document.querySelector('#walk-road .walk-station--rest .walk-enso')`;
+      await sits.run(`(() => { const e = ${rest}.getBoundingClientRect(); scrollTo({ top: e.top + e.height / 2 + scrollY - innerHeight * 0.74 - 10, behavior: 'instant' }); })()`);
+      await sleep(1200);
+      const inRest = await seated(sits, rest);
+      await sits.run(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
+      await sleep(4500);
+      const atEnd = await seated(sits, `document.querySelector('.walk-road-ending-enso')`);
+      ok(centered(inRest) && centered(atEnd), 'on a ' + size + ', the walker sits in the middle of a rest\'s ensō and of the ensō where the road ends: ' + JSON.stringify({ inRest, atEnd }));
+      await sits.close();
+    }
 
     console.log('\n=== one road from the duck, through a resize and a theme switch ===\n');
     const joined = `(() => {
