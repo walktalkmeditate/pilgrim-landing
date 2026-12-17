@@ -205,6 +205,9 @@ ok(/class="ws-lightbox-image"/.test(box) && /class="ws-lightbox-caption"/.test(b
 ok(/class="ws-lightbox-step ws-lightbox-prev" aria-label="Previous photo"/.test(box) && /class="ws-lightbox-step ws-lightbox-next" aria-label="Next photo"/.test(box),
   'with a step back and on, each named');
 ok(/class="ws-lightbox-close" aria-label="Close" autofocus/.test(box), 'and a close, which takes the focus when it opens');
+const scene7copy = (html.match(/<section class="walk-story-scene" id="scene-7"[\s\S]*?<div class="walk-story-phone"/) || [''])[0];
+ok(/<button type="button" class="ws-photos-open">See the seven photos<\/button>/.test(scene7copy),
+  "scene 07's copy opens them too, a button a keyboard and a screen reader reach");
 const scripts = html.match(/<script src="js\/[^"]+"[^>]*>/g) || [];
 const iStory = scripts.findIndex(function (t) { return /walk-story\.js"/.test(t); });
 const iRelics = scripts.findIndex(function (t) { return /walk-story-relics\.js"/.test(t); });

@@ -6,6 +6,7 @@
    js/walk-story-relics.js runs here against a fake page built from the
    shipped summary relics. Checked:
    - a tap on a photo that shows opens it whole, with its place in the walk;
+     scene 07's button opens the first;
    - a photo not yet reached opens nothing, and a later scene's lying over
      a shown one gives way to it;
    - the arrows, the buttons and the keys step through all seven in walk
@@ -75,6 +76,7 @@ function page() {
   unreached.g.opacity = 0;
   over.g.opacity = 0;
 
+  const opener = el('button', 'ws-photos-open', {}, scene);
   const box = el('dialog', 'ws-lightbox', {}, doc);
   const img = el('img', 'ws-lightbox-image', {}, box);
   const caption = el('figcaption', 'ws-lightbox-caption', {}, box);
@@ -100,7 +102,7 @@ function page() {
   vm.createContext(win);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', 'walk-story-relics.js'), 'utf8'), win);
   return {
-    root: root, box: box, img: img, caption: caption, prev: prev, next: next, close: close, relics: relics, tracked: tracked,
+    root: root, box: box, img: img, opener: opener, caption: caption, prev: prev, next: next, close: close, relics: relics, tracked: tracked,
     shownPhoto: shownPhoto, unreached: unreached, over: over,
     tap: function (target, stack) { under = stack || [target]; root.fire('click', { target: target, clientX: 10, clientY: 10 }); }
   };
@@ -129,6 +131,11 @@ p.box.open = true;
 p.box.fire('click', { target: p.img });
 ok(p.box.open, 'a tap on the photo itself does not');
 p.box.open = false;
+
+const b = page();
+b.opener.fire('click', {});
+ok(b.box.open && b.img.src === 'assets/reliquary/full/photo-' + relicTags.map(function (t) { return /photo-(\d)/.exec(attr(t, 'src'))[1]; })[0] + '.webp',
+  "scene 07's button opens the first photo, for a keyboard or a screen reader");
 
 console.log('\n=== only what shows ===\n');
 

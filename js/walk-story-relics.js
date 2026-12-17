@@ -2,8 +2,10 @@
  * js/walk-story.js.
  *
  * Each photo the walk story's line reaches, and each pinned on scene 07's
- * summary, opens in a lightbox at its full size, with how far into the walk
- * it was taken; the arrows step through all seven in walk order. Scene 07's
+ * summary, opens in a lightbox at its full size, with how far into the
+ * walk it was taken; scene 07's "See the seven photos" opens the first,
+ * for a keyboard or a screen reader, and the arrows step through all
+ * seven in walk order. Scene 07's
  * summary holds the list: each relic's data-full is the photo whole and its
  * data-km the distance along the walk, and a photo on the line is the relic
  * with the same picture.
@@ -84,6 +86,10 @@
     var target = e.target.closest ? e.target.closest('.ws-photo, .ws-relic') : null;
     if (target) target.classList.toggle('is-openable', shown(e.target) >= 0.35);
   });
+
+  // Scene 07's button: the way in that a keyboard and a screen reader have.
+  var opener = root.querySelector('.ws-photos-open');
+  if (opener) opener.addEventListener('click', function () { open(0); });
 
   box.querySelector('.ws-lightbox-close').addEventListener('click', function () { box.close(); });
   box.querySelector('.ws-lightbox-prev').addEventListener('click', function () { show(at - 1); });
