@@ -1866,13 +1866,22 @@
       </div>
     </section>
     <dialog class="ws-lightbox" id="ws-lightbox" aria-label="A photo from the walk">
-      <figure>
-        <img class="ws-lightbox-image" alt="">
-        <figcaption class="ws-lightbox-caption"></figcaption>
-      </figure>
-      <button type="button" class="ws-lightbox-step ws-lightbox-prev" aria-label="Previous photo"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
-      <button type="button" class="ws-lightbox-step ws-lightbox-next" aria-label="Next photo"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="m7.5 4 6 6-6 6"/></svg></button>
-      <button type="button" class="ws-lightbox-close" aria-label="Close" autofocus><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 4l12 12M16 4 4 16"/></svg></button>
+      <div class="ws-lightbox-sky"></div>
+      <div class="ws-lightbox-stage">
+        <button type="button" class="ws-lightbox-step ws-lightbox-prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+        <figure class="ws-lightbox-figure">
+          <div class="ws-lightbox-frame">
+            <img class="ws-lightbox-print" alt="" aria-hidden="true">
+            <img class="ws-lightbox-image" alt="">
+          </div>
+          <figcaption class="ws-lightbox-where">
+            <div class="ws-lightbox-map" role="group" aria-label="Where each photo was taken"></div>
+            <p class="ws-lightbox-words"><span class="ws-lightbox-count"></span><span class="ws-lightbox-caption"></span></p>
+          </figcaption>
+        </figure>
+        <button type="button" class="ws-lightbox-step ws-lightbox-next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+      </div>
+      <button type="button" class="ws-lightbox-close" aria-label="Close" autofocus><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path class="ws-lightbox-enso" d="M27.15 6.56L28.79 7.28 30.30 8.26 31.69 9.43 32.92 10.78 33.99 12.29 34.87 13.92 35.54 15.65 35.99 17.47 36.22 19.33 36.21 21.20 35.98 23.07 35.51 24.89 34.83 26.64 33.95 28.30 32.87 29.83 31.63 31.23 30.23 32.46 28.70 33.52 27.06 34.40 25.34 35.09 23.56 35.57 21.74 35.85 19.90 35.93 18.06 35.80 16.25 35.47 14.49 34.94 12.80 34.22 11.19 33.31 9.70 32.22 8.34 30.97 7.13 29.57 6.08 28.03 5.23 26.39 4.57 24.64 4.13 22.83 3.91 20.98 3.91 19.12 4.14 17.28 4.60 15.48 5.28 13.75 6.16 12.13 7.24 10.65 8.49 9.32 9.91 8.18 11.42 7.22 12.98 6.36 14.62 5.70 16.32 5.23 16.43 5.66 14.77 6.12 13.18 6.76 11.67 7.59 10.34 8.68 9.16 9.93 8.12 11.29 7.25 12.75 6.55 14.29 6.05 15.90 5.74 17.55 5.64 19.22 5.73 20.87 6.01 22.50 6.48 24.07 7.13 25.56 7.94 26.97 8.89 28.26 9.98 29.43 11.18 30.46 12.48 31.36 13.87 32.10 15.32 32.69 16.82 33.11 18.36 33.38 19.91 33.48 21.47 33.42 23.01 33.19 24.53 32.79 26.00 32.23 27.41 31.51 28.73 30.64 29.95 29.61 31.06 28.45 32.03 27.16 32.85 25.75 33.50 24.26 33.97 22.68 34.26 21.06 34.34 19.41 34.23 17.75 33.92 16.11 33.41 14.51 32.72 12.99 31.85 11.55 30.81 10.22 29.63 9.02 28.33 7.94 26.94 6.95Z"/><path class="ws-lightbox-x" d="M16 16l8 8M24 16l-8 8"/></svg></button>
     </dialog>
     <div id="after-walk-story"></div>
 

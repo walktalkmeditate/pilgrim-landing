@@ -264,7 +264,8 @@ const BASELINE_KB = {
   // +2.61 (176.73): scene 07's "See the seven photos" (+0.31), and each photo pinned where it was taken — a foot on the line, an ink stem, its distance beside it, surfacing as a sepia print that develops, the newest drifting in its circle (index.html +0.50 net of the button; css/walk-story.css +0.44; js/walk-story-alive.js +1.34, new, which chooses the newest and will carry the story's other ambient life).
   // +1.25 (177.98): wet ink — the walked line's last stretch swells toward the walker and dries as it goes, or in place when the reader stops — and the walk waits for the reader: the walker shifts its weight, the newest photo's ripple pulses once (js/walk-story-alive.js +0.78, css/walk-story.css +0.47).
   // +1.52 (179.50): the line wears its sky — dew on the walked line at dawn, motes in the golden hour, fireflies at dusk and night, a handful laid along the part walked, on the scene on stage only (js/walk-story-alive.js +1.23, css/walk-story.css +0.30).
-  'index.html':                                 179.50,
+  // +4.59 (184.09): the lightbox made of the walk — a photo never shows the last one first (+0.33); it opens in the sky of the scene it was taken in, grows out of the pin tapped and goes back into it, stands as its sepia print and develops, drifts, steps by arrow, key, swipe or the seven pins on scene 07's route inked to it, and closes on a brush ensō (js/walk-story-relics.js +2.65, css/walk-story.css +1.25, index.html +0.69).
+  'index.html':                                 184.09,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).

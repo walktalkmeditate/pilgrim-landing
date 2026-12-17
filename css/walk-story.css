@@ -1123,69 +1123,183 @@ body.walk-story-pinned .page-walker-figure { pointer-events: none; }
 .ws-photo-ring { transition: stroke-width 0.25s var(--ws-ease); }
 .ws-photo.is-openable:hover .ws-photo-ring { stroke-width: calc(var(--ws-stroke) * 1.6); }
 
+/* The lightbox is made of the walk (js/walk-story-relics.js): it covers
+   the page in the sky of the scene the photo was taken in, the photo
+   grows out of the pin it was tapped in, stands first as the sepia print
+   it surfaced as and develops, and under it scene 07's route marks where
+   each was taken. It closes on a small ensō. */
 .ws-lightbox {
-  /* The page's reset zeroes every margin; a modal dialog centres by its own. */
+  /* The page's reset zeroes every margin; this dialog is the whole screen. */
+  --lb-w: min(84vw, calc((100svh - 13rem) * 0.75), 520px);
+  position: fixed;
   inset: 0;
-  margin: auto;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
   padding: 0;
   border: 0;
-  background: none;
+  background: transparent;
   color: var(--ink);
-  max-width: min(92vw, 600px);
-  max-height: 94svh;
-  overflow: visible;
+  overflow: hidden;
 }
-.ws-lightbox::backdrop {
-  background: color-mix(in srgb, var(--parchment) 84%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-.ws-lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--padding-md); }
-.ws-lightbox-image {
-  display: block;
-  width: min(84vw, calc((94svh - 4rem) * 0.75), 520px);
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  border-radius: 4px;
-  background: var(--parchment-tertiary);
-  box-shadow: 0 30px 80px -30px rgba(20, 14, 8, 0.55);
-  transition: opacity 0.35s ease;
-}
-.ws-lightbox-image.is-loading { opacity: 0; transition: none; }
-.ws-lightbox-caption {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 0.9375rem;
-  color: var(--ink-fog);
-  text-align: center;
-}
-.ws-lightbox :is(.ws-lightbox-step, .ws-lightbox-close) {
+.ws-lightbox[open] { display: grid; place-items: center; }
+.ws-lightbox::backdrop { background: transparent; }
+.ws-lightbox[data-sky="dawn"] { --lb-base: var(--ws-dawn-base); --lb-glow: var(--ws-dawn-glow); }
+.ws-lightbox[data-sky="day"] { --lb-base: var(--ws-day-base); --lb-glow: var(--ws-day-glow); }
+.ws-lightbox[data-sky="golden"] { --lb-base: var(--ws-golden-base); --lb-glow: var(--ws-golden-glow); }
+.ws-lightbox-sky {
   position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
+  inset: 0;
+  background: radial-gradient(130% 80% at 50% 110%, var(--lb-glow, transparent), transparent 64%), color-mix(in srgb, var(--lb-base, var(--parchment)) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: background-color 0.8s ease;
+}
+.ws-lightbox-stage { position: relative; display: flex; align-items: center; gap: clamp(4px, 2.5vw, 36px); }
+.ws-lightbox-figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.ws-lightbox-frame {
+  position: relative;
+  width: var(--lb-w);
+  aspect-ratio: 3 / 4;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--parchment-tertiary);
+  box-shadow: 0 34px 90px -34px rgba(20, 14, 8, 0.6);
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+.ws-lightbox-frame:active { cursor: grabbing; }
+.ws-lightbox-frame img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
+/* The thumbnail is the photo's centre, square: it stands in the frame's
+   centre as a sepia print while the whole photo loads. */
+.ws-lightbox-print {
+  position: absolute;
+  left: 0;
+  top: 12.5%;
+  width: 100%;
+  height: 75%;
+  object-fit: cover;
+  filter: sepia(0.85) contrast(0.9) brightness(1.05) blur(2px);
+}
+.ws-lightbox-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 55%; }
+.ws-lightbox-image.is-loading { opacity: 0; animation: none; }
+.ws-lightbox-image:not(.is-loading) { animation: ws-develop 1.4s ease both, ws-lightbox-drift 24s ease-in-out 1.4s infinite alternate; }
+@keyframes ws-develop {
+  from { opacity: 0; filter: sepia(0.85) contrast(0.9) brightness(1.05); }
+  35% { opacity: 1; }
+  to { opacity: 1; filter: none; }
+}
+@keyframes ws-lightbox-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.07) translate(-1.2%, -0.8%); }
+}
+
+/* Where you stood: the walk's route, its seven pins, inked to this one. */
+.ws-lightbox-where { display: flex; align-items: center; gap: 18px; }
+.ws-lightbox-map { position: relative; flex: none; width: 150px; aspect-ratio: 282 / 190; }
+.ws-lightbox-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ws-lightbox-route,
+.ws-lightbox-walked { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.ws-lightbox-route { stroke-width: 3; opacity: 0.22; }
+.ws-lightbox-walked { stroke-width: 3.6; opacity: 0.85; stroke-dasharray: 1 2; stroke-dashoffset: 1; transition: stroke-dashoffset 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ws-lightbox-pin {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--parchment) 70%, transparent);
-  color: var(--ink);
+  background: none;
+  display: grid;
+  place-items: center;
   cursor: pointer;
-  opacity: 0.75;
-  transition: opacity 0.2s ease;
 }
-.ws-lightbox :is(.ws-lightbox-step, .ws-lightbox-close):is(:hover, :focus-visible) { opacity: 1; }
-.ws-lightbox :is(.ws-lightbox-step, .ws-lightbox-close):focus-visible { outline: 1.5px solid currentColor; outline-offset: 2px; }
-.ws-lightbox :is(.ws-lightbox-step, .ws-lightbox-close) path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.ws-lightbox-close { top: 8px; right: 8px; }
-.ws-lightbox-step { top: calc(50% - 1.5rem); transform: translateY(-50%); }
-.ws-lightbox-prev { left: -56px; }
-.ws-lightbox-next { right: -56px; }
+.ws-lightbox-pin img {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent);
+  transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease;
+}
+.ws-lightbox-pin.is-walked img { box-shadow: 0 0 0 1.5px currentColor; }
+.ws-lightbox-pin:is(:hover, :focus-visible) img { width: 14px; height: 14px; }
+.ws-lightbox-pin:focus-visible { outline: 1.5px solid currentColor; outline-offset: 2px; }
+.ws-lightbox-pin[aria-current="true"] { z-index: 1; }
+.ws-lightbox-pin[aria-current="true"] img { width: 30px; height: 30px; box-shadow: 0 0 0 2px var(--lb-base, var(--parchment)), 0 0 0 3.2px currentColor; }
+.ws-lightbox-words { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.ws-lightbox-count { font-family: var(--font-ui); font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-fog); }
+.ws-lightbox-caption { font-family: var(--font-display); font-style: italic; font-size: 1.1rem; }
+
+/* Thin arrows, beside the photo; over its edges on a phone. */
+.ws-lightbox-step {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ws-lightbox-step svg { width: 26px; height: 26px; }
+.ws-lightbox-step path { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.ws-lightbox-step:is(:hover, :focus-visible) { opacity: 1; }
+.ws-lightbox-prev:is(:hover, :focus-visible) { transform: translateX(-4px); }
+.ws-lightbox-next:is(:hover, :focus-visible) { transform: translateX(4px); }
+.ws-lightbox-step:focus-visible { outline: 1.5px solid currentColor; outline-offset: -4px; }
+
+/* Close: a small ensō, one brush stroke that lands thin, swells and lifts;
+   it turns, and the × with it, when you reach for it. */
+.ws-lightbox-close {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.65;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+.ws-lightbox-close svg { width: 34px; height: 34px; overflow: visible; }
+.ws-lightbox-enso,
+.ws-lightbox-x { transform-box: view-box; transform-origin: 20px 20px; }
+.ws-lightbox-enso { fill: currentColor; opacity: 0.85; transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease; }
+.ws-lightbox-x { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ws-lightbox-close:is(:hover, :focus-visible) { opacity: 1; }
+.ws-lightbox-close:is(:hover, :focus-visible) .ws-lightbox-enso { opacity: 1; transform: rotate(40deg); }
+.ws-lightbox-close:is(:hover, :focus-visible) .ws-lightbox-x { transform: rotate(90deg); }
+.ws-lightbox-close:focus-visible { outline: none; }
+.ws-lightbox-close:focus-visible svg { filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 55%, transparent)); }
+
 @media (max-width: 720px) {
-  .ws-lightbox-prev { left: 8px; }
-  .ws-lightbox-next { right: 8px; }
+  .ws-lightbox-step { position: absolute; z-index: 1; top: calc(var(--lb-w) * 2 / 3 - 22px); background: color-mix(in srgb, var(--lb-base, var(--parchment)) 72%, transparent); opacity: 0.85; }
+  .ws-lightbox-prev { left: 6px; }
+  .ws-lightbox-next { right: 6px; }
+  .ws-lightbox-where { gap: 14px; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .ws-lightbox-image:not(.is-loading) { animation: ws-develop-still 0.25s ease both; }
+  .ws-lightbox-walked,
+  .ws-lightbox-pin img,
+  .ws-lightbox-enso,
+  .ws-lightbox-x { transition: none; }
+}
+@keyframes ws-develop-still { from { opacity: 0; } to { opacity: 1; } }
 
 /* The newest photo the walk has reached drifts slowly in its circle until
    the next one is reached (js/walk-story-alive.js chooses it). */
