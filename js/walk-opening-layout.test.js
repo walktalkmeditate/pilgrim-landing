@@ -36,12 +36,29 @@ ok(/in oklab/.test(after) && /var\(--walk-parchment\)\)/.test(after), 'and it bl
 
 console.log('\n=== the moon ===\n');
 ok(/isDark:/.test(opening) && /darkSky/.test(opening), 'the moon is shaded for the sky it is drawn on, not only the theme');
-ok(/moonPlacement\([^)]*moonBand\(/.test(opening), 'the moon keeps to the sky above the words');
+ok(/moonPlacement\(moon\.altitude, moon\.azimuth, \{ top: MOON_CLEAR_TOP/.test(opening) && /Math\.max\(MOON_MIN_X, spot\.x\)/.test(opening) && /MOON_PHONE_X/.test(opening),
+  'the moon keeps to the sky the words leave free: upper right on a wide screen, beside the title on a phone');
 ok(/<div class="walk-opening-moon" id="walk-opening-moon" role="img"/.test(html), 'the moon is an image named by its phase, so its label is read');
 
 console.log('\n=== the door, leaving ===\n');
 ok(/addEventListener\('pageswap'/.test(opening) && /'traverse'/.test(opening), 'only going back flies the duck home; a link to the homepage lands far from its horizon');
 ok(/addEventListener\('pageshow'/.test(opening), 'a duck that stayed behind is named again when the page comes back');
+
+console.log('\n=== the hero: the road\'s real hills ===\n');
+ok(/<svg class="walk-opening-ridges" id="walk-opening-ridges" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true" focusable="false"><\/svg>/.test(html), 'the ridges are drawn into the opening, stretched to it');
+ok(/C\.ridgeLine\(height, 0, scroll\.km, STEPS\)/.test(opening), 'the far ridge is the whole road');
+ok(/C\.ridgeSpan\(scroll\.km/.test(opening), 'the middle ridge is the stretch walked last');
+ok(/if \(darkSky\) node\('span', 'walk-scene-lamp'/.test(opening), 'a lamp burns beside each sacred place at dusk and night');
+ok(/C\.watchKind\(state\.stale \? null : feed\.duck\.watch\)/.test(opening) && /getPointAtLength/.test(opening), 'what the duck watches stands on the ground line, measured, and only when the feed is fresh');
+ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(opening), 'feed text only ever reaches the opening as text');
+
+console.log('\n=== the hero: its words ===\n');
+ok(/<p class="walk-place-ja" id="walk-place-ja" lang="ja" hidden><\/p>/.test(html), 'the place in kanji has its own line');
+ok(html.indexOf('id="walk-stats-line"') > html.indexOf('id="walk-next"') && !/renderStatsLine/.test(walk), 'the stats live in Next on the road, written by the opening');
+ok(/C\.departureLine\(/.test(opening) && /quarterMoons\(/.test(opening), 'resting: the day it may set out, and the moons until it');
+ok(/C\.nextSite\(/.test(opening), 'walking: the next sacred place ahead');
+ok(/!state\.stale && duck\.mode === 'resting'/.test(opening), 'a stale feed promises nothing next');
+ok(/\.walk-opening \{[^}]*justify-content: flex-start/.test(css) && /\.walk-opening-words \{ width: min\(100%, 36rem\); margin: 0; \}/.test(css), 'the words stand at the left, under the sky');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

@@ -448,8 +448,8 @@ body.constellation #moon-toggle canvas {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 5.5rem 1.5rem calc(24svh + 2rem);
+  justify-content: flex-start;
+  padding: 11svh max(6vw, 1.5rem) calc(24svh + 2rem);
   overflow: hidden;
   color: var(--op-ink);
 }
@@ -460,7 +460,7 @@ body.constellation #moon-toggle canvas {
   --op-muted: var(--walk-sky-muted-dark);
 }
 
-.walk-opening-sky { position: absolute; inset: 0; z-index: -3; background: var(--walk-sky-day-base); }
+.walk-opening-sky { position: absolute; inset: 0; z-index: -6; background: var(--walk-sky-day-base); }
 .walk-opening[data-sky="dawn"] .walk-opening-sky { background: radial-gradient(120% 85% at 18% 105%, var(--walk-sky-dawn-glow), transparent 62%), var(--walk-sky-dawn-base); }
 .walk-opening[data-sky="day"] .walk-opening-sky { background: radial-gradient(120% 85% at 50% 108%, var(--walk-sky-day-glow), transparent 62%), var(--walk-sky-day-base); }
 .walk-opening[data-sky="golden"] .walk-opening-sky { background: radial-gradient(120% 85% at 82% 108%, var(--walk-sky-golden-glow), transparent 64%), var(--walk-sky-golden-base); }
@@ -543,7 +543,7 @@ body.constellation .walk-opening-after { display: none; }
   left: var(--moon-x, 70%);
   top: var(--moon-y, 20%);
   transform: translate(-50%, -50%) scale(1.4);
-  z-index: -1;
+  z-index: -5;
   opacity: 0.92;
 }
 .walk-opening-moon[hidden] { display: none; }
@@ -589,7 +589,7 @@ body.constellation .walk-opening-after { display: none; }
 }
 @keyframes walk-duck-breathe { 50% { transform: scaleY(1.04); } }
 
-.walk-opening-words { width: min(100%, 34rem); margin: 0 auto; }
+.walk-opening-words { width: min(100%, 36rem); margin: 0; }
 .walk-opening .walk-header-title { color: var(--op-ink); margin: 0 0 1.4rem; font-size: 1.05rem; }
 .walk-opening .walk-state-line {
   color: var(--op-ink);
@@ -614,6 +614,67 @@ body.constellation .walk-opening-after { display: none; }
   color: var(--op-muted);
 }
 .walk-opening-offering footer:empty { display: none; }
+
+/* The opening's scene (js/walk-opening.js): the road's real hills, its
+   sacred places with lamps at dusk and night, what the duck watches, and
+   two bands of mist that part as the hour arrives. */
+.walk-opening { --ridge: 44, 36, 30; --ridge-far: 0.11; --ridge-mid: 0.2; --scene: 0.34; }
+[data-theme="dark"] .walk-opening { --ridge: 6, 5, 4; --ridge-far: 0.4; --ridge-mid: 0.55; --scene: 0.7; }
+:root:not([data-theme="dark"]) .walk-opening[data-sky="golden"] { --ridge: 60, 40, 24; }
+.walk-opening[data-sky="dusk"] { --ridge: 14, 10, 18; --ridge-far: 0.55; --ridge-mid: 0.74; --scene: 0.92; }
+.walk-opening[data-sky="night"],
+body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge-mid: 0.74; --scene: 0.92; }
+.walk-opening-ridges,
+.walk-opening-scene { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 62svh; pointer-events: none; }
+.walk-opening-ridges { z-index: -4; }
+.walk-opening-scene { z-index: -3; }
+.walk-ridge--far { fill: rgba(var(--ridge), var(--ridge-far)); }
+.walk-ridge--mid { fill: rgba(var(--ridge), var(--ridge-mid)); }
+.walk-scene-site { position: absolute; width: 12px; height: 11px; transform: translate(-50%, -100%); }
+.walk-scene-mark { display: block; width: 12px; height: 11px; overflow: visible; }
+.walk-scene-mark path { fill: none; stroke: rgba(var(--ridge), calc(var(--ridge-mid) + 0.25)); stroke-width: 1.3; stroke-linecap: round; }
+.walk-scene-lamp {
+  position: absolute; left: 1px; top: -7px; width: 10px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 140, 0.95), rgba(255, 180, 90, 0.25) 55%, transparent 70%);
+}
+.walk-scene-cliff,
+.walk-scene-cedar { position: absolute; overflow: visible; }
+.walk-scene-rock { fill: rgba(var(--ridge), calc(var(--scene) + 0.08)); }
+.walk-scene-seams { fill: none; stroke: rgba(var(--ridge), 1); stroke-width: 0.6; opacity: 0.45; vector-effect: non-scaling-stroke; }
+.walk-scene-cedar { width: 30px; margin-left: -15px; }
+.walk-scene-cedar path { fill: rgba(var(--ridge), calc(var(--scene) + 0.1)); transform-box: fill-box; transform-origin: 50% 100%; }
+.walk-opening-mist { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.walk-opening-mist i { position: absolute; left: -10%; right: -10%; height: 9svh; background: radial-gradient(50% 50% at 50% 50%, var(--op-mist), transparent); }
+.walk-opening-mist i:first-child { top: 52svh; }
+.walk-opening-mist i:last-child { top: 64svh; }
+@media (prefers-reduced-motion: no-preference) {
+  .walk-scene-lamp { animation: walk-lamp 3.2s ease-in-out infinite; }
+  .walk-scene-cedar path { animation: walk-cedar 7s ease-in-out infinite; }
+  .walk-scene-cedar:nth-child(even) path { animation-delay: -2.3s; }
+  .walk-opening[data-sky] .walk-opening-mist i:first-child { animation: walk-mist-left 6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .walk-opening[data-sky] .walk-opening-mist i:last-child { animation: walk-mist-right 7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+}
+@keyframes walk-lamp { 0%, 100% { opacity: 0.9; } 40% { opacity: 0.55; } 60% { opacity: 1; } }
+@keyframes walk-cedar { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.4deg); } }
+@keyframes walk-mist-left { from { transform: translateX(10%); } to { transform: translateX(-28%); opacity: 0.6; } }
+@keyframes walk-mist-right { from { transform: translateX(-10%); } to { transform: translateX(26%); opacity: 0.55; } }
+
+/* The opening's words: the place in kanji, and what lies next */
+.walk-place-ja { margin: 0.55rem 0 0; font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", serif; font-size: 0.95rem; letter-spacing: 0.18em; color: var(--op-muted); }
+.walk-place-ja[hidden] { display: none; }
+.walk-next { width: min(24rem, 100%); margin-top: 2.2rem; padding-top: 0.8rem; border-top: 1px solid color-mix(in srgb, var(--op-ink) 22%, transparent); }
+.walk-next[hidden] { display: none; }
+.walk-next-label { margin: 0; font-family: var(--font-ui, "Lato"), "Helvetica Neue", sans-serif; font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--op-muted); }
+.walk-opening .walk-next .walk-stats-line { margin: 0.45rem 0 0; }
+.walk-next-line { margin: 0.4rem 0 0; font-size: 1.05rem; line-height: 1.5; color: var(--op-ink); }
+.walk-next-line[hidden] { display: none; }
+.walk-next-line span { color: var(--op-muted); font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", serif; font-size: 0.92em; }
+.walk-next-moons { display: flex; gap: 0.5rem; margin-top: 0.6rem; color: var(--op-ink); }
+.walk-next-moons:empty { display: none; }
+.walk-next-moon { width: 14px; height: 14px; }
+.walk-next-moon-dark { fill: currentColor; opacity: 0.16; }
+.walk-next-moon-lit { fill: currentColor; opacity: 0.85; }
+.walk-next-moon.is-departure .walk-next-moon-dark { opacity: 0.32; stroke: currentColor; stroke-width: 1; }
 
 /* The fixed top bar sits over the opening's sky until the paper scrolls
    under it (js/walk-opening.js sets data-topbar-on-sky). */

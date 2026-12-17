@@ -121,6 +121,9 @@
     <div class="walk-opening-sky" aria-hidden="true"></div>
     <div class="walk-opening-weather" aria-hidden="true"></div>
     <div class="walk-opening-moon" id="walk-opening-moon" role="img" hidden></div>
+    <svg class="walk-opening-ridges" id="walk-opening-ridges" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+    <div class="walk-opening-scene" id="walk-opening-scene" aria-hidden="true"></div>
+    <div class="walk-opening-mist" aria-hidden="true"><i></i><i></i></div>
     <svg class="walk-opening-ground" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="walk-ridge-fade" x1="0" y1="0" x2="0" y2="1">
@@ -136,11 +139,17 @@
       <h1 class="walk-header-title" id="walk-title">duck tabi</h1>
       <p class="walk-state-line" id="walk-state-line" aria-live="polite">…</p>
       <noscript><p class="walk-state-line">The duck’s road is drawn by script.</p></noscript>
-      <p class="walk-stats-line" id="walk-stats-line"></p>
+      <p class="walk-place-ja" id="walk-place-ja" lang="ja" hidden></p>
       <blockquote class="walk-opening-offering" id="walk-opening-offering" hidden>
         <p></p>
         <footer></footer>
       </blockquote>
+      <div class="walk-next" id="walk-next" hidden>
+        <p class="walk-next-label">Next on the road</p>
+        <p class="walk-stats-line" id="walk-stats-line"></p>
+        <p class="walk-next-line" id="walk-next-line" hidden></p>
+        <div class="walk-next-moons" id="walk-next-moons" aria-hidden="true"></div>
+      </div>
     </div>
   </section>
   <div class="walk-opening-after" aria-hidden="true"></div>

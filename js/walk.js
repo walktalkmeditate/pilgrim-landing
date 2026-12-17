@@ -15,24 +15,6 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
   const STALE_FEED_DAYS = Core.STALE_DAYS;
 
-  function renderStatsLine(feed) {
-    const el = document.getElementById("walk-stats-line");
-    if (!el) return;
-    el.textContent = "";
-    Core.statsParts(feed.duck).forEach((p, i) => {
-      if (i > 0) {
-        const sep = document.createElement("span");
-        sep.className = "walk-stats-sep";
-        sep.setAttribute("aria-hidden", "true");
-        sep.textContent = "·";
-        el.append(sep);
-      }
-      const span = document.createElement("span");
-      span.textContent = p;
-      el.append(span);
-    });
-  }
-
   // ---- Ambient delight: long-press ink ----
   // Theme + constellation handled by shared main.js + universe.js.
 
@@ -345,7 +327,6 @@
       document.getElementById("walk-opening").dataset.sky = "day";
       document.getElementById("walk-state-line").textContent = Core.stateLine(feed, STALE_FEED_DAYS, nowMs());
     }
-    renderStatsLine(feed);
     try {
       renderShelf(feed);
     } catch (err) {

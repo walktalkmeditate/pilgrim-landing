@@ -57,6 +57,18 @@ export const SHOTS = [
   { name: 'road-shikoku-phone-mid', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), size: 'phone', road: 0.3 },
   { name: 'road-reduced', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), reduce: true, road: 0.5 },
   { name: 'road-phone-landscape', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), size: 'phone-landscape', road: 0.3 },
+  { name: 'hero-nachi-day', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), almanac: 'almanac-kumano-resting' },
+  { name: 'hero-nachi-night', fixture: 'feed-kumano-views', at: JST('2026-12-19', '23:00'), almanac: 'almanac-kumano-resting' },
+  { name: 'hero-nachi-dusk-phone', fixture: 'feed-kumano-views', at: JST('2026-12-19', '16:55'), almanac: 'almanac-kumano-resting', size: 'phone' },
+  { name: 'hero-nachi-day-phone', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), almanac: 'almanac-kumano-resting', size: 'phone' },
+  { name: 'hero-nachi-desktop-night', fixture: 'feed-kumano-views', at: JST('2026-12-19', '23:00'), almanac: 'almanac-kumano-resting', size: 'desktop' },
+  { name: 'hero-cedars', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), watch: 'the cedars of Daimon-zaka', watchJa: '大門坂の杉' },
+  { name: 'hero-cedars-night', fixture: 'feed-kumano-views', at: JST('2026-12-19', '23:00'), watch: 'the cedars of Daimon-zaka', watchJa: '大門坂の杉' },
+  { name: 'hero-walking-next', fixture: 'feed-nakahechi', at: JST(DAY, '11:00') },
+  { name: 'hero-dark-day', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), theme: 'dark' },
+  { name: 'hero-star-night', fixture: 'feed-kumano-views', at: JST('2026-12-19', '23:00'), theme: 'star' },
+  { name: 'hero-shikoku', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00') },
+  { name: 'hero-no-scroll-file', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), route: 'a-road-not-baked' },
   { name: 'shelf-unfurled', fixture: 'feed-two-seals', at: JST(DAY, '11:00'), shelf: 0 },
   { name: 'perf-shikoku-laptop', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), perf: 'road' },
   { name: 'perf-shikoku-phone-4x', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), size: 'phone', perf: 'road', throttle: 4 },
@@ -66,6 +78,10 @@ async function fixture(name, params) {
   const feed = JSON.parse(await readFile(join(ROOT, 'scripts/fixtures/walk', name + '.json'), 'utf8'));
   if (params.get('mode')) feed.duck.mode = params.get('mode');
   if (params.get('weather') && feed.entries[0]) feed.entries[0].weather = params.get('weather');
+  if (params.has('watch')) {
+    feed.duck.watch = params.get('watch') || undefined;
+    feed.duck.watchJa = params.get('watchJa') || undefined;
+  }
   if (params.get('route')) {
     const from = feed.duck.route;
     feed.duck.route = params.get('route');
@@ -144,6 +160,7 @@ function pageUrl(base, shot) {
   if (shot.mode) p.set('mode', shot.mode);
   if (shot.weather) p.set('weather', shot.weather);
   if (shot.route) p.set('route', shot.route);
+  if (shot.watch !== undefined) { p.set('watch', shot.watch); if (shot.watchJa) p.set('watchJa', shot.watchJa); }
   p.set('generated', shot.stale ? new Date(Date.parse(shot.at) - 12 * 86400000).toISOString() : new Date(Date.parse(shot.at)).toISOString());
   const feed = '/__fixture/' + shot.fixture + '.json?' + p;
   const q = { feed, at: shot.at };
@@ -192,7 +209,7 @@ async function shoot(c, base, shot, outDir) {
   }
 
   const probe = await s('Runtime.evaluate', { returnByValue: true, expression:
-    '({ line: (document.getElementById("walk-state-line") || {}).textContent, overflow: document.documentElement.scrollWidth - innerWidth, road: window.WalkRoad && window.WalkRoad.debug()[0] })' });
+    '({ line: (document.getElementById("walk-state-line") || {}).textContent, overflow: document.documentElement.scrollWidth - innerWidth, next: (document.getElementById("walk-next-line") || {}).textContent, road: window.WalkRoad && window.WalkRoad.debug()[0] })' });
   const { data } = await s('Page.captureScreenshot', { format: 'png' });
   await writeFile(join(outDir, shot.name + '.png'), Buffer.from(data, 'base64'));
   if (shot.perf === 'road') {
@@ -218,7 +235,7 @@ async function shoot(c, base, shot, outDir) {
   await c.send('Target.closeTarget', { targetId });
   const v = probe.result.value || {};
   const road = v.road ? '  inked ' + v.road.inked + '/' + v.road.stations + ', ' + v.road.sites + ' sites, ' + v.road.regions + ' regions' : '';
-  console.log('  ' + shot.name.padEnd(28) + ' ' + JSON.stringify(v.line) + (v.overflow > 0 ? '  OVERFLOW ' + v.overflow + 'px' : '') + road + (errors.length ? '  ERRORS ' + errors.join(' | ') : ''));
+  console.log('  ' + shot.name.padEnd(28) + ' ' + JSON.stringify(v.line) + (v.overflow > 0 ? '  OVERFLOW ' + v.overflow + 'px' : '') + road + (v.next ? '  next ' + JSON.stringify(v.next) : '') + (errors.length ? '  ERRORS ' + errors.join(' | ') : ''));
 }
 
 async function main() {
