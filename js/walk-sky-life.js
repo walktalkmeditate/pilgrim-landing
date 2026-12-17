@@ -15,7 +15,7 @@
   var STAR_BEHIND_WORDS = 0.25;
   var MOTES = { petals: 18, leaves: 14, fireflies: 26 };
   var MOTE_COLOR = { petals: '#e8b9c4', leaves: '#b0643c', fireflies: '#ffd98a' };
-  var STREAKS = 16;
+  var STREAKS = 24;
   var SHOOT_EVERY = [9, 18];
   var SEED = 1213;
   var last = null;
@@ -88,20 +88,20 @@
       if (!falls) return;
       var fh = falls.base - falls.top;
       var veil = ctx.createLinearGradient(falls.x - falls.w * 0.3, 0, falls.x + falls.w * 1.3, 0);
-      var water = o.dark ? '228, 235, 246' : '255, 255, 255';
+      var water = o.dark() ? '228, 235, 246' : '255, 255, 255';
       veil.addColorStop(0, 'rgba(' + water + ', 0)');
-      veil.addColorStop(0.5, 'rgba(' + water + ', ' + (o.dark ? 0.16 : 0.32) + ')');
+      veil.addColorStop(0.5, 'rgba(' + water + ', ' + (o.dark() ? 0.16 : 0.32) + ')');
       veil.addColorStop(1, 'rgba(' + water + ', 0)');
       ctx.globalAlpha = 1;
       ctx.fillStyle = veil;
       ctx.fillRect(falls.x - falls.w * 0.3, falls.top, falls.w * 1.6, fh);
       ctx.lineCap = 'round';
-      ctx.strokeStyle = o.dark ? '#e4ebf6' : '#ffffff';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = o.dark() ? '#e4ebf6' : '#ffffff';
+      ctx.lineWidth = 1.2;
       streaks.forEach(function (s) {
         if (!still) s.y = (s.y + dt * s.v * 0.55) % 1;
         var x = falls.x + s.dx * falls.w, y = falls.top + s.y * fh;
-        ctx.globalAlpha = Math.min(1, s.a + 0.25);
+        ctx.globalAlpha = Math.min(1, s.a * 0.7);
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.lineTo(x, Math.min(falls.base, y + s.len * fh));
@@ -110,7 +110,7 @@
       ctx.fillStyle = '#ffffff';
       for (var m = 0; m < 5; m++) {
         var ph = still ? m / 5 : (t * 0.35 + m / 5) % 1;
-        ctx.globalAlpha = (o.dark ? 0.18 : 0.45) * (1 - ph);
+        ctx.globalAlpha = (o.dark() ? 0.18 : 0.45) * (1 - ph);
         ctx.beginPath();
         ctx.ellipse(falls.x + falls.w / 2 + (m - 2) * 6, falls.base - 4 - ph * 16, 8 + ph * 26, 4 + ph * 8, 0, 0, 6.283);
         ctx.fill();

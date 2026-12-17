@@ -157,7 +157,8 @@
   font-size: 0.85rem;
   font-variant: small-caps;
   letter-spacing: 0.14em;
-  color: var(--walk-ink-soft);
+  color: var(--walk-ink);
+  min-height: 44px;
   padding: 0.3rem 0.5rem;
   border-radius: 2px;
   transition: color 300ms ease, opacity 300ms ease;
@@ -178,8 +179,8 @@
   border: none;
   padding: 0;
   cursor: pointer;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -197,6 +198,15 @@
 
 .walk-moon canvas {
   display: block;
+}
+
+/* The keyboard's ring, which the quieter hover styles above leave out. */
+.walk-back:focus-visible,
+.walk-moon:focus-visible,
+.walk-source a:focus-visible {
+  outline: 2px solid var(--walk-ink-soft);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 /* ---- Main ---- */
@@ -251,7 +261,7 @@
 }
 .walk-tagline {
   font-size: 0.72rem;
-  color: var(--walk-ink-faintest);
+  color: var(--road-muted);
   font-style: italic;
   letter-spacing: 0.04em;
   margin: 0;
@@ -261,9 +271,9 @@
   font-size: 0.78rem;
   font-style: italic;
   line-height: 1.7;
-  color: var(--walk-ink-softer);
+  color: var(--road-muted);
 }
-.walk-follow a { color: var(--walk-ink-soft); }
+.walk-follow a { color: var(--walk-ink); }
 .walk-source {
   margin: 1.5rem 0 0;
   font-size: 0.7rem;
@@ -272,7 +282,7 @@
   font-family: var(--font-ui, "Lato"), "Helvetica Neue", sans-serif;
 }
 .walk-source a {
-  color: var(--walk-ink-faintest);
+  color: var(--road-muted);
   text-decoration: none;
   border-bottom: none;
   transition: color 300ms ease;
@@ -550,6 +560,7 @@ body.constellation .walk-opening-after { display: none; }
 .walk-opening[data-sky="dawn"] .walk-opening-moon,
 .walk-opening[data-sky="day"] .walk-opening-moon,
 .walk-opening[data-sky="golden"] .walk-opening-moon { opacity: 0.5; }
+.walk-opening .walk-opening-moon[data-veil="veiled"] { opacity: 0.36; filter: blur(1.2px); }
 
 .walk-opening-ground {
   position: absolute;
@@ -606,6 +617,7 @@ body.constellation .walk-opening-after { display: none; }
   font-size: clamp(1.35rem, 3.4vw, 2rem);
   line-height: 1.45;
   color: var(--op-ink);
+  text-wrap: pretty;
 }
 .walk-opening-offering footer {
   margin-top: 0.9rem;
@@ -625,7 +637,11 @@ body.constellation .walk-opening-after { display: none; }
 .walk-opening[data-sky="night"],
 body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge-mid: 0.74; --scene: 0.92; }
 .walk-opening-ridges,
-.walk-opening-scene { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 62svh; pointer-events: none; }
+.walk-opening-scene {
+  position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 62svh; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 8svh), transparent);
+          mask-image: linear-gradient(#000 calc(100% - 8svh), transparent);
+}
 .walk-opening-ridges { z-index: -4; }
 .walk-opening-scene { z-index: -3; }
 .walk-opening-life { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
@@ -641,6 +657,10 @@ body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge
 .walk-scene-cliff,
 .walk-scene-cedar { position: absolute; overflow: visible; }
 .walk-scene-rock { fill: rgba(var(--ridge), calc(var(--scene) + 0.08)); }
+/* At dusk and night the rock would vanish into the ridges and leave the
+   water hanging; a faint rim keeps the cliff behind it. */
+.walk-opening[data-sky="dusk"] .walk-scene-rock,
+.walk-opening[data-sky="night"] .walk-scene-rock { stroke: rgba(201, 193, 182, 0.15); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
 .walk-scene-seams { fill: none; stroke: rgba(var(--ridge), 1); stroke-width: 0.6; opacity: 0.45; vector-effect: non-scaling-stroke; }
 .walk-scene-cedar { width: 30px; margin-left: -15px; }
 .walk-scene-cedar path { fill: rgba(var(--ridge), calc(var(--scene) + 0.1)); transform-box: fill-box; transform-origin: 50% 100%; }
@@ -676,6 +696,21 @@ body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge
 .walk-next-moon-dark { fill: currentColor; opacity: 0.16; }
 .walk-next-moon-lit { fill: currentColor; opacity: 0.85; }
 .walk-next-moon.is-departure .walk-next-moon-dark { opacity: 0.32; stroke: currentColor; stroke-width: 1; }
+
+/* Past the opening the fixed top bar rests on a fade of paper, so the
+   road's words never run under the back link (set only once the observer
+   has spoken, so the sky never flashes paper on load). */
+.walk-topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1.2rem 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--walk-parchment) 55%, transparent);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+body[data-topbar-on-paper] .walk-topbar::before { opacity: 1; }
 
 /* The fixed top bar sits over the opening's sky until the paper scrolls
    under it (js/walk-opening.js sets data-topbar-on-sky). */

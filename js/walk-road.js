@@ -29,8 +29,11 @@
   var RESIZE_MS = 180;
   // The fixed top bar covers this much; the reader's place is below it.
   var TOPBAR = 72;
-  var KANJI_AT = { 1: [[20, 27]], 2: [[20, 18.5], [20, 33]], 3: [[27, 16], [27, 31], [13, 23.5]], 4: [[27, 16], [27, 31], [13, 16], [13, 31]] };
-  var KANJI_SIZE = { 1: 20, 2: 13, 3: 11.5, 4: 11.5 };
+  var KANJI_AT = {
+    1: [[20, 27]], 2: [[20, 18.5], [20, 33]], 3: [[27, 16], [27, 31], [13, 23.5]], 4: [[27, 16], [27, 31], [13, 16], [13, 31]],
+    5: [[27, 12.5], [27, 23], [27, 33.5], [13, 17.5], [13, 28.5]], 6: [[27, 12.5], [27, 23], [27, 33.5], [13, 12.5], [13, 23], [13, 33.5]]
+  };
+  var KANJI_SIZE = { 1: 20, 2: 13, 3: 11.5, 4: 11.5, 5: 9.5, 6: 9.5 };
   var ENSO = { a0: -1.9, sweep: 5.6, r: 52, beadR: 36 };
 
   var roads = [];
@@ -59,7 +62,7 @@
     return e;
   }
 
-  // A hanko for kanji (up to four, read in columns from the right), a
+  // A hanko for kanji (up to six, read in columns from the right), a
   // temple's number over 番, or a round goshuin ring for a name in Latin
   // letters.
   function seal(spec, parent, cls) {
@@ -71,7 +74,7 @@
       return g;
     }
     if (spec.kind === 'kanji') {
-      var chars = Array.from(spec.text).slice(0, 4);
+      var chars = Array.from(spec.text).slice(0, 6);
       svg('path', { d: 'M3 3.6 L36.6 2.8 L37.2 36.8 L2.6 37.2 Z', class: 'walk-seal-ground' }, g);
       chars.forEach(function (ch, i) {
         var at = KANJI_AT[chars.length][i];
@@ -218,6 +221,7 @@
     // Live only after the first paint, so arriving is not announced and
     // every step after it is.
     text.setAttribute('aria-live', 'polite');
+    when.setAttribute('aria-live', 'polite');
     earlier.addEventListener('click', function () { show(idx - 1); });
     later.addEventListener('click', function () { show(idx + 1); });
   }
@@ -226,7 +230,7 @@
     var box = el('div', 'walk-road-plate', host);
     seal(C.sealFor(p), box, 'walk-plate-seal');
     var words = el('div', 'walk-road-plate-words', box);
-    R.colophonLines(p).forEach(function (line) { el('p', '', words, line); });
+    R.colophonLines(p).forEach(function (line, i) { el(i === 0 ? 'h2' : 'p', i === 0 ? 'walk-road-plate-title' : '', words, line); });
   }
 
   function origin(host, oldest, ctx) {

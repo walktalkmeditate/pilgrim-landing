@@ -51,5 +51,10 @@ const root = block(walk, ':root', 'css/walk.css');
   ok(new RegExp('\\.' + cls + ' \\{[^}]*color: var\\(--road-muted\\)').test(road), '.' + cls + ' is set in the readable muted ink');
 });
 
+
+const walkCss = read('css/walk.css');
+ok(/\.walk-tagline \{[^}]*color: var\(--road-muted\)/.test(walkCss) && /\.walk-follow \{[^}]*color: var\(--road-muted\)/.test(walkCss), 'the footer\'s tagline and follow line are readable');
+ok(/\.walk-source a \{[^}]*color: var\(--road-muted\)/.test(walkCss), 'and so is its source link');
+ok(/\.walk-back \{[^}]*color: var\(--walk-ink\);[^}]*opacity: 0\.75/.test(walkCss), 'the back link is ink at three quarters, not soft ink at three quarters');
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

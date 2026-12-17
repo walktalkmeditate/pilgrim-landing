@@ -307,6 +307,14 @@
     return { stars: dark && clear && !o.star, particles: particles };
   }
 
+  // The moon through the weather, as the stars are: a glow behind cloud,
+  // gone in fog, rain and snow.
+  function moonVeil(weather) {
+    if (weather === 'cloud') return 'veiled';
+    if (weather === 'fog' || weather === 'rain' || weather === 'snow') return 'hidden';
+    return 'clear';
+  }
+
   function round1(x) { return Math.round(x * 10) / 10; }
 
   // The middle ridge is the ground the duck walked most recently: about a
@@ -376,6 +384,7 @@
     watchKind: watchKind,
     siteMark: siteMark,
     skyLife: skyLife,
+    moonVeil: moonVeil,
     ridgeSpan: ridgeSpan,
     ridgeLine: ridgeLine,
     ridgePath: ridgePath,

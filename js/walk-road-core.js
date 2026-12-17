@@ -24,7 +24,7 @@
   var CALM_SWAY = 0.12;
   // The brush eases over this many samples either side, so stepping onto
   // or off the track is a bend and not a jump.
-  var EASE_SAMPLES = 4;
+  var EASE_SAMPLES = 8;
   // A region's name stands tall beside its stretch; a longer one would run
   // into the next region's.
   var MAX_REGION_CHARS = 4;

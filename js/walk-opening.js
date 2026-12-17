@@ -107,7 +107,7 @@
     var C = window.WalkCore, duck = feed.duck;
     var line = document.getElementById('walk-next-line');
     var moons = document.getElementById('walk-next-moons');
-    renderStats(duck);
+    renderStats(state.stale ? {} : duck);
     line.textContent = '';
     moons.textContent = '';
     if (!state.stale && duck.mode === 'resting' && opts.departure) {
@@ -260,6 +260,7 @@
     if (!('IntersectionObserver' in window)) return;
     new IntersectionObserver(function (entries) {
       document.body.toggleAttribute('data-topbar-on-sky', entries[0].isIntersecting);
+      document.body.toggleAttribute('data-topbar-on-paper', !entries[0].isIntersecting);
     }, { rootMargin: '0px 0px -95% 0px' }).observe(opening);
   }
 
@@ -285,6 +286,10 @@
     if (!window.WalkCore.followsNight(darkSky, own)) return;
     var bar = document.querySelector('meta[name="theme-color"]');
     var ownBar = bar ? bar.content : null;
+    var toggle = document.getElementById('moon-toggle');
+    var ownLabel = toggle ? toggle.getAttribute('aria-label') : null;
+    // main.js's own words for what a press does from a light page's night.
+    if (toggle) toggle.setAttribute('aria-label', 'Switch to light mode');
     root.setAttribute('data-theme', 'dark');
     root.setAttribute('data-walk-night', '');
     if (bar) bar.content = NIGHT_BAR;
@@ -295,6 +300,7 @@
       root.removeAttribute('data-walk-night');
       root.setAttribute('data-theme', own || 'light');
       if (bar && ownBar) bar.content = ownBar;
+      if (toggle && ownLabel) toggle.setAttribute('aria-label', ownLabel);
     }, true);
   }
 
@@ -317,7 +323,9 @@
     renderRidges(opts.scroll, opts.duckKm, state.darkSky);
     var watch = renderWatch(C.watchKind(state.stale ? null : feed.duck.watch));
     layoutWatch(watch);
-    renderMoon(state.moon, opts.now, state.darkSky, opening);
+    var veil = C.moonVeil(state.weather);
+    document.getElementById('walk-opening-moon').dataset.veil = veil;
+    renderMoon(veil === 'hidden' ? null : state.moon, opts.now, state.darkSky, opening);
     var star = function () { return document.body.classList.contains('constellation'); };
     var lifeOf = function () {
       return C.skyLife({ sky: state.sky, weather: state.weather, season: C.seasonOf(new Date(opts.now).toISOString()), star: star() });
@@ -326,7 +334,7 @@
     var sky = canvas && window.WalkSkyLife ? window.WalkSkyLife.start(canvas, {
       host: opening,
       life: lifeOf(),
-      dark: state.darkSky,
+      dark: function () { return state.darkSky || document.documentElement.getAttribute('data-theme') === 'dark'; },
       falls: function () { return fallsBox(watch, opening); },
       clear: function () { return wordsBox(opening); },
       reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches

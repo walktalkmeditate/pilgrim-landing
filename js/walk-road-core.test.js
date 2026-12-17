@@ -92,7 +92,7 @@ ok(calm.every((p) => Math.abs(p[0]) <= 72 * 0.12 + 0.05), 'off the road, a calm 
 ok(R.strokePoints([{ y: 0, km: 3 }, { y: 200, km: 1 }], null, 72, 0, 200, 5).every((p) => Math.abs(p[0]) <= 8.7), 'and with no profile at all');
 const onto = R.strokePoints([{ y: 0, km: null }, { y: 200, km: 36 }, { y: 400, km: 26 }], rampH, 72, 0, 400, 5);
 const jumps = onto.slice(1).map((p, i) => Math.abs(p[0] - onto[i][0]));
-ok(Math.max.apply(null, jumps) <= 9, 'stepping onto the road is a bend, not a jump (' + Math.max.apply(null, jumps).toFixed(1) + ' px at most)');
+ok(Math.max.apply(null, jumps) <= 2.2, 'stepping onto the road is a gentle bend, never steeper than 1 in 2 (' + Math.max.apply(null, jumps).toFixed(1) + ' px at most)');
 
 console.log('\n=== sitesAlong ===\n');
 const days = [{ y: 0, km: 30 }, { y: 300, km: 10 }, { y: 600, km: null }, { y: 900, km: 2 }];

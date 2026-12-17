@@ -78,5 +78,14 @@ ok(!/writeThemeCookie|localStorage|document\.cookie/.test(opening), 'and nothing
 ok(/addEventListener\('click', function giveBack\(e\)[\s\S]*?stopImmediatePropagation\(\)[\s\S]*?\}, true\)/.test(opening), 'one press of the toggle gives their theme back before main.js cycles it');
 ok(/new MutationObserver\(function \(\) \{[\s\S]*?star\(\)[\s\S]*?sky\.set\(lifeOf\(\)\)/.test(opening), 'switching to star mode stops the opening\'s own stars');
 
+ok(/C\.moonVeil\(state\.weather\)/.test(opening) && /\.walk-opening-moon\[data-veil="veiled"\]/.test(css), 'the moon is veiled by cloud and not drawn in fog, rain or snow');
+ok(/toggleAttribute\('data-topbar-on-paper', !entries\[0\]\.isIntersecting\)/.test(opening) && /body\[data-topbar-on-paper\] \.walk-topbar::before \{[^}]*opacity: 1/.test(css), 'past the opening, the top bar rests on paper, so the road\'s words never run under it');
+ok(/renderStats\(state\.stale \? \{\} : duck\)/.test(opening), 'a stale feed claims no day and no distance either');
+ok(/\.walk-back:focus-visible,\s*\.walk-moon:focus-visible,\s*\.walk-source a:focus-visible \{[^}]*outline: 2px solid/.test(css), 'the back link, the theme toggle and the source link show a ring when the keyboard reaches them');
+
+ok(/dark: function \(\) \{ return state\.darkSky \|\| document\.documentElement\.getAttribute\('data-theme'\) === 'dark'; \}/.test(opening) && /o\.dark\(\)/.test(life), 'the falls\' water is drawn for the dark it is on, sky or theme');
+ok(/\.walk-moon \{[^}]*width: 44px;[^}]*height: 44px/.test(css), 'the theme toggle is big enough to touch');
+ok(/\.walk-opening-ridges,\s*\.walk-opening-scene \{[^}]*mask-image: linear-gradient/.test(css), 'the hills fade into the paper at the opening\'s foot');
+ok(/toggle\.setAttribute\('aria-label', 'Switch to light mode'\)/.test(opening) && /toggle\.setAttribute\('aria-label', ownLabel\)/.test(opening), 'under the duck\'s night the toggle says what pressing it will do');
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

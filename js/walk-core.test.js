@@ -315,5 +315,7 @@ eq(C.placeJa({ mode: 'walking' }), null, 'no kanji, no line');
 eq([[true, 'light'], [true, null], [true, 'dark'], [false, 'light']].map(([d, t]) => C.followsNight(d, t)), [true, true, false, false],
   'the page darkens for the duck\'s night unless it is dark already');
 
+eq(['clear', 'unknown', 'cloud', 'fog', 'rain', 'snow'].map(C.moonVeil), ['clear', 'clear', 'veiled', 'hidden', 'hidden', 'hidden'],
+  'the moon through the weather: veiled by cloud, gone in fog, rain and snow');
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

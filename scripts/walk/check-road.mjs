@@ -185,6 +185,7 @@ async function main() {
     await sleep(2500);
     const open = await shelf.run(`({ open: document.querySelectorAll('#walk-shelf .walk-shelf-seal')[0].getAttribute('aria-expanded'), stations: document.querySelectorAll('#walk-unfurled .walk-station').length, plate: !!document.querySelector('#walk-unfurled .walk-road-plate'), roads: window.WalkRoad.debug().length })`);
     ok(open.open === 'true' && open.stations > 50 && open.plate && open.roads === 2, 'Shikoku unfurls below, with its plate: ' + JSON.stringify(open));
+    ok(await shelf.run(`!!(document.activeElement && document.activeElement.classList.contains('walk-road-plate-title'))`), 'and the reader is taken to its name, not left on the shelf');
     await shelf.run(`document.querySelectorAll('#walk-shelf .walk-shelf-seal')[0].click()`);
     await sleep(600);
     const folded = await shelf.run(`({ open: document.querySelectorAll('#walk-shelf .walk-shelf-seal')[0].getAttribute('aria-expanded'), hidden: document.getElementById('walk-unfurled').hidden, roads: window.WalkRoad.debug().length })`);
@@ -195,10 +196,12 @@ async function main() {
     const night = await page(c, base, NIGHT, 1280, 800, false, { theme: 'light' });
     const darkened = await night.run(`({ theme: document.documentElement.getAttribute('data-theme'), cookie: document.cookie, bar: document.querySelector('meta[name="theme-color"]').content })`);
     ok(darkened.theme === 'dark' && /theme=light/.test(darkened.cookie) && darkened.bar === '#1C1914', 'at the duck\'s night the page is dark, and nothing is saved: ' + JSON.stringify(darkened));
+    ok(await night.run(`document.getElementById('moon-toggle').getAttribute('aria-label')`) === 'Switch to light mode', 'and the toggle says pressing it gives light back');
     await night.run(`document.getElementById('moon-toggle').click()`);
     await sleep(300);
     const theirs = await night.run(`({ theme: document.documentElement.getAttribute('data-theme'), bar: document.querySelector('meta[name="theme-color"]').content })`);
     ok(theirs.theme === 'light' && theirs.bar.toLowerCase() === '#f5f0e8', 'one press gives the visitor their own theme back: ' + JSON.stringify(theirs));
+    ok(await night.run(`document.getElementById('moon-toggle').getAttribute('aria-label')`) === 'Switch to dark mode', 'and the toggle\'s own words come back with it');
     await night.run(`document.getElementById('moon-toggle').click()`);
     await sleep(300);
     ok(await night.run(`document.documentElement.getAttribute('data-theme')`) === 'dark', 'after that the toggle cycles as on every page');

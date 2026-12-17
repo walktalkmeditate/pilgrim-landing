@@ -73,5 +73,20 @@ ok(/"The road could not be unfurled just now\."/.test(walk) && /"Unfurling…"/.
 ok(/mine !== unfurlToken/.test(walk), 'a slow archive cannot unfurl over a later tap');
 ok(/\.walk-shelf-seal \{[^}]*min-height: 44px/.test(css), 'a seal is big enough to touch');
 
+console.log('\n=== typography ===\n');
+ok(/\.walk-station-text \{[^}]*text-wrap: pretty/.test(css), 'a day\'s words never end on a lone word');
+ok(/\.walk-opening-offering p \{[^}]*text-wrap: pretty/.test(read('css/walk.css')), 'nor does the offering in the opening');
+ok(/\.walk-station-place \{[^}]*text-wrap: balance/.test(css), 'and a long place name wraps evenly');
+
+
+console.log('\n=== the critique\'s pass ===\n');
+ok(/el\(i === 0 \? 'h2' : 'p', i === 0 \? 'walk-road-plate-title' : ''/.test(road), 'a finished road\'s name is a heading, so a reader can jump to it');
+ok(/when\.setAttribute\('aria-live', 'polite'\)/.test(road), 'stepping through a rest announces the day as well as its words');
+ok(/5: \[\[27, 12\.5\]/.test(road) && /slice\(0, 6\)/.test(road), 'a place of five or six kanji is sealed whole, in two columns');
+ok(/\.walk-station-body \{[^}]*max-width: 31rem/.test(css), 'a day\'s words stop short of the region\'s name in the margin');
+ok(/max-width: 640px\)[\s\S]*\.walk-station-rain \{ display: none; \}/.test(css), 'on a phone the margin\'s rain no longer crosses the words; the stroke\'s bleed says it');
+ok(/\.walk-shelf-seal span \{[^}]*text-decoration: underline dotted/.test(css) && /\.walk-shelf-seal-mark \{[^}]*rotate\(-2deg\)/.test(css), 'a shelf seal looks like something to open, even without hover');
+ok(/\.walk-duck-link::before \{[^}]*inset: -4px/.test(css), 'the duck at the head of the road is big enough to touch');
+ok(/:root \{[^}]*--road-mist-gold: rgba\(236, 220, 182, 0\.4\)/.test(css), 'the light gold mist is a haze, not a highlighter');
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

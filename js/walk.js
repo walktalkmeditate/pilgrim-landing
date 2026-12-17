@@ -267,6 +267,12 @@
       origin: { first, routeName: p.name },
       reduce: reducedMotion(),
     });
+    // The reader goes where the road went, not left behind on the shelf.
+    const name = host.querySelector(".walk-road-plate-title");
+    if (name) {
+      name.tabIndex = -1;
+      name.focus({ preventScroll: true });
+    }
     host.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
   }
 
