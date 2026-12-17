@@ -14,7 +14,7 @@ line and its photos more alive.
 **Goal**: each photo rises off the line on an ink stem from a foot on the line, with its distance beside it; it surfaces as a sepia print and develops into colour; the newest drifts inside its circle.
 **Success Criteria**: the foot sits on the line at --at; the collision test measures the raised photos and their labels and passes; Safari-safe (SVG filter, not CSS filter on SVG).
 **Tests**: photos test (foot on the line, stem length, label text = data-km), pill test (labels measured), alive behaviour (print layer added, newest chosen by hold).
-**Status**: Not Started
+**Status**: Complete
 
 ## Stage 3: The ink
 **Goal**: wet ink behind the walker that dries as it goes, and dries in place when the reader stops; the walk waits (walker shifts its weight, newest ripple pulses once).

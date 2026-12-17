@@ -10,7 +10,10 @@
      it surfaces: the walker rides the line by arc length and reaches
      fraction hold / LINE_INK_END, so a photo at --at sits at arc
      fraction --at / LINE_INK_END;
-   - its ink ring holds the photo;
+   - its ink ring holds the photo, pinned on a stem from a foot where it
+     was taken (hanging below a wide screen's line, clear of the phones
+     above it; rising from a phone's), labelled with its distance; it
+     surfaces as a sepia print of itself and develops;
    - the summary map pins the same seven, in the same order, each on
      the summary's path at its own --at;
    - the stylesheet scrubs each photo in on its own --at, and the
@@ -101,12 +104,26 @@ function linePhotos(geometry) {
   for (let n = 1; n <= C.SCENES.length; n++) {
     const svg = sceneSvg(n, geometry);
     const line = /<path class="ws-line" d="([^"]+)"/.exec(svg);
-    const re = /<g class="ws-photo" style="--at:([\d.]+)" transform="translate\(([\d.-]+) ([\d.-]+)\)">([\s\S]*?)<\/g>/g;
+    const re = /<g class="ws-photo" style="--at:([\d.]+)" transform="translate\(([\d.-]+) ([\d.-]+)\)">/g;
     let m;
     while ((m = re.exec(svg))) {
-      const image = /<image[^>]*>/.exec(m[4]);
+      // A pin runs to the next pin, or to the walker after the last.
+      const rest = svg.slice(m.index + m[0].length);
+      const end = rest.search(/<g class="ws-(photo|dot)"/);
+      m[4] = end === -1 ? rest : rest.slice(0, end);
+      const image = /<image class="ws-photo-image"[^>]*>/.exec(m[4]);
+      const print = /<image class="ws-photo-print"[^>]*>/.exec(m[4]);
       const ring = /<circle class="ws-photo-ring"[^>]*>/.exec(m[4]);
+      const stem = /<path class="ws-photo-stem" d="M0 0L([\d.-]+) ([\d.-]+)"/.exec(m[4]);
+      const lift = /<g transform="translate\(([\d.-]+) ([\d.-]+)\)"><g class="ws-photo-pop">/.exec(m[4]);
+      const km = /<text class="ws-photo-km"[^>]*>([\d.]+) km<\/text>/.exec(m[4]);
       out.push({
+        stem: stem ? [+stem[1], +stem[2]] : null,
+        lift: lift ? [+lift[1], +lift[2]] : null,
+        km: km ? km[1] : null,
+        foot: /<circle class="ws-photo-foot"/.test(m[4]),
+        print: print ? { href: attr(print[0], 'href'), filter: attr(print[0], 'filter') } : null,
+        clip: (/<g clip-path="url\(#([\w-]+)\)">/.exec(m[4]) || [])[1],
         scene: n,
         line: line ? line[1] : null,
         at: +m[1],
@@ -178,10 +195,39 @@ if (summaryPath) {
 console.log('\n=== the stylesheet, and what the photos replace ===\n');
 
 ok(/\.ws-photo \{[^}]*var\(--hold, 1\) - var\(--at\)/.test(css), 'each photo surfaces on its own --at, scrubbed by the hold, whole when the story is stacked');
-ok(/<clipPath id="ws-photo-round"/.test(story), 'the round clip the photos wear is defined in the story');
+ok(/<clipPath id="ws-photo-clip-l"><circle r="22"\/><\/clipPath>/.test(story) && /<clipPath id="ws-photo-clip-p"><circle r="18"\/><\/clipPath>/.test(story),
+  'the round clips the photos wear are defined in the story, one a geometry');
+ok(/<filter id="ws-print"[^>]*><feColorMatrix type="matrix"/.test(story), 'and the sepia print they surface as');
 ok(html.indexOf('class="traces reliquary section"') === -1, 'the Reliquary section is gone');
 ok(html.indexOf('js/reliquary.js') === -1, 'and its script with it');
 ok(!fs.existsSync(path.join(ROOT, 'js', 'reliquary.js')), 'and its file');
+
+console.log('\n=== each pinned where it was taken ===\n');
+
+const kmOf = {};
+(summary.match(/<img class="ws-relic"[^>]*>/g) || []).forEach(function (t) { kmOf[attr(t, 'src')] = attr(t, 'data-km'); });
+['landscape', 'portrait'].forEach(function (g) {
+  byGeometry[g].forEach(function (p) {
+    const name = g + ' ' + p.file.slice(-11);
+    ok(p.foot && p.stem, name + ': a foot on the line and a stem from it');
+    if (p.stem && p.lift) {
+      const stemLen = Math.hypot(p.stem[0], p.stem[1]);
+      const reach = Math.hypot(p.lift[0], p.lift[1]);
+      const along = (p.stem[0] * p.lift[0] + p.stem[1] * p.lift[1]) / (stemLen * reach);
+      ok(stemLen >= 20 && Math.abs(reach - stemLen - p.ring) < 0.3 && along > 0.999,
+        name + ': the photo stands at the stem\'s top, its ring touching it  (stem ' + stemLen.toFixed(1) + ')');
+    }
+    ok(p.km === kmOf[p.file], name + ': labelled with how far into the walk it was taken  (' + p.km + ' km)');
+    if (g === 'landscape' && p.lift) {
+      const bottom = p.y + p.lift[1] + p.ring + 1.5;
+      ok(bottom <= 900, name + ': its ring stays whole above the stage\'s bottom, where the viewBox ends  (' + bottom.toFixed(1) + ')');
+    }
+    ok(p.print && p.print.href === p.file && p.print.filter === 'url(#ws-print)', name + ': it surfaces as a print of itself');
+    ok(p.clip === 'ws-photo-clip-' + (g === 'landscape' ? 'l' : 'p'), name + ': clipped to its geometry\'s round');
+  });
+});
+ok(/\.ws-photo-stem \{ stroke-dasharray: 1 2; stroke-dashoffset: calc\(1 - clamp\(0, \(var\(--hold, 1\) - var\(--at\)\)/.test(css), 'the stem rises as the walker reaches the foot');
+ok(/\.ws-photo-print \{ opacity: calc\(1 - clamp\(0, \(var\(--hold, 1\) - var\(--at\) - [\d.]+\)/.test(css), 'the print develops as the walk goes on, and is gone when the story is stacked');
 
 console.log('\n=== each opens whole ===\n');
 

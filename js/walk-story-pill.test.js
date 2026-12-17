@@ -365,7 +365,7 @@ function drawings(svg, geometry) {
     const k = Math.hypot(here[0], here[1]);
     if (name === 'g' && !selfClosing) { stack.push(here); classes.push(cls); continue; }
     if (/\bws-(fog|moon)/.test(cls + ' ' + inside) || name === 'ellipse') continue;
-    if (name === 'path' && /\bws-(line|follower|honor-theirs)\b/.test(cls)) {
+    if (name === 'path' && /\bws-(line|follower|honor-theirs|photo-stem)\b/.test(cls)) {
       const walker = 6 * WALKER_SCALE[geometry];
       const half = /\bws-line\b/.test(cls) ? Math.max(walker, STROKE[geometry] / 2) : STROKE[geometry] / 2;
       lines.push({ what: cls, half: half, pts: samplePath(attr(rest, 'd')).map(function (p) { return apply(here, p); }) });
@@ -379,7 +379,7 @@ function drawings(svg, geometry) {
       else if (/\bws-dot\b/.test(inside)) r *= WALKER_SCALE[geometry];
       const at = apply(here, [+(attr(rest, 'cx') || 0), +(attr(rest, 'cy') || 0)]);
       circles.push({ what: (cls || inside.split(' ').pop()), c: at, r: r * k });
-    } else if (name === 'text' && /\bws-moment-(label|ja)\b/.test(cls)) {
+    } else if (name === 'text' && /\bws-(moment-label|moment-ja|photo-km)\b/.test(cls)) {
       const text = m[5];
       const perChar = /ws-moment-ja/.test(cls) ? 12 : 6.3;
       const w = text.length * perChar;
