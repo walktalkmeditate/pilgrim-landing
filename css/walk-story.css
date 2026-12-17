@@ -660,7 +660,7 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
 .walk-story--pinned .walk-story-stage { position: sticky; top: 0; height: 100svh; }
 .walk-story--pinned .walk-story-atmosphere { display: block; position: absolute; top: 0; left: 0; right: 0; height: 100lvh; }
 .walk-story--pinned .ws-sky { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
-.walk-story--pinned .walk-story-scene { position: absolute; inset: 0; min-height: 0; padding: 0; background: none; }
+.walk-story--pinned .walk-story-scene { position: absolute; inset: 0; min-height: 0; padding: 0; background: none; pointer-events: none; }
 .walk-story--pinned .walk-story-line { opacity: 0; }
 /* A walked line wears the sky it is under now, not the one it was drawn
    in: dawn's dark ink would sink into the night. The stage's data-sky,
@@ -705,7 +705,9 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
    phones stand where they do over a 16:9 line, clear of its climbs. The
    line, the rail and the pill keep the stage. */
 .walk-story--pinned .walk-story-front { position: absolute; inset: 0 max(0px, calc(50% - min(780px, 88.89svh))); display: block; opacity: 0; pointer-events: none; }
-.walk-story--pinned .walk-story-scene.is-active .walk-story-front { pointer-events: auto; }
+/* The active front lets taps through its empty frame to the line's photos
+   beneath; what it holds still takes them. */
+.walk-story--pinned .walk-story-scene.is-active .walk-story-front > * { pointer-events: auto; }
 
 .walk-story--pinned .walk-story-copy { position: absolute; left: 8%; width: 36%; top: 50%; transform: translateY(-50%); max-width: none; }
 /* The phone stands a little above the middle: the line walks the stage's
@@ -1073,4 +1075,77 @@ body.walk-story-pinned .page-walker-figure { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   .horizon-duck { view-transition-name: walk-duck; }
+}
+
+/* A photo on the line, or pinned on scene 07's summary, opens whole
+   (js/walk-story-relics.js). The pinned scenes are stacked boxes the size of
+   the stage, so they let taps through, and a later scene, lying over the
+   active one, keeps its photos, not yet reached, out of the way too. */
+.walk-story-line .ws-photo :is(image, .ws-photo-ring) { pointer-events: auto; }
+.walk-story--pinned .walk-story-scene.is-active ~ .walk-story-scene .ws-photo * { pointer-events: none; }
+.ws-photo.is-openable,
+.ws-relic { cursor: pointer; }
+.ws-photo-ring { transition: stroke-width 0.25s var(--ws-ease); }
+.ws-photo.is-openable:hover .ws-photo-ring { stroke-width: calc(var(--ws-stroke) * 1.6); }
+
+.ws-lightbox {
+  /* The page's reset zeroes every margin; a modal dialog centres by its own. */
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  max-width: min(92vw, 600px);
+  max-height: 94svh;
+  overflow: visible;
+}
+.ws-lightbox::backdrop {
+  background: color-mix(in srgb, var(--parchment) 84%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.ws-lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--padding-md); }
+.ws-lightbox-image {
+  display: block;
+  width: min(84vw, calc((94svh - 4rem) * 0.75), 520px);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--parchment-tertiary);
+  box-shadow: 0 30px 80px -30px rgba(20, 14, 8, 0.55);
+}
+.ws-lightbox-caption {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.9375rem;
+  color: var(--ink-fog);
+  text-align: center;
+}
+.ws-lightbox :is(.ws-lightbox-step, .ws-lightbox-close) {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--parchment) 70%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.2s ease;
+}
+.ws-lightbox :is(.ws-lightbox-step, .ws-lightbox-close):is(:hover, :focus-visible) { opacity: 1; }
+.ws-lightbox :is(.ws-lightbox-step, .ws-lightbox-close):focus-visible { outline: 1.5px solid currentColor; outline-offset: 2px; }
+.ws-lightbox :is(.ws-lightbox-step, .ws-lightbox-close) path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ws-lightbox-close { top: 8px; right: 8px; }
+.ws-lightbox-step { top: calc(50% - 1.5rem); transform: translateY(-50%); }
+.ws-lightbox-prev { left: -56px; }
+.ws-lightbox-next { right: -56px; }
+@media (max-width: 720px) {
+  .ws-lightbox-prev { left: 8px; }
+  .ws-lightbox-next { right: 8px; }
 }

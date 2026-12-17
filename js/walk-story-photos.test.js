@@ -14,7 +14,11 @@
    - the summary map pins the same seven, in the same order, each on
      the summary's path at its own --at;
    - the stylesheet scrubs each photo in on its own --at, and the
-     section the photos replace is gone.
+     section the photos replace is gone;
+   - each opens whole: the summary's relics name the full photo and how
+     far into the walk it was taken (its --at of the walk's 3.60 km), a
+     lightbox is on the page with its script, and the stacked scenes let
+     a tap through to the photos while their links still take theirs.
    ============================================= */
 
 'use strict';
@@ -178,6 +182,38 @@ ok(/<clipPath id="ws-photo-round"/.test(story), 'the round clip the photos wear 
 ok(html.indexOf('class="traces reliquary section"') === -1, 'the Reliquary section is gone');
 ok(html.indexOf('js/reliquary.js') === -1, 'and its script with it');
 ok(!fs.existsSync(path.join(ROOT, 'js', 'reliquary.js')), 'and its file');
+
+console.log('\n=== each opens whole ===\n');
+
+const WALK_KM = require('../scripts/bake-story-seal.js').WALK.distance / 1000;
+const relicTags = summary.match(/<img class="ws-relic"[^>]*>/g) || [];
+relicTags.forEach(function (tag) {
+  const at = +/--at:([\d.]+)/.exec(tag)[1];
+  const n = /photo-(\d)\.jpg/.exec(attr(tag, 'src'))[1];
+  const full = attr(tag, 'data-full');
+  ok(full === 'assets/reliquary/full/photo-' + n + '.webp' && fs.existsSync(path.join(ROOT, full)),
+    'photo ' + n + ' names its whole self, and it is on disk');
+  ok(attr(tag, 'data-km') === (at * WALK_KM).toFixed(2), 'and how far into the walk it was taken  (' + attr(tag, 'data-km') + ' km)');
+  if (full && fs.existsSync(path.join(ROOT, full))) {
+    const kb = fs.statSync(path.join(ROOT, full)).size / 1024;
+    ok(kb < 300, 'and is fetched only when opened, under 300 KB  (' + kb.toFixed(0) + ' KB)');
+  }
+});
+
+const box = (html.match(/<dialog class="ws-lightbox" id="ws-lightbox"[\s\S]*?<\/dialog>/) || [''])[0];
+ok(/class="ws-lightbox-image"/.test(box) && /class="ws-lightbox-caption"/.test(box), 'a lightbox for the photo and its caption');
+ok(/class="ws-lightbox-step ws-lightbox-prev" aria-label="Previous photo"/.test(box) && /class="ws-lightbox-step ws-lightbox-next" aria-label="Next photo"/.test(box),
+  'with a step back and on, each named');
+ok(/class="ws-lightbox-close" aria-label="Close" autofocus/.test(box), 'and a close, which takes the focus when it opens');
+const scripts = html.match(/<script src="js\/[^"]+"[^>]*>/g) || [];
+const iStory = scripts.findIndex(function (t) { return /walk-story\.js"/.test(t); });
+const iRelics = scripts.findIndex(function (t) { return /walk-story-relics\.js"/.test(t); });
+ok(iRelics > iStory && / defer>$/.test(scripts[iRelics]), 'its script loads after the story\'s, deferred');
+
+ok(/\.walk-story--pinned \.walk-story-scene \{[^}]*pointer-events: none/.test(css), 'the pinned scenes, stacked the size of the stage, let a tap through');
+ok(/\.walk-story--pinned \.walk-story-scene\.is-active \.walk-story-front > \* \{ pointer-events: auto; \}/.test(css), 'what the active scene shows still takes it');
+ok(/\.walk-story-line \.ws-photo :is\(image, \.ws-photo-ring\) \{ pointer-events: auto; \}/.test(css), 'and so do the line\'s photos');
+ok(/\.walk-story-scene\.is-active ~ \.walk-story-scene \.ws-photo \* \{ pointer-events: none; \}/.test(css), 'except a later scene\'s, not yet reached, lying over the active one');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) {

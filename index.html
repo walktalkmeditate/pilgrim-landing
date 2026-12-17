@@ -1702,13 +1702,13 @@
                   <div class="ws-nav"><p class="ws-nav-title">October 16, 2026</p><span class="ws-done">Done</span></div>
                   <div class="ws-summary-map">
                     <svg viewBox="0 0 390 320"><use href="#ws-streets" width="390" height="844" transform="translate(0 -60) scale(.5)"/><use href="#ws-streets" width="390" height="844" transform="translate(390 -60) scale(-.5 .5)"/><path class="ws-summary-path" d="M72 262 90 250 106 244 120 230 138 222 154 206 172 198 186 184 206 176 222 160 242 152 260 140 278 134 296 120 314 110 330 96" pathLength="1"/><path class="ws-summary-talk" style="--a:0.188;--b:0.3239" d="M120 230 138 222 154 206" pathLength="1"/><circle class="ws-summary-still" style="--at:0.5927" cx="222" cy="160" r="20"/><circle class="ws-summary-end" cx="72" cy="262" r="5"/></svg>
-                    <img class="ws-relic" style="--at:0.06;left:22.45%;top:78.64%" src="assets/reliquary/photo-1.jpg" alt="" loading="lazy">
-                    <img class="ws-relic" style="--at:0.18;left:30.32%;top:72.42%" src="assets/reliquary/photo-2.jpg" alt="" loading="lazy">
-                    <img class="ws-relic" style="--at:0.3;left:38.14%;top:66.02%" src="assets/reliquary/photo-4.jpg" alt="" loading="lazy">
-                    <img class="ws-relic" style="--at:0.42;left:45.95%;top:59.62%" src="assets/reliquary/photo-6.jpg" alt="" loading="lazy">
-                    <img class="ws-relic" style="--at:0.74;left:67.32%;top:43.48%" src="assets/reliquary/photo-3.jpg" alt="" loading="lazy">
-                    <img class="ws-relic" style="--at:0.86;left:75.55%;top:37.83%" src="assets/reliquary/photo-7.jpg" alt="" loading="lazy">
-                    <img class="ws-relic" style="--at:0.97;left:82.81%;top:31.92%" src="assets/reliquary/photo-5.jpg" alt="" loading="lazy">
+                    <img class="ws-relic" style="--at:0.06;left:22.45%;top:78.64%" src="assets/reliquary/photo-1.jpg" data-full="assets/reliquary/full/photo-1.webp" data-km="0.22" alt="" loading="lazy">
+                    <img class="ws-relic" style="--at:0.18;left:30.32%;top:72.42%" src="assets/reliquary/photo-2.jpg" data-full="assets/reliquary/full/photo-2.webp" data-km="0.65" alt="" loading="lazy">
+                    <img class="ws-relic" style="--at:0.3;left:38.14%;top:66.02%" src="assets/reliquary/photo-4.jpg" data-full="assets/reliquary/full/photo-4.webp" data-km="1.08" alt="" loading="lazy">
+                    <img class="ws-relic" style="--at:0.42;left:45.95%;top:59.62%" src="assets/reliquary/photo-6.jpg" data-full="assets/reliquary/full/photo-6.webp" data-km="1.51" alt="" loading="lazy">
+                    <img class="ws-relic" style="--at:0.74;left:67.32%;top:43.48%" src="assets/reliquary/photo-3.jpg" data-full="assets/reliquary/full/photo-3.webp" data-km="2.66" alt="" loading="lazy">
+                    <img class="ws-relic" style="--at:0.86;left:75.55%;top:37.83%" src="assets/reliquary/photo-7.jpg" data-full="assets/reliquary/full/photo-7.webp" data-km="3.10" alt="" loading="lazy">
+                    <img class="ws-relic" style="--at:0.97;left:82.81%;top:31.92%" src="assets/reliquary/photo-5.jpg" data-full="assets/reliquary/full/photo-5.webp" data-km="3.49" alt="" loading="lazy">
                   </div>
                   <div class="ws-intention-card"><svg class="ws-icon"><use href="#ws-i-leaf"/></svg><p>water</p></div>
                   <div class="ws-elevation"><svg viewBox="0 0 358 34" preserveAspectRatio="none"><path class="ws-elev-fill" d="M0 32C40 30 70 26 100 22S150 12 180 14 240 6 270 5 330 3 358 4V34H0Z"/><path class="ws-elev-line" d="M0 32C40 30 70 26 100 22S150 12 180 14 240 6 270 5 330 3 358 4"/></svg><p><span>92 m</span><svg class="ws-icon"><use href="#ws-i-mountain"/></svg><span>341 m</span></p></div>
@@ -1864,6 +1864,15 @@
         </section>
       </div>
     </section>
+    <dialog class="ws-lightbox" id="ws-lightbox" aria-label="A photo from the walk">
+      <figure>
+        <img class="ws-lightbox-image" alt="">
+        <figcaption class="ws-lightbox-caption"></figcaption>
+      </figure>
+      <button type="button" class="ws-lightbox-step ws-lightbox-prev" aria-label="Previous photo"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+      <button type="button" class="ws-lightbox-step ws-lightbox-next" aria-label="Next photo"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="m7.5 4 6 6-6 6"/></svg></button>
+      <button type="button" class="ws-lightbox-close" aria-label="Close" autofocus><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 4l12 12M16 4 4 16"/></svg></button>
+    </dialog>
     <div id="after-walk-story"></div>
 
     <!-- The walk's last words: the season's haiku, unboxed. -->
@@ -2121,6 +2130,7 @@
   <script src="js/walk-story-core.js" defer></script>
   <script src="js/walk-story.js" defer></script>
   <script src="js/walk-story-sound.js" defer></script>
+  <script src="js/walk-story-relics.js" defer></script>
   <script src="js/hero-field-core.js?v=monthly-whisper" defer></script>
   <script src="js/hero-field.js?v=monthly-whisper" defer></script>
   <script src="js/path-line-core.js" defer></script>
