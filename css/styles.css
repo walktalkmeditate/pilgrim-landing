@@ -306,35 +306,6 @@ a:focus-visible {
   font-size: 1.125rem;
 }
 
-/* --- Footprint divider --- */
-.divider-footprints {
-  display: flex;
-  justify-content: center;
-  gap: 1.5rem;
-  padding: 2rem 0;
-}
-
-.footprint {
-  width: 12px;
-  height: 20px;
-  color: var(--stone);
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
-}
-
-.footprint.visible {
-  opacity: 0.15;
-}
-
-.footprint.visible:nth-child(even) {
-  transform: translateY(6px) rotate(8deg);
-}
-
-.footprint.visible:nth-child(odd) {
-  transform: translateY(-2px) rotate(-5deg);
-}
-
 /* =============================================
    Practice
    ============================================= */

@@ -253,7 +253,8 @@ const BASELINE_KB = {
   // -3.30 (157.02): the goshuin presses into scene 07's ring, baked from the story's walk in both geometries (index.html +0.86, net of the section and its styles; css/walk-story.css +0.07), so the page no longer loads js/seal.js (-1.43) or js/seal-core.js (-2.86).
   // +3.07 (160.09): walk with sound — the story plays the hours it walks through, from the app's recordings, with the bell at stillness and a whisper in Traces (js/walk-story-sound.js +3.19, which must be on the page before the press, since iOS starts audio only inside the gesture; the scenes' sound table in js/walk-story-core.js +0.77; the button's ink in css/walk-story.css +0.27; the story's scene events in js/walk-story.js +0.09), less the soundscape section, its player and its styles (index.html -1.24).
   // -0.78 (159.31): the palette's swatches go and the season's haiku, unboxed, closes the walk with its poet; the seasonal-engine line moves to the footer (index.html -0.53; the swatches' rules in the shared css/styles.css -0.23 and their highlight in js/main.js -0.06; js/hero-field-core.js +0.04, its palette's note).
-  'index.html':                                 159.31,
+  // +0.73 (160.04): the footprints become bare soles pressed in ink — one sole and three grains drawn once, twelve prints that press in and settle, their rules moved here from the shared stylesheet (index.html +0.84, css/styles.css -0.10).
+  'index.html':                                 160.04,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).

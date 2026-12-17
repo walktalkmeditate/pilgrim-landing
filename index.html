@@ -388,6 +388,63 @@
       color: var(--stone);
     }
 
+    /* Footprints — a trail of bare soles pressed in ink, walking on. Each
+       lands dark and a touch large as the ink spreads, then settles; the
+       older the step, the fainter it rests. js/main.js presses them in,
+       one by one, as the trail comes into view. */
+    .divider-footprints {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 5rem;
+    }
+
+    .print-defs {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .footprint {
+      --rest: calc(0.16 + 0.07 * var(--i));
+      width: 18px;
+      height: 40px;
+      margin: 0 14px;
+      overflow: visible;
+      fill: var(--ink);
+      opacity: 0;
+    }
+
+    .footprint--l { transform: translateY(-11px) rotate(83deg) scaleX(-1); }
+    .footprint--r { transform: translateY(11px) rotate(97deg); }
+
+    .footprint use {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .footprint.visible { animation: print-press 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+    .footprint.visible use { animation: print-spread 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+
+    @keyframes print-press {
+      0% { opacity: 0; }
+      14% { opacity: 0.9; }
+      100% { opacity: var(--rest); }
+    }
+
+    @keyframes print-spread {
+      0% { transform: scale(1.12); }
+      14% { transform: scale(1); }
+      100% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .footprint,
+      .footprint.visible { opacity: var(--rest); animation: none; }
+      .footprint.visible use { animation: none; }
+    }
+
     .horizon-season {
       max-width: 24rem;
       text-wrap: balance;
@@ -856,11 +913,18 @@
 
     <!-- Footprint divider -->
     <div class="divider-footprints" aria-hidden="true">
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
+      <svg class="print-defs" aria-hidden="true" focusable="false">
+        <symbol id="print-sole" viewBox="0 0 20 44"><path d="M10.6 12C14.8 12 17.2 15.2 16.9 19.6C16.6 23.6 15.2 26.4 15.1 30C15 33.2 15.6 35.4 15.2 37.6C14.7 40.6 12.6 42.4 10.2 42.4C7.6 42.4 5.6 40.4 5.6 37.2C5.6 33.6 7.6 32 9.6 29.6C11 27.8 10.2 25.4 7.4 23.8C4.6 22.2 3.4 20.4 3.8 17.8C4.4 14.2 7 12 10.6 12Z"/><ellipse cx="5.6" cy="7.4" rx="2.5" ry="3.3" transform="rotate(-10 5.6 7.4)"/><ellipse cx="9.4" cy="5.4" rx="1.55" ry="2.1"/><ellipse cx="12.3" cy="5.9" rx="1.4" ry="1.9"/><ellipse cx="14.7" cy="7.4" rx="1.25" ry="1.7" transform="rotate(12 14.7 7.4)"/><ellipse cx="16.6" cy="9.6" rx="1.05" ry="1.4" transform="rotate(22 16.6 9.6)"/></symbol>
+        <filter id="print-ink-a" x="-20%" y="-10%" width="140%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="grain"/><feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.55" result="mask"/><feComposite in="SourceGraphic" in2="mask" operator="in" result="grained"/><feTurbulence type="turbulence" baseFrequency="0.3" numOctaves="2" seed="9" result="warp"/><feDisplacementMap in="grained" in2="warp" scale="0.9" xChannelSelector="R" yChannelSelector="G"/></filter>
+        <filter id="print-ink-b" x="-20%" y="-10%" width="140%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="grain"/><feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.55" result="mask"/><feComposite in="SourceGraphic" in2="mask" operator="in" result="grained"/><feTurbulence type="turbulence" baseFrequency="0.3" numOctaves="2" seed="13" result="warp"/><feDisplacementMap in="grained" in2="warp" scale="0.9" xChannelSelector="R" yChannelSelector="G"/></filter>
+        <filter id="print-ink-c" x="-20%" y="-10%" width="140%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="19" result="grain"/><feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.55" result="mask"/><feComposite in="SourceGraphic" in2="mask" operator="in" result="grained"/><feTurbulence type="turbulence" baseFrequency="0.3" numOctaves="2" seed="21" result="warp"/><feDisplacementMap in="grained" in2="warp" scale="0.9" xChannelSelector="R" yChannelSelector="G"/></filter>
+      </svg>
+      <svg class="footprint footprint--l" style="--i:0" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-a)"/></svg>
+      <svg class="footprint footprint--r" style="--i:1" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-b)"/></svg>
+      <svg class="footprint footprint--l" style="--i:2" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-c)"/></svg>
+      <svg class="footprint footprint--r" style="--i:3" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-a)"/></svg>
+      <svg class="footprint footprint--l" style="--i:4" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-b)"/></svg>
+      <svg class="footprint footprint--r" style="--i:5" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-c)"/></svg>
     </div>
 
     <!-- ==========================================
@@ -1456,11 +1520,12 @@
 
     <!-- Footprint divider -->
     <div class="divider-footprints" aria-hidden="true">
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
-      <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
+      <svg class="footprint footprint--l" style="--i:0" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-a)"/></svg>
+      <svg class="footprint footprint--r" style="--i:1" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-b)"/></svg>
+      <svg class="footprint footprint--l" style="--i:2" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-c)"/></svg>
+      <svg class="footprint footprint--r" style="--i:3" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-a)"/></svg>
+      <svg class="footprint footprint--l" style="--i:4" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-b)"/></svg>
+      <svg class="footprint footprint--r" style="--i:5" viewBox="0 0 20 44"><use href="#print-sole" filter="url(#print-ink-c)"/></svg>
     </div>
 
     <!-- ==========================================
