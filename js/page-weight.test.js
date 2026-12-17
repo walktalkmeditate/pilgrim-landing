@@ -78,18 +78,21 @@ const BASELINE_KB = {
   // +0.15–0.17 each: the calendar line offers the subscription feed
   // (sunpath/turnings.ics) to Apple, Outlook and Google beside the year's
   // file (css/sunpath.css +0.03).
-  'sunpath/2026-spring-equinox/index.html':    124.57,
-  'sunpath/2026-summer-solstice/index.html':   128.86,
-  'sunpath/2026-autumn-equinox/index.html':    128.56,
-  'sunpath/2026-winter-solstice/index.html':   125.80,
-  'sunpath/2027-spring-equinox/index.html':    125.81,
-  'sunpath/2027-summer-solstice/index.html':   128.97,
-  'sunpath/2027-autumn-equinox/index.html':    128.41,
-  'sunpath/2027-winter-solstice/index.html':   126.20,
-  'sunpath/2028-spring-equinox/index.html':    125.97,
-  'sunpath/2028-summer-solstice/index.html':   129.04,
-  'sunpath/2028-autumn-equinox/index.html':    128.21,
-  'sunpath/2028-winter-solstice/index.html':   126.06,
+  // -3.47 to -3.59 each (to 120.99–125.46, at full season): the shared
+  // css/styles.css lost the Reliquary's, the palette's and the footprints'
+  // rules when the homepage folded them into its walk story (2026-12-17).
+  'sunpath/2026-spring-equinox/index.html':    120.99,
+  'sunpath/2026-summer-solstice/index.html':   125.27,
+  'sunpath/2026-autumn-equinox/index.html':    125.02,
+  'sunpath/2026-winter-solstice/index.html':   122.33,
+  'sunpath/2027-spring-equinox/index.html':    122.22,
+  'sunpath/2027-summer-solstice/index.html':   125.38,
+  'sunpath/2027-autumn-equinox/index.html':    124.82,
+  'sunpath/2027-winter-solstice/index.html':   122.62,
+  'sunpath/2028-spring-equinox/index.html':    122.38,
+  'sunpath/2028-summer-solstice/index.html':   125.46,
+  'sunpath/2028-autumn-equinox/index.html':    124.63,
+  'sunpath/2028-winter-solstice/index.html':   122.47,
   // +0.05 (68.75): the same series (js/sunpath-math.js +0.05).
   // -3.27 (65.48): the shared css/styles.css lost the Reliquary's rules (-3.24).
   'moonpath/index.html':                        65.48,
