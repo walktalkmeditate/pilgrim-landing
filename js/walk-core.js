@@ -10,6 +10,13 @@
     'August', 'September', 'October', 'November', 'December'];
   var DAY_MS = 86400000;
   var STALE_DAYS = 10;
+  // The year's meteor showers by their peak (month, day), seen for a few
+  // nights either side.
+  var SHOWERS = [['Quadrantids', 1, 3], ['Lyrids', 4, 22], ['Eta Aquariids', 5, 6], ['Perseids', 8, 12],
+    ['Orionids', 10, 21], ['Leonids', 11, 17], ['Geminids', 12, 14], ['Ursids', 12, 22]];
+  var SHOWER_NIGHTS = 3;
+  var NIGHT_SHIFT_H = 9 - 12;
+  var NUMBER_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
   var KIND_PRIORITY = { threshold: 4, letter: 3, meditation: 2, stillness: 2, offering: 1 };
   // The duck's weather script (rubberduck-walk src/weather.ts) writes one of
   // these words before the comma; anything else paints as plain ink.
@@ -77,11 +84,37 @@
     return (((utcMin + M.equationOfTime(date) + 4 * lon) % 1440) + 1440) % 1440;
   }
 
-  function sunAltitude(date, lat, lon, M) {
+  function sunAltAz(date, lat, lon, M) {
     var decl = M.declination(date) * RAD;
     var H = (solarMinutes(date, lon, M) / 4 - 180) * RAD;
     var phi = lat * RAD;
-    return Math.asin(Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(H)) / RAD;
+    var alt = Math.asin(Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(H));
+    var az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(decl) * Math.cos(phi));
+    return { altitude: alt / RAD, azimuth: ((az / RAD + 180) % 360 + 360) % 360 };
+  }
+
+  function sunAltitude(date, lat, lon, M) {
+    return sunAltAz(date, lat, lon, M).altitude;
+  }
+
+  // The night a moment belongs to, in Japan: its small hours count as the
+  // evening before, the way a shower is watched.
+  function meteorShower(ms) {
+    var night = new Date(ms + NIGHT_SHIFT_H * 3600000);
+    var y = night.getUTCFullYear();
+    var day = Date.UTC(y, night.getUTCMonth(), night.getUTCDate());
+    for (var i = 0; i < SHOWERS.length; i++) {
+      for (var yy = y - 1; yy <= y + 1; yy++) {
+        if (Math.abs(day - Date.UTC(yy, SHOWERS[i][1] - 1, SHOWERS[i][2])) <= SHOWER_NIGHTS * DAY_MS) return SHOWERS[i][0];
+      }
+    }
+    return null;
+  }
+
+  // One wind for the whole sky: slow sines summed, so the lantern, the
+  // cedars and the drifting motes all answer the same gust.
+  function gust(t) {
+    return Math.sin(0.31 * t) * 0.5 + Math.sin(0.73 * t + 1) * 0.3 + Math.sin(1.7 * t + 2) * 0.2;
   }
 
   function isMorning(date, lon, M) {
@@ -136,7 +169,8 @@
       ? 'At ' + o.place + '.'
       : capitalize(hourPhrase(o.hour)) + ' at ' + o.place + '.'];
     if (weatherCondition(o.weather) !== 'unknown') parts.push(capitalize(String(o.weather).trim()) + '.');
-    var doing = o.pose === 'sitting' && o.mode === 'resting' ? 'resting' : o.pose;
+    var resting = o.pose === 'sitting' && o.mode === 'resting';
+    var doing = resting ? (o.watch ? 'watching ' + o.watch : 'resting') : o.pose;
     parts.push('The duck is ' + doing + '.');
     return parts.join(' ');
   }
@@ -179,9 +213,10 @@
       darkSky: sky === 'dusk' || sky === 'night',
       weather: weatherCondition(latest && latest.weather),
       pose: pose,
+      stale: stale,
       line: stale
         ? stateLine(feed, STALE_DAYS, nowMs)
-        : openingLine({ hour: tz ? localHour(now, tz) : null, place: duck.stageName, weather: latest && latest.weather, pose: pose, mode: duck.mode }),
+        : openingLine({ hour: tz ? localHour(now, tz) : null, place: duck.stageName, weather: latest && latest.weather, pose: pose, mode: duck.mode, watch: duck.watch }),
       offering: latest && !stale ? { text: lineText(latest), heard: latest.heard || null } : null,
       moon: moon.altitude > 0 ? { altitude: moon.altitude, azimuth: moon.azimuth } : null
     };
@@ -205,11 +240,12 @@
             stage: e.stage,
             stageName: e.stageName,
             stageNameJa: e.stageNameJa,
+            coords: e.coords,
             glyph: '◯',
             from: arrival.date,
             to: run[0].date,
             ageDays: run[0].ageDays,
-            lines: run.map(function (r) { return { text: lineText(r), glyph: r.glyph, date: r.date }; })
+            lines: run.map(function (r) { return { text: lineText(r), glyph: r.glyph, date: r.date, heard: r.heard || null }; })
           });
           i = j;
           continue;
@@ -266,6 +302,123 @@
     return entry.stageNameJa || null;
   }
 
+  // The season of a date by its month, as the iOS app inks its dots.
+  function seasonOf(iso) {
+    var m = Number(String(iso).slice(5, 7));
+    if (m >= 3 && m <= 5) return 'spring';
+    if (m >= 6 && m <= 8) return 'summer';
+    if (m >= 9 && m <= 11) return 'autumn';
+    return 'winter';
+  }
+  function numberWord(n) {
+    return NUMBER_WORDS[n] || String(n);
+  }
+
+  // What passed between two days on the road: days unwalked, a season turned.
+  function gapNote(newer, older) {
+    var olderEnd = older.kind === 'stillness' ? older.to : older.date;
+    var newerStart = newer.kind === 'stillness' ? newer.from : newer.date;
+    var gap = Math.round((Date.parse(newerStart) - Date.parse(olderEnd)) / DAY_MS) - 1;
+    var turned = seasonOf(newerStart) !== seasonOf(olderEnd) ? seasonOf(newerStart) : null;
+    var parts = [];
+    if (gap >= 1) parts.push(numberWord(gap) + (gap === 1 ? ' day passed' : ' days passed'));
+    if (turned) parts.push(turned + ' began');
+    if (!parts.length) return null;
+    var text = parts.join(', and ');
+    return { text: text.charAt(0).toUpperCase() + text.slice(1) + '.', season: turned };
+  }
+
+  // What the duck watches, as something the opening can paint.
+  function watchKind(watch) {
+    var w = String(watch || '').toLowerCase();
+    if (/\bfalls?\b|waterfall|滝/.test(w)) return 'falls';
+    if (/cedar|杉/.test(w)) return 'cedars';
+    return null;
+  }
+
+  var SITE_MARKS = {
+    oji: 'torii', taisha: 'torii', shrine: 'torii', temple: 'roof',
+    cathedral: 'spire', church: 'spire', chapel: 'spire', stave_church: 'spire', church_ruins: 'spire',
+    cross: 'cross', wayside_cross: 'cross'
+  };
+  function siteMark(kind) {
+    return SITE_MARKS[kind] || null;
+  }
+
+  // Stars only in a dark, clear sky (star mode brings its own), and the
+  // season's drift unless rain or snow is already falling.
+  function skyLife(o) {
+    var dark = o.sky === 'dusk' || o.sky === 'night';
+    var wet = o.weather === 'rain' || o.weather === 'snow';
+    var clear = !wet && o.weather !== 'cloud' && o.weather !== 'fog';
+    var particles = null;
+    if (!wet && o.season === 'spring') particles = 'petals';
+    if (!wet && o.season === 'autumn') particles = 'leaves';
+    if (!wet && o.season === 'summer' && dark) particles = 'fireflies';
+    return { stars: dark && clear && !o.star, particles: particles };
+  }
+
+  // The moon through the weather, as the stars are: a glow behind cloud,
+  // gone in fog, rain and snow.
+  function moonVeil(weather) {
+    if (weather === 'cloud') return 'veiled';
+    if (weather === 'fog' || weather === 'rain' || weather === 'snow') return 'hidden';
+    return 'clear';
+  }
+
+  function round1(x) { return Math.round(x * 10) / 10; }
+
+  // The middle ridge is the ground the duck walked most recently: about a
+  // third of the road, never less than 6 km nor more than 40.
+  function ridgeSpan(roadKm, duckKm) {
+    var to = Math.min(roadKm, Math.max(0, duckKm));
+    var from = Math.max(0, to - Math.min(40, Math.max(6, roadKm * 0.35)));
+    if (to - from < 1) to = Math.min(roadKm, from + 1);
+    return [round1(from), round1(to)];
+  }
+
+  // The ground's height across a ridge, softened over a twentieth of its
+  // length so a long road reads as hills and not as noise.
+  function ridgeLine(height, from, to, steps) {
+    var span = to - from, soft = span / 20, out = [];
+    for (var i = 0; i <= steps; i++) {
+      var km = from + span * i / steps, sum = 0;
+      for (var k = -3; k <= 3; k++) sum += height(Math.min(to, Math.max(from, km + k * soft / 3)));
+      out.push(Math.round(sum / 7 * 1000) / 1000);
+    }
+    return out;
+  }
+
+  function ridgePath(hs, base, amp, width, floor) {
+    var d = hs.map(function (h, i) {
+      return (i ? 'L' : 'M') + Math.round(width * i / (hs.length - 1)) + ' ' + (base - h * amp).toFixed(1);
+    }).join('');
+    return d + 'L' + width + ' ' + floor + 'L0 ' + floor + 'Z';
+  }
+
+  function nextSite(sites, km) {
+    var list = sites || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].km > km + 0.2) return { name: list[i].name, ja: list[i].ja || null, away: formatKm(list[i].km - km) };
+    }
+    return null;
+  }
+
+  // The almanac sets the duck out at a dark moon; say so only when it is.
+  function departureLine(iso, phaseOf) {
+    var phase = phaseOf ? phaseOf(new Date(iso + 'T12:00:00Z')) : null;
+    var day = MONTHS[Number(iso.slice(5, 7)) - 1] + ' ' + Number(iso.slice(8, 10));
+    return phase !== null && (phase < 0.06 || phase > 0.94)
+      ? 'May set out at the dark moon of ' + day + '.'
+      : 'May set out on ' + day + '.';
+  }
+
+  function placeJa(duck) {
+    var parts = [duck.stageNameJa, duck.mode === 'resting' ? duck.watchJa : null].filter(Boolean);
+    return parts.length ? parts.join(' · ') : null;
+  }
+
+
   var api = {
     groupRest: groupRest,
     stillnessSpan: stillnessSpan,
@@ -274,6 +427,22 @@
     originLine: originLine,
     sealCaption: sealCaption,
     kanjiFor: kanjiFor,
+    seasonOf: seasonOf,
+    watchKind: watchKind,
+    siteMark: siteMark,
+    skyLife: skyLife,
+    moonVeil: moonVeil,
+    ridgeSpan: ridgeSpan,
+    ridgeLine: ridgeLine,
+    ridgePath: ridgePath,
+    nextSite: nextSite,
+    departureLine: departureLine,
+    placeJa: placeJa,
+    meteorShower: meteorShower,
+    sunAltAz: sunAltAz,
+    gust: gust,
+    numberWord: numberWord,
+    gapNote: gapNote,
     formatDate: formatDate,
     STALE_DAYS: STALE_DAYS,
     isStale: isStale,

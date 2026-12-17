@@ -1,0 +1,52 @@
+/* /walk — the duck, drawn (js/walk-duck.js): its ink, its parts, and what
+   shows in each pose. The duck moves only when motion is allowed. */
+.walk-duck { display: block; width: 100%; height: 100%; overflow: visible; }
+.walk-duck-line { stroke: #2b1a0e; stroke-width: 10; stroke-linejoin: round; }
+.walk-duck-stroke { fill: none; stroke: #2b1a0e; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.walk-duck-thin { stroke-width: 6; }
+.walk-duck-ripple { fill: none; stroke: var(--op-ink, #2b1a0e); stroke-width: 7; stroke-linecap: round; opacity: 0.7; transform-box: fill-box; transform-origin: center; }
+.walk-duck-gloss { fill: #fff; opacity: 0.55; }
+.walk-duck-billshine { fill: none; stroke: #ffd2a8; stroke-width: 5; stroke-linecap: round; opacity: 0.85; }
+.walk-duck-shadow { fill: #2b1a0e; opacity: 0; }
+.walk-duck-foot { fill: #f28a2a; stroke: #2b1a0e; stroke-width: 7; stroke-linejoin: round; transform-box: fill-box; transform-origin: center top; }
+.walk-duck-feet, .walk-duck-staff, .walk-duck-sidewings, .walk-duck-hat, .walk-duck-lantern, .walk-duck-snow, .walk-duck-eyes-open { opacity: 0; transition: opacity 500ms ease; }
+.walk-duck-staff-pole { fill: none; stroke: #7a4e25; stroke-width: 10; stroke-linecap: round; }
+.walk-duck-staff-top { fill: #5b3a1c; stroke: #2b1a0e; stroke-width: 4; }
+.walk-duck-bell { fill: #d6ae3a; stroke: #2b1a0e; stroke-width: 4; }
+.walk-duck-staff { transform-box: view-box; transform-origin: 446px 400px; }
+.walk-duck-weave { fill: none; stroke: #8f6a33; stroke-width: 4; stroke-linecap: round; opacity: 0.7; }
+.walk-duck-snow { fill: #fbfdff; stroke: #b9c6d8; stroke-width: 4; }
+.walk-duck-lamp-paper { fill: #f7e3b6; stroke: #2b1a0e; stroke-width: 5; }
+.walk-duck-lamp-rib { fill: none; stroke: #c27a3e; stroke-width: 3; }
+.walk-duck-lamp-cap { fill: #3a2a1a; }
+.walk-duck-lantern { transform-box: view-box; transform-origin: 176px 430px; }
+.walk-duck-head { transform-box: view-box; transform-origin: 299px 330px; }
+.walk-duck-root { transform-box: view-box; transform-origin: 299px 500px; }
+.walk-duck-body { transform-box: view-box; transform-origin: 299px 497px; }
+.walk-duck-eyes-shut { transition: opacity 120ms ease; }
+.walk-duck.is-peeking .walk-duck-eyes-open { opacity: 1; transition-duration: 120ms; }
+.walk-duck.is-peeking .walk-duck-eyes-shut { opacity: 0; }
+.walk-duck.is-peeking .walk-duck-brows { transform: translateY(-10px); }
+.walk-duck[data-pose="walking"] .walk-duck-water { opacity: 0; }
+.walk-duck[data-pose="walking"] .walk-duck-shadow { opacity: 0.16; }
+.walk-duck[data-pose="walking"] .walk-duck-feet,
+.walk-duck[data-pose="walking"] .walk-duck-sidewings,
+.walk-duck[data-pose="walking"] .walk-duck-staff,
+.walk-duck[data-pose="walking"] .walk-duck-hat { opacity: 1; }
+.walk-duck[data-pose="walking"] .walk-duck-gassho { opacity: 0; }
+.walk-duck.has-hat .walk-duck-hat, .walk-duck.has-snow .walk-duck-snow, .walk-duck.has-lantern .walk-duck-lantern { opacity: 1; }
+.walk-duck.has-snow[data-pose="walking"] .walk-duck-snow { opacity: 0; }
+.walk-duck[data-pose="asleep"] .walk-duck-head { transform: rotate(5deg) translateY(10px); }
+@media (prefers-reduced-motion: no-preference) {
+  .walk-duck-head { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .walk-duck[data-pose="asleep"] .walk-duck-head { transition-duration: 2.4s; }
+  .walk-duck-pupils { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .walk-duck-brows { transition: transform 400ms ease; }
+  .walk-duck .walk-duck-body { animation: walk-duck-breath 5.6s ease-in-out infinite; }
+  .walk-duck .walk-duck-ripple { animation: walk-duck-ripple 5.6s ease-in-out infinite; }
+  .walk-duck[data-pose="asleep"] .walk-duck-body { animation-duration: 8s; }
+  .walk-duck .walk-duck-lantern-glow { animation: walk-duck-flicker 2.8s ease-in-out infinite; }
+}
+@keyframes walk-duck-breath { 50% { transform: scale(1.012, 1.028); } }
+@keyframes walk-duck-ripple { 0%, 100% { transform: scaleX(1); opacity: 0.7; } 50% { transform: scaleX(1.12); opacity: 0.35; } }
+@keyframes walk-duck-flicker { 0%, 100% { opacity: 0.9; } 30% { opacity: 0.65; } 55% { opacity: 1; } 75% { opacity: 0.78; } }

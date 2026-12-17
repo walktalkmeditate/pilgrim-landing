@@ -31,6 +31,8 @@
   --walk-sky-night-glow: rgba(40, 48, 82, 0.6);
   --walk-sky-ink-light: #2C241E;
   --walk-sky-muted-light: #4F4943;
+  /* The light theme's dusk and night washes need a deeper second ink. */
+  --walk-sky-muted-wash: #3D3630;
   --walk-sky-ink-dark: #F0EBE1;
   --walk-sky-muted-dark: #C9C1B6;
 }
@@ -81,19 +83,8 @@
 .walk-body::after,
 .walk-state-line,
 .walk-stats-line,
-.walk-entry,
-.walk-entry-stage,
-.walk-entry-stage-ja,
-.walk-entry-weather,
-.walk-entry-km,
-.walk-entry-author,
 .walk-back,
-.walk-source a,
-.walk-path-stroke,
-.walk-path-fiber,
-.walk-dot-bleed,
-.walk-dot-body,
-.walk-dot-pool {
+.walk-source a {
   transition:
     background-color 1100ms cubic-bezier(0.4, 0, 0.2, 1),
     color 1100ms cubic-bezier(0.4, 0, 0.2, 1),
@@ -139,6 +130,8 @@
   overflow: hidden;
 }
 
+.walk-defs { color: var(--walk-ink); }
+
 /* ---- Top bar (back + moon) ---- */
 
 .walk-topbar {
@@ -166,7 +159,8 @@
   font-size: 0.85rem;
   font-variant: small-caps;
   letter-spacing: 0.14em;
-  color: var(--walk-ink-soft);
+  color: var(--walk-ink);
+  min-height: 44px;
   padding: 0.3rem 0.5rem;
   border-radius: 2px;
   transition: color 300ms ease, opacity 300ms ease;
@@ -187,8 +181,8 @@
   border: none;
   padding: 0;
   cursor: pointer;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -208,15 +202,22 @@
   display: block;
 }
 
+/* The keyboard's ring, which the quieter hover styles above leave out. */
+.walk-back:focus-visible,
+.walk-moon:focus-visible,
+.walk-source a:focus-visible {
+  outline: 2px solid var(--walk-ink-soft);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 /* ---- Main ---- */
 
 .walk-main {
-  max-width: 780px;
-  margin: 0 auto;
-  padding: 3rem 1.5rem 5rem;
   position: relative;
   z-index: 1;
 }
+.walk-footer { max-width: 780px; margin-left: auto; margin-right: auto; padding: 0 1.5rem 5rem; }
 
 /* ---- Title, state line and stats (set inside the opening) ---- */
 
@@ -253,353 +254,6 @@
   opacity: 0.55;
 }
 
-/* ---- Journey ---- */
-
-.walk-journey {
-  position: relative;
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 0;
-  padding-top: 1rem;
-}
-
-@media (max-width: 640px) {
-  .walk-journey {
-    grid-template-columns: 54px 1fr;
-  }
-  .walk-main {
-    padding: 2rem 1rem 4rem;
-  }
-}
-
-.walk-path {
-  grid-column: 1;
-  width: 100%;
-  height: 100%;
-  display: block;
-  overflow: visible;
-}
-
-/* Brush-stroke segments — stroked bezier per pair of dots */
-.walk-path-stroke {
-  stroke: var(--walk-ink);
-  stroke-opacity: 0.65;
-}
-.walk-path-stroke--older { stroke-opacity: 0.40; }
-.walk-path-stroke--oldest { stroke-opacity: 0.22; }
-
-.walk-path-fiber {
-  stroke: var(--walk-ink);
-  stroke-opacity: 0.18;
-  stroke-linecap: round;
-}
-
-/* Dot layers */
-.walk-dot-bleed {
-  fill-opacity: 0.22;
-  filter: url(#sumi-dot-3);
-}
-.walk-dot-body {
-  filter: url(#sumi-dot);
-  filter: drop-shadow(0 1px 1.5px rgba(44, 36, 30, 0.2));
-}
-.walk-dot-body--irregular {
-  filter: url(#sumi-dot-2);
-}
-.walk-dot-pool {
-  fill-opacity: 0.48;
-}
-.walk-dot-highlight {
-  fill: rgba(255, 255, 255, 0.32);
-}
-.walk-dot-ring {
-  fill: none;
-  stroke-width: 1.1;
-  stroke-opacity: 0.55;
-}
-
-[data-theme="dark"] .walk-dot-highlight {
-  fill: rgba(240, 235, 225, 0.22);
-}
-
-/* Duck marker — the clickable easter egg. The duck stays put on hover;
-   no transform (SVG <image> origin is top-left, so scale/translate shifts
-   the image unintuitively). */
-.walk-duck-link {
-  cursor: pointer;
-  text-decoration: none;
-  outline: none;
-}
-.walk-duck-marker {
-  pointer-events: auto;
-}
-
-/* Draw-in animation — the path & dots appear as if being written. */
-.walk-path-stroke,
-.walk-path-fiber {
-  opacity: 0;
-  animation: walk-appear 700ms ease-out forwards;
-  animation-delay: calc(var(--seg-i, 0) * 180ms + 200ms);
-}
-
-.walk-dot-group {
-  opacity: 0;
-  animation: walk-appear 550ms ease-out forwards;
-  animation-delay: calc(var(--dot-i, 0) * 180ms + 350ms);
-}
-
-.walk-duck-marker {
-  opacity: 0;
-  animation: walk-appear 600ms ease-out forwards;
-  animation-delay: 200ms; /* duck shows first — it's already there */
-}
-
-@keyframes walk-appear {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-/* Entries — right column */
-
-.walk-entries {
-  grid-column: 2;
-  padding-left: 1.4rem;
-  padding-top: 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 2.4rem;
-}
-@media (max-width: 640px) {
-  .walk-entries {
-    padding-left: 0.9rem;
-    padding-top: 1.5rem;
-    gap: 2rem;
-  }
-}
-
-/* Origin note — sits below the oldest entry in the flex column, no dot.
-   Fades in on a gentle delay so it rewards the scroll rather than competing
-   with the first render. Leading 鴨 kanji colored like the goshuin seal. */
-.walk-origin {
-  display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
-  margin-top: 2.5rem;
-  padding-top: 1.5rem;
-  font-family: var(--font-display, "Cormorant Garamond"), Georgia, serif;
-  font-style: italic;
-  font-size: 0.95rem;
-  color: var(--walk-ink-softer);
-  opacity: 0;
-  animation: walk-origin-fade 1400ms ease-out 800ms forwards;
-}
-.walk-origin-duck {
-  color: var(--walk-red-seal);
-  font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", serif;
-  font-style: normal;
-  font-size: 1.25em;
-  line-height: 1;
-  font-weight: 500;
-  opacity: 0.88;
-}
-.walk-origin-text { letter-spacing: 0.02em; }
-@keyframes walk-origin-fade {
-  to { opacity: 0.72; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .walk-origin { animation: none; opacity: 0.72; }
-}
-
-.walk-entry {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  transition: opacity 400ms ease;
-  opacity: 0;
-  animation: walk-appear 600ms ease-out forwards;
-  animation-delay: calc(var(--dot-i, 0) * 180ms + 500ms);
-}
-
-.walk-entry-meta {
-  display: flex;
-  gap: 0.6rem;
-  align-items: baseline;
-  flex-wrap: wrap;
-  font-size: 0.7rem;
-  color: var(--walk-ink-softer);
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  font-family: var(--font-ui, "Lato"), "Helvetica Neue", sans-serif;
-  font-weight: 500;
-}
-
-.walk-entry-moon {
-  display: inline-flex;
-  align-items: center;
-  vertical-align: middle;
-  opacity: 0.7;
-}
-
-.walk-entry-weather,
-.walk-entry-km {
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: none;
-  font-style: italic;
-  font-family: var(--font-display, "Cormorant Garamond"), Georgia, serif;
-  font-size: 0.85rem;
-  color: var(--walk-ink-softer);
-}
-
-.walk-entry-meta-sub {
-  flex-basis: 100%;
-  display: flex;
-  gap: 0.7rem;
-  align-items: baseline;
-  margin-top: 0.1rem;
-}
-
-.walk-entry-date {
-  font-variant-numeric: tabular-nums;
-}
-
-.walk-entry-stage {
-  font-style: italic;
-  text-transform: none;
-  letter-spacing: 0.02em;
-  color: var(--walk-ink-soft);
-  font-family: var(--font-display, "Cormorant Garamond"), Georgia, serif;
-  font-size: 0.88rem;
-  font-weight: 400;
-}
-
-.walk-entry-stage-ja {
-  font-size: 0.78rem;
-  color: var(--walk-ink-softer);
-  font-style: normal;
-  letter-spacing: 0.06em;
-  margin-left: 0.5rem;
-  font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "MS Mincho", serif;
-}
-
-.walk-entry-glyph {
-  font-size: 1.4rem;
-  line-height: 1;
-  color: var(--walk-ink);
-  margin-top: 0.1rem;
-}
-
-.walk-entry-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.7em;
-  font-size: 1.18rem;
-  line-height: 1.6;
-  color: var(--walk-ink);
-  margin-top: 0.2rem;
-}
-
-.walk-entry-body p { margin: 0; }
-
-/* Kind-specific entry treatments */
-
-/* Heard line — small italic carry-through beneath the body on walk-with-line tiles. */
-.walk-entry-heard {
-  font-style: italic;
-  font-size: 0.85em;
-  opacity: 0.7;
-  margin-top: 0.5em;
-}
-
-/* Meditation — body is the carried line itself; tile dimmed subtly to cue pause. */
-.walk-entry--meditation { opacity: 0.92; }
-.walk-entry--meditation .walk-entry-glyph { opacity: 0.7; }
-.walk-entry--meditation .walk-entry-body {
-  font-style: normal;
-  font-weight: normal;
-}
-
-.walk-entry--threshold {
-  padding: 0.75rem 0;
-  position: relative;
-}
-.walk-entry--threshold .walk-entry-glyph { font-size: 1.9rem; }
-.walk-entry--threshold .walk-entry-body {
-  font-size: 1.3rem;
-  font-style: italic;
-  letter-spacing: 0.01em;
-}
-
-/* Goshuin-style red seal for threshold entries */
-.walk-entry--threshold::before {
-  content: "";
-  position: absolute;
-  top: 0.2rem;
-  right: 0.2rem;
-  width: 48px;
-  height: 48px;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><defs><filter id='s' x='-15' y='-15' width='130' height='130'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='19' result='n'/><feDisplacementMap in='SourceGraphic' in2='n' scale='2.3'/></filter></defs><g filter='url(%23s)' fill='none' stroke='%23a43a2e' stroke-width='2' opacity='0.78'><rect x='6' y='6' width='36' height='36'/><rect x='10' y='10' width='28' height='28'/><line x1='24' y1='12' x2='24' y2='36'/><line x1='12' y1='24' x2='36' y2='24'/></g></svg>");
-  background-size: contain;
-  background-repeat: no-repeat;
-  opacity: 0.72;
-  transform: rotate(-4deg);
-  pointer-events: none;
-}
-
-.walk-entry--letter .walk-entry-body {
-  font-size: 1rem;
-  line-height: 1.75;
-  max-width: 560px;
-  color: var(--walk-ink);
-  opacity: 0.88;
-}
-.walk-entry--letter .walk-entry-glyph { font-size: 1.05rem; opacity: 0.55; }
-
-.walk-entry-author {
-  font-style: italic;
-  font-size: 0.85rem;
-  color: var(--walk-ink-softer);
-  margin-top: 0.25rem;
-  font-family: var(--font-display, "Cormorant Garamond"), Georgia, serif;
-}
-
-/* Age fade */
-.walk-entry--age-soft { opacity: 0.72; }
-.walk-entry--age-distant { opacity: 0.42; }
-.walk-entry--age-distant .walk-entry-body,
-.walk-entry--age-distant .walk-entry-author { display: none; }
-
-/* Empty */
-.walk-empty {
-  grid-column: 1 / -1;
-  text-align: center;
-  color: var(--walk-ink-softer);
-  font-style: italic;
-  padding: 4rem 0;
-}
-
-/* Ripple on newest dot */
-@keyframes walk-ripple {
-  0%   { r: 11; opacity: 0.38; stroke-width: 1.4; }
-  100% { r: 34; opacity: 0;    stroke-width: 0.25; }
-}
-
-.walk-dot-ripple {
-  animation: walk-ripple 2.6s ease-out infinite;
-  transform-origin: center;
-}
-.walk-dot-ripple--delayed { animation-delay: 1.3s; }
-
-@media (prefers-reduced-motion: reduce) {
-  .walk-path-segment, .walk-path-fiber, .walk-dot-group,
-  .walk-entry, .walk-duck-marker,
-  .walk-dot-ripple, .walk-dot-ripple--delayed {
-    animation: none;
-    opacity: 1;
-  }
-  .walk-dot-ripple, .walk-dot-ripple--delayed { opacity: 0.18; }
-}
-
 /* Footer */
 .walk-footer {
   margin-top: 5rem;
@@ -609,11 +263,19 @@
 }
 .walk-tagline {
   font-size: 0.72rem;
-  color: var(--walk-ink-faintest);
+  color: var(--road-muted);
   font-style: italic;
   letter-spacing: 0.04em;
   margin: 0;
 }
+.walk-follow {
+  margin: 1.4rem 0 0;
+  font-size: 0.78rem;
+  font-style: italic;
+  line-height: 1.7;
+  color: var(--road-muted);
+}
+.walk-follow a { color: var(--walk-ink); }
 .walk-source {
   margin: 1.5rem 0 0;
   font-size: 0.7rem;
@@ -622,7 +284,7 @@
   font-family: var(--font-ui, "Lato"), "Helvetica Neue", sans-serif;
 }
 .walk-source a {
-  color: var(--walk-ink-faintest);
+  color: var(--road-muted);
   text-decoration: none;
   border-bottom: none;
   transition: color 300ms ease;
@@ -634,109 +296,6 @@
   color: var(--walk-ink-softer);
   outline: none;
   border-bottom-color: transparent;
-}
-
-/* Current-stage goshuin — hand-stamped circular seal at bottom-left, mirrors
-   the Pilgrim app's circular reliquary seal and the OG card composition. */
-.walk-stage-seal {
-  position: fixed;
-  bottom: 2rem;
-  left: 2rem;
-  width: 78px;
-  height: 78px;
-  transform: rotate(-4deg);
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.85;
-}
-.walk-stage-seal svg {
-  width: 100%;
-  height: 100%;
-}
-.walk-stage-seal-frame {
-  fill: none;
-  stroke: var(--walk-red-seal);
-  stroke-width: 1.6;
-  stroke-opacity: 0.8;
-}
-.walk-stage-seal-frame-inner {
-  fill: none;
-  stroke: var(--walk-red-seal);
-  stroke-width: 1.1;
-  stroke-opacity: 0.6;
-}
-.walk-stage-seal-kanji {
-  font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "MS Mincho", serif;
-  font-weight: 600;
-  fill: var(--walk-red-seal);
-  fill-opacity: 0.85;
-  text-anchor: middle;
-}
-
-@media (max-width: 640px) {
-  .walk-stage-seal {
-    /* Smaller + fainter on mobile so the seal doesn't sit on top of the
-       centered footer tagline. Still visible, just more ghostly. */
-    width: 48px;
-    height: 48px;
-    bottom: 1rem;
-    left: 0.75rem;
-    opacity: 0.55;
-  }
-}
-
-[data-theme="dark"] .walk-stage-seal-frame,
-[data-theme="dark"] .walk-stage-seal-frame-inner { stroke-opacity: 0.5; }
-[data-theme="dark"] .walk-stage-seal-kanji { fill-opacity: 0.6; }
-
-body.constellation .walk-stage-seal-frame,
-body.constellation .walk-stage-seal-frame-inner { stroke-opacity: 0.75; }
-body.constellation .walk-stage-seal-kanji { fill-opacity: 0.85; }
-
-/* Seal book — one vermilion seal per finished pilgrimage; tap to unfold. */
-.walk-goshuin-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.2rem 1.6rem;
-  margin: 0 0 2rem;
-}
-.walk-goshuin-row:empty { display: none; }
-.walk-goshuin-item {
-  appearance: none; background: none; border: 0; padding: 0.3rem;
-  display: flex; flex-direction: column; align-items: center; gap: 0.45rem;
-  max-width: 11rem; color: inherit; font: inherit;
-}
-button.walk-goshuin-item { cursor: pointer; border-radius: 8px; }
-button.walk-goshuin-item:focus-visible { outline: 1px solid var(--walk-ink-soft); outline-offset: 3px; }
-.walk-goshuin {
-  width: 52px; height: 52px; opacity: 0.8;
-  transform: rotate(-3deg);
-  filter: url(#sumi-dot-3);
-  transition: transform 300ms cubic-bezier(.22,.61,.36,1), opacity 300ms ease;
-}
-.walk-goshuin-item:nth-child(2n) .walk-goshuin { transform: rotate(2deg); }
-button.walk-goshuin-item:hover .walk-goshuin,
-button.walk-goshuin-item[aria-expanded="true"] .walk-goshuin { opacity: 1; transform: rotate(0deg) scale(1.06); }
-.walk-goshuin-name {
-  fill: var(--walk-red-seal); text-anchor: middle; letter-spacing: 0.12em;
-  font-family: var(--font-ui, "Lato"), sans-serif; text-transform: uppercase;
-}
-.walk-goshuin-caption {
-  font-family: var(--font-display, "Cormorant Garamond"), Georgia, serif;
-  font-style: italic; font-size: 0.85rem; line-height: 1.3;
-  color: var(--walk-ink-softer); text-align: center;
-}
-.walk-chapter { margin: 0 0 3rem; text-align: left; }
-.walk-chapter-title {
-  font-family: var(--font-display, "Cormorant Garamond"), Georgia, serif;
-  font-weight: 400; font-style: italic; font-size: 1.25rem;
-  color: var(--walk-ink-soft); text-align: center; margin: 0 0 1rem;
-  scroll-margin-top: 3rem;
-}
-.walk-chapter-note { text-align: center; font-style: italic; color: var(--walk-ink-softer); }
-@media (prefers-reduced-motion: reduce) {
-  .walk-goshuin { transition: none; }
 }
 
 /* ---- Star mode — walk-specific palette + overlays.
@@ -830,29 +389,6 @@ body.constellation .walk-body::after {
   .walk-splatter { display: none; }
 }
 
-/* Stillness — a whole rest as one place on the path. */
-.walk-entry--stillness { padding: 0.4rem 0 0.2rem; }
-.walk-still-span { text-transform: none; letter-spacing: 0.04em; font-style: italic;
-  font-family: var(--font-display, "Cormorant Garamond"), Georgia, serif; font-size: 0.9rem; }
-.walk-still-glyph,
-.walk-still-line { transition: opacity 420ms cubic-bezier(.22,.61,.36,1); }
-.walk-entry--stillness.is-turning .walk-still-glyph,
-.walk-entry--stillness.is-turning .walk-still-line { opacity: 0; }
-.walk-still-line { min-height: 1.6em; margin: 0; }
-.walk-still-steps { display: flex; gap: 0.4rem; margin-top: 0.2rem; }
-.walk-still-step {
-  appearance: none; background: none; border: 1px solid var(--walk-ink-faintest); padding: 0;
-  min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center;
-  font: 400 1.7rem/1 var(--font-display, "Cormorant Garamond"), Georgia, serif;
-  color: var(--walk-ink); cursor: pointer; border-radius: 999px;
-}
-.walk-still-step:hover { border-color: var(--walk-ink-soft); }
-.walk-still-step:focus-visible { outline: 1px solid var(--walk-ink-soft); outline-offset: 2px; }
-.walk-still-ring { fill: none; stroke-width: 2.2; opacity: 0.85; }
-@media (prefers-reduced-motion: reduce) {
-  .walk-still-glyph, .walk-still-line { transition: none; }
-}
-
 /* Constellation-mode alternate for long-press — 3-5 glowing dots scatter
    around the pointer instead of an ink stroke. */
 .walk-star-puff {
@@ -877,47 +413,6 @@ body.constellation .walk-body::after {
 }
 @media (prefers-reduced-motion: reduce) {
   .walk-star-puff { display: none; }
-}
-
-/* ---- Duck marker — hover bob + click spring + plink ring ---- */
-
-.walk-duck-marker {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.walk-duck-link:hover .walk-duck-marker {
-  transform: translateY(-2px) scale(1.06);
-}
-.walk-duck-link:active .walk-duck-marker {
-  transform: scale(0.88);
-  transition-duration: 110ms;
-}
-.walk-duck-plink {
-  fill: none;
-  stroke: var(--walk-ink);
-  stroke-width: 1.3;
-  stroke-opacity: 0;
-  pointer-events: none;
-  /* Use transform:scale instead of animating the `r` attribute — Safari 16
-     and earlier don't support CSS animation of SVG geometry attributes. The
-     circle is drawn at r=4 by JS; CSS scales it up to 5.5× (effective r=22).
-     `vector-effect: non-scaling-stroke` keeps the stroke at 1.3 throughout
-     so the ripple stays thin instead of thickening as it expands. */
-  transform-box: fill-box;
-  transform-origin: center;
-  vector-effect: non-scaling-stroke;
-  animation: walk-duck-plink 620ms ease-out forwards;
-}
-@keyframes walk-duck-plink {
-  0%   { stroke-opacity: 0.6; transform: scale(1); }
-  100% { stroke-opacity: 0;   transform: scale(5.5); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .walk-duck-marker { transition: none; }
-  .walk-duck-link:hover .walk-duck-marker,
-  .walk-duck-link:active .walk-duck-marker { transform: none; }
-  .walk-duck-plink { display: none; }
 }
 
 /* ---- Star mode (shared system) ---- */
@@ -952,9 +447,8 @@ body.constellation #moon-toggle canvas {
 }
 
 /* ---- The opening: the duck where it is right now ----
-   js/walk-opening.js sets data-sky (the real hour where the duck is),
-   data-weather (the latest entry's) and the duck's data-pose. Text keeps
-   one ink per sky, as the homepage story does. */
+   js/walk-opening.js sets data-sky (the real hour where the duck is) and
+   data-weather (the latest entry's). Text keeps the theme's ink. */
 
 .walk-opening {
   --op-ink: var(--walk-sky-ink-light);
@@ -965,25 +459,43 @@ body.constellation #moon-toggle canvas {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 5.5rem 1.5rem calc(24svh + 2rem);
+  justify-content: flex-start;
+  padding: 11svh max(6vw, 1.5rem) calc(24svh + 2rem);
   overflow: hidden;
   color: var(--op-ink);
 }
-.walk-opening[data-sky="dusk"],
-.walk-opening[data-sky="night"],
 [data-theme="dark"] .walk-opening {
   --op-ink: var(--walk-sky-ink-dark);
   --op-muted: var(--walk-sky-muted-dark);
 }
 
-.walk-opening-sky { position: absolute; inset: 0; z-index: -3; background: var(--walk-sky-day-base); }
+.walk-opening-sky { position: absolute; inset: 0; z-index: -6; background: var(--walk-sky-day-base); }
 .walk-opening[data-sky="dawn"] .walk-opening-sky { background: radial-gradient(120% 85% at 18% 105%, var(--walk-sky-dawn-glow), transparent 62%), var(--walk-sky-dawn-base); }
 .walk-opening[data-sky="day"] .walk-opening-sky { background: radial-gradient(120% 85% at 50% 108%, var(--walk-sky-day-glow), transparent 62%), var(--walk-sky-day-base); }
 .walk-opening[data-sky="golden"] .walk-opening-sky { background: radial-gradient(120% 85% at 82% 108%, var(--walk-sky-golden-glow), transparent 64%), var(--walk-sky-golden-base); }
 .walk-opening[data-sky="dusk"] .walk-opening-sky { background: radial-gradient(120% 80% at 70% 110%, var(--walk-sky-dusk-glow), transparent 66%), var(--walk-sky-dusk-base); }
 .walk-opening[data-sky="night"] .walk-opening-sky { background: radial-gradient(90% 70% at 80% 12%, var(--walk-sky-night-glow), transparent 60%), var(--walk-sky-night-base); }
-body.constellation .walk-opening-sky { background: transparent; }
+/* In the light theme the duck's hour is a wash on the visitor's own paper:
+   dawn rose, day pale, golden amber, dusk a violet ink, night a deeper ink.
+   The words keep the theme's ink at every hour. */
+:root:not([data-theme="dark"]) .walk-opening[data-sky] .walk-opening-sky { background: var(--walk-parchment); }
+:root:not([data-theme="dark"]) .walk-opening[data-sky="dawn"] .walk-opening-sky {
+  background: radial-gradient(120% 80% at 86% 108%, rgba(240, 168, 138, 0.42), transparent 62%), var(--walk-parchment);
+}
+:root:not([data-theme="dark"]) .walk-opening[data-sky="day"] .walk-opening-sky {
+  background: radial-gradient(120% 85% at 50% 110%, rgba(251, 238, 205, 0.7), transparent 62%), var(--walk-parchment);
+}
+:root:not([data-theme="dark"]) .walk-opening[data-sky="golden"] .walk-opening-sky {
+  background: radial-gradient(120% 85% at 82% 110%, rgba(230, 168, 88, 0.48), transparent 64%), var(--walk-parchment);
+}
+:root:not([data-theme="dark"]) .walk-opening[data-sky="dusk"] .walk-opening-sky {
+  background: linear-gradient(to bottom, rgba(70, 56, 96, 0.32), rgba(70, 56, 96, 0.1) 52%, transparent 82%),
+    radial-gradient(110% 70% at 22% 112%, rgba(214, 140, 96, 0.34), transparent 60%), var(--walk-parchment);
+}
+:root:not([data-theme="dark"]) .walk-opening[data-sky="night"] .walk-opening-sky {
+  background: linear-gradient(to bottom, rgba(24, 30, 50, 0.36), rgba(24, 30, 50, 0.18) 48%, rgba(24, 30, 50, 0.04) 82%), var(--walk-parchment);
+}
+body.constellation .walk-opening[data-sky] .walk-opening-sky { background: transparent; }
 /* Before the feed says where the duck is, the opening is bare paper with
    the duck on its ground (the door lands it there); the hour's sky and the
    words fade in once js/walk-opening.js sets data-sky. */
@@ -994,12 +506,13 @@ body.constellation .walk-opening-sky { background: transparent; }
   .walk-opening-words { transition: opacity 700ms ease; }
 }
 /* The sky meets the paper below the fold, so the first screen stays the
-   hour's own colour down to the ground. */
+   hour's own color down to the ground. */
 body[data-sky="dawn"] { --walk-sky-now: var(--walk-sky-dawn-base); }
 body[data-sky="day"] { --walk-sky-now: var(--walk-sky-day-base); }
 body[data-sky="golden"] { --walk-sky-now: var(--walk-sky-golden-base); }
 body[data-sky="dusk"] { --walk-sky-now: var(--walk-sky-dusk-base); }
 body[data-sky="night"] { --walk-sky-now: var(--walk-sky-night-base); }
+:root:not([data-theme="dark"]) body[data-sky] { --walk-sky-now: var(--walk-parchment); }
 .walk-opening-after {
   height: 16svh;
   background: linear-gradient(to bottom, var(--walk-sky-now, var(--walk-parchment)), var(--walk-parchment));
@@ -1013,8 +526,6 @@ body.constellation .walk-opening-after { display: none; }
   background: linear-gradient(to bottom, color-mix(in srgb, var(--op-muted) 20%, transparent), transparent 55%);
 }
 .walk-opening { --op-mist: rgba(255, 255, 255, 0.72); }
-.walk-opening[data-sky="dusk"],
-.walk-opening[data-sky="night"],
 [data-theme="dark"] .walk-opening { --op-mist: rgba(201, 193, 182, 0.16); }
 .walk-opening[data-weather="fog"] .walk-opening-weather {
   background:
@@ -1059,14 +570,52 @@ body.constellation .walk-opening-after { display: none; }
   position: absolute;
   left: var(--moon-x, 70%);
   top: var(--moon-y, 20%);
-  transform: translate(-50%, -50%) scale(1.4);
-  z-index: -1;
-  opacity: 0.92;
+  width: 150px;
+  height: 150px;
+  transform: translate(-50%, -50%);
+  z-index: -5;
 }
 .walk-opening-moon[hidden] { display: none; }
-.walk-opening[data-sky="dawn"] .walk-opening-moon,
-.walk-opening[data-sky="day"] .walk-opening-moon,
-.walk-opening[data-sky="golden"] .walk-opening-moon { opacity: 0.5; }
+
+/* The sky's light (js/walk-opening.js): the sun or the moon in a bloom,
+   rays turning slowly at night, dimmed by a passing cloud. */
+.walk-opening { --cloud: 0; }
+.walk-opening::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: rgba(10, 12, 20, calc(var(--cloud) * 0.12));
+}
+.walk-light { display: block; width: 100%; height: 100%; overflow: visible; opacity: calc(1 - var(--cloud) * 0.55); }
+.walk-light-moon-dark { fill: rgba(20, 24, 40, 0.28); }
+.walk-light-moon-lit { fill: #f6f0de; }
+:root:not([data-theme="dark"]) .walk-opening:not([data-sky="night"]):not([data-sky="dusk"]) .walk-light-moon-dark { fill: rgba(44, 36, 30, 0.08); }
+:root:not([data-theme="dark"]) .walk-opening:not([data-sky="night"]):not([data-sky="dusk"]) .walk-light-moon-lit { fill: rgba(255, 255, 255, 0.92); }
+.walk-light-sun { fill: #fff4d6; }
+.walk-light-rays { transform-box: view-box; transform-origin: 100px 100px; }
+.walk-light-rays path { stroke: rgba(255, 246, 222, 0.16); stroke-width: 1; stroke-linecap: round; }
+.walk-light--moon .walk-light-rays { opacity: 0; }
+.walk-opening[data-sky="night"] .walk-light--moon .walk-light-rays { opacity: 1; }
+.walk-light-bloom { transform-box: view-box; transform-origin: 100px 100px; }
+.walk-opening-moon[data-veil="veiled"] .walk-light { opacity: 0.75; }
+.walk-opening-moon[data-veil="veiled"] .walk-light-moon-lit,
+.walk-opening-moon[data-veil="veiled"] .walk-light-moon-dark { opacity: 0.55; filter: blur(2px); }
+.walk-opening-moon[data-veil="veiled"] .walk-light-bloom { scale: 1.35; }
+@media (prefers-reduced-motion: no-preference) {
+  .walk-light { transition: opacity 0.6s; }
+  .walk-light-bloom { animation: walk-light-breathe 9s ease-in-out infinite; }
+  .walk-light-rays { animation: walk-ray-turn 520s linear infinite, walk-ray-fade 13s ease-in-out infinite; }
+}
+@keyframes walk-light-breathe { 50% { transform: scale(1.12); opacity: 0.8; } }
+@keyframes walk-ray-turn { to { transform: rotate(360deg); } }
+@keyframes walk-ray-fade { 50% { opacity: 0.4; } }
+/* Beneath the moon, tonight's phase and any shower falling. */
+.walk-opening-note {
+  position: absolute; z-index: 1; margin: 0; transform: translateX(-50%); text-align: center; white-space: nowrap; pointer-events: none;
+  font-family: var(--font-ui, "Lato"), "Helvetica Neue", sans-serif; font-size: 0.58rem; letter-spacing: 0.22em; text-transform: uppercase; line-height: 1.8;
+  color: var(--op-muted);
+}
+.walk-opening-note[hidden] { display: none; }
+.walk-opening-note span { display: block; }
+.walk-opening-note span + span { color: var(--op-ink); }
 
 .walk-opening-ground {
   position: absolute;
@@ -1089,24 +638,30 @@ body.constellation .walk-opening-after { display: none; }
   filter: url(#brush-fiber);
 }
 
-/* The duck stands on the ground line where it crosses the middle
-   (y 82 of 120 in the ground's viewBox). */
+/* The drawn duck (js/walk-duck.js) stands where the road's axis meets the
+   ground line; js/walk-opening.js measures the line and sets left and top.
+   Before script it already stands on that axis (the road section's 860 px
+   column, 24 px padding and --road-x of 170 px, in css/walk-road.css), so
+   the homepage's door lands it where it stays. It is the link to the duck's
+   own site. */
 .walk-opening-duck {
   position: absolute;
-  left: 50%;
-  bottom: calc(10svh + 12svh * 38 / 120 - 6px);
-  width: 56px;
-  height: 56px;
-  margin-left: -28px;
-  transform-origin: 50% 100%;
+  left: clamp(12%, calc((100% - min(100%, 860px)) / 2 + 24px + 170px), 46%);
+  bottom: calc(10svh + 12svh * 38 / 120 - 18px);
+  width: 128px;
+  height: 128px;
+  margin-left: -64px;
+  display: block;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
 }
-.walk-opening-duck[data-pose="asleep"] { filter: saturate(0.75) brightness(0.9); }
-@media (prefers-reduced-motion: no-preference) {
-  .walk-opening-duck[data-pose="asleep"] { animation: walk-duck-breathe 6s ease-in-out infinite; }
+.walk-opening-duck img { display: block; width: 100%; height: 100%; }
+.walk-opening-duck:focus-visible { outline: 2px solid var(--op-ink); outline-offset: 4px; }
+@media (max-width: 640px) {
+  .walk-opening-duck { left: clamp(12%, calc(12px + 46px), 46%); width: 96px; height: 96px; margin-left: -48px; }
 }
-@keyframes walk-duck-breathe { 50% { transform: scaleY(1.04); } }
 
-.walk-opening-words { width: min(100%, 34rem); margin: 0 auto; }
+.walk-opening-words { width: min(100%, 36rem); margin: 0; }
 .walk-opening .walk-header-title { color: var(--op-ink); margin: 0 0 1.4rem; font-size: 1.05rem; }
 .walk-opening .walk-state-line {
   color: var(--op-ink);
@@ -1123,6 +678,7 @@ body.constellation .walk-opening-after { display: none; }
   font-size: clamp(1.35rem, 3.4vw, 2rem);
   line-height: 1.45;
   color: var(--op-ink);
+  text-wrap: pretty;
 }
 .walk-opening-offering footer {
   margin-top: 0.9rem;
@@ -1132,16 +688,174 @@ body.constellation .walk-opening-after { display: none; }
 }
 .walk-opening-offering footer:empty { display: none; }
 
-/* The fixed top bar sits over the opening's sky until the paper scrolls
-   under it (js/walk-opening.js sets data-topbar-on-sky). */
-body[data-topbar-on-sky][data-sky="dusk"] .walk-topbar,
-body[data-topbar-on-sky][data-sky="night"] .walk-topbar {
-  --walk-ink: var(--walk-sky-ink-dark);
-  --walk-ink-soft: rgba(240, 235, 225, 0.62);
+/* The opening's scene (js/walk-opening.js): the road's real hills, its
+   sacred places with lamps at dusk and night, what the duck watches, and
+   two bands of mist that part as the hour arrives. */
+.walk-opening { --ridge: 44, 36, 30; --ridge-far: 0.13; --ridge-mid: 0.24; --scene: 0.38; }
+[data-theme="dark"] .walk-opening { --ridge: 6, 5, 4; --ridge-far: 0.4; --ridge-mid: 0.55; --scene: 0.7; }
+:root:not([data-theme="dark"]) .walk-opening[data-sky="golden"] { --ridge: 60, 40, 24; }
+/* The light theme's dusk and night: crisp ink ridges under the wash. */
+:root:not([data-theme="dark"]) .walk-opening[data-sky="dusk"],
+:root:not([data-theme="dark"]) .walk-opening[data-sky="night"] {
+  --ridge: 26, 28, 40; --ridge-far: 0.32; --ridge-mid: 0.52; --scene: 0.72; --op-mist: rgba(222, 220, 230, 0.32);
+  --op-muted: var(--walk-sky-muted-wash);
 }
+[data-theme="dark"] .walk-opening[data-sky="dusk"] { --ridge: 14, 10, 18; --ridge-far: 0.55; --ridge-mid: 0.74; --scene: 0.92; }
+[data-theme="dark"] .walk-opening[data-sky="night"],
+body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge-mid: 0.74; --scene: 0.92; }
+.walk-opening-ridges,
+.walk-opening-scene {
+  position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 62svh; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 8svh), transparent);
+          mask-image: linear-gradient(#000 calc(100% - 8svh), transparent);
+}
+.walk-opening-ridges { z-index: -4; }
+.walk-opening-scene { z-index: -3; }
+.walk-opening-life { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
+.walk-ridge--far { fill: rgba(var(--ridge), var(--ridge-far)); }
+.walk-ridge--mid { fill: rgba(var(--ridge), var(--ridge-mid)); }
+.walk-scene-site { position: absolute; width: 12px; height: 11px; transform: translate(-50%, -100%); }
+.walk-scene-mark { display: block; width: 12px; height: 11px; overflow: visible; }
+.walk-scene-mark path { fill: none; stroke: rgba(var(--ridge), calc(var(--ridge-mid) + 0.25)); stroke-width: 1.3; stroke-linecap: round; }
+.walk-scene-lamp {
+  position: absolute; left: 1px; top: -7px; width: 10px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 140, 0.95), rgba(255, 180, 90, 0.25) 55%, transparent 70%);
+}
+.walk-scene-cliff,
+.walk-scene-cedar { position: absolute; overflow: visible; }
+.walk-scene-rock { fill: rgba(var(--ridge), calc(var(--scene) + 0.08)); }
+/* At dusk and night the rock would vanish into the ridges and leave the
+   water hanging; a faint rim keeps the cliff behind it. */
+.walk-opening[data-sky="dusk"] .walk-scene-rock,
+.walk-opening[data-sky="night"] .walk-scene-rock { stroke: rgba(201, 193, 182, 0.15); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+.walk-scene-seams { fill: none; stroke: rgba(var(--ridge), 1); stroke-width: 0.6; opacity: 0.45; vector-effect: non-scaling-stroke; }
+.walk-scene-cedar { width: 30px; margin-left: -15px; }
+.walk-scene-cedar path { fill: rgba(var(--ridge), calc(var(--scene) + 0.1)); transform-box: fill-box; transform-origin: 50% 100%; }
+.walk-opening-mist {
+  position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle 170px at var(--hx, -999px) var(--hy, -999px), transparent 0, transparent 30%, #000 100%);
+          mask-image: radial-gradient(circle 170px at var(--hx, -999px) var(--hy, -999px), transparent 0, transparent 30%, #000 100%);
+}
+/* Haze between the ranges (js/walk-opening.js), so they stand apart. */
+.walk-ridge-haze { fill: rgba(255, 255, 255, 0.16); filter: blur(18px); }
+.walk-ridge-haze--near { fill: rgba(255, 255, 255, 0.2); }
+:root:not([data-theme="dark"]) .walk-opening[data-sky="dusk"] .walk-ridge-haze,
+:root:not([data-theme="dark"]) .walk-opening[data-sky="night"] .walk-ridge-haze { fill: rgba(245, 240, 232, 0.1); }
+[data-theme="dark"] .walk-ridge-haze { fill: rgba(170, 180, 205, 0.08); }
+.walk-opening-depth, .walk-opening-scene { will-change: transform; }
+.walk-opening-mist i { position: absolute; left: -10%; right: -10%; height: 9svh; background: radial-gradient(50% 50% at 50% 50%, var(--op-mist), transparent); }
+.walk-opening-mist i:first-child { top: 52svh; }
+.walk-opening-mist i:last-child { top: 64svh; }
+@media (prefers-reduced-motion: no-preference) {
+  .walk-scene-lamp { animation: walk-lamp 3.2s ease-in-out infinite; }
+  .walk-opening[data-sky] .walk-opening-mist i:first-child { animation: walk-mist-left 6s cubic-bezier(0.22, 1, 0.36, 1) forwards, walk-sky-mist-drift 64s 6s ease-in-out infinite alternate; }
+  .walk-opening[data-sky] .walk-opening-mist i:last-child { animation: walk-mist-right 7s cubic-bezier(0.22, 1, 0.36, 1) forwards, walk-sky-mist-drift 82s 7s ease-in-out infinite alternate-reverse; }
+}
+@keyframes walk-lamp { 0%, 100% { opacity: 0.9; } 40% { opacity: 0.55; } 60% { opacity: 1; } }
+@keyframes walk-sky-mist-drift { from { translate: 0 0; } to { translate: -9% 0; } }
+@keyframes walk-mist-left { from { transform: translateX(10%); } to { transform: translateX(-28%); opacity: 0.6; } }
+@keyframes walk-mist-right { from { transform: translateX(-10%); } to { transform: translateX(26%); opacity: 0.55; } }
+
+/* The opening's words: the place in kanji, and what lies next */
+.walk-place-ja { margin: 0.55rem 0 0; font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", serif; font-size: 0.95rem; letter-spacing: 0.18em; color: var(--op-muted); }
+.walk-place-ja[hidden] { display: none; }
+.walk-next { width: min(24rem, 100%); margin-top: 2.2rem; padding-top: 0.8rem; border-top: 1px solid color-mix(in srgb, var(--op-ink) 22%, transparent); }
+.walk-next[hidden] { display: none; }
+.walk-next-label { margin: 0; font-family: var(--font-ui, "Lato"), "Helvetica Neue", sans-serif; font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--op-muted); }
+.walk-opening .walk-next .walk-stats-line { margin: 0.45rem 0 0; }
+.walk-next-line { margin: 0.4rem 0 0; font-size: 1.05rem; line-height: 1.5; color: var(--op-ink); }
+.walk-next-line[hidden] { display: none; }
+.walk-next-line span { color: var(--op-muted); font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", serif; font-size: 0.92em; }
+.walk-next-moons { display: flex; gap: 0.5rem; margin-top: 0.6rem; color: var(--op-ink); }
+.walk-next-moons:empty { display: none; }
+.walk-next-moon { width: 14px; height: 14px; }
+.walk-next-moon-dark { fill: currentColor; opacity: 0.16; }
+.walk-next-moon-lit { fill: currentColor; opacity: 0.85; }
+.walk-next-moon.is-departure .walk-next-moon-dark { opacity: 0.32; stroke: currentColor; stroke-width: 1; }
+
+/* Past the opening the fixed top bar rests on a fade of paper, so the
+   road's words never run under the back link (set only once the observer
+   has spoken, so the sky never flashes paper on load). */
+.walk-topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1.2rem 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--walk-parchment) 55%, transparent);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+body[data-topbar-on-paper] .walk-topbar::before { opacity: 1; }
+/* Over the light theme's dusk and night washes the way back is full ink. */
+:root:not([data-theme="dark"]) body[data-topbar-on-sky][data-sky="dusk"] .walk-back,
+:root:not([data-theme="dark"]) body[data-topbar-on-sky][data-sky="night"] .walk-back { opacity: 1; }
+
+
+/* The path from the duck's feet into the road (js/walk-opening.js), over
+   the hero's foot and the plate, the same brush as the road below. */
+.walk-trail { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; overflow: visible; }
+.walk-trail-ink { fill: var(--walk-ink); opacity: 0.86; }
+.walk-trail-glow { fill: none; stroke: var(--walk-ink); stroke-width: 12; opacity: 0.05; stroke-linecap: round; }
+.walk-trail-reveal { fill: none; stroke: #fff; stroke-width: 40; stroke-dasharray: 1 1.2; stroke-dashoffset: 0; }
+[data-theme="dark"] .walk-trail-ink { fill: #ece6d8; opacity: 0.82; }
+[data-theme="dark"] .walk-trail-glow { stroke: #ece6d8; opacity: 0.08; }
+
+/* Listen (js/walk-sound.js): off until pressed, it says so. */
+.walk-listen {
+  position: absolute; left: max(6vw, 1.5rem); bottom: 3.5svh; z-index: 3; min-height: 44px; padding: 0 1rem; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--op-muted) 40%, transparent); border-radius: 999px; color: var(--op-muted);
+  /* A paper backing, so its word reads over the ridges at every hour. */
+  background: color-mix(in srgb, var(--walk-parchment) 86%, transparent);
+  font-family: var(--font-ui, "Lato"), "Helvetica Neue", sans-serif; font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+}
+.walk-listen[aria-pressed="true"] { color: var(--op-ink); border-color: var(--op-ink); }
+.walk-listen:focus-visible { outline: 2px solid var(--op-ink); outline-offset: 3px; }
+
+/* Arrival (js/walk-opening.js), far to near, only when motion is allowed:
+   paper, the hour's sky, the ranges rising through haze, the light, the
+   words inked one by one with a blur clearing, the duck settling. */
+@media (prefers-reduced-motion: no-preference) {
+  .walk-opening.is-before .walk-ridge,
+  .walk-opening.is-before .walk-ridge-haze,
+  .walk-opening.is-before .walk-opening-scene,
+  .walk-opening.is-before .walk-opening-ground,
+  .walk-opening.is-before .walk-opening-duck,
+  .walk-opening.is-before .walk-opening-moon,
+  .walk-opening.is-before .walk-opening-note,
+  .walk-opening.is-before .walk-listen,
+  .walk-opening.is-before .walk-opening-words > * { opacity: 0; }
+  .walk-opening.is-arriving .walk-opening-sky { animation: walk-fade-in 1.6s ease both; }
+  .walk-opening.is-arriving .walk-ridge--far { animation: walk-rise 2.4s cubic-bezier(0.16, 0.8, 0.24, 1) both; }
+  .walk-opening.is-arriving .walk-ridge-haze { animation: walk-fade-in 2.6s 0.4s ease both; }
+  .walk-opening.is-arriving .walk-ridge--mid { animation: walk-rise 2.4s 0.18s cubic-bezier(0.16, 0.8, 0.24, 1) both; }
+  .walk-opening.is-arriving .walk-opening-scene { animation: walk-fade-in 1.8s 0.5s ease both; }
+  .walk-opening.is-arriving .walk-opening-ground { animation: walk-rise 2.2s 0.36s cubic-bezier(0.16, 0.8, 0.24, 1) both; }
+  .walk-opening.is-arriving .walk-opening-moon { animation: walk-fade-in 2.2s 0.2s ease both; }
+  .walk-opening.is-arriving .walk-opening-note { animation: walk-ink-in 1.4s 1.8s ease both; }
+  .walk-opening.is-arriving .walk-opening-duck { animation: walk-duck-in 1.6s 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .walk-opening.is-arriving .walk-opening-words > * { animation: walk-ink-in 1.5s ease both; }
+  .walk-opening.is-arriving .walk-opening-words > :nth-child(1) { animation-delay: 0.25s; }
+  .walk-opening.is-arriving .walk-opening-words > :nth-child(2) { animation-delay: 0.45s; }
+  .walk-opening.is-arriving .walk-opening-words > :nth-child(3) { animation-delay: 0.65s; }
+  .walk-opening.is-arriving .walk-opening-words > :nth-child(4) { animation-delay: 0.75s; }
+  .walk-opening.is-arriving .walk-opening-words > :nth-child(5) { animation-delay: 0.95s; }
+  .walk-opening.is-arriving .walk-opening-words > :nth-child(6) { animation-delay: 1.3s; }
+  .walk-opening.is-arriving .walk-listen { animation: walk-fade-in 1.2s 3s ease both; }
+  .walk-opening.is-before .walk-opening-duck:focus-visible,
+  .walk-opening.is-before .walk-listen:focus-visible,
+  .walk-opening.is-arriving .walk-opening-duck:focus-visible,
+  .walk-opening.is-arriving .walk-listen:focus-visible { animation: none; opacity: 1; }
+}
+@keyframes walk-fade-in { from { opacity: 0; } }
+@keyframes walk-rise { from { opacity: 0; transform: translateY(20px); } }
+@keyframes walk-ink-in { from { opacity: 0; filter: blur(3px); } }
+@keyframes walk-duck-in { from { opacity: 0; translate: -36px 6px; } }
 
 @media (max-width: 640px) {
   .walk-opening { padding: 4.5rem 1.25rem calc(22svh + 2rem); }
+  .walk-opening-note { display: none; }
+  .walk-listen { left: auto; right: 1.25rem; }
 }
 
 /* The door from the homepage's horizon-duck (css/walk-story.css). */

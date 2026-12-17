@@ -9,6 +9,15 @@ export const STEP_KM = 1;
 // Hayatama, 20+ km away); those belong to the duck's closure legs, not here.
 export const SITE_SNAP_KM = 0.5;
 
+// Short roads are sampled finer, so a 36 km mountain road keeps its passes.
+export function stepFor(km) {
+  return Math.max(0.25, Math.min(1, Math.ceil((km / 150) * 4) / 4));
+}
+
+// A track much longer than its stages is an unordered set of ways folding
+// back on itself; its profile and positions cannot be trusted.
+export const FOLD_RATIO = 1.2;
+
 const rad = (d) => (d * Math.PI) / 180;
 
 export function round(v, digits) {
@@ -89,7 +98,7 @@ export function zonesFor(stages, zoneOf) {
 }
 
 export function joinLegs(legs) {
-  const out = { km: 0, profile: [], sites: [], zones: [] };
+  const out = { km: 0, profile: [], sites: [], zones: [], regions: [] };
   for (const leg of legs) {
     const offset = out.km;
     const shift = (km) => round(km + offset, 1);
@@ -105,6 +114,9 @@ export function joinLegs(legs) {
     }
     for (const [from, tz] of leg.zones) {
       if (!out.zones.length || out.zones[out.zones.length - 1][1] !== tz) out.zones.push([shift(from), tz]);
+    }
+    for (const [from, ja] of leg.regions || []) {
+      if (!out.regions.length || out.regions[out.regions.length - 1][1] !== ja) out.regions.push([shift(from), ja]);
     }
     out.km = shift(leg.km);
   }

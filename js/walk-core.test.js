@@ -253,5 +253,105 @@ eq(C.localHour(new Date('2026-12-16T07:29:00Z'), 'Asia/Tokyo'), 16, '16:29 is st
 eq(C.localHour(new Date('2026-12-16T14:30:00Z'), 'Asia/Tokyo'), 0, '23:30 is about midnight');
 eq(C.localHour(new Date('2026-12-16T14:29:00Z'), 'Asia/Tokyo'), 23, '23:29 is still 11');
 
+console.log('\n=== a rest knows where it is ===\n');
+
+const nachi = [135.89017, 33.66858];
+const restAt = C.groupRest([
+  e('2026-12-18', 'meditation', 'Kumano Nachi Taisha', { coords: nachi }),
+  e('2026-12-17', 'meditation', 'Kumano Nachi Taisha', { coords: nachi }),
+  e('2026-12-16', 'threshold', 'Kumano Nachi Taisha', { coords: nachi }),
+])[0];
+eq([restAt.kind, restAt.coords], ['stillness', nachi], 'a still place carries its coordinates');
+
+console.log('\n=== the walk repo\'s rest views and watch ===\n');
+
+const viewRest = C.groupRest([
+  e('2026-12-18', 'meditation', 'Kumano Nachi Taisha', { coords: nachi, paragraphs: ['Mist lifts off the water.'], heard: 'the wise are not learned' }),
+  e('2026-12-17', 'meditation', 'Kumano Nachi Taisha', { coords: nachi, paragraphs: ['The falls say the same thing again.'], heard: 'go slowly' }),
+  e('2026-12-16', 'threshold', 'Kumano Nachi Taisha', { coords: nachi }),
+])[0];
+eq(viewRest.lines.map((l) => l.heard), ['the wise are not learned', 'go slowly'], 'a rest view keeps the line the duck heard');
+eq(C.groupRest([e('2026-07-31', 'meditation', 'X'), e('2026-07-30', 'meditation', 'X'), e('2026-07-29', 'threshold', 'X')])[0].lines.map((l) => l.heard), [null, null], 'an older rest line has none');
+eq(C.openingLine({ hour: 11, place: 'Kumano Nachi Taisha', weather: 'overcast, 10°C', pose: 'sitting', mode: 'resting', watch: 'the Nachi falls' }),
+  '11 in the morning at Kumano Nachi Taisha. Overcast, 10°C. The duck is watching the Nachi falls.', 'resting by day, the duck is watching what it watches');
+eq(C.openingLine({ hour: 23, place: 'Kumano Nachi Taisha', pose: 'asleep', mode: 'resting', watch: 'the Nachi falls' }),
+  '11 at night at Kumano Nachi Taisha. The duck is asleep.', 'asleep is asleep');
+const watchingFeed = Object.assign({}, nachiFeed, { duck: Object.assign({}, nachiFeed.duck, { watch: 'the Nachi falls', watchJa: '那智の滝' }) });
+ok(/The duck is watching the Nachi falls\.$/.test(C.openingState(watchingFeed, Date.parse('2026-12-16T02:00:00Z'), tokyo, M).line), 'the opening reads the feed\'s watch');
+
+console.log('\n=== seasonOf ===\n');
+eq(['2026-03-01', '2026-05-31', '2026-06-01', '2026-08-31', '2026-09-01', '2026-11-30', '2026-12-01', '2027-02-28'].map(C.seasonOf),
+  ['spring', 'spring', 'summer', 'summer', 'autumn', 'autumn', 'winter', 'winter'], 'the season by the date\'s month');
+
+console.log('\n=== the hero ===\n');
+eq(C.openingState(Object.assign({}, nachiFeed, { generatedAt: '2026-11-01T00:00:00Z' }), at23, tokyo, M).stale, true, 'a feed weeks old is stale, and the opening says so');
+eq(night.stale, false, 'a fresh one is not');
+eq(['the Nachi falls', 'Nachi waterfall', '那智の滝', 'the cedars of Daimon-zaka', 'the sea', null].map(C.watchKind),
+  ['falls', 'falls', 'falls', 'cedars', null, null], 'what the duck watches, as something the opening can paint');
+eq(['oji', 'taisha', 'shrine', 'temple', 'cathedral', 'stave_church', 'wayside_cross', 'waterfall'].map(C.siteMark),
+  ['torii', 'torii', 'torii', 'roof', 'spire', 'spire', 'cross', null], 'each sacred place by its own mark');
+eq(C.skyLife({ sky: 'night', weather: 'clear', season: 'winter', star: false }), { stars: true, particles: null }, 'a clear winter night: stars');
+eq(C.skyLife({ sky: 'night', weather: 'cloud', season: 'winter', star: false }).stars, false, 'none behind cloud');
+eq(C.skyLife({ sky: 'night', weather: 'clear', season: 'winter', star: true }).stars, false, 'none of its own in star mode, which brings its own');
+eq(C.skyLife({ sky: 'day', weather: 'clear', season: 'spring', star: false }), { stars: false, particles: 'petals' }, 'spring days drift with petals');
+eq(C.skyLife({ sky: 'night', weather: 'unknown', season: 'summer', star: false }), { stars: true, particles: 'fireflies' }, 'summer nights with fireflies');
+eq(C.skyLife({ sky: 'day', weather: 'clear', season: 'summer', star: false }).particles, null, 'but not summer days');
+eq(C.skyLife({ sky: 'golden', weather: 'rain', season: 'autumn', star: false }).particles, null, 'rain and snow fall instead of leaves');
+eq([[36, 36], [1141, 1141], [36, 3], [36, 0.2], [10, 10]].map(([a, b]) => C.ridgeSpan(a, b)),
+  [[23.4, 36], [1101, 1141], [0, 3], [0, 1], [4, 10]], 'the middle ridge: about the last third walked, 6 to 40 km of it');
+const rising = C.ridgeLine((km) => km / 10, 0, 10, 10);
+ok(rising.length === 11 && rising[5] === 0.5 && rising.every((v, i) => i === 0 || v >= rising[i - 1]), 'a ridge samples the ground evenly, softened: ' + JSON.stringify(rising));
+eq(C.ridgePath([0, 1, 0.5], 300, 190, 1000, 620), 'M0 300.0L500 110.0L1000 205.0L1000 620L0 620Z', 'and closes to the floor');
+const ahead = [{ km: 5.6, name: 'Daimon-oji', ja: '大門王子' }, { km: 12.9, name: 'Chikatsuyu-oji', ja: '近露王子' }];
+eq(C.nextSite(ahead, 3.1), { name: 'Daimon-oji', ja: '大門王子', away: '2.5' }, 'walking: the next sacred place ahead, and how far');
+eq(C.nextSite(ahead, 12.8), null, 'a place within 200 m is where the duck already is');
+eq(C.nextSite([], 3), null, 'none ahead, none named');
+eq(C.departureLine('2027-02-06', () => 0.999), 'May set out at the dark moon of February 6.', 'resting: the day it may set out, at the dark moon');
+eq(C.departureLine('2027-02-20', () => 0.5), 'May set out on February 20.', 'or simply on its day, when the moon is not dark');
+eq(C.departureLine('2027-02-06', require('./moon.js').getMoonPhase), 'May set out at the dark moon of February 6.', 'the almanac\'s day is a real dark moon');
+eq(C.placeJa({ mode: 'resting', stageNameJa: '熊野那智大社', watchJa: '那智の滝' }), '熊野那智大社 · 那智の滝', 'the place and what is watched, in kanji');
+eq(C.placeJa({ mode: 'walking', stageNameJa: '高原', watchJa: '那智の滝' }), '高原', 'walking, only the place');
+eq(C.placeJa({ mode: 'walking' }), null, 'no kanji, no line');
+
+eq(['clear', 'unknown', 'cloud', 'fog', 'rain', 'snow'].map(C.moonVeil), ['clear', 'clear', 'veiled', 'hidden', 'hidden', 'hidden'],
+  'the moon through the weather: veiled by cloud, gone in fog, rain and snow');
+console.log('\n=== meteorShower ===\n');
+const jst = (iso) => Date.parse(iso + ':00+09:00');
+eq(C.meteorShower(jst('2026-12-14T21:00')), 'Geminids', 'the Geminids on their peak night');
+eq(C.meteorShower(jst('2026-12-11T21:00')), 'Geminids', 'three nights before the peak');
+eq(C.meteorShower(jst('2026-12-17T21:00')), 'Geminids', 'three nights after');
+eq(C.meteorShower(jst('2026-12-18T02:00')), 'Geminids', 'the small hours belong to the night before');
+eq(C.meteorShower(jst('2026-12-18T21:00')), null, 'four nights after, and none between showers');
+eq(C.meteorShower(jst('2026-12-19T21:00')), 'Ursids', 'the Ursids three nights before theirs');
+eq(C.meteorShower(jst('2026-12-31T21:00')), 'Quadrantids', 'across the new year');
+eq(C.meteorShower(jst('2026-03-10T21:00')), null, 'a March night has no shower');
+
+console.log('\n=== sunAltAz ===\n');
+['2026-12-16T03:00:00Z', '2026-12-16T07:30:00Z', '2027-06-21T22:30:00Z'].forEach((iso) => {
+  const d = new Date(iso), mine = C.sunAltAz(d, NACHI[1], NACHI[0], M), leaf = Leaf.sunAltAz(d, NACHI[1], NACHI[0]);
+  ok(Math.abs(mine.altitude - leaf.alt) < 1e-9 && Math.abs(mine.azimuth - leaf.az) < 1e-9, 'the turning leaf\'s sun at ' + iso + ': ' + JSON.stringify(mine));
+});
+ok(Math.abs(C.sunAltAz(new Date('2026-12-16T03:00:00Z'), NACHI[1], NACHI[0], M).azimuth - 180) < 5, 'Nachi at noon: the sun stands in the south');
+ok(C.sunAltAz(new Date('2026-12-16T07:30:00Z'), NACHI[1], NACHI[0], M).azimuth > 200, 'mid-afternoon: in the south-west');
+ok(Math.abs(C.sunAltAz(new Date('2026-12-16T03:00:00Z'), NACHI[1], NACHI[0], M).altitude - C.sunAltitude(new Date('2026-12-16T03:00:00Z'), NACHI[1], NACHI[0], M)) < 1e-9, 'the same altitude the skies are chosen by');
+
+console.log('\n=== gust ===\n');
+let gMax = 0, gJump = 0;
+for (let t = 0; t < 600; t += 0.016) { gMax = Math.max(gMax, Math.abs(C.gust(t))); gJump = Math.max(gJump, Math.abs(C.gust(t + 0.016) - C.gust(t))); }
+ok(gMax <= 1, 'the wind never blows past one: ' + gMax.toFixed(3));
+ok(gJump < 0.05, 'and never jumps between frames: ' + gJump.toFixed(4));
+ok(Math.abs(C.gust(0) - (0.3 * Math.sin(1) + 0.2 * Math.sin(2))) < 1e-12, 'the same wind for every visitor at the same moment');
+
+console.log('\n=== numberWord, gapNote ===\n');
+eq([1, 3, 12, 13].map(C.numberWord), ['one', 'three', 'twelve', '13'], 'small numbers are words');
+const day = (date) => ({ kind: 'walking', date: date });
+eq(C.gapNote(day('2026-12-14'), day('2026-12-13')), null, 'the next day, in the same season: nothing to say');
+eq(C.gapNote(day('2026-12-14'), day('2026-12-10')), { text: 'Three days passed.', season: null }, 'days missing');
+eq(C.gapNote(day('2026-12-02'), day('2026-11-30')), { text: 'One day passed, and winter began.', season: 'winter' }, 'days missing and the season turning');
+eq(C.gapNote(day('2026-12-01'), day('2026-11-30')), { text: 'Winter began.', season: 'winter' }, 'only the season turning');
+eq(C.gapNote(day('2026-12-20'), { kind: 'stillness', from: '2026-12-15', to: '2026-12-18' }), { text: 'One day passed.', season: null }, 'a rest ends on its last day');
+eq(C.gapNote({ kind: 'stillness', from: '2026-12-15', to: '2026-12-18' }, day('2026-12-14')), null, 'a rest begins on its first day');
+eq(C.gapNote(day('2027-01-20'), day('2026-12-20')), { text: '30 days passed.', season: null }, 'a long gap is a figure, in the same winter');
+ok(!('followsNight' in C), 'night no longer darkens the page: followsNight is gone');
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

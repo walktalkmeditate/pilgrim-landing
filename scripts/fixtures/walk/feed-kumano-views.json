@@ -1,0 +1,4420 @@
+{
+  "generatedAt": "2026-12-19T07:03:00.000Z",
+  "duck": {
+    "route": "kumano-kodo-nakahechi",
+    "routeName": "Nakahechi (Central Route)",
+    "stage": 2,
+    "stageName": "Kumano Nachi Taisha",
+    "coords": [
+      135.89017,
+      33.66858
+    ],
+    "mode": "resting",
+    "progress": 1,
+    "kmFromStart": 36,
+    "totalKm": 36,
+    "daysOnRoute": 0,
+    "stageNameJa": "熊野那智大社",
+    "watch": "the Nachi falls",
+    "watchJa": "那智の滝"
+  },
+  "entries": [
+    {
+      "date": "2026-12-19",
+      "route": "kumano-kodo-nakahechi",
+      "stage": 2,
+      "stageName": "Kumano Nachi Taisha",
+      "coords": [
+        135.89017,
+        33.66858
+      ],
+      "kind": "meditation",
+      "glyph": "💧",
+      "paragraphs": [
+        "(fixture) The falls say the same word all day. The duck listens for the next one."
+      ],
+      "ageDays": 0,
+      "weather": "overcast, 9°C",
+      "heard": "(fixture) go slowly",
+      "stageNameJa": "熊野那智大社"
+    },
+    {
+      "date": "2026-12-18",
+      "route": "kumano-kodo-nakahechi",
+      "stage": 2,
+      "stageName": "Kumano Nachi Taisha",
+      "coords": [
+        135.89017,
+        33.66858
+      ],
+      "kind": "meditation",
+      "glyph": "🌫️",
+      "paragraphs": [
+        "(fixture) Mist hides the top of the falls. The water arrives anyway."
+      ],
+      "ageDays": 0,
+      "weather": "overcast, 9°C",
+      "heard": "(fixture) the wise are not learned",
+      "stageNameJa": "熊野那智大社"
+    },
+    {
+      "date": "2026-12-17",
+      "route": "kumano-kodo-nakahechi",
+      "stage": 2,
+      "stageName": "Kumano Nachi Taisha",
+      "coords": [
+        135.89017,
+        33.66858
+      ],
+      "kind": "meditation",
+      "glyph": "◯",
+      "paragraphs": [
+        "(fixture) White water keeps falling. The duck keeps sitting."
+      ],
+      "ageDays": 0,
+      "weather": "overcast, 9°C",
+      "heard": "(fixture) let it be",
+      "stageNameJa": "熊野那智大社"
+    },
+    {
+      "date": "2026-12-16",
+      "route": "kumano-kodo-nakahechi",
+      "stage": 2,
+      "stageName": "Kumano Nachi Taisha",
+      "coords": [
+        135.89017,
+        33.66858
+      ],
+      "kind": "threshold",
+      "glyph": "💧",
+      "paragraphs": [
+        "White water falls behind the red pagoda. It never arrives. The duck sits down at the bottom."
+      ],
+      "ageDays": 0,
+      "weather": "overcast, 10°C",
+      "heard": "dharma changes as consciousness changes",
+      "heardId": "c487c764",
+      "stageNameJa": "熊野那智大社"
+    },
+    {
+      "date": "2026-12-15",
+      "route": "kumano-kodo-nakahechi",
+      "stage": 1,
+      "stageName": "Kumano Hayatama Taisha",
+      "coords": [
+        135.98489,
+        33.73138
+      ],
+      "kind": "meditation",
+      "glyph": "◯",
+      "paragraphs": [
+        "allow me to be me; others to be others"
+      ],
+      "ageDays": 1,
+      "weather": "overcast, 12°C",
+      "heardId": "8125a5a4",
+      "stageNameJa": "熊野速玉大社"
+    },
+    {
+      "date": "2026-12-14",
+      "route": "kumano-kodo-nakahechi",
+      "stage": 5,
+      "stageName": "Kumano Hongu Taisha",
+      "coords": [
+        135.774,
+        33.84
+      ],
+      "kind": "meditation",
+      "glyph": "🍃",
+      "paragraphs": [
+        "time is relative especially in sleep"
+      ],
+      "ageDays": 2,
+      "weather": "light rain, 11°C",
+      "kmFromStart": 36,
+      "kmSinceLastEntry": 7.5,
+      "heardId": "c737ccb3",
+      "stageNameJa": "熊野本宮大社"
+    },
+    {
+      "date": "2026-12-13",
+      "route": "kumano-kodo-nakahechi",
+      "stage": 4,
+      "stageName": "Hosshinmon-oji",
+      "coords": [
+        135.721,
+        33.862
+      ],
+      "kind": "offering",
+      "glyph": "⛩️",
+      "paragraphs": [
+        "Rain falls through the gate without asking. The duck waits to be asked."
+      ],
+      "ageDays": 3,
+      "weather": "light rain, 10°C",
+      "kmFromStart": 28.5,
+      "kmSinceLastEntry": 15.9,
+      "heard": "information wants to be free",
+      "heardId": "0b9073f4",
+      "stageNameJa": "発心門王子"
+    },
+    {
+      "date": "2026-12-12",
+      "route": "kumano-kodo-nakahechi",
+      "stage": 3,
+      "stageName": "Chikatsuyu-oji",
+      "coords": [
+        135.606,
+        33.814
+      ],
+      "kind": "meditation",
+      "glyph": "〰️",
+      "paragraphs": [
+        "desire and let go"
+      ],
+      "ageDays": 4,
+      "weather": "clear, 6°C",
+      "kmFromStart": 12.6,
+      "kmSinceLastEntry": 9,
+      "heardId": "b56709cb",
+      "stageNameJa": "近露王子"
+    },
+    {
+      "date": "2026-12-11",
+      "route": "kumano-kodo-nakahechi",
+      "stage": 2,
+      "stageName": "Takahara",
+      "coords": [
+        135.5293252,
+        33.7942677
+      ],
+      "kind": "offering",
+      "glyph": "🍃",
+      "paragraphs": [
+        "Big camphors lean over a small shrine. A leaf lands on the duck. The duck is ground now."
+      ],
+      "ageDays": 5,
+      "weather": "clear, 10°C",
+      "kmFromStart": 3.6,
+      "kmSinceLastEntry": 3.6,
+      "heard": "when a thing no longer offends you it ceases to exist in its old way",
+      "heardId": "93e174f7",
+      "stageNameJa": "高原"
+    },
+    {
+      "date": "2026-12-10",
+      "route": "kumano-kodo-nakahechi",
+      "stage": 1,
+      "stageName": "Takijiri-oji",
+      "coords": [
+        135.504,
+        33.776
+      ],
+      "kind": "offering",
+      "glyph": "🌧️",
+      "paragraphs": [
+        "Cedar roots cross the trail like steps. The duck uses them as steps. Rain uses them as roots."
+      ],
+      "ageDays": 6,
+      "weather": "light rain, 14°C",
+      "kmFromStart": 0,
+      "kmSinceLastEntry": 0,
+      "heard": "emulate and then surpass",
+      "heardId": "ec8f90cb",
+      "stageNameJa": "滝尻王子"
+    },
+    {
+      "date": "2026-12-09",
+      "route": "kumano-kodo-nakahechi",
+      "stage": 1,
+      "stageName": "Takijiri-oji",
+      "coords": [
+        135.504,
+        33.776
+      ],
+      "kind": "threshold",
+      "glyph": "⛩️",
+      "paragraphs": [
+        "Rivers meet below the shrine. Neither asks where to go. The duck climbs the stone steps."
+      ],
+      "ageDays": 7,
+      "weather": "overcast, 13°C",
+      "kmFromStart": 0,
+      "heard": "where am I going to where I end up is there a difference?",
+      "heardId": "7fad5a04",
+      "stageNameJa": "滝尻王子"
+    },
+    {
+      "date": "2026-12-08",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌿",
+      "paragraphs": [
+        "i do wonderful work in a wonderful way; i give wonderful service for wonderful pay"
+      ],
+      "ageDays": 8,
+      "weather": "overcast, 13°C",
+      "heardId": "a8939400"
+    },
+    {
+      "date": "2026-12-07",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🗻",
+      "paragraphs": [
+        "the nature of a thing's more important than a form of a thing"
+      ],
+      "ageDays": 9,
+      "weather": "overcast, 15°C",
+      "heardId": "d50102f5"
+    },
+    {
+      "date": "2026-12-06",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "☰",
+      "paragraphs": [
+        "meeting of two minds creates an opening for becoming one"
+      ],
+      "ageDays": 10,
+      "weather": "light rain, 14°C",
+      "heardId": "a9097906"
+    },
+    {
+      "date": "2026-12-05",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌫️",
+      "paragraphs": [
+        "let go in order to grow"
+      ],
+      "ageDays": 11,
+      "weather": "overcast, 12°C",
+      "heardId": "13647e28"
+    },
+    {
+      "date": "2026-12-04",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "≡",
+      "paragraphs": [
+        "all behavior makes sense with enough information"
+      ],
+      "ageDays": 12,
+      "weather": "clear, 5°C",
+      "heardId": "7f7f8551"
+    },
+    {
+      "date": "2026-12-03",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "⚇",
+      "paragraphs": [
+        "don't solve problems; pursue opportunities"
+      ],
+      "ageDays": 13,
+      "weather": "overcast, 10°C",
+      "heardId": "3952baa6"
+    },
+    {
+      "date": "2026-12-02",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🐚",
+      "paragraphs": [
+        "without evil there cannot be free will"
+      ],
+      "ageDays": 14,
+      "weather": "clear, 9°C",
+      "heardId": "73b5f4e1"
+    },
+    {
+      "date": "2026-12-01",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🪨",
+      "paragraphs": [
+        "we don't own anything"
+      ],
+      "ageDays": 15,
+      "heardId": "678ec099"
+    },
+    {
+      "date": "2026-11-30",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌙",
+      "paragraphs": [
+        "every abundance creates a new scarcity"
+      ],
+      "ageDays": 16,
+      "weather": "overcast, 9°C",
+      "heardId": "1084ef0e"
+    },
+    {
+      "date": "2026-11-29",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🪷",
+      "paragraphs": [
+        "exert your strength in this life to attain or else incur long aeons of further pain"
+      ],
+      "ageDays": 17,
+      "weather": "clear, 1°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "e38eeb6c"
+    },
+    {
+      "date": "2026-11-28",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "◯",
+      "paragraphs": [
+        "you teach best what you most need to learn"
+      ],
+      "ageDays": 18,
+      "weather": "overcast, 6°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "9733cfa8"
+    },
+    {
+      "date": "2026-11-27",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌾",
+      "paragraphs": [
+        "reflect weekly on the upward and downward energy flow of every action"
+      ],
+      "ageDays": 19,
+      "weather": "rain, 11°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "89d3ff33"
+    },
+    {
+      "date": "2026-11-26",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "△",
+      "paragraphs": [
+        "existence is a thought of God and we are able to generate thoughts with our minds"
+      ],
+      "ageDays": 20,
+      "weather": "overcast, 7°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "bfc04861"
+    },
+    {
+      "date": "2026-11-25",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌧️",
+      "paragraphs": [
+        "most things are useless"
+      ],
+      "ageDays": 21,
+      "weather": "clear, -2°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "9276c79b"
+    },
+    {
+      "date": "2026-11-24",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌫️",
+      "paragraphs": [
+        "take care of one's temple to prevent evil of entering within"
+      ],
+      "ageDays": 22,
+      "weather": "overcast, 2°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "4b3eb9a5"
+    },
+    {
+      "date": "2026-11-23",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "☰",
+      "paragraphs": [
+        "God is to the world as the mind is to the body"
+      ],
+      "ageDays": 23,
+      "weather": "overcast, 6°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "5b44687f"
+    },
+    {
+      "date": "2026-11-20",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "💧",
+      "paragraphs": [
+        "black was an elegant and auspicious color in the chinese mind"
+      ],
+      "ageDays": 26,
+      "weather": "overcast, 2°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "b84d2cdf"
+    },
+    {
+      "date": "2026-11-19",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌫️",
+      "paragraphs": [
+        "time doesn't really exist but the tick tock is real"
+      ],
+      "ageDays": 27,
+      "weather": "overcast, 3°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "823dd461"
+    },
+    {
+      "date": "2026-11-18",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "∞",
+      "paragraphs": [
+        "pass by whatever you do not love"
+      ],
+      "ageDays": 28,
+      "weather": "light rain, 9°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "9c9f4d8b"
+    },
+    {
+      "date": "2026-11-17",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "≡",
+      "paragraphs": [
+        "no road is long with good companies"
+      ],
+      "ageDays": 29,
+      "weather": "light rain, 9°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "e438da2a"
+    },
+    {
+      "date": "2026-11-16",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "∞",
+      "paragraphs": [
+        "attention is worship"
+      ],
+      "ageDays": 30,
+      "weather": "overcast, 6°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "808ead58"
+    },
+    {
+      "date": "2026-11-15",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌧️",
+      "paragraphs": [
+        "where your attention goes, your energy flows"
+      ],
+      "ageDays": 31,
+      "weather": "overcast, 9°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "e7ef287f"
+    },
+    {
+      "date": "2026-11-13",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "☰",
+      "paragraphs": [
+        "enjoy where ever the vibration of your heart takes you"
+      ],
+      "ageDays": 33,
+      "weather": "overcast, 10°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "7891ce72"
+    },
+    {
+      "date": "2026-11-12",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "≡",
+      "paragraphs": [
+        "there is great attraction to shortcuts"
+      ],
+      "ageDays": 34,
+      "weather": "clear, 10°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "6e063062"
+    },
+    {
+      "date": "2026-11-11",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🗻",
+      "paragraphs": [
+        "human, harmony, heaven"
+      ],
+      "ageDays": 35,
+      "weather": "clear, 6°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "025a3a07"
+    },
+    {
+      "date": "2026-11-10",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "☰",
+      "paragraphs": [
+        "creating without possessing, acting without expecting, guiding without interfering"
+      ],
+      "ageDays": 36,
+      "weather": "clear, 3°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "c78aff55"
+    },
+    {
+      "date": "2026-11-09",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🗻",
+      "paragraphs": [
+        "it is important to differentiate between detachment and nonattachment"
+      ],
+      "ageDays": 37,
+      "weather": "overcast, 8°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "c0a43b3b"
+    },
+    {
+      "date": "2026-11-08",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "⚇",
+      "paragraphs": [
+        "when dream manifests certain way, listen and act"
+      ],
+      "ageDays": 38,
+      "weather": "clear, 6°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "8751023e"
+    },
+    {
+      "date": "2026-11-07",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🕯️",
+      "paragraphs": [
+        "a problem is the difference between things as perceived and desired"
+      ],
+      "ageDays": 39,
+      "weather": "clear, 5°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "bd52a143"
+    },
+    {
+      "date": "2026-11-06",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌙",
+      "paragraphs": [
+        "a smile breads a smile"
+      ],
+      "ageDays": 40,
+      "weather": "overcast, 9°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "20ed645e"
+    },
+    {
+      "date": "2026-11-05",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "❂",
+      "paragraphs": [
+        "one looks within and in time finds the measure and meaning of the universe"
+      ],
+      "ageDays": 41,
+      "weather": "overcast, 15°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "7e64ea85"
+    },
+    {
+      "date": "2026-11-04",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🪨",
+      "paragraphs": [
+        "recontextualize to remember the whole"
+      ],
+      "ageDays": 42,
+      "weather": "overcast, 11°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "4346d1f7"
+    },
+    {
+      "date": "2026-11-03",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "∅",
+      "paragraphs": [
+        "you should never fool anybody, and you are the easiest person to fool"
+      ],
+      "ageDays": 43,
+      "weather": "clear, 9°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "a8f760c3"
+    },
+    {
+      "date": "2026-11-02",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "⚇",
+      "paragraphs": [
+        "do not mistake the technique for the goal"
+      ],
+      "ageDays": 44,
+      "weather": "overcast, 10°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "79478677"
+    },
+    {
+      "date": "2026-10-31",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "☰",
+      "paragraphs": [
+        "courage is measured by one’s willingness to surrender"
+      ],
+      "ageDays": 46,
+      "weather": "clear, 9°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "dedac9a9"
+    },
+    {
+      "date": "2026-10-30",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "⛩️",
+      "paragraphs": [
+        "adding 'i' into the natural flow of life which runs everything \"ruins\" your life"
+      ],
+      "ageDays": 47,
+      "weather": "rain, 14°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "69da3eba"
+    },
+    {
+      "date": "2026-10-29",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "∅",
+      "paragraphs": [
+        "happiness depends on others; bliss depends just on you"
+      ],
+      "ageDays": 48,
+      "weather": "overcast, 12°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "9bd2460d"
+    },
+    {
+      "date": "2026-10-28",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌫️",
+      "paragraphs": [
+        "be even-minded and cheerful under all circumstances"
+      ],
+      "ageDays": 49,
+      "weather": "clear, 6°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "bed76e51"
+    },
+    {
+      "date": "2026-10-27",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🪷",
+      "paragraphs": [
+        "i walk the edge between sacred and absurd because that's where the transmission is cleanest"
+      ],
+      "ageDays": 50,
+      "weather": "overcast, 13°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "65c82e6a"
+    },
+    {
+      "date": "2026-10-26",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "⛩️",
+      "paragraphs": [
+        "observe what is trying to happen here and then try to create harmony from there"
+      ],
+      "ageDays": 51,
+      "weather": "light rain, 16°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "fcc013ad"
+    },
+    {
+      "date": "2026-10-25",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "∅",
+      "paragraphs": [
+        "mind deeply of the world and lightly of yourself"
+      ],
+      "ageDays": 52,
+      "weather": "overcast, 15°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "d71b4c44"
+    },
+    {
+      "date": "2026-10-24",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🪷",
+      "paragraphs": [
+        "live and let live is not enough; live and help live is not too much"
+      ],
+      "ageDays": 53,
+      "weather": "overcast, 19°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "ce988f4e"
+    },
+    {
+      "date": "2026-10-23",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌿",
+      "paragraphs": [
+        "to follow, without halt, one aim"
+      ],
+      "ageDays": 54,
+      "weather": "overcast, 17°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "1e35cfa0"
+    },
+    {
+      "date": "2026-10-22",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "⚇",
+      "paragraphs": [
+        "healing starts from within and the result can be seen from the outside"
+      ],
+      "ageDays": 55,
+      "weather": "overcast, 10°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "c5919739"
+    },
+    {
+      "date": "2026-10-21",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🔔",
+      "paragraphs": [
+        "slowing down in a fast paced environment is good for the soul"
+      ],
+      "ageDays": 56,
+      "weather": "light rain, 15°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "c43ed78c"
+    },
+    {
+      "date": "2026-10-20",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "💧",
+      "paragraphs": [
+        "you are unique and yet one with existence"
+      ],
+      "ageDays": 57,
+      "weather": "overcast, 19°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "f405c026"
+    },
+    {
+      "date": "2026-10-19",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌿",
+      "paragraphs": [
+        "in our everyday life, our thinking is 99% self-centered"
+      ],
+      "ageDays": 58,
+      "weather": "light rain, 18°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "556d9b07"
+    },
+    {
+      "date": "2026-10-17",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌿",
+      "paragraphs": [
+        "things that matter most must never be at the mercy of things that matter least"
+      ],
+      "ageDays": 60,
+      "weather": "clear, 12°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "d32d4fb5"
+    },
+    {
+      "date": "2026-10-16",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "⚇",
+      "paragraphs": [
+        "always be receptive to life"
+      ],
+      "ageDays": 61,
+      "weather": "overcast, 14°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "c4703785"
+    },
+    {
+      "date": "2026-10-15",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "≡",
+      "paragraphs": [
+        "impersonalize the personal"
+      ],
+      "ageDays": 62,
+      "weather": "clear, 11°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "ce84d223"
+    },
+    {
+      "date": "2026-10-14",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🪵",
+      "paragraphs": [
+        "good karma is toward moksha while bad karma is away from moksha"
+      ],
+      "ageDays": 63,
+      "weather": "overcast, 12°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "eedaee4f"
+    },
+    {
+      "date": "2026-10-13",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🪷",
+      "paragraphs": [
+        "the best way to find yourself is lose yourself in the service of others"
+      ],
+      "ageDays": 64,
+      "weather": "overcast, 17°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "6f30cdc4"
+    },
+    {
+      "date": "2026-10-12",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "◯",
+      "paragraphs": [
+        "soul reminder is God remembrance"
+      ],
+      "ageDays": 65,
+      "weather": "overcast, 15°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "bb269541"
+    },
+    {
+      "date": "2026-10-11",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "∅",
+      "paragraphs": [
+        "that is how it seems to be"
+      ],
+      "ageDays": 66,
+      "weather": "clear, 14°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "b81725bb"
+    },
+    {
+      "date": "2026-10-10",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🪷",
+      "paragraphs": [
+        "cubes and circles run the universe"
+      ],
+      "ageDays": 67,
+      "weather": "clear, 14°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "fb06dd81"
+    },
+    {
+      "date": "2026-10-09",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "∅",
+      "paragraphs": [
+        "learning happens when placed in the right situation for a particular lesson"
+      ],
+      "ageDays": 68,
+      "weather": "clear, 15°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "3f5be530"
+    },
+    {
+      "date": "2026-10-08",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌿",
+      "paragraphs": [
+        "sometimes hard, sometimes easy - only difference is the minds perception"
+      ],
+      "ageDays": 69,
+      "weather": "clear, 15°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "690b4957"
+    },
+    {
+      "date": "2026-10-07",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌀",
+      "paragraphs": [
+        "past karma is surfaced in the present through life"
+      ],
+      "ageDays": 70,
+      "weather": "clear, 11°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "c1925d11"
+    },
+    {
+      "date": "2026-10-06",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌿",
+      "paragraphs": [
+        "appeal to interest and not to reason"
+      ],
+      "ageDays": 71,
+      "weather": "clear, 13°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "a2da3cac"
+    },
+    {
+      "date": "2026-10-05",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "≡",
+      "paragraphs": [
+        "we shall never understand each other until we reduce the language to seven words"
+      ],
+      "ageDays": 72,
+      "weather": "light rain, 15°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "f0551114"
+    },
+    {
+      "date": "2026-10-02",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🕊️",
+      "paragraphs": [
+        "three layers deep in all things"
+      ],
+      "ageDays": 75,
+      "weather": "overcast, 13°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "0db50bb2"
+    },
+    {
+      "date": "2026-10-01",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌿",
+      "paragraphs": [
+        "God and Guru create the right situation for a disciple's spiritual growth"
+      ],
+      "ageDays": 76,
+      "weather": "clear, 16°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "5d975528"
+    },
+    {
+      "date": "2026-09-30",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌿",
+      "paragraphs": [
+        "a doctor only knows so much compared to Divine healing"
+      ],
+      "ageDays": 77,
+      "weather": "overcast, 16°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "260f8317"
+    },
+    {
+      "date": "2026-09-29",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌙",
+      "paragraphs": [
+        "teachings about the way of virtue is deep"
+      ],
+      "ageDays": 78,
+      "weather": "rain, 14°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "512303ba"
+    },
+    {
+      "date": "2026-09-28",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🕯️",
+      "paragraphs": [
+        "be like a chime without the wind"
+      ],
+      "ageDays": 79,
+      "weather": "light rain, 18°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "a92237d3"
+    },
+    {
+      "date": "2026-09-27",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🕊️",
+      "paragraphs": [
+        "repeated actions create remembrance becomes habits"
+      ],
+      "ageDays": 80,
+      "weather": "overcast, 18°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "51c17145"
+    },
+    {
+      "date": "2026-09-26",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🕯️",
+      "paragraphs": [
+        "sleeping and resting is different in realms"
+      ],
+      "ageDays": 81,
+      "weather": "light rain, 18°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "e375e26c"
+    },
+    {
+      "date": "2026-09-25",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "⛩️",
+      "paragraphs": [
+        "sensations are just outputs from sensors - none of them are real"
+      ],
+      "ageDays": 82,
+      "weather": "overcast, 18°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "6ef84d30"
+    },
+    {
+      "date": "2026-09-24",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "☰",
+      "paragraphs": [
+        "secret to freedom and happiness is to cease to cherish your opinions"
+      ],
+      "ageDays": 83,
+      "weather": "clear, 16°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "84133563"
+    },
+    {
+      "date": "2026-09-23",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌫️",
+      "paragraphs": [
+        "Divine Mother may Thy love being peace and harmony to all"
+      ],
+      "ageDays": 84,
+      "weather": "light rain, 18°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "e2b1c7c0"
+    },
+    {
+      "date": "2026-09-22",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🕯️",
+      "paragraphs": [
+        "one's dharma is moksha"
+      ],
+      "ageDays": 85,
+      "weather": "overcast, 16°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "b04e2719"
+    },
+    {
+      "date": "2026-09-21",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🕯️",
+      "paragraphs": [
+        "man is an interior castle with seven dwelling places in whom God lives"
+      ],
+      "ageDays": 86,
+      "weather": "overcast, 17°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "944c852e"
+    },
+    {
+      "date": "2026-09-20",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🪵",
+      "paragraphs": [
+        "those who play the game do not see as clearly as those who watch"
+      ],
+      "ageDays": 87,
+      "weather": "overcast, 18°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "6425ab60"
+    },
+    {
+      "date": "2026-09-19",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌀",
+      "paragraphs": [
+        "the feeling of being understood emanates tears from the heart"
+      ],
+      "ageDays": 88,
+      "weather": "light rain, 19°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "c344fbf4"
+    },
+    {
+      "date": "2026-09-18",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "☰",
+      "paragraphs": [
+        "surrendering of positionalities is surrendering of ego in an illusory world"
+      ],
+      "ageDays": 89,
+      "weather": "overcast, 19°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "361b6226"
+    },
+    {
+      "date": "2026-09-17",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "△",
+      "paragraphs": [
+        "once a man is set on his purpose, no one can take it away from him"
+      ],
+      "ageDays": 90,
+      "weather": "overcast, 18°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "dfb4ded4"
+    },
+    {
+      "date": "2026-09-16",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌧️",
+      "paragraphs": [
+        "mind for others, no mind for yourself"
+      ],
+      "ageDays": 91,
+      "weather": "overcast, 17°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "ea44e98e"
+    },
+    {
+      "date": "2026-09-15",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌙",
+      "paragraphs": [
+        "making the right cut somewhere between the support and collapse"
+      ],
+      "ageDays": 92,
+      "weather": "overcast, 18°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "d6fbac91"
+    },
+    {
+      "date": "2026-09-14",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "〰️",
+      "paragraphs": [
+        "the objective of education is to teach self-reliance"
+      ],
+      "ageDays": 93,
+      "weather": "overcast, 20°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "02b77c6c"
+    },
+    {
+      "date": "2026-09-13",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "⛩️",
+      "paragraphs": [
+        "aggregation of marginal gains"
+      ],
+      "ageDays": 94,
+      "weather": "clear, 21°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "7e45624b"
+    },
+    {
+      "date": "2026-09-12",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "❂",
+      "paragraphs": [
+        "an eye for an eye leaves the whole world blind"
+      ],
+      "ageDays": 95,
+      "weather": "overcast, 20°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "e979179e"
+    },
+    {
+      "date": "2026-09-11",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🕊️",
+      "paragraphs": [
+        "only an idiot and a sage break man-made laws; they are nearest to the heart of God"
+      ],
+      "ageDays": 96,
+      "weather": "overcast, 19°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "34c6b4d8"
+    },
+    {
+      "date": "2026-09-10",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "☁️",
+      "paragraphs": [
+        "if the news is fake, imagine history"
+      ],
+      "ageDays": 97,
+      "weather": "light rain, 18°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "7436d3b3"
+    },
+    {
+      "date": "2026-09-09",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌾",
+      "paragraphs": [
+        "reflection for even the most boring moments"
+      ],
+      "ageDays": 98,
+      "weather": "overcast, 17°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "85017bf8"
+    },
+    {
+      "date": "2026-09-08",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🪵",
+      "paragraphs": [
+        "better late than never and action better than reaction"
+      ],
+      "ageDays": 99,
+      "weather": "overcast, 23°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "dbe21952"
+    },
+    {
+      "date": "2026-09-07",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🔔",
+      "paragraphs": [
+        "wool, titanium, carbon fiber"
+      ],
+      "ageDays": 100,
+      "weather": "light rain, 20°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "4604a57b"
+    },
+    {
+      "date": "2026-09-06",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "❂",
+      "paragraphs": [
+        "send with third-eye, receive with heart"
+      ],
+      "ageDays": 101,
+      "weather": "light rain, 19°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "6441e458"
+    },
+    {
+      "date": "2026-09-05",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "❂",
+      "paragraphs": [
+        "a sick man in bed only has one wish"
+      ],
+      "ageDays": 102,
+      "weather": "overcast, 20°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "c527a22b"
+    },
+    {
+      "date": "2026-09-04",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "⚇",
+      "paragraphs": [
+        "language has limited way of communication while opening up channels for misunderstandings"
+      ],
+      "ageDays": 103,
+      "weather": "light rain, 16°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "0abc7a91"
+    },
+    {
+      "date": "2026-09-03",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "☁️",
+      "paragraphs": [
+        "saving souls is the name of the game"
+      ],
+      "ageDays": 104,
+      "weather": "overcast, 19°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "976d7cbf"
+    },
+    {
+      "date": "2026-09-02",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "△",
+      "paragraphs": [
+        "there is nothing greater than the power of the mind"
+      ],
+      "ageDays": 105,
+      "weather": "overcast, 22°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "60804b60"
+    },
+    {
+      "date": "2026-09-01",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🗻",
+      "paragraphs": [
+        "do what works, not only at the moment, but long-lastingly"
+      ],
+      "ageDays": 106,
+      "weather": "clear, 21°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "d065668b"
+    },
+    {
+      "date": "2026-08-31",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "△",
+      "paragraphs": [
+        "agitated chitta becomes restless wasted energy"
+      ],
+      "ageDays": 107,
+      "weather": "clear, 21°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "4821eb14"
+    },
+    {
+      "date": "2026-08-30",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🕯️",
+      "paragraphs": [
+        "all is process; all is change"
+      ],
+      "ageDays": 108,
+      "weather": "overcast, 22°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "be704db4"
+    },
+    {
+      "date": "2026-08-28",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🐚",
+      "paragraphs": [
+        "there can be no peace of mind without strength of mind"
+      ],
+      "ageDays": 110,
+      "weather": "overcast, 21°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "3626ce67"
+    },
+    {
+      "date": "2026-08-27",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "∞",
+      "paragraphs": [
+        "be comfortable within your purse; extravagance will buy you discomfort"
+      ],
+      "ageDays": 111,
+      "weather": "overcast, 23°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "0f2c1876"
+    },
+    {
+      "date": "2026-08-26",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌫️",
+      "paragraphs": [
+        "familiarity plus impersonality breeds love"
+      ],
+      "ageDays": 112,
+      "weather": "clear, 23°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "ef3d3276"
+    },
+    {
+      "date": "2026-08-25",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🗻",
+      "paragraphs": [
+        "remembrance is a form of meeting; forgetfulness is a form of freedom"
+      ],
+      "ageDays": 113,
+      "weather": "clear, 22°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "e32aea54"
+    },
+    {
+      "date": "2026-08-24",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🕯️",
+      "paragraphs": [
+        "remove toxic people from your life and do it fast"
+      ],
+      "ageDays": 114,
+      "weather": "overcast, 22°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "58c1290d"
+    },
+    {
+      "date": "2026-08-23",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "⚇",
+      "paragraphs": [
+        "as the heart feels, the mind thinks"
+      ],
+      "ageDays": 115,
+      "weather": "overcast, 22°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "9442823b"
+    },
+    {
+      "date": "2026-08-22",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "∞",
+      "paragraphs": [
+        "deportment, countenance, and speech are essential to cultivate for one's character"
+      ],
+      "ageDays": 116,
+      "weather": "clear, 22°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "d3ab6aa6"
+    },
+    {
+      "date": "2026-08-21",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "∞",
+      "paragraphs": [
+        "birds born in cages think flying is a disease"
+      ],
+      "ageDays": 117,
+      "weather": "clear, 21°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "df568ee4"
+    },
+    {
+      "date": "2026-08-20",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌧️",
+      "paragraphs": [
+        "center everywhere; circumference nowhere"
+      ],
+      "ageDays": 118,
+      "weather": "overcast, 21°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "aafcb834"
+    },
+    {
+      "date": "2026-08-19",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🐚",
+      "paragraphs": [
+        "a peace beyond all understanding can be reached when still and calm"
+      ],
+      "ageDays": 119,
+      "weather": "clear, 21°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "36406489"
+    },
+    {
+      "date": "2026-08-18",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "〰️",
+      "paragraphs": [
+        "go positive; go first; and be constant in doing it"
+      ],
+      "ageDays": 120,
+      "weather": "overcast, 21°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "270d5834"
+    },
+    {
+      "date": "2026-08-17",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "≡",
+      "paragraphs": [
+        "it is not necessary to hope in order to persevere"
+      ],
+      "ageDays": 121,
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "d282555a"
+    },
+    {
+      "date": "2026-08-15",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🐚",
+      "paragraphs": [
+        "joy is the solution, not the reward"
+      ],
+      "ageDays": 123,
+      "weather": "overcast, 21°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "18c8a6f5"
+    },
+    {
+      "date": "2026-08-14",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "⚇",
+      "paragraphs": [
+        "if you know your why you will find any how"
+      ],
+      "ageDays": 124,
+      "weather": "light rain, 19°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "549bd0b7"
+    },
+    {
+      "date": "2026-08-13",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "◯",
+      "paragraphs": [
+        "rich in kind; rich in mind"
+      ],
+      "ageDays": 125,
+      "weather": "overcast, 20°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "3fd2135a"
+    },
+    {
+      "date": "2026-08-12",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "∞",
+      "paragraphs": [
+        "constant consistency begets trust and trust can be broken by inconsistency"
+      ],
+      "ageDays": 126,
+      "weather": "overcast, 18°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "db2a0686"
+    },
+    {
+      "date": "2026-08-11",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌙",
+      "paragraphs": [
+        "evolve in consciousness"
+      ],
+      "ageDays": 127,
+      "weather": "overcast, 18°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "fcb23eb9"
+    },
+    {
+      "date": "2026-08-10",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🔔",
+      "paragraphs": [
+        "sorrow looks back, worry looks around, faith looks up"
+      ],
+      "ageDays": 128,
+      "weather": "clear, 19°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "777bb97e"
+    },
+    {
+      "date": "2026-08-09",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "〰️",
+      "paragraphs": [
+        "personal finance is more personal than it is finance"
+      ],
+      "ageDays": 129,
+      "weather": "overcast, 21°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "60ff8836"
+    },
+    {
+      "date": "2026-08-06",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌾",
+      "paragraphs": [
+        "live simply so that others may simply live"
+      ],
+      "ageDays": 132,
+      "weather": "overcast, 23°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "d3339782"
+    },
+    {
+      "date": "2026-08-05",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🕊️",
+      "paragraphs": [
+        "shakti has will of its own"
+      ],
+      "ageDays": 133,
+      "weather": "overcast, 23°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "57b966e3"
+    },
+    {
+      "date": "2026-08-04",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🪨",
+      "paragraphs": [
+        "learn to be comfortable within your purse"
+      ],
+      "ageDays": 134,
+      "weather": "clear, 21°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "1b8c1367"
+    },
+    {
+      "date": "2026-08-02",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "💧",
+      "paragraphs": [
+        "the unexamined life is not worth living"
+      ],
+      "ageDays": 136,
+      "weather": "clear, 24°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "fbe55313"
+    },
+    {
+      "date": "2026-08-01",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🐚",
+      "paragraphs": [
+        "the mind is intrinsically incapable of discerning essence from appearance"
+      ],
+      "ageDays": 137,
+      "weather": "overcast, 24°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "ba854063"
+    },
+    {
+      "date": "2026-07-31",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🌿",
+      "paragraphs": [
+        "when ecstasy comes, everything goes"
+      ],
+      "ageDays": 138,
+      "weather": "clear, 22°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "76d9718b"
+    },
+    {
+      "date": "2026-07-30",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "meditation",
+      "glyph": "🐚",
+      "paragraphs": [
+        "be totally empty to welcome the divine as a guest"
+      ],
+      "ageDays": 139,
+      "weather": "clear, 23°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 0,
+      "heardId": "873542ab"
+    },
+    {
+      "date": "2026-07-29",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Kōya-san Okunoin",
+      "coords": [
+        135.589,
+        34.2167
+      ],
+      "kind": "threshold",
+      "glyph": "🕯️",
+      "paragraphs": [
+        "Cedars stand in rows. A lamp burns in daylight. No one comes to relight it."
+      ],
+      "ageDays": 140,
+      "weather": "overcast, 22°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 5,
+      "heard": "ego thinks, consciousness knows, Self is",
+      "heardId": "c95133b2"
+    },
+    {
+      "date": "2026-07-28",
+      "route": "shikoku-88",
+      "stage": 3,
+      "stageName": "Hashimoto",
+      "coords": [
+        135.604,
+        34.312
+      ],
+      "kind": "offering",
+      "glyph": "🌧️",
+      "paragraphs": [
+        "Rain finds the river. The river is already wet. Cedars lean toward the mountain."
+      ],
+      "ageDays": 141,
+      "weather": "light rain, 28°C",
+      "kmFromStart": 4,
+      "kmSinceLastEntry": 2.6,
+      "heard": "potentiality into actuality",
+      "heardId": "fbe8c961"
+    },
+    {
+      "date": "2026-07-27",
+      "route": "shikoku-88",
+      "stage": 2,
+      "stageName": "Wakayama",
+      "coords": [
+        135.17,
+        34.23
+      ],
+      "kind": "meditation",
+      "glyph": "⛩️",
+      "paragraphs": [
+        "gratefulness is being willing to surrender to life's flow"
+      ],
+      "ageDays": 142,
+      "weather": "overcast, 28°C",
+      "kmFromStart": 1.4,
+      "kmSinceLastEntry": 1.4,
+      "heardId": "aa9c238d"
+    },
+    {
+      "date": "2026-07-26",
+      "route": "shikoku-88",
+      "stage": 1,
+      "stageName": "Tokushima port",
+      "coords": [
+        134.555,
+        34.067
+      ],
+      "kind": "meditation",
+      "glyph": "🕊️",
+      "paragraphs": [
+        "today's debts are tomorrow's profits"
+      ],
+      "ageDays": 143,
+      "weather": "overcast, 30°C",
+      "kmFromStart": 0,
+      "kmSinceLastEntry": 0,
+      "heardId": "01b4d1a0"
+    },
+    {
+      "date": "2026-07-25",
+      "route": "shikoku-88",
+      "stage": 88,
+      "stageName": "Okubo-ji",
+      "coords": [
+        134.207,
+        34.191
+      ],
+      "kind": "meditation",
+      "glyph": "🐚",
+      "paragraphs": [
+        "you are loved and cherished, dearly, forever"
+      ],
+      "ageDays": 144,
+      "weather": "overcast, 26°C",
+      "kmFromStart": 1080.5,
+      "kmSinceLastEntry": 12.299999999999955,
+      "heardId": "6a76ca5b"
+    },
+    {
+      "date": "2026-07-24",
+      "route": "shikoku-88",
+      "stage": 87,
+      "stageName": "Nagao-ji",
+      "coords": [
+        134.172,
+        34.267
+      ],
+      "kind": "offering",
+      "glyph": "☁️",
+      "paragraphs": [
+        "The gate stands open. A camphor leaf falls. The cloud does not move."
+      ],
+      "ageDays": 145,
+      "weather": "overcast, 29°C",
+      "kmFromStart": 1068.2,
+      "kmSinceLastEntry": 7,
+      "heard": "today's profits are tomorrow's debts",
+      "heardId": "c9de7c1c"
+    },
+    {
+      "date": "2026-07-23",
+      "route": "shikoku-88",
+      "stage": 86,
+      "stageName": "Shido-ji",
+      "coords": [
+        134.18,
+        34.324
+      ],
+      "kind": "meditation",
+      "glyph": "⚇",
+      "paragraphs": [
+        "patience is surrender is harmony"
+      ],
+      "ageDays": 146,
+      "weather": "clear, 30°C",
+      "kmFromStart": 1061.2,
+      "kmSinceLastEntry": 6.5,
+      "heardId": "e100e1df"
+    },
+    {
+      "date": "2026-07-22",
+      "route": "shikoku-88",
+      "stage": 85,
+      "stageName": "Yakuri-ji",
+      "coords": [
+        134.14,
+        34.36
+      ],
+      "kind": "offering",
+      "glyph": "🗻",
+      "paragraphs": [
+        "A chestnut opens on the stone. The sword peaks keep still. No hand near it."
+      ],
+      "ageDays": 147,
+      "weather": "clear, 28°C",
+      "kmFromStart": 1054.7,
+      "kmSinceLastEntry": 5.400000000000091,
+      "heard": "don't do anything that someone else could do",
+      "heardId": "13159127"
+    },
+    {
+      "date": "2026-07-21",
+      "route": "shikoku-88",
+      "stage": 84,
+      "stageName": "Yashima-ji",
+      "coords": [
+        134.101,
+        34.358
+      ],
+      "kind": "meditation",
+      "glyph": "🔔",
+      "paragraphs": [
+        "relax and release to shift polarity"
+      ],
+      "ageDays": 148,
+      "weather": "overcast, 27°C",
+      "kmFromStart": 1049.3,
+      "kmSinceLastEntry": 14.099999999999909,
+      "heardId": "e14cfa7c"
+    },
+    {
+      "date": "2026-07-20",
+      "route": "shikoku-88",
+      "stage": 83,
+      "stageName": "Ichinomiya-ji",
+      "coords": [
+        134.027,
+        34.287
+      ],
+      "kind": "meditation",
+      "glyph": "🌙",
+      "paragraphs": [
+        "maintenance of the body is important"
+      ],
+      "ageDays": 149,
+      "weather": "clear, 29°C",
+      "kmFromStart": 1035.2,
+      "kmSinceLastEntry": 11.5,
+      "heardId": "bd914ab0"
+    },
+    {
+      "date": "2026-07-19",
+      "route": "shikoku-88",
+      "stage": 82,
+      "stageName": "Negoro-ji",
+      "coords": [
+        133.961,
+        34.345
+      ],
+      "kind": "offering",
+      "glyph": "🌫️",
+      "paragraphs": [
+        "Mist in the cedars. The bronze beast at the gate keeps its mouth open. Nothing goes in."
+      ],
+      "ageDays": 150,
+      "weather": "overcast, 25°C",
+      "kmFromStart": 1023.7,
+      "kmSinceLastEntry": 5,
+      "heard": "ideas come spontaneously not logically",
+      "heardId": "2c0b55c0"
+    },
+    {
+      "date": "2026-07-18",
+      "route": "shikoku-88",
+      "stage": 81,
+      "stageName": "Shiromine-ji",
+      "coords": [
+        133.927,
+        34.334
+      ],
+      "kind": "meditation",
+      "glyph": "☁️",
+      "paragraphs": [
+        "still mind, stills minds"
+      ],
+      "ageDays": 151,
+      "weather": "overcast, 27°C",
+      "kmFromStart": 1018.7,
+      "kmSinceLastEntry": 6.5,
+      "heardId": "4195ec2d"
+    },
+    {
+      "date": "2026-07-17",
+      "route": "shikoku-88",
+      "stage": 80,
+      "stageName": "Sanuki Kokubun-ji",
+      "coords": [
+        133.944,
+        34.303
+      ],
+      "kind": "meditation",
+      "glyph": "🌾",
+      "paragraphs": [
+        "calmly active and actively calm"
+      ],
+      "ageDays": 152,
+      "weather": "overcast, 27°C",
+      "kmFromStart": 1012.2,
+      "kmSinceLastEntry": 6.900000000000091,
+      "heardId": "fb8b9941"
+    },
+    {
+      "date": "2026-07-16",
+      "route": "shikoku-88",
+      "stage": 79,
+      "stageName": "Tenno-ji",
+      "coords": [
+        133.883,
+        34.311
+      ],
+      "kind": "meditation",
+      "glyph": "∞",
+      "paragraphs": [
+        "energy begets more energy"
+      ],
+      "ageDays": 153,
+      "weather": "overcast, 28°C",
+      "kmFromStart": 1005.3,
+      "kmSinceLastEntry": 5.899999999999977,
+      "heardId": "412b5d0d"
+    },
+    {
+      "date": "2026-07-15",
+      "route": "shikoku-88",
+      "stage": 78,
+      "stageName": "Gosho-ji",
+      "coords": [
+        133.825,
+        34.307
+      ],
+      "kind": "offering",
+      "glyph": "🌀",
+      "paragraphs": [
+        "Overcast. A snail on the gatepost, going around, not up."
+      ],
+      "ageDays": 154,
+      "weather": "overcast, 28°C",
+      "kmFromStart": 999.4,
+      "kmSinceLastEntry": 7.199999999999932,
+      "heard": "everything sacred moves in a circle",
+      "heardId": "4a9999d2"
+    },
+    {
+      "date": "2026-07-14",
+      "route": "shikoku-88",
+      "stage": 77,
+      "stageName": "Doryu-ji",
+      "coords": [
+        133.763,
+        34.277
+      ],
+      "kind": "meditation",
+      "glyph": "🔔",
+      "paragraphs": [
+        "all a guru can do is to set the right environment to create the right situations"
+      ],
+      "ageDays": 155,
+      "weather": "overcast, 27°C",
+      "kmFromStart": 992.2,
+      "kmSinceLastEntry": 3.900000000000091,
+      "heardId": "f9dd8bfc"
+    },
+    {
+      "date": "2026-07-13",
+      "route": "shikoku-88",
+      "stage": 76,
+      "stageName": "Konzo-ji",
+      "coords": [
+        133.781,
+        34.25
+      ],
+      "kind": "meditation",
+      "glyph": "🐚",
+      "paragraphs": [
+        "when you see a good move, look for a better one"
+      ],
+      "ageDays": 156,
+      "weather": "overcast, 29°C",
+      "kmFromStart": 988.3,
+      "kmSinceLastEntry": 3.8999999999999773,
+      "heardId": "bf241869"
+    },
+    {
+      "date": "2026-07-12",
+      "route": "shikoku-88",
+      "stage": 75,
+      "stageName": "Zentsu-ji",
+      "coords": [
+        133.774,
+        34.225
+      ],
+      "kind": "offering",
+      "glyph": "∅",
+      "paragraphs": [
+        "Under the temple, no light. A wall to follow. The duck goes down."
+      ],
+      "ageDays": 157,
+      "weather": "overcast, 26°C",
+      "kmFromStart": 984.4,
+      "kmSinceLastEntry": 3.7999999999999545,
+      "heard": "desire plus energy toward fulfillment is will power",
+      "heardId": "122084c3"
+    },
+    {
+      "date": "2026-07-11",
+      "route": "shikoku-88",
+      "stage": 74,
+      "stageName": "Koyama-ji",
+      "coords": [
+        133.766,
+        34.233
+      ],
+      "kind": "offering",
+      "glyph": "🌿",
+      "paragraphs": [
+        "A hill in the shape of a helmet. Moss takes it back."
+      ],
+      "ageDays": 158,
+      "weather": "overcast, 27°C",
+      "kmFromStart": 980.6,
+      "kmSinceLastEntry": 3.800000000000068,
+      "heard": "the greatest superpower is the ability to change yourself",
+      "heardId": "ffd381ae"
+    },
+    {
+      "date": "2026-07-10",
+      "route": "shikoku-88",
+      "stage": 73,
+      "stageName": "Shusshaka-ji",
+      "coords": [
+        133.75,
+        34.219
+      ],
+      "kind": "offering",
+      "glyph": "🗻",
+      "paragraphs": [
+        "The cliff leans out to look at the plain. The duck does the same."
+      ],
+      "ageDays": 159,
+      "weather": "overcast, 26°C",
+      "kmFromStart": 976.8,
+      "kmSinceLastEntry": 0.5,
+      "heard": "how you do anything is how you do everything",
+      "heardId": "5facd45f"
+    },
+    {
+      "date": "2026-07-09",
+      "route": "shikoku-88",
+      "stage": 72,
+      "stageName": "Mandara-ji",
+      "coords": [
+        133.75,
+        34.223
+      ],
+      "kind": "offering",
+      "glyph": "🪵",
+      "paragraphs": [
+        "An old camphor leans over the wall. Its shade arrives before the gate does."
+      ],
+      "ageDays": 160,
+      "weather": "overcast, 25°C",
+      "kmFromStart": 976.3,
+      "kmSinceLastEntry": 4.099999999999909,
+      "heard": "inspiration channels unlimited energy",
+      "heardId": "807bc351"
+    },
+    {
+      "date": "2026-07-08",
+      "route": "shikoku-88",
+      "stage": 71,
+      "stageName": "Iyadani-ji",
+      "coords": [
+        133.724,
+        34.23
+      ],
+      "kind": "offering",
+      "glyph": "🪨",
+      "paragraphs": [
+        "Stairs climb the cliff. At the top, more stairs."
+      ],
+      "ageDays": 161,
+      "weather": "overcast, 23°C",
+      "kmFromStart": 972.2,
+      "kmSinceLastEntry": 11.300000000000068,
+      "heard": "it seemed like a good idea at the time",
+      "heardId": "f2d0ac0b"
+    },
+    {
+      "date": "2026-07-07",
+      "route": "shikoku-88",
+      "stage": 70,
+      "stageName": "Motoyama-ji",
+      "coords": [
+        133.694,
+        34.14
+      ],
+      "kind": "meditation",
+      "glyph": "🌿",
+      "paragraphs": [
+        "change your underlying magnetism and you can change your life"
+      ],
+      "ageDays": 162,
+      "weather": "overcast, 26°C",
+      "kmFromStart": 960.9,
+      "kmSinceLastEntry": 4.5,
+      "heardId": "9e717a17"
+    },
+    {
+      "date": "2026-07-06",
+      "route": "shikoku-88",
+      "stage": 69,
+      "stageName": "Kannon-ji",
+      "coords": [
+        133.648,
+        34.135
+      ],
+      "kind": "meditation",
+      "glyph": "🐚",
+      "paragraphs": [
+        "stay true to an idea to let it guide you on where it wants to go"
+      ],
+      "ageDays": 163,
+      "weather": "overcast, 25°C",
+      "kmFromStart": 956.4,
+      "kmSinceLastEntry": 0,
+      "heardId": "087cf4ec"
+    },
+    {
+      "date": "2026-07-05",
+      "route": "shikoku-88",
+      "stage": 68,
+      "stageName": "Jinne-in",
+      "coords": [
+        133.647,
+        34.134
+      ],
+      "kind": "offering",
+      "glyph": "🕯️",
+      "paragraphs": [
+        "An empty bowl on the altar. Nothing in it. That is what it holds."
+      ],
+      "ageDays": 164,
+      "weather": "overcast, 25°C",
+      "kmFromStart": 956.4,
+      "kmSinceLastEntry": 18.100000000000023,
+      "heard": "the sacrifice of the mind is the totality of all sacred sacrifices",
+      "heardId": "eb195256"
+    },
+    {
+      "date": "2026-07-03",
+      "route": "shikoku-88",
+      "stage": 66,
+      "stageName": "Unpen-ji",
+      "coords": [
+        133.724,
+        34.035
+      ],
+      "kind": "offering",
+      "glyph": "🌫️",
+      "paragraphs": [
+        "Mist goes up the mountain. Rain comes down. The same water, going both ways."
+      ],
+      "ageDays": 166,
+      "weather": "overcast, 18°C",
+      "kmFromStart": 938.3,
+      "kmSinceLastEntry": 64.5,
+      "heard": "dying and birthing is the same coin of opposite sides",
+      "heardId": "9052ba9c"
+    },
+    {
+      "date": "2026-07-01",
+      "route": "shikoku-88",
+      "stage": 64,
+      "stageName": "Maegami-ji",
+      "coords": [
+        133.161,
+        33.89
+      ],
+      "kind": "meditation",
+      "glyph": "🐚",
+      "paragraphs": [
+        "how you do anything is how you do everything"
+      ],
+      "ageDays": 168,
+      "weather": "light rain, 26°C",
+      "kmFromStart": 873.8,
+      "kmSinceLastEntry": 3.199999999999932,
+      "heardId": "5facd45f"
+    },
+    {
+      "date": "2026-06-30",
+      "route": "shikoku-88",
+      "stage": 63,
+      "stageName": "Kichijo-ji",
+      "coords": [
+        133.129,
+        33.896
+      ],
+      "kind": "offering",
+      "glyph": "⛩️",
+      "paragraphs": [
+        "Marks scratched on the gatepost. Alone, nothing. Strung together, a road."
+      ],
+      "ageDays": 169,
+      "weather": "overcast, 24°C",
+      "kmFromStart": 870.6,
+      "kmSinceLastEntry": 1.3999999999999773,
+      "heard": "words have limited meaning but words stringed into a story is powerful",
+      "heardId": "8a1b575f"
+    },
+    {
+      "date": "2026-06-29",
+      "route": "shikoku-88",
+      "stage": 62,
+      "stageName": "Hoju-ji",
+      "coords": [
+        133.115,
+        33.897
+      ],
+      "kind": "meditation",
+      "glyph": "∞",
+      "paragraphs": [
+        "the more you let go the more you receive"
+      ],
+      "ageDays": 170,
+      "weather": "overcast, 24°C",
+      "kmFromStart": 869.2,
+      "kmSinceLastEntry": 1.3000000000000682,
+      "heardId": "6139a896"
+    },
+    {
+      "date": "2026-06-27",
+      "route": "shikoku-88",
+      "stage": 61,
+      "stageName": "Koon-ji",
+      "coords": [
+        133.103,
+        33.894
+      ],
+      "kind": "offering",
+      "glyph": "🍃",
+      "paragraphs": [
+        "Wind fills the empty robe on the line. Nothing inside. Still it moves."
+      ],
+      "ageDays": 172,
+      "weather": "overcast, 23°C",
+      "kmFromStart": 867.9,
+      "kmSinceLastEntry": 9.600000000000023,
+      "heard": "wear the world like a light garment",
+      "heardId": "8f7ff3be"
+    },
+    {
+      "date": "2026-06-26",
+      "route": "shikoku-88",
+      "stage": 60,
+      "stageName": "Yokomine-ji",
+      "coords": [
+        133.111,
+        33.838
+      ],
+      "kind": "offering",
+      "glyph": "🌫️",
+      "paragraphs": [
+        "Fog swallows the mountain. The stone steps climb into it and do not stop."
+      ],
+      "ageDays": 173,
+      "weather": "light rain, 18°C",
+      "kmFromStart": 858.3,
+      "kmSinceLastEntry": 33.09999999999991,
+      "heard": "God Christ Guru",
+      "heardId": "80eb4960"
+    },
+    {
+      "date": "2026-06-24",
+      "route": "shikoku-88",
+      "stage": 58,
+      "stageName": "Senyu-ji",
+      "coords": [
+        132.977,
+        34.013
+      ],
+      "kind": "offering",
+      "glyph": "🌿",
+      "paragraphs": [
+        "The trail forks. The duck steps off it, into the wet grass."
+      ],
+      "ageDays": 175,
+      "weather": "light rain, 20°C",
+      "kmFromStart": 825.2,
+      "kmSinceLastEntry": 5.5,
+      "heard": "do different things than the norm and life comes back with different outcomes",
+      "heardId": "4301d160"
+    },
+    {
+      "date": "2026-06-22",
+      "route": "shikoku-88",
+      "stage": 56,
+      "stageName": "Taisan-ji",
+      "coords": [
+        132.975,
+        34.05
+      ],
+      "kind": "offering",
+      "glyph": "💧",
+      "paragraphs": [
+        "Steam off the kettle. It climbs, bends, falls back as rain."
+      ],
+      "ageDays": 177,
+      "weather": "light rain, 20°C",
+      "kmFromStart": 819.7,
+      "kmSinceLastEntry": 6.400000000000091,
+      "heard": "when the breath is turned back on itself, it becomes light",
+      "heardId": "6a27361e"
+    },
+    {
+      "date": "2026-06-20",
+      "route": "shikoku-88",
+      "stage": 54,
+      "stageName": "Enmei-ji",
+      "coords": [
+        132.964,
+        34.067
+      ],
+      "kind": "meditation",
+      "glyph": "☁️",
+      "paragraphs": [
+        "liquidity begets more liquidity; energy begets more energy"
+      ],
+      "ageDays": 179,
+      "weather": "light rain, 26°C",
+      "kmFromStart": 813.3,
+      "kmSinceLastEntry": 36.89999999999998,
+      "heardId": "25395297"
+    },
+    {
+      "date": "2026-06-18",
+      "route": "shikoku-88",
+      "stage": 52,
+      "stageName": "Taisan-ji",
+      "coords": [
+        132.715,
+        33.885
+      ],
+      "kind": "meditation",
+      "glyph": "◯",
+      "paragraphs": [
+        "being honest but fair is the best policy"
+      ],
+      "ageDays": 181,
+      "weather": "overcast, 21°C",
+      "kmFromStart": 776.4,
+      "kmSinceLastEntry": 11.199999999999932,
+      "heardId": "ce3bfd3a"
+    },
+    {
+      "date": "2026-06-17",
+      "route": "shikoku-88",
+      "stage": 51,
+      "stageName": "Ishite-ji",
+      "coords": [
+        132.796,
+        33.848
+      ],
+      "kind": "offering",
+      "glyph": "🪨",
+      "paragraphs": [
+        "A stone in a closed hand. The hand opens on its own. The stone stays."
+      ],
+      "ageDays": 182,
+      "weather": "overcast, 23°C",
+      "kmFromStart": 765.2,
+      "kmSinceLastEntry": 2.800000000000068,
+      "heard": "self-reliance is breaking away from self-centeredness",
+      "heardId": "3e3f53b2"
+    },
+    {
+      "date": "2026-06-16",
+      "route": "shikoku-88",
+      "stage": 50,
+      "stageName": "Hanta-ji",
+      "coords": [
+        132.805,
+        33.828
+      ],
+      "kind": "offering",
+      "glyph": "🌾",
+      "paragraphs": [
+        "Rice cools in the bowl. A sparrow takes a grain. The bowl does not grow lighter."
+      ],
+      "ageDays": 183,
+      "weather": "overcast, 23°C",
+      "kmFromStart": 762.4,
+      "kmSinceLastEntry": 1.7999999999999545,
+      "heard": "there is sensual eating and wise eating",
+      "heardId": "81b71cba"
+    },
+    {
+      "date": "2026-06-15",
+      "route": "shikoku-88",
+      "stage": 49,
+      "stageName": "Jodo-ji",
+      "coords": [
+        132.809,
+        33.817
+      ],
+      "kind": "offering",
+      "glyph": "🌿",
+      "paragraphs": [
+        "A seed on the temple step. No hand placed it. Green already in the crack."
+      ],
+      "ageDays": 184,
+      "weather": "overcast, 22°C",
+      "kmFromStart": 760.6,
+      "kmSinceLastEntry": 3.2000000000000455,
+      "heard": "your words are the seeds of your soul, your soul is the farmer, the world is your field",
+      "heardId": "2d4aa033"
+    },
+    {
+      "date": "2026-06-14",
+      "route": "shikoku-88",
+      "stage": 48,
+      "stageName": "Sairin-ji",
+      "coords": [
+        132.814,
+        33.794
+      ],
+      "kind": "offering",
+      "glyph": "💧",
+      "paragraphs": [
+        "Pines stand at the gate. A well holds the sky. The water does not reach for it."
+      ],
+      "ageDays": 185,
+      "weather": "overcast, 20°C",
+      "kmFromStart": 757.4,
+      "kmSinceLastEntry": 4.399999999999977,
+      "heard": "transcend the tendencies of humanness",
+      "heardId": "5de16830"
+    },
+    {
+      "date": "2026-06-13",
+      "route": "shikoku-88",
+      "stage": 47,
+      "stageName": "Yasaka-ji",
+      "coords": [
+        132.813,
+        33.758
+      ],
+      "kind": "offering",
+      "glyph": "〰️",
+      "paragraphs": [
+        "A broom leans on the gate. The gravel lies even. No one tends it now."
+      ],
+      "ageDays": 186,
+      "weather": "overcast, 23°C",
+      "kmFromStart": 753,
+      "kmSinceLastEntry": 0.8999999999999773,
+      "heard": "there is something nice about organizing and its completion",
+      "heardId": "4261f001"
+    },
+    {
+      "date": "2026-06-12",
+      "route": "shikoku-88",
+      "stage": 46,
+      "stageName": "Joruri-ji",
+      "coords": [
+        132.819,
+        33.754
+      ],
+      "kind": "meditation",
+      "glyph": "∞",
+      "paragraphs": [
+        "i expect nothing; i can handle anything"
+      ],
+      "ageDays": 187,
+      "weather": "overcast, 21°C",
+      "kmFromStart": 752.1,
+      "kmSinceLastEntry": 29.5,
+      "heardId": "819bf13e"
+    },
+    {
+      "date": "2026-06-11",
+      "route": "shikoku-88",
+      "stage": 45,
+      "stageName": "Iwaya-ji",
+      "coords": [
+        132.981,
+        33.659
+      ],
+      "kind": "offering",
+      "glyph": "🪨",
+      "paragraphs": [
+        "A hall clings to the cliff. The cliff holds the mountain. No one holds the cliff."
+      ],
+      "ageDays": 188,
+      "weather": "overcast, 17°C",
+      "kmFromStart": 722.6,
+      "kmSinceLastEntry": 8.399999999999977,
+      "heard": "easy is right; begin right, and you are easy",
+      "heardId": "924c8554"
+    },
+    {
+      "date": "2026-06-10",
+      "route": "shikoku-88",
+      "stage": 44,
+      "stageName": "Daiho-ji",
+      "coords": [
+        132.912,
+        33.661
+      ],
+      "kind": "offering",
+      "glyph": "🌿",
+      "paragraphs": [
+        "A cedar holds the slope. It asks the slope for nothing."
+      ],
+      "ageDays": 189,
+      "weather": "clear, 16°C",
+      "kmFromStart": 714.2,
+      "kmSinceLastEntry": 67.20000000000005,
+      "heard": "i learn only to be contented",
+      "heardId": "3d64ba58"
+    },
+    {
+      "date": "2026-06-09",
+      "route": "shikoku-88",
+      "stage": 43,
+      "stageName": "Meiseki-ji",
+      "coords": [
+        132.519,
+        33.369
+      ],
+      "kind": "meditation",
+      "glyph": "🕊️",
+      "paragraphs": [
+        "invert, always invert"
+      ],
+      "ageDays": 190,
+      "weather": "overcast, 16°C",
+      "kmFromStart": 647,
+      "kmSinceLastEntry": 10.600000000000023,
+      "heardId": "2b4418ac"
+    },
+    {
+      "date": "2026-06-08",
+      "route": "shikoku-88",
+      "stage": 42,
+      "stageName": "Butsumoku-ji",
+      "coords": [
+        132.581,
+        33.311
+      ],
+      "kind": "offering",
+      "glyph": "🌧️",
+      "paragraphs": [
+        "Rain on one tile, then the next. The roof does not hurry to finish."
+      ],
+      "ageDays": 191,
+      "weather": "light rain, 18°C",
+      "kmFromStart": 636.4,
+      "kmSinceLastEntry": 2.6000000000000227,
+      "heard": "pursuits that cannot scale",
+      "heardId": "1329fb1c"
+    },
+    {
+      "date": "2026-06-07",
+      "route": "shikoku-88",
+      "stage": 41,
+      "stageName": "Ryuko-ji",
+      "coords": [
+        132.599,
+        33.295
+      ],
+      "kind": "meditation",
+      "glyph": "◯",
+      "paragraphs": [
+        "suffering is required; misery is optional"
+      ],
+      "ageDays": 192,
+      "weather": "clear, 20°C",
+      "kmFromStart": 633.8,
+      "kmSinceLastEntry": 50.19999999999993,
+      "heardId": "d04c79da"
+    },
+    {
+      "date": "2026-06-06",
+      "route": "shikoku-88",
+      "stage": 40,
+      "stageName": "Kanjizai-ji",
+      "coords": [
+        132.564,
+        32.965
+      ],
+      "kind": "offering",
+      "glyph": "💧",
+      "paragraphs": [
+        "Stream meets stream below the gate. Neither asks which is older. The water knows."
+      ],
+      "ageDays": 193,
+      "weather": "overcast, 23°C",
+      "kmFromStart": 583.6,
+      "kmSinceLastEntry": 25.800000000000068,
+      "heard": "when the wise meet, there is only harmony and understanding",
+      "heardId": "733e5a20"
+    },
+    {
+      "date": "2026-06-05",
+      "route": "shikoku-88",
+      "stage": 39,
+      "stageName": "Enko-ji",
+      "coords": [
+        132.774,
+        32.961
+      ],
+      "kind": "meditation",
+      "glyph": "🌀",
+      "paragraphs": [
+        "habit broken doesn't mean habit lost"
+      ],
+      "ageDays": 194,
+      "weather": "overcast, 21°C",
+      "kmFromStart": 557.8,
+      "kmSinceLastEntry": 53.099999999999966,
+      "heardId": "95d3071b"
+    },
+    {
+      "date": "2026-06-04",
+      "route": "shikoku-88",
+      "stage": 38,
+      "stageName": "Kongofuku-ji",
+      "coords": [
+        133.019,
+        32.726
+      ],
+      "kind": "offering",
+      "glyph": "🕯️",
+      "paragraphs": [
+        "A lighthouse turns. No ship asks for it. The dark keeps coming."
+      ],
+      "ageDays": 195,
+      "weather": "unknown",
+      "kmFromStart": 504.7,
+      "kmSinceLastEntry": 80.69999999999999,
+      "heard": "to play in the Play",
+      "heardId": "cf122115"
+    },
+    {
+      "date": "2026-06-03",
+      "route": "shikoku-88",
+      "stage": 37,
+      "stageName": "Iwamoto-ji",
+      "coords": [
+        133.135,
+        33.208
+      ],
+      "kind": "meditation",
+      "glyph": "🪷",
+      "paragraphs": [
+        "speed of communication has always been the key in supremacy"
+      ],
+      "ageDays": 196,
+      "weather": "overcast, 22°C",
+      "kmFromStart": 424,
+      "kmSinceLastEntry": 58.5,
+      "heardId": "1f93bd28"
+    },
+    {
+      "date": "2026-06-02",
+      "route": "shikoku-88",
+      "stage": 36,
+      "stageName": "Shoryu-ji",
+      "coords": [
+        133.451,
+        33.426
+      ],
+      "kind": "offering",
+      "glyph": "🌧️",
+      "paragraphs": [
+        "Rain falls into the sea. Each drop vanishes where it lands. The sea does not fill."
+      ],
+      "ageDays": 197,
+      "weather": "rain, 23°C",
+      "kmFromStart": 365.5,
+      "kmSinceLastEntry": 13.899999999999977,
+      "heard": "all experience is a magic show",
+      "heardId": "7489bf2b"
+    },
+    {
+      "date": "2026-06-01",
+      "route": "shikoku-88",
+      "stage": 35,
+      "stageName": "Kiyotaki-ji",
+      "coords": [
+        133.41,
+        33.513
+      ],
+      "kind": "offering",
+      "glyph": "🪨",
+      "paragraphs": [
+        "The stone step is worn smooth. Each foot finds the hollow the last foot leaves."
+      ],
+      "ageDays": 198,
+      "weather": "overcast, 20°C",
+      "kmFromStart": 351.6,
+      "kmSinceLastEntry": 9.800000000000011,
+      "heard": "habit develops remembrance",
+      "heardId": "d00ceef4"
+    },
+    {
+      "date": "2026-05-31",
+      "route": "shikoku-88",
+      "stage": 34,
+      "stageName": "Tanema-ji",
+      "coords": [
+        133.488,
+        33.492
+      ],
+      "kind": "meditation",
+      "glyph": "❂",
+      "paragraphs": [
+        "God works in mysterious and wondrous ways"
+      ],
+      "ageDays": 199,
+      "weather": "clear, 22°C",
+      "kmFromStart": 341.8,
+      "kmSinceLastEntry": 6.300000000000011,
+      "heardId": "a4ed46ec"
+    },
+    {
+      "date": "2026-05-30",
+      "route": "shikoku-88",
+      "stage": 33,
+      "stageName": "Sekkei-ji",
+      "coords": [
+        133.543,
+        33.501
+      ],
+      "kind": "offering",
+      "glyph": "☁️",
+      "paragraphs": [
+        "A feather drops on the stones. The wind takes it. Nothing here asks to be carried."
+      ],
+      "ageDays": 200,
+      "weather": "overcast, 24°C",
+      "kmFromStart": 335.5,
+      "kmSinceLastEntry": 13.199999999999989,
+      "heard": "travel light physically, mentally and spiritually",
+      "heardId": "5081f290"
+    },
+    {
+      "date": "2026-05-28",
+      "route": "shikoku-88",
+      "stage": 31,
+      "stageName": "Chikurin-ji",
+      "coords": [
+        133.577,
+        33.547
+      ],
+      "kind": "offering",
+      "glyph": "🍃",
+      "paragraphs": [
+        "Light through bamboo. The shadows move. The bamboo does not."
+      ],
+      "ageDays": 202,
+      "weather": "overcast, 23°C",
+      "kmFromStart": 322.3,
+      "kmSinceLastEntry": 5.699999999999989,
+      "heard": "thoughts aren't tied to the real self",
+      "heardId": "d93317a1"
+    },
+    {
+      "date": "2026-05-27",
+      "route": "shikoku-88",
+      "stage": 30,
+      "stageName": "Zenraku-ji",
+      "coords": [
+        133.578,
+        33.592
+      ],
+      "kind": "meditation",
+      "glyph": "🌀",
+      "paragraphs": [
+        "quiet environment brings peace of mind and deep work"
+      ],
+      "ageDays": 203,
+      "weather": "light rain, 22°C",
+      "kmFromStart": 316.6,
+      "kmSinceLastEntry": 6.900000000000034,
+      "heardId": "1e245d96"
+    },
+    {
+      "date": "2026-05-26",
+      "route": "shikoku-88",
+      "stage": 29,
+      "stageName": "Tosa Kokubun-ji",
+      "coords": [
+        133.64,
+        33.599
+      ],
+      "kind": "offering",
+      "glyph": "🪵",
+      "paragraphs": [
+        "Cedar pillars hold the gate. A swallow turns inside the eaves. The wood does not move."
+      ],
+      "ageDays": 204,
+      "weather": "unknown",
+      "kmFromStart": 309.7,
+      "kmSinceLastEntry": 9.199999999999989,
+      "heard": "50-50 odds that pays three to one",
+      "heardId": "9db5ebeb"
+    },
+    {
+      "date": "2026-05-25",
+      "route": "shikoku-88",
+      "stage": 28,
+      "stageName": "Dainichi-ji",
+      "coords": [
+        133.705,
+        33.578
+      ],
+      "kind": "offering",
+      "glyph": "🌫️",
+      "paragraphs": [
+        "Mist sits on the temple roof. The tiles stay where they are. No one asks them to."
+      ],
+      "ageDays": 205,
+      "weather": "overcast, 21°C",
+      "kmFromStart": 300.5,
+      "kmSinceLastEntry": 37.5,
+      "heard": "the attraction for drugs is spiritual",
+      "heardId": "1453f7c8"
+    },
+    {
+      "date": "2026-05-24",
+      "route": "shikoku-88",
+      "stage": 27,
+      "stageName": "Konomine-ji",
+      "coords": [
+        133.975,
+        33.468
+      ],
+      "kind": "meditation",
+      "glyph": "🌙",
+      "paragraphs": [
+        "flash of an image in the mind comes from where?"
+      ],
+      "ageDays": 206,
+      "weather": "overcast, 18°C",
+      "kmFromStart": 263,
+      "kmSinceLastEntry": 31.30000000000001,
+      "heardId": "3eefe344"
+    },
+    {
+      "date": "2026-05-22",
+      "route": "shikoku-88",
+      "stage": 25,
+      "stageName": "Shinsho-ji",
+      "coords": [
+        134.148,
+        33.288
+      ],
+      "kind": "offering",
+      "glyph": "🐚",
+      "paragraphs": [
+        "Stone steps climb from the harbor. A boat returns. No hand on the tiller."
+      ],
+      "ageDays": 208,
+      "weather": "overcast, 22°C",
+      "kmFromStart": 231.7,
+      "kmSinceLastEntry": 6.5,
+      "heard": "vividness of a memory equals to the intensity of an experience plus elapsed time",
+      "heardId": "4e3c1eb2"
+    },
+    {
+      "date": "2026-05-21",
+      "route": "shikoku-88",
+      "stage": 24,
+      "stageName": "Hotsumisaki-ji",
+      "coords": [
+        134.176,
+        33.249
+      ],
+      "kind": "meditation",
+      "glyph": "🗻",
+      "paragraphs": [
+        "one, two, or out"
+      ],
+      "ageDays": 209,
+      "weather": "overcast, 23°C",
+      "kmFromStart": 225.2,
+      "kmSinceLastEntry": 75.39999999999998,
+      "heardId": "4cc509a6"
+    },
+    {
+      "date": "2026-05-20",
+      "route": "shikoku-88",
+      "stage": 23,
+      "stageName": "Yakuo-ji",
+      "coords": [
+        134.528,
+        33.732
+      ],
+      "kind": "offering",
+      "glyph": "🌧️",
+      "paragraphs": [
+        "Rain falls on the healing temple's steps. Coins darken under water. The stairs forget which year is which."
+      ],
+      "ageDays": 210,
+      "weather": "light rain, 23°C",
+      "kmFromStart": 149.8,
+      "kmSinceLastEntry": 30.60000000000001,
+      "heard": "there’s no point in trying to save the world, for the world you see does not even exist",
+      "heardId": "fa315cfe"
+    },
+    {
+      "date": "2026-05-18",
+      "route": "shikoku-88",
+      "stage": 21,
+      "stageName": "Tairyu-ji",
+      "coords": [
+        134.522,
+        33.883
+      ],
+      "kind": "offering",
+      "glyph": "🗻",
+      "paragraphs": [
+        "The cable car hums up the mountain. Empty. The dragon stays in its rock."
+      ],
+      "ageDays": 212,
+      "weather": "clear, 17°C",
+      "kmFromStart": 119.2,
+      "kmSinceLastEntry": 6.700000000000003,
+      "heard": "do not do what you want so that you may do what you like",
+      "heardId": "3feca2be"
+    },
+    {
+      "date": "2026-05-17",
+      "route": "shikoku-88",
+      "stage": 20,
+      "stageName": "Kakurin-ji",
+      "coords": [
+        134.506,
+        33.914
+      ],
+      "kind": "meditation",
+      "glyph": "🌙",
+      "paragraphs": [
+        "transmission of teachings only happens by creating the right situation to receive the teaching"
+      ],
+      "ageDays": 213,
+      "weather": "clear, 17°C",
+      "kmFromStart": 112.5,
+      "kmSinceLastEntry": 13.099999999999994,
+      "heardId": "8344b3f1"
+    },
+    {
+      "date": "2026-05-16",
+      "route": "shikoku-88",
+      "stage": 19,
+      "stageName": "Tatsue-ji",
+      "coords": [
+        134.606,
+        33.968
+      ],
+      "kind": "offering",
+      "glyph": "💧",
+      "paragraphs": [
+        "The river moves. The reflected mountain does not. Both stay where they are."
+      ],
+      "ageDays": 214,
+      "weather": "overcast, 20°C",
+      "kmFromStart": 99.4,
+      "kmSinceLastEntry": 4,
+      "heard": "conflict only exists in the observer but not the observed",
+      "heardId": "c27d009b"
+    },
+    {
+      "date": "2026-05-15",
+      "route": "shikoku-88",
+      "stage": 18,
+      "stageName": "Onzan-ji",
+      "coords": [
+        134.578,
+        33.986
+      ],
+      "kind": "meditation",
+      "glyph": "🌀",
+      "paragraphs": [
+        "drama involves emotions which are delusions"
+      ],
+      "ageDays": 215,
+      "weather": "clear, 19°C",
+      "kmFromStart": 95.4,
+      "kmSinceLastEntry": 16.80000000000001,
+      "heardId": "b7e6b43c"
+    },
+    {
+      "date": "2026-05-14",
+      "route": "shikoku-88",
+      "stage": 17,
+      "stageName": "Ido-ji",
+      "coords": [
+        134.485,
+        34.085
+      ],
+      "kind": "offering",
+      "glyph": "🌀",
+      "paragraphs": [
+        "The bucket goes down. Comes up. Goes down. Comes up. The well keeps it."
+      ],
+      "ageDays": 216,
+      "weather": "overcast, 20°C",
+      "kmFromStart": 78.6,
+      "kmSinceLastEntry": 2.799999999999997,
+      "heard": "find work you want to keep doing is the great work of your life",
+      "heardId": "65b4b8ca"
+    },
+    {
+      "date": "2026-05-13",
+      "route": "shikoku-88",
+      "stage": 16,
+      "stageName": "Kannon-ji",
+      "coords": [
+        134.474,
+        34.068
+      ],
+      "kind": "offering",
+      "glyph": "🪷",
+      "paragraphs": [
+        "A stone bowl of rainwater. Birds drink, then leave it for the sky."
+      ],
+      "ageDays": 217,
+      "weather": "overcast, 20°C",
+      "kmFromStart": 75.8,
+      "kmSinceLastEntry": 1.7999999999999972,
+      "heard": "bad luck borne nobly is good luck",
+      "heardId": "e82a32cf"
+    },
+    {
+      "date": "2026-05-12",
+      "route": "shikoku-88",
+      "stage": 15,
+      "stageName": "Awa Kokubun-ji",
+      "coords": [
+        134.474,
+        34.056
+      ],
+      "kind": "offering",
+      "glyph": "💧",
+      "paragraphs": [
+        "A stone basin. The water inside holds the sky. Nothing else stirs."
+      ],
+      "ageDays": 218,
+      "weather": "overcast, 20°C",
+      "kmFromStart": 74,
+      "kmSinceLastEntry": 0.7999999999999972,
+      "heard": "the truly move the world you must first become unmoved by it",
+      "heardId": "6336917c"
+    },
+    {
+      "date": "2026-05-11",
+      "route": "shikoku-88",
+      "stage": 14,
+      "stageName": "Joraku-ji",
+      "coords": [
+        134.476,
+        34.05
+      ],
+      "kind": "offering",
+      "glyph": "🌧️",
+      "paragraphs": [
+        "The kanji say eternal happiness. The rain says nothing."
+      ],
+      "ageDays": 219,
+      "weather": "clear, 15°C",
+      "kmFromStart": 73.2,
+      "kmSinceLastEntry": 2.299999999999997,
+      "heard": "many hands make miracle",
+      "heardId": "85b7c447"
+    },
+    {
+      "date": "2026-05-10",
+      "route": "shikoku-88",
+      "stage": 13,
+      "stageName": "Dainichi-ji",
+      "coords": [
+        134.463,
+        34.038
+      ],
+      "kind": "meditation",
+      "glyph": "❂",
+      "paragraphs": [
+        "whole is greater than the sum of the parts"
+      ],
+      "ageDays": 220,
+      "kmFromStart": 70.9,
+      "kmSinceLastEntry": 0,
+      "heardId": "909e3310"
+    },
+    {
+      "date": "2026-05-09",
+      "route": "shikoku-88",
+      "stage": 13,
+      "stageName": "Dainichi-ji",
+      "coords": [
+        134.463,
+        34.038
+      ],
+      "kind": "meditation",
+      "glyph": "〰️",
+      "paragraphs": [
+        "there is nothing you can do wrong"
+      ],
+      "ageDays": 221,
+      "kmFromStart": 70.9,
+      "kmSinceLastEntry": 0,
+      "heardId": "bdd941ba"
+    },
+    {
+      "date": "2026-05-08",
+      "route": "shikoku-88",
+      "stage": 13,
+      "stageName": "Dainichi-ji",
+      "coords": [
+        134.463,
+        34.038
+      ],
+      "kind": "meditation",
+      "glyph": "🐚",
+      "paragraphs": [
+        "attention is the beginning of devotion"
+      ],
+      "ageDays": 222,
+      "kmFromStart": 70.9,
+      "kmSinceLastEntry": 0,
+      "heardId": "100ac6ee"
+    },
+    {
+      "date": "2026-05-07",
+      "route": "shikoku-88",
+      "stage": 13,
+      "stageName": "Dainichi-ji",
+      "coords": [
+        134.463,
+        34.038
+      ],
+      "kind": "meditation",
+      "glyph": "☁️",
+      "paragraphs": [
+        "connecting the dots is only possible through reflection"
+      ],
+      "ageDays": 223,
+      "kmFromStart": 70.9,
+      "kmSinceLastEntry": 0,
+      "heardId": "8c39797a"
+    },
+    {
+      "date": "2026-05-06",
+      "route": "shikoku-88",
+      "stage": 13,
+      "stageName": "Dainichi-ji",
+      "coords": [
+        134.463,
+        34.038
+      ],
+      "kind": "meditation",
+      "glyph": "◯",
+      "paragraphs": [
+        "mind generates thoughts is akin to God creating everything in His dream"
+      ],
+      "ageDays": 224,
+      "kmFromStart": 70.9,
+      "kmSinceLastEntry": 0,
+      "heardId": "c710ee24"
+    },
+    {
+      "date": "2026-05-05",
+      "route": "shikoku-88",
+      "stage": 13,
+      "stageName": "Dainichi-ji",
+      "coords": [
+        134.463,
+        34.038
+      ],
+      "kind": "offering",
+      "glyph": "🔔",
+      "paragraphs": [
+        "A bell here. A bell there. Same name on both gates."
+      ],
+      "ageDays": 225,
+      "weather": "overcast, 15°C",
+      "kmFromStart": 70.9,
+      "kmSinceLastEntry": 20.800000000000004
+    },
+    {
+      "date": "2026-05-03",
+      "route": "shikoku-88",
+      "stage": 12,
+      "stageName": "Shozan-ji",
+      "coords": [
+        134.31,
+        33.985
+      ],
+      "kind": "offering",
+      "glyph": "🪨",
+      "paragraphs": [
+        "Stone steps, slick with rain. Moss fills what feet have worn."
+      ],
+      "ageDays": 227,
+      "weather": "light rain, 18°C",
+      "kmFromStart": 50.1,
+      "kmSinceLastEntry": 12.899999999999999
+    },
+    {
+      "date": "2026-05-02",
+      "route": "shikoku-88",
+      "stage": 11,
+      "stageName": "Fujii-dera",
+      "coords": [
+        134.349,
+        34.052
+      ],
+      "kind": "offering",
+      "glyph": "🌿",
+      "paragraphs": [
+        "Wisteria over the gate. Bees enter, leave, enter again."
+      ],
+      "ageDays": 228,
+      "weather": "overcast, 18°C",
+      "kmFromStart": 37.2,
+      "kmSinceLastEntry": 9.300000000000004
+    },
+    {
+      "date": "2026-05-01",
+      "route": "shikoku-88",
+      "stage": 10,
+      "stageName": "Kirihata-ji",
+      "coords": [
+        134.304,
+        34.108
+      ],
+      "kind": "offering",
+      "glyph": "☁️",
+      "paragraphs": [
+        "Cloth on the bench. The wind lifts one corner."
+      ],
+      "ageDays": 229,
+      "weather": "overcast, 14°C",
+      "kmFromStart": 27.9,
+      "kmSinceLastEntry": 3.799999999999997
+    },
+    {
+      "date": "2026-04-30",
+      "route": "shikoku-88",
+      "stage": 9,
+      "stageName": "Horin-ji",
+      "coords": [
+        134.334,
+        34.104
+      ],
+      "kind": "offering",
+      "glyph": "💧",
+      "paragraphs": [
+        "Rain across the rooftiles. Each tile drinks once and holds nothing."
+      ],
+      "ageDays": 230,
+      "weather": "rain, 16°C",
+      "kmFromStart": 24.1,
+      "kmSinceLastEntry": 7.800000000000001
+    },
+    {
+      "date": "2026-04-27",
+      "route": "shikoku-88",
+      "stage": 6,
+      "stageName": "Anraku-ji",
+      "coords": [
+        134.388,
+        34.118
+      ],
+      "kind": "offering",
+      "glyph": "🌫️",
+      "paragraphs": [
+        "Steam rises from a stone basin. Nothing asks where it goes."
+      ],
+      "ageDays": 233,
+      "weather": "overcast, 18°C",
+      "kmFromStart": 16.3,
+      "kmSinceLastEntry": 5.300000000000001
+    },
+    {
+      "date": "2026-04-26",
+      "route": "shikoku-88",
+      "stage": 5,
+      "stageName": "Jizo-ji",
+      "coords": [
+        134.432,
+        34.137
+      ],
+      "kind": "offering",
+      "glyph": "🌧️",
+      "paragraphs": [
+        "Rain finds the stone lantern. The lantern keeps its shape."
+      ],
+      "ageDays": 234,
+      "weather": "rain, 14°C",
+      "kmFromStart": 11,
+      "kmSinceLastEntry": 2
+    },
+    {
+      "date": "2026-04-25",
+      "route": "shikoku-88",
+      "stage": 4,
+      "stageName": "Dainichi-ji",
+      "coords": [
+        134.431,
+        34.151
+      ],
+      "kind": "offering",
+      "glyph": "🔔",
+      "paragraphs": [
+        "A bell. No wind. The bell waits."
+      ],
+      "ageDays": 235,
+      "weather": "clear, 15°C",
+      "kmFromStart": 9,
+      "kmSinceLastEntry": 5
+    },
+    {
+      "date": "2026-04-24",
+      "route": "shikoku-88",
+      "stage": 3,
+      "stageName": "Konsen-ji",
+      "coords": [
+        134.469,
+        34.147
+      ],
+      "kind": "offering",
+      "glyph": "💧",
+      "paragraphs": [
+        "A bucket by the well. The rope is old. The water is older."
+      ],
+      "ageDays": 236,
+      "weather": "overcast, 15°C",
+      "kmFromStart": 4,
+      "kmSinceLastEntry": 2.6
+    },
+    {
+      "date": "2026-04-23",
+      "route": "shikoku-88",
+      "stage": 2,
+      "stageName": "Gokuraku-ji",
+      "coords": [
+        134.49,
+        34.156
+      ],
+      "kind": "offering",
+      "glyph": "🌿",
+      "paragraphs": [
+        "Moss on the step. Older than the step."
+      ],
+      "ageDays": 237,
+      "weather": "overcast, 14°C",
+      "kmFromStart": 1.4,
+      "kmSinceLastEntry": 1.4
+    },
+    {
+      "date": "2026-04-22",
+      "route": "shikoku-88",
+      "stage": 1,
+      "stageName": "Ryozen-ji",
+      "coords": [
+        134.503,
+        34.16
+      ],
+      "kind": "offering",
+      "glyph": "⛩️",
+      "paragraphs": [
+        "The gate. The gate was always going to be open."
+      ],
+      "ageDays": 238,
+      "kmFromStart": 0
+    }
+  ],
+  "routePath": {
+    "kumano-kodo-nakahechi": [
+      [
+        135.504,
+        33.776
+      ],
+      [
+        135.5293252,
+        33.7942677
+      ],
+      [
+        135.606,
+        33.814
+      ],
+      [
+        135.721,
+        33.862
+      ],
+      [
+        135.774,
+        33.84
+      ]
+    ]
+  },
+  "pilgrimages": [
+    {
+      "route": "shikoku-88",
+      "name": "Shikoku Henro",
+      "startedAt": "2026-04-22",
+      "restedAt": "2026-07-29",
+      "lastDate": "2026-12-08",
+      "km": 1200,
+      "archive": "https://cdn.jsdelivr.net/gh/walktalkmeditate/rubberduck-walk@main/archive/shikoku-88.json",
+      "nameJa": "四国八十八箇所",
+      "sealJa": "高野山"
+    },
+    {
+      "route": "kumano-kodo-nakahechi",
+      "name": "Kumano Kodō",
+      "startedAt": "2026-12-09",
+      "restedAt": "2026-12-16",
+      "lastDate": "2026-12-16",
+      "km": 36,
+      "archive": "https://cdn.jsdelivr.net/gh/walktalkmeditate/rubberduck-walk@main/archive/kumano-kodo-nakahechi.json",
+      "nameJa": "熊野古道",
+      "sealJa": "那智"
+    }
+  ]
+}
