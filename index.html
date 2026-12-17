@@ -611,17 +611,55 @@
 
     .trail.is-drawn .trail-ink { stroke-dashoffset: 0; }
 
-    .trail-since-ink {
+    /* The stretch walked while you were away, mended like a cracked bowl
+       (kintsugi): red lacquer, wet the visit it appears; the next visit it
+       comes back, gold dust settles on it, and it dries to gold. Gold is
+       only ever a mend. */
+    .trail { --kin: #A97B2A; --kin-light: #EBCD7C; --urushi: #8C3A22; }
+    [data-theme="dark"] .trail { --kin: #D2A74E; --kin-light: #F5E0A0; --urushi: #C86A4A; }
+
+    .trail-seam path {
       fill: none;
-      stroke: var(--dawn);
       stroke-linecap: round;
       stroke-linejoin: round;
-      opacity: 0;
-      transition: opacity 0.9s ease 2.2s;
     }
+    .trail-seam-lacquer { stroke: var(--urushi); opacity: 0; }
+    .trail-seam-wet { stroke: color-mix(in srgb, var(--urushi) 40%, #fff); opacity: 0; }
+    .trail-seam-gold { stroke: var(--kin); opacity: 0; }
+    .trail-seam-shine { stroke: var(--kin-light); opacity: 0; }
+    .trail-seam-sheen { stroke: #fff6d8; stroke-dasharray: 0.05 2; stroke-dashoffset: 0.1; opacity: 0.9; }
+    .trail-seam-dust circle { fill: var(--kin-light); opacity: 0; }
 
-    .trail.is-drawn .trail-since-ink { opacity: 0.9; }
-    .trail.is-quick .trail-since-ink { transition-duration: 0.5s; transition-delay: 1s; }
+    .trail-seam--dried .trail-seam-lacquer { transition: opacity 0.6s ease 2.2s; }
+    .trail-seam--dried .trail-seam-gold { transition: opacity 1.2s ease 3.1s; }
+    .trail-seam--dried .trail-seam-shine { transition: opacity 1s ease 3.7s; }
+    .trail-seam--wet .trail-seam-lacquer {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 1.5s cubic-bezier(0.45, 0, 0.25, 1) 2.3s, opacity 0.2s ease 2.3s;
+    }
+    .trail-seam--wet .trail-seam-wet { transition: opacity 0.8s ease 3.6s; }
+    .trail-seam--dried ~ .trail-seam--wet .trail-seam-lacquer { transition-delay: 4.3s, 4.3s; }
+    .trail-seam--dried ~ .trail-seam--wet .trail-seam-wet { transition-delay: 5.6s; }
+
+    .trail.is-drawn .trail-seam-lacquer { opacity: 0.95; stroke-dashoffset: 0; }
+    .trail.is-drawn .trail-seam-wet { opacity: 0.4; }
+    .trail.is-drawn .trail-seam-gold { opacity: 1; }
+    .trail.is-drawn .trail-seam-shine { opacity: 0.85; }
+    .trail.is-drawn .trail-seam-sheen { animation: trail-seam-sheen 11s linear 5.2s infinite; }
+    .trail.is-drawn .trail-seam-dust circle { animation: trail-seam-dust 1.5s ease-out calc(2.5s + var(--i) * 40ms) both; }
+    .trail.is-quick .trail-seam path { transition-duration: 0.5s; transition-delay: 1s; }
+    .trail.is-quick .trail-seam-dust { display: none; }
+
+    @keyframes trail-seam-dust {
+      0%   { opacity: 0; transform: translateY(-9px); }
+      35%  { opacity: 0.95; }
+      100% { opacity: 0; transform: translateY(0); }
+    }
+    @keyframes trail-seam-sheen {
+      0%        { stroke-dashoffset: 0.1; }
+      30%, 100% { stroke-dashoffset: -1.1; }
+    }
 
     /* The light at the lantern's place now (js/collective-trail.js sky()). */
     .trail-wash { fill: url(#trail-wash); }
@@ -741,7 +779,7 @@
       margin-bottom: var(--padding-md);
     }
 
-    .trail-since { color: color-mix(in srgb, var(--dawn) 70%, var(--ink-fog)); }
+    .trail-since { color: color-mix(in srgb, var(--urushi) 55%, var(--ink-fog)); }
 
     .trail-question {
       font-family: var(--font-display);
@@ -1019,6 +1057,9 @@
       .trail-info { transition: none; }
       .trail-ripple { animation: none; opacity: 0; }
       .trail-walker { animation: none; opacity: 0.6; }
+      .trail-seam path { transition: none !important; stroke-dasharray: none; }
+      .trail-seam-sheen,
+      .trail-seam-dust { display: none; }
     }
 
     /* The way into /seek, in the walk story's scene 05. Its breath is
@@ -1983,7 +2024,7 @@
 
         <div class="story-links reveal">
           <a href="https://walktalkmeditate.org" target="_blank" rel="noopener noreferrer">
-            Inspired by the practice of Walk, Talk, Meditate <span class="link-mark" aria-hidden="true">&#8258;</span>
+            Inspired by the practice of walk · talk · meditate <span class="link-mark" aria-hidden="true">&#8258;</span>
           </a>
           <a href="https://github.com/walktalkmeditate/pilgrim-ios" target="_blank" rel="noopener noreferrer">
             iOS source on GitHub <span class="link-mark" aria-hidden="true">&#8984;</span> <span class="link-version" data-app-release="ios">2.1.0</span>

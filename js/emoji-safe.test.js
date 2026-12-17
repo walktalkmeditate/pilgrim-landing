@@ -68,7 +68,7 @@ console.log('\n=== the homepage\'s story links, each its own mark ===\n');
 
 const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const links = (home.match(/<div class="story-links reveal">[\s\S]*?<\/div>/) || [''])[0];
-const MARKS = [['Inspired by the practice of Walk, Talk, Meditate', '&#8258;'], ['iOS source on GitHub', '&#8984;'],
+const MARKS = [['Inspired by the practice of walk · talk · meditate', '&#8258;'], ['iOS source on GitHub', '&#8984;'],
   ['Android source on GitHub', '&#9658;'], ['Press Kit', '&#10086;']];
 MARKS.forEach(function (m) {
   ok(new RegExp(m[0] + ' <span class="link-mark[\\w -]*" aria-hidden="true">' + m[1] + '</span>').test(links),

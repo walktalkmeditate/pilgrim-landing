@@ -266,7 +266,8 @@ const BASELINE_KB = {
   // +1.52 (179.50): the line wears its sky — dew on the walked line at dawn, motes in the golden hour, fireflies at dusk and night, a handful laid along the part walked, on the scene on stage only (js/walk-story-alive.js +1.23, css/walk-story.css +0.30).
   // +4.59 (184.09): the lightbox made of the walk — a photo never shows the last one first (+0.33); it opens in the sky of the scene it was taken in, grows out of the pin tapped and goes back into it, stands as its sepia print and develops, drifts, steps by arrow, key, swipe or the seven pins on scene 07's route inked to it, and closes on a brush ensō (js/walk-story-relics.js +2.65, css/walk-story.css +1.25, index.html +0.69).
   // +0.52 (184.61): the story's links end in their own marks, none with an emoji form (⁂ ⌘ ► ❦ for ↗), the apps' versions sit beside their source, and the newest release by its name under the footer's store badges, baked from GitHub by scripts/bake-app-releases.mjs (index.html +0.52).
-  'index.html':                                 184.61,
+  // +1.41 (186.02): the stretch walked while you were away is mended like a cracked bowl — wet red lacquer the visit it appears, gold dust settling and drying to gold the visit after, said in one line (js/collective-trail.js +0.55, js/collective-trail-view.js +0.29, index.html +0.57).
+  'index.html':                                 186.02,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).
@@ -317,7 +318,8 @@ const BASELINE_KB = {
   'terms.html':                                 15.96,
   'seek.html':                                  16.91,
   'now.html':                                    9.63,
-  '404.html':                                    5.24,
+  // +6.78 (12.02): a broken link is a real break, so the 404 mends one — a tea bowl broken along the address's own cracks draws together, red lacquer seeps down them, gold dust settles and they turn gold (js/kintsugi.js +3.65, js/kintsugi-view.js +1.57, css/404.css +1.25; +0.32 of earlier drift). Still the lightest page on the site.
+  '404.html':                                   12.02,
   // Twelve Walkers (2026-11-29): a chapter is its prose, margin notes, the
   // walker's seal and assembled prompt inline, plus css/walkers.css and
   // js/walkers.js shared by the twelve. Sarah is pinned

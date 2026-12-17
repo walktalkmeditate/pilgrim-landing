@@ -148,20 +148,29 @@
 
   /* A visit is one sitting: loads within 30 minutes of the last continue
      it, so a reload keeps the line it showed. `saved` is what the last
-     visit stored ({km, at, prevKm, prevAt}); returns the km to measure
-     from (or null on a first visit) and what to store now. */
+     visit stored ({km, at, prevKm, prevAt, beforeKm}); returns the km to
+     measure from (or null on a first visit) with `before`, the km that
+     visit measured from in turn, so the stretch it showed can come back
+     dried; and what to store now. */
   var SAME_VISIT_MS = 30 * 60 * 1000;
+  function num(x) { return typeof x === 'number' && isFinite(x); }
   function visitStep(saved, km, now){
-    var valid = saved && isFinite(saved.km) && saved.km >= 0 && isFinite(saved.at);
+    var valid = saved && num(saved.km) && saved.km >= 0 && num(saved.at);
     if (!valid) return { baseline: null, next: { km: km, at: now } };
+    var from, before;
     if (now - saved.at > SAME_VISIT_MS) {
-      return { baseline: { km: saved.km, at: saved.at }, next: { km: km, at: now, prevKm: saved.km, prevAt: saved.at } };
+      from = { km: saved.km, at: saved.at };
+      before = saved.prevKm;
+    } else if (num(saved.prevKm) && num(saved.prevAt)) {
+      from = { km: saved.prevKm, at: saved.prevAt };
+      before = saved.beforeKm;
+    } else {
+      return { baseline: null, next: { km: km, at: now } };
     }
-    var had = isFinite(saved.prevKm) && isFinite(saved.prevAt);
-    return {
-      baseline: had ? { km: saved.prevKm, at: saved.prevAt } : null,
-      next: had ? { km: km, at: now, prevKm: saved.prevKm, prevAt: saved.prevAt } : { km: km, at: now }
-    };
+    from.before = num(before) && before < from.km ? before : null;
+    var next = { km: km, at: now, prevKm: from.km, prevAt: from.at };
+    if (from.before !== null) next.beforeKm = from.before;
+    return { baseline: from, next: next };
   }
 
   var NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -190,19 +199,50 @@
     return (d < 10 ? Math.round(d * 10) / 10 : Math.round(d)).toLocaleString('en-US') + (imperial ? ' mi' : ' km');
   }
 
-  /* The line, and the stretches of the drawn road walked since. `road` is
-     null toward a horizon, where there are no places to name. */
+  /* The stretches of the drawn road between two totals: one, or across the
+     end of a pass two, or all of it. */
+  function spansBetween(road, routeKm, fromKm, toKm){
+    var a = place(road, routeKm, fromKm), b = place(road, routeKm, toKm);
+    if (toKm - fromKm >= routeKm) return [[0, b.length]];
+    return b.passes === a.passes ? [[a.arc, b.arc]] : [[a.arc, a.length], [0, b.arc]];
+  }
+
+  /* The line, and the stretches of the drawn road walked since: `spans`,
+     drawn in wet lacquer, and `dried`, the stretch the last visit showed,
+     come back gold. `road` is null toward a horizon, where there are no
+     places to name and no road to lacquer. */
   var SINCE_MIN_KM = 0.5;
+  var WET_LINE = 'Come back, and that stretch will have dried to gold.';
+  var DRIED_LINE = "Last time's stretch has dried to gold.";
   function since(road, routeKm, baseline, km, now, tz, imperial){
     if (!baseline || !(km - baseline.km >= SINCE_MIN_KM)) return null;
     var walked = km - baseline.km;
     var head = 'Since you were here ' + whenAgo(baseline.at, now, tz) + ", we've walked " + distanceText(walked, imperial);
-    if (!road) return { text: head + '.', spans: [] };
-    var a = place(road, routeKm, baseline.km), b = place(road, routeKm, km);
-    if (walked >= routeKm) return { text: head + ', more than the whole road.', spans: [[0, b.length]] };
+    if (!road) return { text: head + '.', spans: [], dried: [] };
+    var b = place(road, routeKm, km);
+    if (walked >= routeKm) return { text: head + ', more than the whole road. ' + WET_LINE, spans: [[0, b.length]], dried: [] };
+    var a = place(road, routeKm, baseline.km);
     var from = nearPlace(road, a), to = nearPlace(road, b);
-    var spans = b.passes === a.passes ? [[a.arc, b.arc]] : [[a.arc, a.length], [0, b.arc]];
-    return { text: head + (from === to ? ', near ' + to : ', from ' + from + ' to ' + to) + '.', spans: spans };
+    var dried = num(baseline.before) && baseline.km - baseline.before >= SINCE_MIN_KM
+      ? spansBetween(road, routeKm, baseline.before, baseline.km) : [];
+    return {
+      text: head + (from === to ? ', near ' + to : ', from ' + from + ' to ' + to) + '. ' + (dried.length ? DRIED_LINE : WET_LINE),
+      spans: spansBetween(road, routeKm, baseline.km, km),
+      dried: dried
+    };
+  }
+
+  /* Where gold dust settles along a stretch: every `step` of its length,
+     at most `max`, each a little off the line, the same every time. */
+  function dustAlong(line, step, max){
+    var at = arcs(line), length = at[at.length - 1];
+    var n = Math.min(max, Math.floor(length / step));
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var p = pointAt(line, at, (i + 0.5) * length / n);
+      out.push([p.x + ((i * 7) % 5 - 2) * 0.6, p.y + ((i * 3) % 5 - 2) * 0.6]);
+    }
+    return out;
   }
 
   // --- tomorrow ---
@@ -341,7 +381,7 @@
     points: points, arcs: arcs, pointAt: pointAt, stretch: stretch, pathD: pathD,
     place: place, ordinal: ordinal, templeReached: templeReached, placeLine: placeLine,
     stamp: stamp, cosmicScene: cosmicScene,
-    visitStep: visitStep, whenAgo: whenAgo, since: since, tomorrowLine: tomorrowLine,
+    visitStep: visitStep, whenAgo: whenAgo, since: since, dustAlong: dustAlong, tomorrowLine: tomorrowLine,
     lanternWhere: lanternWhere, sunAltitude: sunAltitude, sky: sky,
     bandDays: bandDays, bandReadout: bandReadout, bandTurnings: bandTurnings, TURNINGS: TURNINGS
   };

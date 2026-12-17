@@ -133,15 +133,51 @@ eq(T.whenAgo(NOW - 12 * 864e5, NOW, 'UTC'), '12 days ago', 'twelve, in figures')
 eq(T.whenAgo(Date.UTC(2026, 11, 16, 23, 30), Date.UTC(2026, 11, 17, 0, 30), 'UTC'), 'yesterday', 'by the calendar, not the hours');
 
 var sinceOlav = T.since(olav, olavKm, { km: 1169.8, at: NOW - 4 * 864e5 }, 1253.8, NOW, 'UTC', false);
-eq(sinceOlav.text, "Since you were here four days ago, we've walked 84 km, from Hæverstølen to Heggen.", 'how far, and from where to where');
+eq(sinceOlav.text, "Since you were here four days ago, we've walked 84 km, from Hæverstølen to Heggen. Come back, and that stretch will have dried to gold.", 'how far, from where to where, and that its lacquer is still wet');
 var from = T.place(olav, olavKm, 1169.8);
 ok(sinceOlav.spans.length === 1 && sinceOlav.spans[0][0] === from.arc && sinceOlav.spans[0][1] === today.arc, 'one stretch of the drawn road, from then to now');
+eq(sinceOlav.dried.length, 0, 'a first return has nothing dried yet');
 var wrap = T.since(olav, olavKm, { km: 600, at: NOW - 864e5 }, 700, NOW, 'UTC', false);
 ok(wrap.spans.length === 2 && wrap.spans[0][1] === T.place(olav, olavKm, 600).length && wrap.spans[1][0] === 0, 'across the end of a pass: to the end, then from the start');
-ok(/more than the whole road\.$/.test(T.since(olav, olavKm, { km: 0, at: NOW - 864e5 }, 700, NOW, 'UTC', false).text), 'more than a whole road, said so');
+ok(/more than the whole road\. Come back/.test(T.since(olav, olavKm, { km: 0, at: NOW - 864e5 }, 700, NOW, 'UTC', false).text), 'more than a whole road, said so');
+
+console.log('\n=== last time\'s stretch, dried to gold ===\n');
+
+var v1 = T.visitStep(null, 1000, NOW - 9 * 864e5);
+var v2 = T.visitStep(v1.next, 1100, NOW - 4 * 864e5);
+ok(v2.baseline.km === 1000 && v2.baseline.before === null, 'the first return has no stretch before it');
+var v3 = T.visitStep(v2.next, 1253.8, NOW);
+ok(v3.baseline.km === 1100 && v3.baseline.before === 1000, 'the next return remembers the stretch the last one saw');
+var v3r = T.visitStep(v3.next, 1254, NOW + 10 * 60000);
+ok(v3r.baseline.km === 1100 && v3r.baseline.before === 1000, 'and a reload within the visit keeps it');
+var v4 = T.visitStep(v3r.next, 1300, NOW + 2 * 864e5);
+ok(v4.baseline.km === 1254 && v4.baseline.before === 1100, 'the visit after dries what that visit saw, to where it last measured');
+ok(T.visitStep({ km: 1254, at: NOW - 864e5, prevKm: null, prevAt: null }, 1300, NOW).baseline.before === null &&
+  T.visitStep({ km: 1254, at: NOW - 60000, prevKm: 1100, prevAt: NOW - 864e5 }, 1300, NOW).baseline.before === null,
+  'a visit stored before stretches dried has none, and nulls are not numbers');
+ok(T.visitStep({ km: 1254, at: NOW - 864e5, prevKm: 1300, prevAt: NOW - 2 * 864e5 }, 1310, NOW).baseline.before === null,
+  'a stretch that runs backward was never walked');
+
+var both = T.since(olav, olavKm, { km: 1169.8, at: NOW - 4 * 864e5, before: 1100 }, 1253.8, NOW, 'UTC', false);
+eq(both.text, "Since you were here four days ago, we've walked 84 km, from Hæverstølen to Heggen. Last time's stretch has dried to gold.", 'with one dried, it says so');
+var dried0 = T.place(olav, olavKm, 1100);
+ok(both.dried.length >= 1 && both.dried[0][0] === dried0.arc && both.dried[both.dried.length - 1][1] === from.arc, 'last time\'s stretch, ending where this one begins');
+ok(both.spans.length === 1 && both.spans[0][0] === from.arc, 'and this one is the same as without it');
+eq(T.since(olav, olavKm, { km: 1169.8, at: NOW - 864e5, before: 1169.6 }, 1253.8, NOW, 'UTC', false).dried.length, 0, 'under half a km last time, nothing dried');
+var past = T.since(olav, olavKm, { km: 1253.8 - olavKm - 1, at: NOW - 864e5, before: 1253.8 - olavKm - 90 }, 1253.8, NOW, 'UTC', false);
+ok(past.spans.length === 1 && past.spans[0][0] === 0 && past.dried.length === 0 && /Come back/.test(past.text), 'when this stretch covers the whole road, nothing dried shows beneath it');
+var far = T.since(null, 384400, { km: 1169.8, at: NOW - 864e5, before: 1100 }, 1253.8, NOW, 'UTC', false);
+ok(far.text === "Since you were here yesterday, we've walked 84 km." && far.dried.length === 0, 'toward a horizon there is no road to lacquer');
+
+var line = [[0, 0], [100, 0], [100, 50]];
+var dust = T.dustAlong(line, 10, 40);
+ok(dust.length === 15 && dust.every(function (p) { return p[0] >= -3 && p[0] <= 103 && p[1] >= -3 && p[1] <= 53; }), 'gold dust every 10 along 150, on the line  (' + dust.length + ')');
+eq(JSON.stringify(T.dustAlong(line, 10, 40)), JSON.stringify(dust), 'in the same places every time');
+eq(T.dustAlong(line, 1, 40).length, 40, 'never more than asked');
+eq(T.dustAlong([[0, 0], [0, 0]], 10, 40).length, 0, 'none on a stretch with no length');
 ok(T.since(olav, olavKm, { km: 1253.5, at: NOW - 864e5 }, 1253.8, NOW, 'UTC', false) === null, 'under half a km, nothing said');
 eq(T.since(null, 384400, { km: 1169.8, at: NOW - 864e5 }, 1253.8, NOW, 'UTC', true).text, "Since you were here yesterday, we've walked 52 mi.", 'toward a horizon, no places; in miles when asked');
-ok(/from Temple \d+ to Temple 19\.$/.test(T.since(shikoku, shikokuKm, { km: 1200, at: NOW - 864e5 }, 1253.8, NOW, 'UTC', false).text), 'on Shikoku, by its temples');
+ok(/from Temple \d+ to Temple 19\. Come back/.test(T.since(shikoku, shikokuKm, { km: 1200, at: NOW - 864e5 }, 1253.8, NOW, 'UTC', false).text), 'on Shikoku, by its temples');
 
 console.log('\n=== tomorrow ===\n');
 

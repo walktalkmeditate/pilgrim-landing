@@ -56,7 +56,7 @@ h1 {
   font-weight: 400;
   font-style: italic;
   color: var(--ink-soft);
-  margin: 0 0 clamp(64px, 10vh, 120px);
+  margin: 0 0 clamp(20px, 3.5vh, 36px);
   letter-spacing: -0.01em;
 }
 
@@ -155,4 +155,114 @@ footer p {
   color: var(--ink-fog);
   text-transform: lowercase;
   margin: 0;
+}
+
+/* The mend (js/kintsugi.js, js/kintsugi-view.js): a broken link is a real
+   break, so a bowl broken along this address's own cracks mends here.
+   The pieces draw together, red lacquer seeps down the cracks, gold dust
+   settles and the seams and the chipped rim turn gold; then, now and
+   then, light runs along them. A dark raku bowl on paper, a pale shino one
+   at night, lit from the moon's corner. Without the script, only space. */
+:root {
+  --kin:         #B08530;
+  --kin-light:   #F0D483;
+  --urushi:      #8E3A22;
+  --glaze:       #2E2621;
+  --glaze-light: #54473D;
+  --glaze-deep:  #17120F;
+  --glaze-mouth: #0F0C0A;
+  --glaze-rim:   rgba(255, 238, 214, 0.24);
+  --glaze-gloss: #FFF3E0;
+  --glaze-speck: #8C7A69;
+  --crack:       #0B0807;
+  --clay:        #A07D5C;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --kin:         #D4AA50;
+    --kin-light:   #F6E2A0;
+    --urushi:      #C2603F;
+    --glaze:       #D3C7B1;
+    --glaze-light: #F1EADC;
+    --glaze-deep:  #A99A80;
+    --glaze-mouth: #8F806A;
+    --glaze-rim:   rgba(255, 252, 244, 0.7);
+    --glaze-gloss: #FFFFFF;
+    --glaze-speck: #9A6A48;
+    --crack:       #5E5244;
+    --clay:        #A8855F;
+  }
+}
+
+.mend {
+  width: min(280px, 70vw);
+  margin: 0 auto clamp(22px, 4vh, 44px);
+}
+.mend:empty { height: clamp(44px, 6.5vh, 84px); margin: 0; }
+
+.kin { display: block; width: 100%; height: auto; overflow: visible; }
+.kin-foot { fill: var(--clay); }
+.kin-rim { fill: none; stroke: var(--glaze-rim); stroke-width: 1.2; }
+.kin-specks { fill: var(--glaze-speck); opacity: 0.55; }
+
+.kin-piece {
+  transform-box: view-box;
+  animation: kin-appear 0.7s ease 0.2s backwards, kin-join 2.4s cubic-bezier(0.33, 0, 0.15, 1) 0.9s backwards;
+}
+
+.kin-seams path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.kin-crack { stroke: var(--crack); stroke-width: 0.8; opacity: 0.75; animation: kin-gild 0.5s ease 3s backwards; }
+.kin-lacquer {
+  stroke: var(--urushi);
+  stroke-width: 2.3;
+  stroke-dasharray: 1 1;
+  animation: kin-seep 1.5s ease-in-out calc(3.3s + var(--s) * 0.3s) backwards;
+}
+.kin-gold { stroke: var(--kin); stroke-width: 1.9; animation: kin-gild 1.4s ease calc(5.3s + var(--s) * 0.2s) backwards; }
+.kin-shine { stroke: var(--kin-light); stroke-width: 0.7; opacity: 0.9; animation: kin-gild 1.4s ease calc(5.7s + var(--s) * 0.2s) backwards; }
+.kin-sheen {
+  stroke: #FFF7DC;
+  stroke-width: 1.5;
+  stroke-dasharray: 0.06 2;
+  stroke-dashoffset: 0.1;
+  opacity: 0.85;
+  animation: kin-sheen 10s linear calc(8s + var(--s) * 0.7s) infinite;
+}
+.kin-seam--hair .kin-lacquer { stroke-width: 1.4; }
+.kin-seam--hair .kin-gold { stroke-width: 1.1; }
+.kin-seam--hair .kin-shine { stroke-width: 0.4; }
+.kin-seam--hair .kin-sheen { stroke-width: 1; }
+
+.kin-chip-lacquer { fill: var(--urushi); animation: kin-gild 0.9s ease 3.7s backwards; }
+.kin-chip-gold {
+  fill: var(--kin);
+  stroke: var(--kin-light);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+  animation: kin-gild 1.4s ease 5.5s backwards;
+}
+
+.kin-dust circle {
+  fill: var(--kin-light);
+  opacity: 0;
+  animation: kin-dust 1.8s ease-out calc(4.9s + var(--i) * 40ms) both;
+}
+
+@keyframes kin-appear { from { opacity: 0; } }
+@keyframes kin-join   { from { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }
+@keyframes kin-seep   { from { stroke-dashoffset: 1; } }
+@keyframes kin-gild   { from { opacity: 0; } }
+@keyframes kin-dust {
+  0%   { opacity: 0; transform: translateY(-14px); }
+  30%  { opacity: 1; }
+  100% { opacity: 0; transform: none; }
+}
+@keyframes kin-sheen {
+  0%        { stroke-dashoffset: 0.1; }
+  30%, 100% { stroke-dashoffset: -1.1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kin * { animation: none !important; }
 }
