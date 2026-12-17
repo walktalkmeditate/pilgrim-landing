@@ -172,7 +172,9 @@ body.constellation {
 
 /* The walker: a small henro duck at the reader's front (js/walk-road.js). */
 .walk-road-walker { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -54px 0 0 -32px; pointer-events: none; z-index: 4; transform-origin: 50% 85%; }
-.walk-road-walker.is-sitting { margin-top: -40px; }
+/* Sitting, it settles into the middle of its ensō (the box, centered on the
+   ring, is 22 px lower than where it walks). */
+.walk-road-walker.is-sitting .walk-duck { transform: translateY(22px); }
 
 /* Time passing: what passed between two days, and the season's kanji
    faint beside the stroke where it turned. */
@@ -221,6 +223,7 @@ body.constellation {
 
 /* Inked as the page is read, only when motion is allowed */
 @media (prefers-reduced-motion: no-preference) {
+  .walk-road-walker .walk-duck { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
   .walk-station-dot { transform: scale(0.2); opacity: 0; transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1), opacity 700ms ease; }
   .walk-station .walk-seal { opacity: 0; transform: scale(1.5) rotate(-12deg); transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease; }
   /* A day's words write themselves in, left to right, a blur clearing;
@@ -274,7 +277,7 @@ body.constellation {
   .walk-road-gap { left: calc(var(--road-x) + 34px); }
   .walk-road-season { display: none; }
   .walk-road-ending-enso { width: 68px; height: 68px; }
-  .walk-road-walker.is-sitting { margin-top: -32px; }
+  .walk-road-walker.is-sitting .walk-duck { transform: translateY(18px); }
   .walk-origin, .walk-empty { padding-left: calc(var(--road-x) + 34px); }
   .walk-shelf { padding-left: 0; }
   .walk-unfurl-note { padding-left: calc(var(--road-x) + 34px); }
