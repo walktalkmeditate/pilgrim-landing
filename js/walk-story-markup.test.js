@@ -94,9 +94,9 @@ ok(!/\sclass="[^"]*\breveal\b/.test(story), 'nothing in the story waits on the p
 console.log('\n=== what left the page ===\n');
 
 ['class="practice section"', 'class="traces section"', 'class="walkwithme section"',
-  'class="seek-door section"', 'class="journey section"', 'class="privacy-section section"'
+  'class="seek-door section"', 'class="journey section"', 'class="privacy-section section"',
+  'class="traces reliquary section"'
 ].forEach(function (s) { ok(html.indexOf(s) === -1, s + ' is gone'); });
-ok(html.indexOf('class="traces reliquary section"') > end, 'the Reliquary follows the story');
 const dividers = [];
 let at = -1;
 while ((at = html.indexOf('<!-- Footprint divider -->', at + 1)) !== -1) dividers.push(at);

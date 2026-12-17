@@ -98,7 +98,9 @@ eq(C.placementPct(HOST, TIGHT, 50, 112, COL[0], COL[1]), 50,
 
 console.log('\n=== ZONES — curated calm spots, all below the seek door ===\n');
 
-ok(Array.isArray(C.ZONES) && C.ZONES.length >= 6, 'at least six zones so return visits differ');
+// Five since the Reliquary folded into the walk story's line
+// (docs/superpowers/specs/2026-12-17-one-walk-told-once-design.md).
+ok(Array.isArray(C.ZONES) && C.ZONES.length >= 5, 'at least five zones so return visits differ');
 ok(C.ZONES.every(function (z) { return z.side === 'left' || z.side === 'right'; }),
   'every zone hugs a margin, left or right');
 ok(C.ZONES.every(function (z) { return z.topPct >= 0 && z.topPct <= 100; }),
@@ -132,8 +134,6 @@ eq(C.DASH_TOTAL, 114, 'dash total matches the door markup (34 + 80)');
 
 ok(C.ZONES.every(function (z) { return ['.journey.section', '.privacy-section'].indexOf(z.selector) === -1; }),
   'no zone points at a section the walk story absorbed');
-ok(C.ZONES.some(function (z) { return z.selector === '.reliquary.section'; }),
-  'the Reliquary, now first below the story, is a zone');
 
 console.log('\n---');
 if (failed) {

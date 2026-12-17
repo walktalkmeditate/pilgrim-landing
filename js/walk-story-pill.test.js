@@ -330,6 +330,8 @@ const STROKE = {
 const WALKER_SCALE = { landscape: 1, portrait: cssNumber(/\.walk-story-line--portrait \.ws-dot > circle \{ transform: scale\(([\d.]+)\); \}/, 1) };
 const BREATH = cssNumber(/@keyframes ws-breath \{.*?50% \{ transform: scale\(([\d.]+)\)/, 1);
 const SEAL_PRESS = cssNumber(/\.ws-seal \{[^}]*transform: scale\(calc\(([\d.]+) -/, 1);
+// A photo's ripple swells from its ring to 1 + this before it fades.
+const RIPPLE = 1 + cssNumber(/\.ws-photo-ripple \{[^}]*transform: scale\(calc\(1 \+ ([\d.]+) \*/, 0);
 
 // Everything a scene draws in one geometry, in viewBox units: polylines
 // with the half-width they are drawn at (a line's is its walker, which
@@ -364,6 +366,8 @@ function drawings(svg, geometry) {
       let r = +attr(rest, 'r');
       if (/\bws-ring\b/.test(cls)) r = r * BREATH + 1;
       else if (/\bws-seal-ink\b/.test(cls)) r = (r + 2) * SEAL_PRESS;
+      else if (/\bws-photo-ripple\b/.test(cls)) r = r * RIPPLE + 1;
+      else if (/\bws-photo-ring\b/.test(cls)) r += 1.5;
       else if (/\bws-crescent\b/.test(cls)) r += 1.25;
       else if (/\bws-dot\b/.test(inside)) r *= WALKER_SCALE[geometry];
       const at = apply(here, [+(attr(rest, 'cx') || 0), +(attr(rest, 'cy') || 0)]);
@@ -434,7 +438,7 @@ const viewportMeta = (html.match(/<meta name="viewport"[^>]*>/) || [''])[0];
 ok(viewportMeta && viewportMeta.indexOf('viewport-fit=cover') === -1,
   'the page is not viewport-fit=cover, so env(safe-area-inset-bottom) is 0 and the pill sits where its CSS says');
 ok(STROKE.landscape > 0 && STROKE.portrait > 0, 'the line\'s stroke is read from the stylesheet in both geometries  (' + STROKE.landscape + ', ' + STROKE.portrait + ')');
-ok(BREATH > 1 && SEAL_PRESS > 1, 'the ring\'s breath and the seal\'s press are read at their largest  (' + BREATH + ', ' + SEAL_PRESS + ')');
+ok(BREATH > 1 && SEAL_PRESS > 1 && RIPPLE > 1, 'the ring\'s breath, the seal\'s press and a photo\'s ripple are read at their largest  (' + BREATH + ', ' + SEAL_PRESS + ', ' + RIPPLE + ')');
 // Chrome's own boxes at 1024x768 (getBoundingClientRect, scenes 02 and
 // 01): the derived boxes must hold them, or the check below is too kind.
 function holds(outer, inner) {
