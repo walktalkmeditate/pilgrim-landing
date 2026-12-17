@@ -18,13 +18,13 @@ Design: `docs/superpowers/specs/2026-12-17-one-walk-told-once-design.md`
 **Goal**: An opt-in sound that follows the scroll's hours; the soundscape section is gone.
 **Success Criteria**: Nothing loads before the press; crossfades at scene turns; bell at stillness; silence at the end.
 **Tests**: core sound table (scene → sound, bell moments) tested in node; wiring test for no preload.
-**Status**: In Progress
+**Status**: Complete
 
 ## Stage 4: Palette out, haiku unboxed, clearing re-homed
 **Goal**: The swatches go, the haiku closes the walk, the seasonal-engine line lives in the footer.
 **Success Criteria**: Clearing still finds room at 390 and 1440 widths.
 **Tests**: clearing tests re-pinned; weight ratcheted.
-**Status**: Not Started
+**Status**: In Progress
 
 ## Stage 5: Footprints
 **Goal**: Ink-pressed soles with a real stride, pressing in and fading.

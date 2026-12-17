@@ -428,8 +428,8 @@ ok((css.match(/will-change/g) || []).length === 2 && /is-active \.walk-story-pho
 // data-sky now picks the colour of the rail and the walked lines alone.
 ok(!/--ws-stage-ink/.test(css), 'no ink token hangs on the stage for everything under it to inherit');
 ok(!/\.walk-story-stage[^{]*\{[^}]*--ws-(ink|muted):/.test(css), 'the stage defines no ink tokens; each scene\'s ink is its own');
-ok(/\.walk-story-stage:is\(\[data-sky="dusk"\], \[data-sky="night"\]\) :is\(\.walk-story-rail, \.walk-story-scene:not\(\.is-active\) \.walk-story-line\)/.test(css),
-  'under dusk and night the stage\'s data-sky inks the rail and the walked lines, and nothing else');
+ok(/\.walk-story-stage:is\(\[data-sky="dusk"\], \[data-sky="night"\]\) :is\(\.walk-story-rail, \.walk-story-sound, \.walk-story-scene:not\(\.is-active\) \.walk-story-line\)/.test(css),
+  'under dusk and night the stage\'s data-sky inks the rail, the sound button and the walked lines, and nothing else');
 
 console.log('\n=== the frame ===\n');
 

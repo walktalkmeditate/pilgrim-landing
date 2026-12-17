@@ -193,8 +193,14 @@
     }
   }
 
+  // js/walk-story-sound.js follows the story by these, never its frames.
+  function tell(name, detail) {
+    root.dispatchEvent(new CustomEvent('walkstory:' + name, { detail: detail }));
+  }
+
   function setCurrent(i) {
     current = i;
+    tell('scene', { index: i });
     scenes.forEach(function (scene, j) { scene.classList.toggle('is-active', j === i); });
     rail.forEach(function (a, j) {
       if (j === i) a.setAttribute('aria-current', 'step');
@@ -352,6 +358,7 @@
     if (inView) return;
     inView = true;
     document.body.classList.add('walk-story-pinned');
+    tell('enter');
     window.removeEventListener('scroll', track);
     window.addEventListener('scroll', request, { passive: true });
     readScroll();
@@ -365,6 +372,7 @@
     if (!inView) return;
     inView = false;
     document.body.classList.remove('walk-story-pinned');
+    tell('leave');
     window.removeEventListener('scroll', request);
     window.addEventListener('scroll', track, { passive: true });
     // Off screen nothing eases: land where the scroll left the story,

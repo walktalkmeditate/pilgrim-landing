@@ -674,13 +674,25 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
    step aside, and their markers stay. The labels are SVG text and shrink
    with the viewBox, so js/walk-story.js writes --ws-label-k to hold them
    at 11px or more on screen; they scale about their marker. */
-.walk-story--pinned :is(.walk-story-rail, .walk-story-scene:not(.is-active) .walk-story-line) { color: var(--ws-ink-lightsky); }
-.walk-story-stage:is([data-sky="dusk"], [data-sky="night"]) :is(.walk-story-rail, .walk-story-scene:not(.is-active) .walk-story-line),
-[data-theme="dark"] .walk-story--pinned :is(.walk-story-rail, .walk-story-scene:not(.is-active) .walk-story-line) { color: var(--ws-ink-darksky); }
+.walk-story--pinned :is(.walk-story-rail, .walk-story-sound, .walk-story-scene:not(.is-active) .walk-story-line) { color: var(--ws-ink-lightsky); }
+.walk-story-stage:is([data-sky="dusk"], [data-sky="night"]) :is(.walk-story-rail, .walk-story-sound, .walk-story-scene:not(.is-active) .walk-story-line),
+[data-theme="dark"] .walk-story--pinned :is(.walk-story-rail, .walk-story-sound, .walk-story-scene:not(.is-active) .walk-story-line) { color: var(--ws-ink-darksky); }
 .walk-story--pinned .ws-moment-label,
 .walk-story--pinned .ws-moment-ja { transform: scale(var(--ws-label-k, 1)); transition: opacity 0.5s var(--ws-ease); }
 .walk-story--pinned .walk-story-scene:not(.is-active) .ws-moment-label,
 .walk-story--pinned .walk-story-scene:not(.is-active) .ws-moment-ja { opacity: 0; }
+/* Walk with sound (js/walk-story-sound.js makes it): beside the page's
+   moon, in the stage's ink, only while the story is pinned. Its arcs
+   breathe while it plays. */
+.walk-story-sound { display: none; }
+.walk-story--pinned .walk-story-sound { position: absolute; z-index: 4; top: var(--padding-lg); right: calc(var(--padding-lg) + 44px); display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px; border: 0; background: none; font-family: var(--font-ui); font-size: 0.8rem; letter-spacing: 0.04em; opacity: 0.72; cursor: pointer; transition: opacity 0.3s ease; }
+.walk-story--pinned .walk-story-sound:is(:hover, :focus-visible, [aria-pressed="true"]) { opacity: 1; }
+.walk-story-sound[aria-pressed="true"] .ws-sound-arc { animation: ws-sound-breath 3.2s ease-in-out infinite; }
+.walk-story-sound[aria-pressed="true"] .ws-sound-arc + .ws-sound-arc { animation-delay: 0.4s; }
+@keyframes ws-sound-breath { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@media (max-width: 768px) {
+  .walk-story--pinned .walk-story-sound { top: var(--padding-md); right: calc(var(--padding-md) + 44px); }
+}
 /* On a phone the walked lines fold back over each other, and their
    photos with them would knot; each leaves with its scene, and scene
    07's summary keeps all seven. */

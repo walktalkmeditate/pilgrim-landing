@@ -98,9 +98,9 @@ eq(C.placementPct(HOST, TIGHT, 50, 112, COL[0], COL[1]), 50,
 
 console.log('\n=== ZONES — curated calm spots, all below the seek door ===\n');
 
-// Four since the Reliquary and the goshuin folded into the walk story
-// (docs/superpowers/specs/2026-12-17-one-walk-told-once-design.md).
-ok(Array.isArray(C.ZONES) && C.ZONES.length >= 4, 'at least four zones so return visits differ');
+// Three since the Reliquary, the goshuin and the soundscape folded into
+// the walk story (docs/superpowers/specs/2026-12-17-one-walk-told-once-design.md).
+ok(Array.isArray(C.ZONES) && C.ZONES.length >= 3, 'at least three zones so return visits differ');
 ok(C.ZONES.every(function (z) { return z.side === 'left' || z.side === 'right'; }),
   'every zone hugs a margin, left or right');
 ok(C.ZONES.every(function (z) { return z.topPct >= 0 && z.topPct <= 100; }),

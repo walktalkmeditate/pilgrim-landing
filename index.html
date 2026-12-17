@@ -351,7 +351,7 @@
       margin: 0;
     }
 
-    /* Soundscape */
+    /* Seasonal haiku */
     .haiku {
       padding: 2rem 0;
       display: flex;
@@ -398,55 +398,6 @@
       inset: 0;
       background: radial-gradient(ellipse at center, transparent 40%, rgba(100, 75, 45, 0.35) 100%);
       pointer-events: none;
-    }
-
-    .soundscape-section {
-      padding-top: 3rem;
-      padding-bottom: 5rem;
-    }
-
-    .soundscape-section h2 {
-      margin-bottom: var(--padding-md);
-    }
-
-    .soundscape-section p {
-      color: var(--stone);
-      max-width: 480px;
-      margin-bottom: var(--padding-lg);
-    }
-
-    .soundscape-player {
-      display: flex;
-      justify-content: center;
-    }
-
-    .soundscape-play-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--padding-sm);
-      background: var(--parchment-secondary);
-      border: 1px solid var(--parchment-tertiary);
-      border-radius: var(--radius-lg);
-      padding: var(--padding-sm) var(--padding-lg);
-      cursor: pointer;
-      color: var(--stone);
-      font-family: var(--font-ui);
-      font-size: 0.875rem;
-      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.3s ease;
-    }
-
-    .soundscape-play-btn:hover {
-      border-color: var(--stone);
-      background: var(--parchment-tertiary);
-    }
-
-    .soundscape-play-btn.playing {
-      border-color: var(--moss);
-      color: var(--moss);
-    }
-
-    .soundscape-play-icon {
-      font-size: 1rem;
     }
 
     .trail-section {
@@ -605,57 +556,6 @@
       33% { transform: scaleY(1.06) scaleX(1.01) rotate(1.5deg); }
       66% { transform: scaleY(0.96) scaleX(0.99) rotate(-0.5deg); }
       100% { transform: scaleY(1.03) scaleX(1) rotate(0.5deg); }
-    }
-
-    .soundscape-controls {
-      position: relative;
-      display: inline-block;
-    }
-
-    .soundscape-picker {
-      position: absolute;
-      bottom: calc(100% + 0.5rem);
-      left: 50%;
-      transform: translateX(-50%) scale(0.95);
-      background: var(--parchment-secondary);
-      border: 1px solid var(--parchment-tertiary);
-      border-radius: var(--radius-md);
-      padding: 0.25rem;
-      display: flex;
-      flex-direction: column;
-      min-width: 180px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-    }
-
-    .soundscape-picker.open {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(-50%) scale(1);
-    }
-
-    .soundscape-option {
-      background: none;
-      border: none;
-      padding: 0.5rem 0.75rem;
-      font-family: var(--font-ui);
-      font-size: 0.8125rem;
-      color: var(--ink);
-      text-align: left;
-      cursor: pointer;
-      border-radius: 6px;
-      transition: background 0.15s ease;
-    }
-
-    .soundscape-option:hover {
-      background: var(--parchment-tertiary);
-    }
-
-    .soundscape-option.active {
-      color: var(--moss);
-      font-weight: 700;
     }
 
     /* The way into /seek, in the walk story's scene 05. Its breath is
@@ -1140,6 +1040,7 @@
               <p class="ws-kicker">03 · Stillness</p>
               <h2 id="scene-3-title">You stop, and <em>breathe</em>.</h2>
               <p class="ws-body">A breathing circle in your own rhythm, a voice guide if you want one. Your stillness is counted apart from your walking.</p>
+              <p class="ws-aside">Its bells, soundscapes and voice go on when your screen is dark.</p>
             </div>
             <div class="walk-story-phone" aria-hidden="true">
               <div class="ws-screen ws-screen--video">
@@ -1619,39 +1520,6 @@
       </div>
     </section>
 
-    <!-- ==========================================
-         8. Soundscape
-         ========================================== -->
-    <section class="soundscape-section section" aria-label="Soundscape">
-      <div class="section-inner">
-        <h2 class="display-large reveal">A landscape of sound</h2>
-
-        <p class="body-text reveal">
-          Forest canopy, rainfall, ocean shore — ambient soundscapes play softly as you walk.
-          Voice guides offer spoken meditation prompts. Bells mark the threshold between
-          stillness and motion. Everything continues in the background, even when your screen is dark.
-        </p>
-
-        <div class="soundscape-player reveal">
-          <div class="soundscape-controls">
-            <button type="button" class="soundscape-play-btn" id="soundscape-toggle" aria-label="Play ambient sound sample">
-              <span class="soundscape-play-icon">&#9654;</span>
-              <span class="soundscape-play-label">Close your eyes. Press play.</span>
-            </button>
-            <div class="soundscape-picker" id="soundscape-picker">
-              <button type="button" class="soundscape-option" data-id="deep-forest">Deep Forest</button>
-              <button type="button" class="soundscape-option" data-id="gentle-stream">Gentle Stream</button>
-              <button type="button" class="soundscape-option" data-id="ocean-waves">Ocean Waves</button>
-              <button type="button" class="soundscape-option" data-id="morning-birds">Morning Birds</button>
-              <button type="button" class="soundscape-option" data-id="rain-forest">Rain Forest</button>
-              <button type="button" class="soundscape-option" data-id="evening-crickets">Evening Crickets</button>
-              <button type="button" class="soundscape-option" data-id="crackling-fire">Crackling Fire</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- Footprint divider -->
     <div class="divider-footprints" aria-hidden="true">
       <svg class="footprint" viewBox="0 0 12 20" fill="currentColor"><ellipse cx="6" cy="6" rx="4" ry="5"/><ellipse cx="6" cy="16" rx="3" ry="3.5"/></svg>
@@ -1870,6 +1738,7 @@
   <script src="js/clearing.js" defer></script>
   <script src="js/walk-story-core.js" defer></script>
   <script src="js/walk-story.js" defer></script>
+  <script src="js/walk-story-sound.js" defer></script>
   <script src="js/hero-field-core.js?v=monthly-whisper" defer></script>
   <script src="js/hero-field.js?v=monthly-whisper" defer></script>
   <script src="js/path-line-core.js" defer></script>
@@ -2179,81 +2048,6 @@
       }, 8000);
     })();
 
-    (function() {
-      var btn = document.getElementById('soundscape-toggle');
-      var picker = document.getElementById('soundscape-picker');
-      if (!btn || !picker) return;
-
-      var audio = null, playing = false;
-      var currentId = 'deep-forest';
-      var names = {
-        'deep-forest': 'Deep Forest', 'gentle-stream': 'Gentle Stream',
-        'ocean-waves': 'Ocean Waves', 'morning-birds': 'Morning Birds',
-        'rain-forest': 'Rain Forest', 'evening-crickets': 'Evening Crickets',
-        'crackling-fire': 'Crackling Fire'
-      };
-      var holdTimer = null;
-
-      function play(id) {
-        if (audio) { audio.pause(); audio = null; }
-        currentId = id;
-        audio = new Audio('https://cdn.pilgrimapp.org/audio/soundscape/' + id + '.aac');
-        audio.loop = true;
-        audio.play().catch(function() {});
-        playing = true;
-        btn.classList.add('playing');
-        btn.querySelector('.soundscape-play-icon').textContent = '\u25A0';
-        btn.querySelector('.soundscape-play-label').textContent = names[id] + ' \u2014 playing';
-        updatePickerActive();
-      }
-
-      function stop() {
-        if (audio) { audio.pause(); audio = null; }
-        playing = false;
-        btn.classList.remove('playing');
-        btn.querySelector('.soundscape-play-icon').textContent = '\u25B6';
-        btn.querySelector('.soundscape-play-label').textContent = 'Close your eyes. Press play.';
-      }
-
-      function updatePickerActive() {
-        picker.querySelectorAll('.soundscape-option').forEach(function(o) {
-          o.classList.toggle('active', o.dataset.id === currentId);
-        });
-      }
-      updatePickerActive();
-
-      btn.addEventListener('pointerdown', function() {
-        holdTimer = setTimeout(function() {
-          holdTimer = null;
-          picker.classList.toggle('open');
-        }, 500);
-      });
-
-      btn.addEventListener('pointerup', function() {
-        if (holdTimer !== null) {
-          clearTimeout(holdTimer);
-          holdTimer = null;
-          if (!playing) { play(currentId); } else { stop(); }
-        }
-      });
-
-      btn.addEventListener('pointerleave', function() {
-        if (holdTimer !== null) { clearTimeout(holdTimer); holdTimer = null; }
-      });
-
-      picker.querySelectorAll('.soundscape-option').forEach(function(o) {
-        o.addEventListener('click', function() {
-          play(o.dataset.id);
-          picker.classList.remove('open');
-        });
-      });
-
-      document.addEventListener('click', function(e) {
-        if (!btn.contains(e.target) && !picker.contains(e.target)) {
-          picker.classList.remove('open');
-        }
-      });
-    })();
   </script>
 </body>
 </html>

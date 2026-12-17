@@ -89,7 +89,6 @@
   var ZONES = [
     { selector: '.seasons.section', side: 'left', topPct: 80 },
     { selector: '.haiku.section', side: 'right', topPct: 40 },
-    { selector: '.soundscape-section', side: 'right', topPct: 60 },
     { selector: '.story.section', side: 'right', topPct: 50 }
   ];
 

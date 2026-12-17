@@ -274,6 +274,34 @@ eq(C.moonPath(0.25, 50, 50, 10), 'M50 40 A10 10 0 0 1 50 60 A0.00 10 0 0 0 50 40
 ok(C.moonPath(0.1, 50, 50, 10).indexOf('A10 10 0 0 1 ') !== -1, 'a waxing moon is lit on the right');
 ok(C.moonPath(0.9, 50, 50, 10).indexOf('A10 10 0 0 0 ') !== -1, 'a waning moon is lit on the left');
 
+console.log('\n=== walk with sound ===\n');
+
+const sceneOf = function (id) { return C.SCENES.map(function (s) { return s.id; }).indexOf(id); };
+const sounds = C.SCENES.map(function (_, i) { return C.soundFor(i); });
+ok(sounds.every(function (s) { return s.level >= 0 && s.level <= 1; }), 'every scene has a level between silence and full');
+ok(sounds.slice(0, -1).every(function (s) { return s.bed && C.SOUND.beds[s.bed]; }), 'every scene but the last plays a named soundscape');
+eq(C.soundFor(C.SCENES.length - 1).bed, null, 'the last scene, yours alone, ends in silence');
+eq(C.soundFor(C.SCENES.length - 1).level, 0, 'and silence has no level');
+ok(C.SCENES.every(function (s, i) {
+  return i === 0 || s.sky !== C.SCENES[i - 1].sky || !sounds[i].bed || sounds[i].bed === sounds[i - 1].bed;
+}), 'the soundscape changes only where the sky does: it is the hour you hear');
+const still = C.soundFor(sceneOf('stillness'));
+ok(still.bed === C.soundFor(sceneOf('honor')).bed && still.level < C.soundFor(sceneOf('honor')).level,
+  'in stillness the day\'s sound comes in low, under the bell, and rises as you walk on');
+eq(C.bellRings(sceneOf('wander'), sceneOf('stillness')), true, 'the bell rings as you stop');
+eq(C.bellRings(sceneOf('stillness'), sceneOf('honor')), true, 'and as you walk on');
+eq(C.bellRings(sceneOf('honor'), sceneOf('stillness')), true, 'and walking back into it');
+eq(C.bellRings(sceneOf('set-out'), sceneOf('wander')), false, 'not between two walking scenes');
+eq(C.bellRings(-1, sceneOf('stillness')), false, 'not when the sound is turned on mid-stillness');
+eq(C.bellRings(sceneOf('stillness'), -1), false, 'not when the story is left');
+eq(C.SOUND.whisperScene, 'traces', 'the whisper is heard where the story passes what someone left');
+eq(C.whisperFile('wonder', 2), 'whisper/whisper-wonder-2.aac', 'a whisper is chosen by the energy the wisp wears');
+eq(C.whisperFile('wonder', 0), 'whisper/whisper-wonder-1.aac', 'within the catalogue\'s three per energy');
+eq(C.whisperFile('wonder', 7), 'whisper/whisper-wonder-3.aac', 'at both ends');
+eq(C.whisperFile('play', 1), null, 'and play, the eighth energy the page never shows, has none');
+ok(Object.keys(C.SOUND.beds).every(function (id) { return /^[a-z]+(-[a-z]+)*$/.test(id) && C.bedFile(id) === 'soundscape/' + id + '.aac'; }),
+  'each soundscape is the app\'s own, by its CDN name');
+
 console.log('\n---');
 if (failed) {
   console.log('FAILED: ' + failed + ' of ' + (passed + failed));

@@ -251,7 +251,8 @@ const BASELINE_KB = {
   // +0.25 (168.82): the door to /walk — the horizon-duck's view transition (css/walk-story.css +0.13); the rest is drift from earlier content commits.
   // -8.50 (160.32): the Reliquary folds into the walk story — seven photos ride the line and scene 07's summary pins them (css/walk-story.css +0.18), less the section (index.html -2.46, its photo markup and copy net of the photos now on the line), js/reliquary.js (-2.97) and its rules in the shared css/styles.css (-3.24).
   // -3.30 (157.02): the goshuin presses into scene 07's ring, baked from the story's walk in both geometries (index.html +0.86, net of the section and its styles; css/walk-story.css +0.07), so the page no longer loads js/seal.js (-1.43) or js/seal-core.js (-2.86).
-  'index.html':                                 157.02,
+  // +3.07 (160.09): walk with sound — the story plays the hours it walks through, from the app's recordings, with the bell at stillness and a whisper in Traces (js/walk-story-sound.js +3.19, which must be on the page before the press, since iOS starts audio only inside the gesture; the scenes' sound table in js/walk-story-core.js +0.77; the button's ink in css/walk-story.css +0.27; the story's scene events in js/walk-story.js +0.09), less the soundscape section, its player and its styles (index.html -1.24).
+  'index.html':                                 160.09,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).
