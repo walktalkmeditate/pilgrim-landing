@@ -124,7 +124,7 @@ ok(!/\.walk-station-body \{[^}]*mask-image/.test(css.replace(/@keyframes walk-wr
 ok(/function crossbar\(/.test(road) && /pathLength: 1/.test(road) && /\.walk-road-cross path \{[^}]*stroke-dashoffset: 1/.test(css), 'sacred places cross the road as small bars, drawn as the ink reaches them');
 
 console.log('\n=== time passing, and the road\'s end ===\n');
-ok(/C\.gapNote\(s\.items\[i\], s\.items\[i \+ 1\]\)/.test(road) && /walk-road-gap/.test(road), 'between days with a gap, a quiet note of what passed');
+ok(/C\.gapNote\(item, items\[i \+ 1\]\)/.test(road) && /walk-road-gap/.test(road), 'between days with a gap, a quiet note of what passed');
 ok(/SEASON_KANJI/.test(road) && /walk-road-season/.test(road) && /\.lang = 'ja'/.test(road), 'where the season turns, its kanji faint beside the stroke');
 const endAt = road.indexOf('function ending(');
 const endBody = road.slice(endAt, road.indexOf('\n  }\n', endAt));

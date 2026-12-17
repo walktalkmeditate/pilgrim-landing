@@ -282,7 +282,7 @@
 
   function regionTint(name) {
     if (!name) return null;
-    if (name in REGION_TINT) return TINTS[REGION_TINT[name]];
+    if (Object.prototype.hasOwnProperty.call(REGION_TINT, name)) return TINTS[REGION_TINT[name]];
     var h = 0;
     for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
     return TINTS[h % TINTS.length];

@@ -33,7 +33,7 @@
 
   function start(canvas, o) {
     var ctx = canvas.getContext && canvas.getContext('2d');
-    if (!ctx) return { resize: function () {}, set: function () {} };
+    if (!ctx) return { resize: function () {}, set: function () {}, repaint: function () {} };
     var R = rng(SEED), E = rng(SEED + 7);
     var life = o.life;
     var w = 0, h = 0, falls = null, clear = null, drawn = '', seeds = 0;
@@ -275,7 +275,11 @@
     document.addEventListener('visibilitychange', wake);
     resize();
     last = { stars: function () { return stars.length; }, motes: function () { return motes.length; }, running: function () { return !!raf; }, falls: function () { return !!falls; }, seeds: function () { return seeds; } };
-    return { resize: resize, set: function (next) { life = next; seed(); if (o.reduce) draw(performance.now(), true); } };
+    return {
+      resize: resize,
+      set: function (next) { life = next; seed(); if (o.reduce) draw(performance.now(), true); },
+      repaint: function () { if (o.reduce) draw(performance.now(), true); }
+    };
   }
 
   function debug() {

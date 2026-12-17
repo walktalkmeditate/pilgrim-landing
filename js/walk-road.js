@@ -41,6 +41,7 @@
   var REGION_PAD = 60;
   var REGION_MIN = 360;
   var REGION_REACH = 60;
+  var SEASON_GAP = 8;
   var HOME_S = 0.8;
   var END = { drawMs: 2600, pressAfterMs: 2300 };
   // The walker eases to the reader's front, sits within this reach of a
@@ -352,7 +353,7 @@
       return Math.round((gapTop + tops[i + 1]) / 2);
     };
     for (var i = 0; i < s.lis.length - 1; i++) {
-      var note = C.gapNote(s.items[i], s.items[i + 1]);
+      var note = s.gaps[i];
       if (note) {
         var y = gapAt(i);
         var n = el('p', 'walk-road-gap', s.margin, note.text);
@@ -362,12 +363,27 @@
           var k = hidden(el('span', 'walk-road-season', s.margin, SEASON_KANJI[note.season]));
           k.lang = 'ja';
           k.style.top = y + 'px';
+          standAside(k, s.marks);
           s.notes.push({ el: k, y: y });
         }
       } else if (i % 2 === 1) {
         el('div', 'walk-mist' + (i % 4 === 1 ? ' walk-mist--gold' : ''), s.margin).style.top = gapAt(i) + 'px';
       }
     }
+  }
+
+  // A season's kanji moves up or down, whichever is shorter, off a sacred
+  // place's name it would sit behind. Hidden on a phone, it has no box.
+  function standAside(k, marks) {
+    var a = k.getBoundingClientRect();
+    if (!a.width) return;
+    marks.some(function (m) {
+      var b = m.el.getBoundingClientRect();
+      if (a.left >= b.right || b.left >= a.right || a.top >= b.bottom || b.top >= a.bottom) return false;
+      var up = b.top - a.bottom - SEASON_GAP, down = b.bottom - a.top + SEASON_GAP;
+      k.style.top = parseFloat(k.style.top) + (-up < down ? up : down) + 'px';
+      return true;
+    });
   }
 
   function sizeOf(s) {
@@ -502,8 +518,9 @@
     s.head.classList.toggle('is-done', front >= s.H);
     if (front >= s.H && !s.ended) ending(s);
     if (s.onRegion && s.runs) {
-      var here = null;
-      s.runs.forEach(function (run) { if (y >= run.top - REGION_REACH && y <= run.bottom + REGION_REACH) here = run.text; });
+      // Past the road's foot the ink crosses no province, and the wash lifts.
+      var at = Math.max(s.inkTop, front), here = null;
+      s.runs.forEach(function (run) { if (at >= run.top - REGION_REACH && at <= run.bottom + REGION_REACH) here = run.text; });
       if (here !== s.region) { s.region = here; s.onRegion(here); }
     }
   }
@@ -628,10 +645,17 @@
       }
       return li;
     });
+    // What passed between two days is read in the list, after the newer
+    // day, where the margin shows it.
+    var gaps = items.slice(0, -1).map(function (item, i) {
+      var note = C.gapNote(item, items[i + 1]);
+      if (note) el('p', 'walk-sr', lis[i], note.text);
+      return note;
+    });
     if (o.origin && items.length) origin(host, items[items.length - 1], o.origin);
     var s = {
       id: 'walk-road-' + (++mounted),
-      host: host, road: road, ink: ink, head: head, margin: margin, lis: lis, items: items,
+      host: host, road: road, ink: ink, head: head, margin: margin, lis: lis, items: items, gaps: gaps,
       kms: o.kms || R.placeDays(items, profile),
       height: R.heightScale(profile),
       sites: (o.scroll && o.scroll.sites) || [],

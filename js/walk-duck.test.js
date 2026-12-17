@@ -39,7 +39,7 @@ ok(!/getBoundingClientRect|offsetWidth|offsetHeight/.test(duck), 'a bow restarts
 ok(!/pduck|ProtoDuck/.test(duck + css), 'no prototype names remain');
 ok(/@media \(prefers-reduced-motion: no-preference\)/.test(css) && !/animation:|transition:[^;]*transform/.test(outsideMotion(css)), 'the duck moves only when motion is allowed');
 
-ok(/<a class="walk-opening-duck" id="walk-opening-duck" href="https:\/\/chiefrubberduck\.com" target="_blank" rel="noopener" aria-label="The duck’s own site, chiefrubberduck\.com"><img src="assets\/duck\/duck-still\.png" width="128" height="128" alt=""><\/a>/.test(html), 'the hero\'s duck is a link to chiefrubberduck.com, with a still duck before any script');
+ok(/<a class="walk-opening-duck" id="walk-opening-duck" href="https:\/\/chiefrubberduck\.com" target="_blank" rel="noopener" aria-label="The duck’s own site, chiefrubberduck\.com \(opens in a new tab\)"><img src="assets\/duck\/duck-still\.png" width="128" height="128" alt=""><\/a>/.test(html), 'the hero\'s duck is a link to chiefrubberduck.com, with a still duck before any script');
 ok(html.indexOf('src="js/walk-duck.js"') > 0 && html.indexOf('src="js/walk-duck.js"') < html.indexOf('src="js/walk-opening.js"'), 'drawn before the opening needs it');
 ok(/<link rel="stylesheet" href="css\/walk-duck\.css">/.test(html), 'its stylesheet is linked');
 ok(/WalkDuck\.create\(/.test(opening) && /replaceChildren\(duck\.el\)/.test(opening), 'the opening draws the duck in place of the still one');

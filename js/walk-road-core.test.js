@@ -174,6 +174,7 @@ ok(walked.every((t, i) => i === 0 || t !== walked[i - 1]), 'each province of Shi
 const kumano = ['中辺路', '小辺路', '大辺路', '伊勢路'].map(R.regionTint);
 ok(new Set(kumano).size === 4, 'and each road of Kumano from the others');
 ok(/^\d+, \d+, \d+$/.test(R.regionTint('Camino Francés')), 'an unknown name still gets a tint');
+ok(['constructor', 'toString', '__proto__'].every((n) => /^\d+, \d+, \d+$/.test(R.regionTint(n))), 'a name the table does not hold, even one every object answers to, gets a tint of its own (review)');
 }
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

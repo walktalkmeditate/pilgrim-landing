@@ -62,7 +62,6 @@
   // Where the falls leave the cliff (its summit notch) and how wide they
   // fall, in the cliff's own box and the opening's width.
   var FALLS = { x: 0.49, top: 0.08, width: 0.016 };
-  // The browser bar's color for the dark theme, as js/main.js sets it.
 
   function reduced() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
@@ -181,8 +180,6 @@
     });
   }
 
-  // How far down the scene the ground line is at a share of the width,
-  // measured from the line itself, never from a curated offset.
   // The point of the ground line nearest a fraction across the opening.
   function groundPoint(line, xFrac) {
     var len = line.getTotalLength(), best = null;
@@ -192,6 +189,9 @@
     }
     return best;
   }
+
+  // How far down the scene the ground line is at a share of the width,
+  // measured from the line itself, never from a curated offset.
   function groundPct(xFrac) {
     var line = document.querySelector('.walk-opening-line');
     var scene = document.getElementById('walk-opening-scene');
@@ -201,6 +201,7 @@
     var best = groundPoint(line, xFrac);
     return box.height ? (ground.top + best.y / GROUND.h * ground.height - box.top) / box.height * 100 : 78;
   }
+
   // The ground line's height, in the opening's pixels, a fraction across.
   function groundY(opening, xFrac) {
     var line = document.querySelector('.walk-opening-line');
@@ -208,7 +209,6 @@
     var ground = line.ownerSVGElement.getBoundingClientRect();
     return ground.top + groundPoint(line, xFrac).y / GROUND.h * ground.height - opening.getBoundingClientRect().top;
   }
-
 
   function renderWatch(kind) {
     var scene = document.getElementById('walk-opening-scene');
@@ -317,7 +317,7 @@
     el.dataset.veil = veil;
     if (body) {
       renderLight(el, useSun ? 'sun' : 'moon', phase, state.darkSky);
-      el.setAttribute('aria-label', useSun ? 'The sun' : window.Moon.getMoonPhaseName(phase));
+      el.setAttribute('aria-label', useSun ? 'The sun' : window.Moon.getMoonPhaseName(phase) + (shower ? '; the ' + shower + ' are falling' : ''));
     }
     if (note) {
       note.textContent = '';
@@ -388,11 +388,12 @@
     }
   }
 
-  // Listen: off until pressed. By the falls it adds the water, but only
-  // while the hero is on screen.
+  // Listen: offered once its sounds have loaded, and off until pressed. By
+  // the falls it adds the water, but only while the hero is on screen.
   function listen(opening, watch) {
     var button = document.getElementById('walk-listen');
     if (!button || !window.WalkSound) return;
+    button.hidden = false;
     var falls = !!watch && watch.kind === 'falls';
     button.addEventListener('click', function () {
       button.setAttribute('aria-pressed', String(window.WalkSound.toggle()));
@@ -603,6 +604,11 @@
       wasStar = star();
       if (sky) sky.set(lifeOf());
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    // A light/dark switch: a moving sky takes the new colors on its next
+    // frame; a still one is painted again.
+    new MutationObserver(function () {
+      if (sky) sky.repaint();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     var timer = 0;
     addEventListener('resize', function () {
       clearTimeout(timer);

@@ -23,6 +23,10 @@ const TWO_SEALS = '/walk.html?feed=/scripts/fixtures/walk/feed-two-seals.json&at
 // Takahara at 11 pm on a night with no weather given, so its sky is clear
 // and the opening has stars of its own to give up to star mode.
 const NIGHT = '/walk.html?feed=/scripts/fixtures/walk/feed-nakahechi.json&at=2026-12-10T23:00:00%2B09:00';
+// The same night ten days on: the moon up, the Ursids falling.
+const URSIDS = '/walk.html?feed=/scripts/fixtures/walk/feed-nakahechi.json&at=2026-12-20T23:00:00%2B09:00';
+// What the opening's sky has drawn, as one number.
+const SKY_PRINT = `(() => { const c = document.getElementById('walk-opening-life'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 7) h = (h * 31 + d[i]) >>> 0; return h; })()`;
 
 let passed = 0, failed = 0;
 const failures = [];
@@ -82,6 +86,7 @@ async function page(c, base, path, w, h, mobile, opts) {
   if (o.theme) await s('Network.setCookie', { name: 'theme', value: o.theme, url: base });
   const size = (width, height, isMobile) => s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: isMobile });
   await size(w, h, mobile);
+  if (o.reduce) await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   // Errors the page throws, or logs as caught (walk.js keeps a failed part
   // from taking the page down, and says so on the console).
   await s('Page.enable');
@@ -325,6 +330,51 @@ async function main() {
     ok(switched.fill !== lightFill && switched.fill === switched.trail && !switched.again, 'a theme switch recolors the brush and the path in place, and the hero does not arrive again (review focus 1): ' + JSON.stringify({ lightFill, switched }));
     await brush.close();
 
+    console.log('\n=== the road\'s margins, and past its foot ===\n');
+    const margins = await page(c, base, SHIKOKU, 1280, 800, false, { theme: 'light' });
+    const clash = await margins.run(`(() => {
+      const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      const seasons = [...document.querySelectorAll('#walk-road .walk-road-season')].map((k) => k.getBoundingClientRect());
+      const sites = [...document.querySelectorAll('#walk-road .walk-site')].map((m) => m.getBoundingClientRect());
+      return { seasons: seasons.length, behind: seasons.filter((a) => sites.some((b) => hit(a, b))).length };
+    })()`);
+    ok(clash.seasons > 0 && clash.behind === 0, 'a season\'s kanji never sits behind a sacred place\'s name (review): ' + JSON.stringify(clash));
+    await margins.close();
+    const washed = await page(c, base, KUMANO, 1280, 800, false, { theme: 'light' });
+    await washed.run(SCROLL_TO(4));
+    await sleep(900);
+    const crossing = await washed.run(`document.getElementById('walk-wash').style.opacity`);
+    await washed.run(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
+    await sleep(900);
+    const past = await washed.run(`document.getElementById('walk-wash').style.opacity`);
+    ok(crossing === '1' && past === '0', 'the province washes the page while the ink crosses it, and lifts past the road\'s foot (review): ' + JSON.stringify({ crossing, past }));
+    await washed.close();
+
+    console.log('\n=== what the page shows, said to every reader ===\n');
+    const said = await page(c, base, SHIKOKU, 1280, 800, false, { theme: 'light' });
+    const notes = await said.run(`(() => {
+      const shown = [...document.querySelectorAll('#walk-road .walk-road-gap')].map((n) => n.textContent);
+      const read = [...document.querySelectorAll('#walk-road .walk-stations .walk-sr')].filter((n) => !n.closest('[aria-hidden="true"]')).map((n) => n.textContent);
+      return { shown, read };
+    })()`);
+    ok(notes.shown.length > 0 && JSON.stringify(notes.shown) === JSON.stringify(notes.read), 'what passed between days is read in the list, in its place, as it is shown (review): ' + JSON.stringify(notes));
+    await said.close();
+    const ursids = await page(c, base, URSIDS, 1280, 800, false, { theme: 'light', wait: 1500 });
+    const named = await ursids.run(`(() => { const m = document.getElementById('walk-opening-moon'); return { hidden: m.hidden, label: m.getAttribute('aria-label'), note: document.getElementById('walk-opening-note').textContent }; })()`);
+    ok(!named.hidden && /Ursids/.test(named.note) && /Ursids/.test(named.label), 'a shower named under the moon is named in the moon\'s label too (review): ' + JSON.stringify(named));
+    await ursids.close();
+    const unsounded = await page(c, base, KUMANO, 1280, 800, false, { theme: 'light', block: ['*walk-sound.js*'] });
+    ok(await unsounded.run(`document.getElementById('walk-listen').hidden`) === true, 'with its sounds unable to load, Listen is not offered (review)');
+    await unsounded.close();
+    const still = await page(c, base, KUMANO, 1280, 800, false, { theme: 'light', reduce: true });
+    const lightSky = await still.run(SKY_PRINT);
+    await still.run(`document.getElementById('moon-toggle').click()`);
+    await sleep(400);
+    const darkSky = await still.run(SKY_PRINT);
+    const stillFalls = await still.run(`window.WalkSkyLife.debug()`);
+    ok(stillFalls.falls && !stillFalls.running && darkSky !== lightSky, 'with motion reduced, a theme switch repaints the still sky in the new theme (review): ' + JSON.stringify({ lightSky, darkSky, life: stillFalls }));
+    await still.close();
+
     console.log('\n=== text outside the words, read from the pixels ===\n');
     for (const [hour, hm, sizes] of [['golden', '15:50', ['phone']], ['dusk', '16:55', ['laptop', 'phone']], ['night', '23:00', ['laptop', 'phone']]]) {
       for (const size of sizes) {
@@ -361,6 +411,7 @@ async function main() {
     ok(await daylight.run(`document.documentElement.getAttribute('data-theme')`) === 'light', 'by day the visitor\'s light theme stands');
     const heard = await daylight.run(`(() => { const b = document.getElementById('walk-listen'); const before = b.getAttribute('aria-pressed') + '/' + window.WalkSound.on; b.click(); const on = b.getAttribute('aria-pressed') + '/' + window.WalkSound.on; b.click(); return [before, on, b.getAttribute('aria-pressed') + '/' + window.WalkSound.on, b.textContent]; })()`);
     ok(JSON.stringify(heard) === JSON.stringify(['false/false', 'true/true', 'false/false', 'Listen']), 'Listen is off until pressed, says when it is on, and keeps its name: ' + JSON.stringify(heard));
+    ok(await daylight.run(`document.getElementById('walk-listen').hidden`) === false, 'and it is offered once its sounds have loaded');
     await daylight.close();
     // Chrome keeps the page in its back-forward cache: a page restored from
     // there must not be left hidden or mid-arrival.

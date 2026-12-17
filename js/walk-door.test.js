@@ -44,6 +44,7 @@ ok(/\.horizon-duck\s*\{[^}]*view-transition-name:\s*walk-duck/.test(home), 'the 
 ok(/\.walk-opening-duck\s*\{[^}]*view-transition-name:\s*walk-duck/.test(walk), 'the opening duck is named walk-duck');
 ok(!/@view-transition/.test(read('css/styles.css')), 'the shared stylesheet opts no page in');
 ok(/<a class="walk-opening-duck" id="walk-opening-duck" href="https:\/\/chiefrubberduck\.com"/.test(read('walk.html')), 'the opening duck is in the HTML, ready before any script');
+ok(/<a class="walk-opening-duck"[^>]*target="_blank"[^>]*aria-label="[^"]*\(opens in a new tab\)"/.test(read('walk.html')), 'the duck opens its site in a new tab, and says so (review)');
 ok(/<link rel="stylesheet" href="css\/walk-story\.css">/.test(read('index.html')), 'the homepage loads walk-story.css');
 ok(/addEventListener\('pagereveal', function \(e\) \{\s*if \(e\.viewTransition\) document\.documentElement\.setAttribute\('data-door', ''\);/.test(read('walk.html')), 'a page entered through the door knows it, before any deferred script (review)');
 ok(/cameBack\(\) \|\| document\.documentElement\.hasAttribute\('data-door'\)\) return;/.test(read('js/walk-opening.js')), 'and the door is the arrival: the hero does not arrive again over it (review)');

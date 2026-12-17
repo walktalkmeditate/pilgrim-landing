@@ -55,12 +55,21 @@
     src.start();
   }
 
+  // A fade from where the hiss is now: unanchored, a ramp runs from the
+  // last change, however long ago, and lands at once with a click.
+  function fadeWater(to) {
+    var g = waterGain.gain, now = ctx.currentTime;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(to, now + WATER.fade);
+  }
+
   // The falls' hiss, wanted while the duck watches falls on a seen hero.
   function water(want) {
     wantWater = !!want;
     if (!on || !ctx) return;
     if (wantWater && !waterGain) startWater();
-    if (waterGain) waterGain.gain.linearRampToValueAtTime(wantWater ? LOUD.water : 0, ctx.currentTime + WATER.fade);
+    if (waterGain) fadeWater(wantWater ? LOUD.water : 0);
   }
 
   function toggle() {
@@ -72,7 +81,7 @@
       water(wantWater);
       bell(2);
     } else if (ctx) {
-      if (waterGain) waterGain.gain.linearRampToValueAtTime(0, ctx.currentTime + WATER.fade);
+      if (waterGain) fadeWater(0);
       resting = setTimeout(function () { if (!on) ctx.suspend(); }, SUSPEND_AFTER_MS);
     }
     return on;
