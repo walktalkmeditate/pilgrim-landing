@@ -49,6 +49,8 @@ export const SHOTS = [
   { name: 'road-kumano-top', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), almanac: 'almanac-kumano-resting', road: 0 },
   { name: 'road-kumano-mid', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), almanac: 'almanac-kumano-resting', road: 0.5 },
   { name: 'road-kumano-foot', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), almanac: 'almanac-kumano-resting', road: 1 },
+  { name: 'road-kumano-ending', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), almanac: 'almanac-kumano-resting', road: 1, settle: 4200 },
+  { name: 'road-kumano-ending-phone', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), almanac: 'almanac-kumano-resting', size: 'phone', road: 1, settle: 4200 },
   { name: 'road-kumano-phone-top', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), almanac: 'almanac-kumano-resting', size: 'phone', road: 0 },
   { name: 'road-kumano-phone-mid', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), almanac: 'almanac-kumano-resting', size: 'phone', road: 0.5 },
   { name: 'road-kumano-dark-mid', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), theme: 'dark', road: 0.5 },
@@ -217,7 +219,7 @@ async function shoot(c, base, shot, outDir) {
       if (!d) return;
       scrollTo({ top: Math.max(0, d.top + d.height * ${shot.road} - innerHeight * 0.3), behavior: 'instant' });
     })()` });
-    await new Promise((r) => setTimeout(r, 1500));
+    await new Promise((r) => setTimeout(r, shot.settle || 1500));
   }
 
   const probe = await s('Runtime.evaluate', { returnByValue: true, expression:

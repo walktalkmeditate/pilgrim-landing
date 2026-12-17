@@ -21,6 +21,9 @@ and any page error. Analytics are blocked.
 2026-12-16. It is real data, not fixture copy: the duck resting at Nachi after
 its eight Kumano days, and every earlier Shikoku entry.
 
+`feed-first-day.json` is `feed-nakahechi.json` with only its newest entry: a
+road of one day, a pilgrimage's first morning.
+
 `feed-kumano-views.json` is that snapshot with three rest days at Nachi added
 (2026-12-17 to 19, copy marked `(fixture)`), each a rest view with what the duck
 heard, and `duck.watch`: the shape rubberduck-walk writes from 2026-12-17.

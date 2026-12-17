@@ -121,5 +121,19 @@ ok(walkAt > 0 && !/getBoundingClientRect|offset(Top|Height|Width|Left)|client(Wi
 ok(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?walk-write-in/.test(css) && /\.walk-station\.is-quiet \.walk-station-body \{[^}]*animation: none/.test(css), 'the words write themselves in only when motion is allowed, and not on a jump');
 ok(/function crossbar\(/.test(road) && /pathLength: 1/.test(road) && /\.walk-road-cross path \{[^}]*stroke-dashoffset: 1/.test(css), 'sacred places cross the road as small bars, drawn as the ink reaches them');
 
+console.log('\n=== time passing, and the road\'s end ===\n');
+ok(/C\.gapNote\(s\.items\[i\], s\.items\[i \+ 1\]\)/.test(road) && /walk-road-gap/.test(road), 'between days with a gap, a quiet note of what passed');
+ok(/SEASON_KANJI/.test(road) && /walk-road-season/.test(road) && /\.lang = 'ja'/.test(road), 'where the season turns, its kanji faint beside the stroke');
+const endAt = road.indexOf('function ending(');
+const endBody = road.slice(endAt, road.indexOf('\n  }\n', endAt));
+ok(endAt > 0 && /walk-road-ending-enso/.test(endBody) && /line\.insertBefore\(ring, line\.firstChild\)/.test(endBody) && /press\(mark, 0\)/.test(endBody), 'at the oldest day an ensō draws at the road\'s foot, and 鴨 beside it is pressed');
+ok(/s\.originAt/.test(road) && /s\.homing/.test(road), 'and the walker settles inside it before it bows');
+ok(/WalkRoadCore\.regionTint\(/.test(walk) && /walk-wash/.test(walk) && /onRegion: washFor/.test(walk), 'the province the ink is crossing washes faintly over the page');
+ok(/<div class="walk-wash" id="walk-wash" aria-hidden="true"><\/div>/.test(html), 'the wash is decoration');
+ok(/\.walk-region span \{[^}]*white-space: nowrap/.test(css), 'a region\'s name is one column, never wrapped');
+ok(/chars \* REGION_CHAR \+ REGION_PAD/.test(road), 'in a box at least as tall as the name');
+ok(/@media \(prefers-reduced-motion: reduce\) \{[^}]*\.walk-road-gap \{ opacity: 1; \}/.test(css), 'with motion reduced the notes simply show');
+ok(!/alive-|pduck|ProtoDuck|AliveSound/.test(road + css + html + walk + read('js/walk-opening.js') + read('css/walk.css') + read('js/walk-sky-life.js') + read('css/walk-duck.css') + read('js/walk-duck.js')), 'no prototype names remain anywhere');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

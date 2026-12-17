@@ -152,7 +152,7 @@ body.constellation {
 .walk-region { position: absolute; right: 0; width: 6rem; }
 .walk-region span {
   position: sticky; top: 16svh; display: block; margin-left: auto; writing-mode: vertical-rl;
-  font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", serif; font-size: clamp(3rem, 8vw, 5.4rem); line-height: 1; letter-spacing: 0.25em;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", serif; font-size: clamp(3rem, 8vw, 5.4rem); line-height: 1; letter-spacing: 0.25em; white-space: nowrap;
   color: var(--walk-ink); opacity: 0.07;
 }
 .walk-mist {
@@ -174,9 +174,29 @@ body.constellation {
 .walk-road-walker { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -54px 0 0 -32px; pointer-events: none; z-index: 4; transform-origin: 50% 85%; }
 .walk-road-walker.is-sitting { margin-top: -40px; }
 
+/* Time passing: what passed between two days, and the season's kanji
+   faint beside the stroke where it turned. */
+.walk-road-gap {
+  position: absolute; left: calc(var(--road-x) + 44px); margin: 0; transform: translateY(-50%);
+  font-style: italic; font-size: 0.9rem; color: var(--road-muted); opacity: 0; transition: opacity 1.2s ease;
+}
+.walk-road-season {
+  position: absolute; left: calc(var(--road-x) - 120px); transform: translateY(-50%);
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", serif; font-size: 4.4rem; line-height: 1; color: var(--walk-ink);
+  opacity: 0; transition: opacity 1.8s ease;
+}
+.walk-road-gap.is-inked { opacity: 1; }
+.walk-road-season.is-inked { opacity: 0.07; }
+
+/* The province's wash (js/walk.js), faint, changing slowly. */
+.walk-wash { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; }
+
 /* Where it began */
-.walk-origin { margin: 0 0 12svh; padding-left: calc(var(--road-x) + 44px); font-style: italic; font-size: 0.95rem; color: var(--road-muted); }
-.walk-origin-duck { margin-right: 0.5rem; font-style: normal; color: var(--walk-red-seal); font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", serif; }
+.walk-origin { position: relative; margin: 0 0 12svh; padding-left: calc(var(--road-x) + 44px); font-style: italic; font-size: 0.95rem; color: var(--road-muted); }
+.walk-origin-duck { display: inline-block; margin-right: 0.5rem; font-style: normal; color: var(--walk-red-seal); font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", serif; }
+/* At the oldest day, an ensō at the road's foot, on its axis. */
+.walk-road-ending-enso { position: absolute; left: calc(var(--road-x) + var(--sway, 0px)); top: 50%; width: 84px; height: 84px; transform: translate(-50%, -50%); overflow: visible; pointer-events: none; }
+.walk-road-ending-stroke { fill: none; stroke: var(--walk-ink); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1 1.2; opacity: 0.75; }
 
 /* The shelf: the seals of finished roads, each unfurling its road below */
 .walk-shelf { display: flex; flex-wrap: wrap; gap: 1.4rem 2.4rem; margin: 2svh 0 0; padding-left: calc(var(--road-x) - 20px); }
@@ -211,6 +231,7 @@ body.constellation {
   .walk-station.is-inked .walk-station-body { animation: walk-write-in 1.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   .walk-station.is-quiet .walk-station-body { animation: none; -webkit-mask-image: none; mask-image: none; }
   .walk-road-cross.is-inked path { transition: stroke-dashoffset 520ms cubic-bezier(0.45, 0.05, 0.3, 1); }
+  .walk-wash { transition: background-color 1.6s ease, opacity 1.2s ease; }
   .walk-enso { opacity: 0; transform: rotate(-30deg) scale(0.9); transition: opacity 1.2s ease, transform 1.6s cubic-bezier(0.16, 1, 0.3, 1); }
   .walk-site { opacity: 0; transition: opacity 800ms ease; }
   .walk-station.is-inked .walk-station-dot,
@@ -228,6 +249,8 @@ body.constellation {
 @keyframes walk-rain-fall { to { transform: translateY(46px); } }
 @keyframes walk-mist-drift { to { transform: translateX(-8%); } }
 @media (prefers-reduced-motion: reduce) {
+  .walk-road-gap { opacity: 1; }
+  .walk-road-season { opacity: 0.07; }
   .walk-road-bead { display: none; }
   .walk-bead { transition: none; }
   .walk-shelf-seal-mark,
@@ -248,6 +271,9 @@ body.constellation {
   .walk-station-rain { display: none; }
   .walk-region span { opacity: 0.045; }
   .walk-road-walker { width: 52px; height: 52px; margin: -44px 0 0 -26px; }
+  .walk-road-gap { left: calc(var(--road-x) + 34px); }
+  .walk-road-season { display: none; }
+  .walk-road-ending-enso { width: 68px; height: 68px; }
   .walk-road-walker.is-sitting { margin-top: -32px; }
   .walk-origin, .walk-empty { padding-left: calc(var(--road-x) + 34px); }
   .walk-shelf { padding-left: 0; }

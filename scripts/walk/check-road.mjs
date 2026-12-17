@@ -81,6 +81,14 @@ async function page(c, base, path, w, h, mobile, opts) {
   if (o.theme) await s('Network.setCookie', { name: 'theme', value: o.theme, url: base });
   const size = (width, height, isMobile) => s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: isMobile });
   await size(w, h, mobile);
+  // Errors the page throws, or logs as caught (walk.js keeps a failed part
+  // from taking the page down, and says so on the console).
+  await s('Page.enable');
+  await s('Page.addScriptToEvaluateOnNewDocument', { source: `window.__errors = [];
+    addEventListener('error', (e) => __errors.push(String(e.message)));
+    addEventListener('unhandledrejection', (e) => __errors.push(String(e.reason)));
+    const logged = console.error.bind(console);
+    console.error = (...a) => { __errors.push(a.map(String).join(' ')); logged(...a); };` });
   await s('Page.navigate', { url: base + path });
   await sleep(3000);
   const run = async (expression) => (await s('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.value;
@@ -208,6 +216,14 @@ async function main() {
     const folded = await shelf.run(`({ open: document.querySelectorAll('#walk-shelf .walk-shelf-seal')[0].getAttribute('aria-expanded'), hidden: document.getElementById('walk-unfurled').hidden, roads: window.WalkRoad.debug().length })`);
     ok(folded.open === 'false' && folded.hidden && folded.roads === 1, 'tapped again, it folds away and stops being drawn');
     await shelf.close();
+
+    console.log('\n=== a road of one day ===\n');
+    const one = await page(c, base, '/walk.html?feed=/scripts/fixtures/walk/feed-first-day.json&at=2026-12-10T11:00:00%2B09:00', 1280, 800, false, { theme: 'light' });
+    await one.run(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
+    await sleep(2200);
+    const lone = await one.run(`({ errors: window.__errors, stations: document.querySelectorAll('#walk-road .walk-station').length, notes: window.WalkRoad.debug()[0].notes, ended: window.WalkRoad.debug()[0].ended, enso: !!document.querySelector('.walk-origin .walk-road-ending-enso'), trail: !!document.querySelector('#walk-trail .walk-trail-ink') })`);
+    ok(lone.stations === 1 && lone.notes === 0 && lone.ended && lone.enso && lone.trail && !lone.errors.length, 'one day: one station, no notes, the ending drawn, the path joined, nothing thrown (review focus 4): ' + JSON.stringify(lone));
+    await one.close();
 
     console.log('\n=== the walker, and a jump without the show ===\n');
     const walker = await page(c, base, SHIKOKU, 1280, 800, false, { theme: 'light' });

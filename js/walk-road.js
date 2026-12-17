@@ -31,6 +31,15 @@
   // A day's ceremony: more than this many days inked in one frame is a jump,
   // and they ink at once, without the show.
   var BURST = 2;
+  var SEASON_KANJI = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
+  // A region's name stands in one column: its box is at least as tall as the
+  // name at its largest, and tall enough for the name to stick.
+  var REGION_CHAR = 100;
+  var REGION_PAD = 60;
+  var REGION_MIN = 360;
+  var REGION_REACH = 60;
+  var HOME_S = 0.8;
+  var END = { drawMs: 2600, pressAfterMs: 2300 };
   // The walker eases to the reader's front, sits within this reach of a
   // rest's ensō, holds its step a few frames before it sits, and leans into
   // the road's slope.
@@ -322,21 +331,40 @@
       s.marks.push({ el: m, y: p.y, cross: crossbar(s, p), seal: sealEl });
     });
     s.regionCount = 0;
-    R.regionsAlong(s.regions, s.anchors, s.offName).forEach(function (run) {
+    s.runs = R.regionsAlong(s.regions, s.anchors, s.offName);
+    s.runs.forEach(function (run) {
       var box = el('div', 'walk-region', s.margin);
+      var chars = Array.from(run.text).length;
       box.style.top = Math.round(run.top - 40) + 'px';
-      box.style.height = Math.round(Math.max(run.bottom - run.top + 80, 360)) + 'px';
+      box.style.height = Math.round(Math.max(run.bottom - run.top + 80, REGION_MIN, chars * REGION_CHAR + REGION_PAD)) + 'px';
       el('span', '', box, run.text).lang = 'ja';
       s.regionCount++;
     });
-    // Mist lies in the quiet between two days, every other gap.
-    s.lis.forEach(function (li, i) {
-      if (i % 2 === 0 || i === s.lis.length - 1) return;
-      var above = li.querySelector('.walk-station-body');
+    // Between two days, what passed: days unwalked, a season turned. The
+    // quiet gaps between the others get mist, every other one.
+    s.notes = [];
+    var gapAt = function (i) {
+      var above = s.lis[i].querySelector('.walk-station-body');
       var gapTop = above ? tops[i] + above.offsetTop + above.offsetHeight : tops[i];
-      var m = el('div', 'walk-mist' + (i % 4 === 1 ? ' walk-mist--gold' : ''), s.margin);
-      m.style.top = Math.round((gapTop + tops[i + 1]) / 2) + 'px';
-    });
+      return Math.round((gapTop + tops[i + 1]) / 2);
+    };
+    for (var i = 0; i < s.lis.length - 1; i++) {
+      var note = C.gapNote(s.items[i], s.items[i + 1]);
+      if (note) {
+        var y = gapAt(i);
+        var n = el('p', 'walk-road-gap', s.margin, note.text);
+        n.style.top = y + 'px';
+        s.notes.push({ el: n, y: y });
+        if (note.season) {
+          var k = hidden(el('span', 'walk-road-season', s.margin, SEASON_KANJI[note.season]));
+          k.lang = 'ja';
+          k.style.top = y + 'px';
+          s.notes.push({ el: k, y: y });
+        }
+      } else if (i % 2 === 1) {
+        el('div', 'walk-mist' + (i % 4 === 1 ? ' walk-mist--gold' : ''), s.margin).style.top = gapAt(i) + 'px';
+      }
+    }
   }
 
   function sizeOf(s) {
@@ -370,9 +398,16 @@
     }, width < NARROW);
     tiles(s, pts, width);
     margins(s, width, tops);
+    // The road ends in an ensō on its own axis, on the line where it began;
+    // 鴨 stands beside it as the closing seal.
+    var line = s.host.querySelector('.walk-origin');
+    var l = line && line.getBoundingClientRect();
+    if (l && l.height) line.style.setProperty('--sway', (s.xAt(s.H) - axis).toFixed(1) + 'px');
+    s.originAt = l && l.height ? { x: s.xAt(s.H), y: l.top + l.height / 2 - box.top } : null;
     s.size = sizeOf(s);
     s.next = 0;
     s.markNext = 0;
+    s.noteNext = 0;
     tick(s, true);
   }
 
@@ -383,21 +418,44 @@
 
   // The seal is pressed: it drops, overshoots and settles, a vermilion halo
   // blooms from its own center, and with sound on a bell rings.
-  function stamp(s, el, bellIndex, soft) {
-    if (!el || s.reduce) return;
-    s.stamps++;
-    var rot = el.classList.contains('walk-site-seal') ? 0 : -6;
+  function press(el, rot) {
     el.animate([
       { transform: 'translateY(-10px) scale(1.55) rotate(' + (rot + 12) + 'deg)', filter: 'blur(1.2px)', opacity: 0 },
       { transform: 'scale(0.93) rotate(' + rot + 'deg)', filter: 'blur(0)', opacity: 1, offset: 0.6 },
       { transform: 'scale(1.025) rotate(' + rot + 'deg)', offset: 0.82 },
       { transform: 'rotate(' + rot + 'deg)', opacity: 0.92 }
     ], { duration: STAMP.ms, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });
+  }
+
+  function stamp(s, el, bellIndex, soft) {
+    if (!el || s.reduce) return;
+    s.stamps++;
+    press(el, el.classList.contains('walk-site-seal') ? 0 : -6);
     var halo = svg('circle', { cx: 20, cy: 20, r: 28, fill: 'url(#seal-halo)', class: 'walk-seal-halo' });
     el.insertBefore(halo, el.firstChild);
     halo.animate([{ transform: 'scale(.4)', opacity: 0.55 }, { transform: 'scale(1.9)', opacity: 0 }],
       { duration: STAMP.haloMs, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }).onfinish = function () { halo.remove(); };
     setTimeout(function () { if (window.WalkSound) window.WalkSound.bell(bellIndex, soft); }, STAMP.bellMs);
+  }
+
+  // Where the road began: an ensō draws at the road's foot, the walker sits
+  // in it, and 鴨 beside it is pressed.
+  function ending(s) {
+    s.ended = true;
+    var line = s.host.querySelector('.walk-origin');
+    var mark = line && line.querySelector('.walk-origin-duck');
+    if (!mark) return;
+    var ring = svg('svg', { class: 'walk-road-ending-enso', viewBox: '0 0 140 140', 'aria-hidden': 'true' });
+    line.insertBefore(ring, line.firstChild);
+    var a0 = -1.5, a1 = a0 + 5.7, r = 58;
+    var at = function (a) { return (70 + r * Math.cos(a)).toFixed(1) + ' ' + (70 + r * Math.sin(a)).toFixed(1); };
+    var stroke = svg('path', { d: 'M' + at(a0) + 'A' + r + ' ' + r + ' 0 1 1 ' + at(a1), pathLength: 1, class: 'walk-road-ending-stroke' }, ring);
+    if (s.reduce) return;
+    stroke.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: END.drawMs, easing: 'cubic-bezier(.42,.04,.3,1)', fill: 'both' });
+    setTimeout(function () {
+      press(mark, 0);
+      if (window.WalkSound) window.WalkSound.bell(0, false);
+    }, END.pressAfterMs);
   }
 
   function tick(s, force) {
@@ -429,10 +487,17 @@
       m.cross.classList.add('is-inked');
       if (!force && s.markNext - markFrom <= BURST && onScreen(s, m.y)) stamp(s, m.seal, j + 2, true);
     }
+    while (s.noteNext < s.notes.length && s.notes[s.noteNext].y < front) s.notes[s.noteNext++].el.classList.add('is-inked');
     var y = Math.min(s.H, Math.max(s.inkTop, front));
     var k = Math.max(0, Math.min(s.widths.length - 1, Math.round((y - s.inkTop) / STEP)));
     s.head.style.transform = 'translate(' + s.xAt(y).toFixed(1) + 'px, ' + Math.round(y) + 'px) scale(' + ((s.widths[k] || R.BASE_W) / R.BASE_W).toFixed(2) + ')';
     s.head.classList.toggle('is-done', front >= s.H);
+    if (front >= s.H && !s.ended) ending(s);
+    if (s.onRegion && s.runs) {
+      var here = null;
+      s.runs.forEach(function (run) { if (y >= run.top - REGION_REACH && y <= run.bottom + REGION_REACH) here = run.text; });
+      if (here !== s.region) { s.region = here; s.onRegion(here); }
+    }
   }
 
   // The duck walks the road at the reader's front: it steps only while the
@@ -451,17 +516,26 @@
     s.settle = restAt || end ? s.settle + 1 : 0;
     var sitting = s.settle > SETTLE_FRAMES;
     var py = sitting && restAt ? restAt.y : y;
+    var px = s.xAt(py);
+    // At the road's foot the walker crosses from the last day into the
+    // ensō round 鴨 and settles there.
+    s.homing = end && s.originAt ? Math.min(1, s.homing + dt / HOME_S) : 0;
+    if (s.homing) {
+      var e = s.homing * s.homing * (3 - 2 * s.homing);
+      px += (s.originAt.x - px) * e;
+      py += (s.originAt.y - py) * e;
+    }
     var lean = sitting ? 0 : Math.max(-LEAN.most, Math.min(LEAN.most, (s.xAt(py + LEAN.span) - s.xAt(py - LEAN.span)) / (2 * LEAN.span) * LEAN.gain));
-    s.walkerBox.style.transform = 'translate(' + s.xAt(py).toFixed(1) + 'px,' + py.toFixed(1) + 'px) rotate(' + lean.toFixed(1) + 'deg)';
+    s.walkerBox.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px) rotate(' + lean.toFixed(1) + 'deg)';
     s.walkerBox.classList.toggle('is-sitting', sitting);
     s.walker.pose(sitting ? 'gassho' : 'walking');
     if (!sitting && Math.abs(s.at - prev) > 0.25) s.walker.step(y / STEP_PX); else s.walker.still();
-    if (end && sitting && !s.bowed) {
+    if (end && sitting && (s.homing >= 1 || !s.originAt) && !s.bowed) {
       s.bowed = true;
       setTimeout(function () { s.walker.bow(); }, BOW_AFTER_MS);
     }
     if (!end) s.bowed = false;
-    return Math.abs(target - s.at) > 0.5 || (s.settle > 0 && !sitting);
+    return Math.abs(target - s.at) > 0.5 || (s.settle > 0 && !sitting) || (s.homing > 0 && s.homing < 1);
   }
 
   var lastNow = 0;
@@ -549,7 +623,7 @@
     if (o.origin && items.length) origin(host, items[items.length - 1], o.origin);
     var s = {
       id: 'walk-road-' + (++mounted),
-      road: road, ink: ink, head: head, margin: margin, lis: lis, items: items,
+      host: host, road: road, ink: ink, head: head, margin: margin, lis: lis, items: items,
       kms: o.kms || R.placeDays(items, profile),
       height: R.heightScale(profile),
       sites: (o.scroll && o.scroll.sites) || [],
@@ -558,7 +632,7 @@
       reduce: !!o.reduce,
       front: o.reduce ? Infinity : 0,
       anchors: [], tiles: [], marks: [], widths: [], regionCount: 0, next: 0, markNext: 0, size: '',
-      stamps: 0, settle: 0
+      stamps: 0, settle: 0, homing: 0, notes: [], noteNext: 0, onRegion: o.onRegion || null
     };
     if (o.walker && window.WalkDuck && !o.reduce) {
       s.walkerBox = hidden(el('div', 'walk-road-walker', road));
@@ -591,7 +665,7 @@
     return roads.map(function (s) {
       return {
         top: s.top, height: s.H, front: s.front, inked: s.next, stations: s.anchors.length, sites: s.marks.length, regions: s.regionCount, tiles: s.tiles.length,
-        stamps: s.stamps, walker: s.walker ? { y: Math.round(s.at || 0), sitting: s.walkerBox.classList.contains('is-sitting'), bowed: !!s.bowed } : null
+        stamps: s.stamps, notes: s.notes.length, ended: !!s.ended, walker: s.walker ? { y: Math.round(s.at || 0), sitting: s.walkerBox.classList.contains('is-sitting'), bowed: !!s.bowed } : null
       };
     });
   }

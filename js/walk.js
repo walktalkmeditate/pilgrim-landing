@@ -367,12 +367,26 @@
         },
         reduce: reducedMotion(),
         walker: true,
+        onRegion: washFor,
       });
       window.WalkOpening.path();
       if (document.fonts) document.fonts.ready.then(() => window.WalkOpening.path());
     } catch (err) {
       console.error(err);
     }
+  }
+
+  // A faint tint for the province the ink is crossing, washed over the page.
+  function washFor(region) {
+    const wash = document.getElementById("walk-wash");
+    if (!wash) return;
+    const tint = window.WalkRoadCore.regionTint(region);
+    if (!tint) {
+      wash.style.opacity = "0";
+      return;
+    }
+    wash.style.backgroundColor = `rgba(${tint}, 0.08)`;
+    wash.style.opacity = "1";
   }
 
   if (document.readyState === "loading") {
