@@ -19,6 +19,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const KUMANO = '/walk.html?feed=/scripts/fixtures/walk/feed-kumano-views.json&almanac=/scripts/fixtures/walk/almanac-kumano-resting.ics&at=2026-12-19T11:00:00%2B09:00';
 const SHIKOKU = '/walk.html?feed=/scripts/fixtures/walk/feed-resting-with-seal.json&at=2026-11-29T11:00:00%2B09:00';
 const TWO_SEALS = '/walk.html?feed=/scripts/fixtures/walk/feed-two-seals.json&at=2026-11-29T11:00:00%2B09:00';
+// Takahara at 11 pm on a night with no weather given, so its sky is clear
+// and the opening has stars of its own to give up to star mode.
+const NIGHT = '/walk.html?feed=/scripts/fixtures/walk/feed-nakahechi.json&at=2026-12-10T23:00:00%2B09:00';
 
 let passed = 0, failed = 0;
 const failures = [];
@@ -187,6 +190,26 @@ async function main() {
     const folded = await shelf.run(`({ open: document.querySelectorAll('#walk-shelf .walk-shelf-seal')[0].getAttribute('aria-expanded'), hidden: document.getElementById('walk-unfurled').hidden, roads: window.WalkRoad.debug().length })`);
     ok(folded.open === 'false' && folded.hidden && folded.roads === 1, 'tapped again, it folds away and stops being drawn');
     await shelf.close();
+
+    console.log('\n=== night follows the duck, and the visitor can take it back ===\n');
+    const night = await page(c, base, NIGHT, 1280, 800, false, { theme: 'light' });
+    const darkened = await night.run(`({ theme: document.documentElement.getAttribute('data-theme'), cookie: document.cookie, bar: document.querySelector('meta[name="theme-color"]').content })`);
+    ok(darkened.theme === 'dark' && /theme=light/.test(darkened.cookie) && darkened.bar === '#1C1914', 'at the duck\'s night the page is dark, and nothing is saved: ' + JSON.stringify(darkened));
+    await night.run(`document.getElementById('moon-toggle').click()`);
+    await sleep(300);
+    const theirs = await night.run(`({ theme: document.documentElement.getAttribute('data-theme'), bar: document.querySelector('meta[name="theme-color"]').content })`);
+    ok(theirs.theme === 'light' && theirs.bar.toLowerCase() === '#f5f0e8', 'one press gives the visitor their own theme back: ' + JSON.stringify(theirs));
+    await night.run(`document.getElementById('moon-toggle').click()`);
+    await sleep(300);
+    ok(await night.run(`document.documentElement.getAttribute('data-theme')`) === 'dark', 'after that the toggle cycles as on every page');
+    await night.run(`document.getElementById('moon-toggle').click()`);
+    await sleep(600);
+    const starred = await night.run(`({ star: document.body.classList.contains('constellation'), life: window.WalkSkyLife.debug() })`);
+    ok(starred.star && starred.life.stars === 0, 'in star mode the opening draws no stars of its own: ' + JSON.stringify(starred));
+    await night.close();
+    const daylight = await page(c, base, KUMANO, 1280, 800, false, { theme: 'light' });
+    ok(await daylight.run(`document.documentElement.getAttribute('data-theme')`) === 'light', 'by day the visitor\'s light theme stands');
+    await daylight.close();
   } finally {
     c.close();
     const exited = new Promise((resolve) => chrome.proc.once('exit', resolve));

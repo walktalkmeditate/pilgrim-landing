@@ -12,6 +12,7 @@
   var STAR_COUNT = 170;
   // Stars keep to the sky above the highest crest the far ridge can reach.
   var STAR_BAND = 0.44;
+  var STAR_BEHIND_WORDS = 0.25;
   var MOTES = { petals: 18, leaves: 14, fireflies: 26 };
   var MOTE_COLOR = { petals: '#e8b9c4', leaves: '#b0643c', fireflies: '#ffd98a' };
   var STREAKS = 16;
@@ -40,9 +41,11 @@
       streaks = [];
       if (life.stars) {
         for (var i = 0; i < STAR_COUNT; i++) {
-          var star = { x: R() * w, y: R() * h * STAR_BAND, r: R() * 1.2 + 0.3, p: R() * 6.28, s: 0.6 + R() * 1.4 };
-          // A star between the letters reads as a speck on the words.
-          if (!clear || star.x < clear.left || star.x > clear.right || star.y < clear.top || star.y > clear.bottom) stars.push(star);
+          var star = { x: R() * w, y: R() * h * STAR_BAND, r: R() * 1.2 + 0.3, p: R() * 6.28, s: 0.6 + R() * 1.4, dim: 1 };
+          // Bright between the letters, a star reads as a speck on the words;
+          // faint, it keeps the sky whole where the words fill a phone.
+          if (clear && star.x > clear.left && star.x < clear.right && star.y > clear.top && star.y < clear.bottom) star.dim = STAR_BEHIND_WORDS;
+          stars.push(star);
         }
       }
       var n = life.particles ? MOTES[life.particles] : 0;
@@ -55,7 +58,7 @@
     function drawStars(t, still) {
       ctx.fillStyle = '#f4efe2';
       stars.forEach(function (s) {
-        ctx.globalAlpha = still ? 0.7 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.s + s.p));
+        ctx.globalAlpha = s.dim * (still ? 0.7 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.s + s.p)));
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, 6.283);
         ctx.fill();

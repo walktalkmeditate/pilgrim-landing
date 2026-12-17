@@ -72,5 +72,11 @@ ok(/STAR_BAND/.test(life), 'stars keep to the sky above the highest crest');
 ok(/C\.skyLife\(/.test(opening) && /fallsBox\(watch, opening\)/.test(opening), 'the opening asks the core what lives in its sky, and where the falls are');
 ok(!/innerHTML/.test(life), 'it writes no markup');
 
+console.log('\n=== night follows the duck ===\n');
+ok(/C\.followsNight\(darkSky, own\)/.test(opening) || /WalkCore\.followsNight\(darkSky, own\)/.test(opening), 'the duck\'s dusk and night darken the page');
+ok(!/writeThemeCookie|localStorage|document\.cookie/.test(opening), 'and nothing is saved: the visitor\'s theme is theirs');
+ok(/addEventListener\('click', function giveBack\(e\)[\s\S]*?stopImmediatePropagation\(\)[\s\S]*?\}, true\)/.test(opening), 'one press of the toggle gives their theme back before main.js cycles it');
+ok(/new MutationObserver\(function \(\) \{[\s\S]*?star\(\)[\s\S]*?sky\.set\(lifeOf\(\)\)/.test(opening), 'switching to star mode stops the opening\'s own stars');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

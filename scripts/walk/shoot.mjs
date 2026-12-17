@@ -76,6 +76,8 @@ export const SHOTS = [
   { name: 'life-rain-night', at: JST(DAY, '23:00'), weather: 'rain, 9°C' },
   { name: 'perf-hero-night-laptop', fixture: 'feed-kumano-views', at: JST('2026-12-19', '23:00'), weather: 'clear, 2°C', perf: 'hero' },
   { name: 'perf-hero-night-phone-4x', fixture: 'feed-kumano-views', at: JST('2026-12-19', '23:00'), weather: 'clear, 2°C', size: 'phone', perf: 'hero', throttle: 4 },
+  { name: 'night-light-visitor', fixture: 'feed-kumano-views', at: JST('2026-12-19', '23:00'), almanac: 'almanac-kumano-resting', theme: 'light' },
+  { name: 'night-light-visitor-road', fixture: 'feed-kumano-views', at: JST('2026-12-19', '23:00'), theme: 'light', road: 0.3 },
   { name: 'shelf-unfurled', fixture: 'feed-two-seals', at: JST(DAY, '11:00'), shelf: 0 },
   { name: 'perf-shikoku-laptop', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), perf: 'road' },
   { name: 'perf-shikoku-phone-4x', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), size: 'phone', perf: 'road', throttle: 4 },

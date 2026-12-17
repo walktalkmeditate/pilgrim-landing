@@ -264,7 +264,8 @@ const BASELINE_KB = {
   // +1.27 (74.96): the hero's choices, pure — what the duck watches, each sacred place's mark, what lives in the sky, the ridges from the road's ground, what lies next and when night darkens the page (js/walk-core.js +1.27).
   // +3.95 (78.91): the hero — the road's real hills, its sacred places and lamps, what the duck watches, the place in kanji and what lies next (js/walk-opening.js +2.90, css/walk.css +1.07, walk.html +0.11, js/walk.js -0.13).
   // +3.13 (82.04): the hero's living sky — stars and their falling, the falls' water, the season's drift (js/walk-sky-life.js +2.61, js/walk-opening.js +0.48, walk.html +0.03, css/walk.css +0.01).
-  'walk.html':                                  82.04,
+  // +0.57 (82.61): night follows the duck for the visit, star mode silences the opening's own stars, and stars behind the words are faint rather than gone (js/walk-opening.js +0.49, js/walk-sky-life.js +0.08).
+  'walk.html':                                  82.61,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,

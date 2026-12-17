@@ -42,6 +42,8 @@
   // Where the falls leave the cliff (its summit notch) and how wide they
   // fall, in the cliff's own box and the opening's width.
   var FALLS = { x: 0.49, top: 0.08, width: 0.016 };
+  // The browser bar's color for the dark theme, as js/main.js sets it.
+  var NIGHT_BAR = '#1C1914';
 
   function node(tag, cls, parent, text) {
     var e = document.createElement(tag);
@@ -272,6 +274,30 @@
     addEventListener('pageshow', function () { duck.style.viewTransitionName = ''; });
   }
 
+  // The duck's dusk and night darken the whole page, for this visit only:
+  // the site writes its theme cookie on every load (js/main.js), so a
+  // chosen light theme cannot be told from a default one. The first press
+  // of the toggle gives the visitor their own theme back; after that,
+  // main.js cycles it as on every page.
+  function followNight(darkSky) {
+    var root = document.documentElement;
+    var own = root.getAttribute('data-theme');
+    if (!window.WalkCore.followsNight(darkSky, own)) return;
+    var bar = document.querySelector('meta[name="theme-color"]');
+    var ownBar = bar ? bar.content : null;
+    root.setAttribute('data-theme', 'dark');
+    root.setAttribute('data-walk-night', '');
+    if (bar) bar.content = NIGHT_BAR;
+    document.addEventListener('click', function giveBack(e) {
+      if (!e.target.closest || !e.target.closest('#moon-toggle')) return;
+      document.removeEventListener('click', giveBack, true);
+      e.stopImmediatePropagation();
+      root.removeAttribute('data-walk-night');
+      root.setAttribute('data-theme', own || 'light');
+      if (bar && ownBar) bar.content = ownBar;
+    }, true);
+  }
+
   function render(feed, opts) {
     var opening = document.getElementById('walk-opening');
     var C = window.WalkCore;
@@ -287,6 +313,7 @@
     opening.dataset.weather = state.weather;
     opening.dataset.sky = state.sky;
     document.body.dataset.sky = state.sky;
+    followNight(state.darkSky);
     renderRidges(opts.scroll, opts.duckKm, state.darkSky);
     var watch = renderWatch(C.watchKind(state.stale ? null : feed.duck.watch));
     layoutWatch(watch);
@@ -304,6 +331,12 @@
       clear: function () { return wordsBox(opening); },
       reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches
     }) : null;
+    var wasStar = star();
+    new MutationObserver(function () {
+      if (star() === wasStar) return;
+      wasStar = star();
+      if (sky) sky.set(lifeOf());
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     var timer = 0;
     addEventListener('resize', function () {
       clearTimeout(timer);
