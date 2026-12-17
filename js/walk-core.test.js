@@ -283,5 +283,37 @@ console.log('\n=== seasonOf ===\n');
 eq(['2026-03-01', '2026-05-31', '2026-06-01', '2026-08-31', '2026-09-01', '2026-11-30', '2026-12-01', '2027-02-28'].map(C.seasonOf),
   ['spring', 'spring', 'summer', 'summer', 'autumn', 'autumn', 'winter', 'winter'], 'the season by the date\'s month');
 
+console.log('\n=== the hero ===\n');
+eq(C.openingState(Object.assign({}, nachiFeed, { generatedAt: '2026-11-01T00:00:00Z' }), at23, tokyo, M).stale, true, 'a feed weeks old is stale, and the opening says so');
+eq(night.stale, false, 'a fresh one is not');
+eq(['the Nachi falls', 'Nachi waterfall', '那智の滝', 'the cedars of Daimon-zaka', 'the sea', null].map(C.watchKind),
+  ['falls', 'falls', 'falls', 'cedars', null, null], 'what the duck watches, as something the opening can paint');
+eq(['oji', 'taisha', 'shrine', 'temple', 'cathedral', 'stave_church', 'wayside_cross', 'waterfall'].map(C.siteMark),
+  ['torii', 'torii', 'torii', 'roof', 'spire', 'spire', 'cross', null], 'each sacred place by its own mark');
+eq(C.skyLife({ sky: 'night', weather: 'clear', season: 'winter', star: false }), { stars: true, particles: null }, 'a clear winter night: stars');
+eq(C.skyLife({ sky: 'night', weather: 'cloud', season: 'winter', star: false }).stars, false, 'none behind cloud');
+eq(C.skyLife({ sky: 'night', weather: 'clear', season: 'winter', star: true }).stars, false, 'none of its own in star mode, which brings its own');
+eq(C.skyLife({ sky: 'day', weather: 'clear', season: 'spring', star: false }), { stars: false, particles: 'petals' }, 'spring days drift with petals');
+eq(C.skyLife({ sky: 'night', weather: 'unknown', season: 'summer', star: false }), { stars: true, particles: 'fireflies' }, 'summer nights with fireflies');
+eq(C.skyLife({ sky: 'day', weather: 'clear', season: 'summer', star: false }).particles, null, 'but not summer days');
+eq(C.skyLife({ sky: 'golden', weather: 'rain', season: 'autumn', star: false }).particles, null, 'rain and snow fall instead of leaves');
+eq([[36, 36], [1141, 1141], [36, 3], [36, 0.2], [10, 10]].map(([a, b]) => C.ridgeSpan(a, b)),
+  [[23.4, 36], [1101, 1141], [0, 3], [0, 1], [4, 10]], 'the middle ridge: about the last third walked, 6 to 40 km of it');
+const rising = C.ridgeLine((km) => km / 10, 0, 10, 10);
+ok(rising.length === 11 && rising[5] === 0.5 && rising.every((v, i) => i === 0 || v >= rising[i - 1]), 'a ridge samples the ground evenly, softened: ' + JSON.stringify(rising));
+eq(C.ridgePath([0, 1, 0.5], 300, 190, 1000, 620), 'M0 300.0L500 110.0L1000 205.0L1000 620L0 620Z', 'and closes to the floor');
+const ahead = [{ km: 5.6, name: 'Daimon-oji', ja: '大門王子' }, { km: 12.9, name: 'Chikatsuyu-oji', ja: '近露王子' }];
+eq(C.nextSite(ahead, 3.1), { name: 'Daimon-oji', ja: '大門王子', away: '2.5' }, 'walking: the next sacred place ahead, and how far');
+eq(C.nextSite(ahead, 12.8), null, 'a place within 200 m is where the duck already is');
+eq(C.nextSite([], 3), null, 'none ahead, none named');
+eq(C.departureLine('2027-02-06', () => 0.999), 'May set out at the dark moon of February 6.', 'resting: the day it may set out, at the dark moon');
+eq(C.departureLine('2027-02-20', () => 0.5), 'May set out on February 20.', 'or simply on its day, when the moon is not dark');
+eq(C.departureLine('2027-02-06', require('./moon.js').getMoonPhase), 'May set out at the dark moon of February 6.', 'the almanac\'s day is a real dark moon');
+eq(C.placeJa({ mode: 'resting', stageNameJa: '熊野那智大社', watchJa: '那智の滝' }), '熊野那智大社 · 那智の滝', 'the place and what is watched, in kanji');
+eq(C.placeJa({ mode: 'walking', stageNameJa: '高原', watchJa: '那智の滝' }), '高原', 'walking, only the place');
+eq(C.placeJa({ mode: 'walking' }), null, 'no kanji, no line');
+eq([[true, 'light'], [true, null], [true, 'dark'], [false, 'light']].map(([d, t]) => C.followsNight(d, t)), [true, true, false, false],
+  'the page darkens for the duck\'s night unless it is dark already');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

@@ -180,6 +180,7 @@
       darkSky: sky === 'dusk' || sky === 'night',
       weather: weatherCondition(latest && latest.weather),
       pose: pose,
+      stale: stale,
       line: stale
         ? stateLine(feed, STALE_DAYS, nowMs)
         : openingLine({ hour: tz ? localHour(now, tz) : null, place: duck.stageName, weather: latest && latest.weather, pose: pose, mode: duck.mode, watch: duck.watch }),
@@ -276,6 +277,92 @@
     if (m >= 9 && m <= 11) return 'autumn';
     return 'winter';
   }
+  // What the duck watches, as something the opening can paint.
+  function watchKind(watch) {
+    var w = String(watch || '').toLowerCase();
+    if (/\bfalls?\b|waterfall|滝/.test(w)) return 'falls';
+    if (/cedar|杉/.test(w)) return 'cedars';
+    return null;
+  }
+
+  var SITE_MARKS = {
+    oji: 'torii', taisha: 'torii', shrine: 'torii', temple: 'roof',
+    cathedral: 'spire', church: 'spire', chapel: 'spire', stave_church: 'spire', church_ruins: 'spire',
+    cross: 'cross', wayside_cross: 'cross'
+  };
+  function siteMark(kind) {
+    return SITE_MARKS[kind] || null;
+  }
+
+  // Stars only in a dark, clear sky (star mode brings its own), and the
+  // season's drift unless rain or snow is already falling.
+  function skyLife(o) {
+    var dark = o.sky === 'dusk' || o.sky === 'night';
+    var wet = o.weather === 'rain' || o.weather === 'snow';
+    var clear = !wet && o.weather !== 'cloud' && o.weather !== 'fog';
+    var particles = null;
+    if (!wet && o.season === 'spring') particles = 'petals';
+    if (!wet && o.season === 'autumn') particles = 'leaves';
+    if (!wet && o.season === 'summer' && dark) particles = 'fireflies';
+    return { stars: dark && clear && !o.star, particles: particles };
+  }
+
+  function round1(x) { return Math.round(x * 10) / 10; }
+
+  // The middle ridge is the ground the duck walked most recently: about a
+  // third of the road, never less than 6 km nor more than 40.
+  function ridgeSpan(roadKm, duckKm) {
+    var to = Math.min(roadKm, Math.max(0, duckKm));
+    var from = Math.max(0, to - Math.min(40, Math.max(6, roadKm * 0.35)));
+    if (to - from < 1) to = Math.min(roadKm, from + 1);
+    return [round1(from), round1(to)];
+  }
+
+  // The ground's height across a ridge, softened over a twentieth of its
+  // length so a long road reads as hills and not as noise.
+  function ridgeLine(height, from, to, steps) {
+    var span = to - from, soft = span / 20, out = [];
+    for (var i = 0; i <= steps; i++) {
+      var km = from + span * i / steps, sum = 0;
+      for (var k = -3; k <= 3; k++) sum += height(Math.min(to, Math.max(from, km + k * soft / 3)));
+      out.push(Math.round(sum / 7 * 1000) / 1000);
+    }
+    return out;
+  }
+
+  function ridgePath(hs, base, amp, width, floor) {
+    var d = hs.map(function (h, i) {
+      return (i ? 'L' : 'M') + Math.round(width * i / (hs.length - 1)) + ' ' + (base - h * amp).toFixed(1);
+    }).join('');
+    return d + 'L' + width + ' ' + floor + 'L0 ' + floor + 'Z';
+  }
+
+  function nextSite(sites, km) {
+    var list = sites || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].km > km + 0.2) return { name: list[i].name, ja: list[i].ja || null, away: formatKm(list[i].km - km) };
+    }
+    return null;
+  }
+
+  // The almanac sets the duck out at a dark moon; say so only when it is.
+  function departureLine(iso, phaseOf) {
+    var phase = phaseOf ? phaseOf(new Date(iso + 'T12:00:00Z')) : null;
+    var day = MONTHS[Number(iso.slice(5, 7)) - 1] + ' ' + Number(iso.slice(8, 10));
+    return phase !== null && (phase < 0.06 || phase > 0.94)
+      ? 'May set out at the dark moon of ' + day + '.'
+      : 'May set out on ' + day + '.';
+  }
+
+  function placeJa(duck) {
+    var parts = [duck.stageNameJa, duck.mode === 'resting' ? duck.watchJa : null].filter(Boolean);
+    return parts.length ? parts.join(' · ') : null;
+  }
+
+  function followsNight(darkSky, theme) {
+    return !!darkSky && theme !== 'dark';
+  }
+
 
   var api = {
     groupRest: groupRest,
@@ -286,6 +373,16 @@
     sealCaption: sealCaption,
     kanjiFor: kanjiFor,
     seasonOf: seasonOf,
+    watchKind: watchKind,
+    siteMark: siteMark,
+    skyLife: skyLife,
+    ridgeSpan: ridgeSpan,
+    ridgeLine: ridgeLine,
+    ridgePath: ridgePath,
+    nextSite: nextSite,
+    departureLine: departureLine,
+    placeJa: placeJa,
+    followsNight: followsNight,
     formatDate: formatDate,
     STALE_DAYS: STALE_DAYS,
     isStale: isStale,

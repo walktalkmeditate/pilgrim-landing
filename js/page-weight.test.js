@@ -261,7 +261,8 @@ const BASELINE_KB = {
   // +1.49 (86.53): what rubberduck-walk now publishes — a rest names what the duck watches and keeps what it heard, the blank paper counts the moons to the almanac's departure, and the footer offers its Atom feeds and calendar (js/walk-scroll-core.js +0.67, js/walk.js +0.28, js/walk-scroll.js +0.25, walk.html +0.22, css +0.05, js/walk-core.js +0.03).
   // -13.91 (72.62): the road — each day a station beside a self-inking brush, in place of the hand-scroll and the journal (js/walk-road.js +6.78, js/walk-road-core.js +4.03, css/walk-road.css +3.24; js/walk-scroll.js -7.90, js/walk-scroll-core.js -5.83 and css/walk-scroll.css -2.29 leave, js/walk.js -8.37 with the journal, its corner seal and the seal book, css/walk.css -3.30, walk.html -0.39).
   // +1.07 (73.69): the shelf — finished roads that unfurl below the duck's own (js/walk.js +0.74, css/walk-road.css +0.29, walk.html +0.04).
-  'walk.html':                                  73.69,
+  // +1.27 (74.96): the hero's choices, pure — what the duck watches, each sacred place's mark, what lives in the sky, the ridges from the road's ground, what lies next and when night darkens the page (js/walk-core.js +1.27).
+  'walk.html':                                  74.96,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,
