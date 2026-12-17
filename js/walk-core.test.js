@@ -312,10 +312,46 @@ eq(C.departureLine('2027-02-06', require('./moon.js').getMoonPhase), 'May set ou
 eq(C.placeJa({ mode: 'resting', stageNameJa: '熊野那智大社', watchJa: '那智の滝' }), '熊野那智大社 · 那智の滝', 'the place and what is watched, in kanji');
 eq(C.placeJa({ mode: 'walking', stageNameJa: '高原', watchJa: '那智の滝' }), '高原', 'walking, only the place');
 eq(C.placeJa({ mode: 'walking' }), null, 'no kanji, no line');
-eq([[true, 'light'], [true, null], [true, 'dark'], [false, 'light']].map(([d, t]) => C.followsNight(d, t)), [true, true, false, false],
-  'the page darkens for the duck\'s night unless it is dark already');
 
 eq(['clear', 'unknown', 'cloud', 'fog', 'rain', 'snow'].map(C.moonVeil), ['clear', 'clear', 'veiled', 'hidden', 'hidden', 'hidden'],
   'the moon through the weather: veiled by cloud, gone in fog, rain and snow');
+console.log('\n=== meteorShower ===\n');
+const jst = (iso) => Date.parse(iso + ':00+09:00');
+eq(C.meteorShower(jst('2026-12-14T21:00')), 'Geminids', 'the Geminids on their peak night');
+eq(C.meteorShower(jst('2026-12-11T21:00')), 'Geminids', 'three nights before the peak');
+eq(C.meteorShower(jst('2026-12-17T21:00')), 'Geminids', 'three nights after');
+eq(C.meteorShower(jst('2026-12-18T02:00')), 'Geminids', 'the small hours belong to the night before');
+eq(C.meteorShower(jst('2026-12-18T21:00')), null, 'four nights after, and none between showers');
+eq(C.meteorShower(jst('2026-12-19T21:00')), 'Ursids', 'the Ursids three nights before theirs');
+eq(C.meteorShower(jst('2026-12-31T21:00')), 'Quadrantids', 'across the new year');
+eq(C.meteorShower(jst('2026-03-10T21:00')), null, 'a March night has no shower');
+
+console.log('\n=== sunAltAz ===\n');
+['2026-12-16T03:00:00Z', '2026-12-16T07:30:00Z', '2027-06-21T22:30:00Z'].forEach((iso) => {
+  const d = new Date(iso), mine = C.sunAltAz(d, NACHI[1], NACHI[0], M), leaf = Leaf.sunAltAz(d, NACHI[1], NACHI[0]);
+  ok(Math.abs(mine.altitude - leaf.alt) < 1e-9 && Math.abs(mine.azimuth - leaf.az) < 1e-9, 'the turning leaf\'s sun at ' + iso + ': ' + JSON.stringify(mine));
+});
+ok(Math.abs(C.sunAltAz(new Date('2026-12-16T03:00:00Z'), NACHI[1], NACHI[0], M).azimuth - 180) < 5, 'Nachi at noon: the sun stands in the south');
+ok(C.sunAltAz(new Date('2026-12-16T07:30:00Z'), NACHI[1], NACHI[0], M).azimuth > 200, 'mid-afternoon: in the south-west');
+ok(Math.abs(C.sunAltAz(new Date('2026-12-16T03:00:00Z'), NACHI[1], NACHI[0], M).altitude - C.sunAltitude(new Date('2026-12-16T03:00:00Z'), NACHI[1], NACHI[0], M)) < 1e-9, 'the same altitude the skies are chosen by');
+
+console.log('\n=== gust ===\n');
+let gMax = 0, gJump = 0;
+for (let t = 0; t < 600; t += 0.016) { gMax = Math.max(gMax, Math.abs(C.gust(t))); gJump = Math.max(gJump, Math.abs(C.gust(t + 0.016) - C.gust(t))); }
+ok(gMax <= 1, 'the wind never blows past one: ' + gMax.toFixed(3));
+ok(gJump < 0.05, 'and never jumps between frames: ' + gJump.toFixed(4));
+ok(Math.abs(C.gust(0) - (0.3 * Math.sin(1) + 0.2 * Math.sin(2))) < 1e-12, 'the same wind for every visitor at the same moment');
+
+console.log('\n=== numberWord, gapNote ===\n');
+eq([1, 3, 12, 13].map(C.numberWord), ['one', 'three', 'twelve', '13'], 'small numbers are words');
+const day = (date) => ({ kind: 'walking', date: date });
+eq(C.gapNote(day('2026-12-14'), day('2026-12-13')), null, 'the next day, in the same season: nothing to say');
+eq(C.gapNote(day('2026-12-14'), day('2026-12-10')), { text: 'Three days passed.', season: null }, 'days missing');
+eq(C.gapNote(day('2026-12-02'), day('2026-11-30')), { text: 'One day passed, and winter began.', season: 'winter' }, 'days missing and the season turning');
+eq(C.gapNote(day('2026-12-01'), day('2026-11-30')), { text: 'Winter began.', season: 'winter' }, 'only the season turning');
+eq(C.gapNote(day('2026-12-20'), { kind: 'stillness', from: '2026-12-15', to: '2026-12-18' }), { text: 'One day passed.', season: null }, 'a rest ends on its last day');
+eq(C.gapNote({ kind: 'stillness', from: '2026-12-15', to: '2026-12-18' }, day('2026-12-14')), null, 'a rest begins on its first day');
+eq(C.gapNote(day('2027-01-20'), day('2026-12-20')), { text: '30 days passed.', season: null }, 'a long gap is a figure, in the same winter');
+ok(!('followsNight' in C), 'night no longer darkens the page: followsNight is gone');
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

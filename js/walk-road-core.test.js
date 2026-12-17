@@ -148,5 +148,33 @@ const quarters = R.quarterMoons(base, Date.parse('2027-02-06T12:00:00Z'), phase)
 ok(quarters.length >= 6 && quarters.length <= 8, 'a moon for each quarter between now and the departure (' + quarters.length + ')');
 eq(quarters[quarters.length - 1].toISOString().slice(0, 10), '2027-02-06', 'ending on the departure');
 
+{
+console.log('\n=== brushWidths, ribbonPath ===\n');
+const straight = Array.from({ length: 41 }, (_, i) => [100, i * 6]);
+const flat = R.brushWidths(straight, [0, 240], () => false, false);
+ok(flat[0] > flat[20] * 1.6, 'ink pools where a day begins: ' + flat[0].toFixed(2) + ' vs ' + flat[20].toFixed(2));
+const climb = Array.from({ length: 41 }, (_, i) => [100 + i * 3, i * 6]);
+const climbW = R.brushWidths(climb, [0, 240], () => false, false);
+ok(climbW[20] > flat[20] * 1.5, 'and swells where the road climbs: ' + climbW[20].toFixed(2));
+const off = R.brushWidths(straight, [0, 240], () => true, false);
+ok(Math.abs(off[20] / flat[20] - 0.72) < 1e-9, 'off the track it runs lighter');
+const narrowW = R.brushWidths(straight, [0, 240], () => false, true);
+ok(Math.abs(narrowW[20] / flat[20] - 0.82) < 1e-9, 'and thinner on a phone');
+eq(R.brushWidths([], [0], () => false, false), [], 'no points, no widths');
+const rib = R.ribbonPath([[100, 0], [100, 10], [100, 20]], [10, 10, 10]);
+ok(/^M/.test(rib) && /Z$/.test(rib), 'the ribbon is one closed shape');
+eq(rib.match(/-?\d+\.\d/g).length, 12, 'both edges, three points each');
+ok(rib.includes('95.0 10.0') && rib.includes('105.0 10.0'), 'half the width either side of the line');
+
+console.log('\n=== regionTint ===\n');
+ok(R.regionTint('阿波') === R.regionTint('阿波'), 'a region keeps its tint');
+eq(R.regionTint(null), null, 'no region, no wash');
+const walked = ['阿波', '土佐', '伊予', '讃岐'].map(R.regionTint);
+ok(walked.every((t, i) => i === 0 || t !== walked[i - 1]), 'each province of Shikoku washes differently from the one before: ' + walked.join(' / '));
+const kumano = ['中辺路', '小辺路', '大辺路', '伊勢路'].map(R.regionTint);
+ok(new Set(kumano).size === 4, 'and each road of Kumano from the others');
+ok(/^\d+, \d+, \d+$/.test(R.regionTint('Camino Francés')), 'an unknown name still gets a tint');
+}
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

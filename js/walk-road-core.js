@@ -239,7 +239,60 @@
     return out;
   }
 
+  var BASE_W = 5.2;
+  var POOL = { gain: 0.9, reach: 30 };
+  var CLIMB = { gain: 1.7, most: 0.9, span: 3 };
+  var OFF_TRACK = 0.72;
+  var NARROW_W = 0.82;
+  // Five quiet washes; the provinces and roads the duck has walked are
+  // given ones that differ from their neighbors, any other name is hashed.
+  var TINTS = ['122, 139, 111', '112, 134, 168', '196, 149, 106', '150, 120, 160', '160, 104, 78'];
+  var REGION_TINT = { '阿波': 0, '土佐': 1, '伊予': 2, '讃岐': 3, '中辺路': 0, '小辺路': 1, '大辺路': 2, '伊勢路': 3, '高野山': 4 };
+
+  // Ink pools where a day begins and thins between, swells where the road
+  // climbs, runs lighter off the track, and wobbles like a held brush.
+  function brushWidths(pts, stationYs, offTrack, narrow) {
+    return pts.map(function (p, i) {
+      var y = p[1], near = Infinity;
+      for (var k = 0; k < stationYs.length; k++) near = Math.min(near, Math.abs(y - stationYs[k]));
+      var a = pts[Math.max(0, i - CLIMB.span)], b = pts[Math.min(pts.length - 1, i + CLIMB.span)];
+      var slope = Math.abs((b[0] - a[0]) / Math.max(1, b[1] - a[1]));
+      var wobble = 1 + Math.sin(y / 13.7) * 0.1 + Math.sin(y / 5.3) * 0.05;
+      return BASE_W * (1 + POOL.gain * Math.exp(-near / POOL.reach)) * (1 + Math.min(CLIMB.most, slope * CLIMB.gain)) *
+        (offTrack(y) ? OFF_TRACK : 1) * wobble * (narrow ? NARROW_W : 1);
+    });
+  }
+
+  function pointList(pts) {
+    return pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L');
+  }
+
+  // The brush's ribbon: the center line widened along its normals.
+  function ribbonPath(pts, widths) {
+    var left = [], right = [];
+    for (var i = 0; i < pts.length; i++) {
+      var a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+      var nx = -dy / len, ny = dx / len, w = widths[i] / 2;
+      left.push([pts[i][0] + nx * w, pts[i][1] + ny * w]);
+      right.push([pts[i][0] - nx * w, pts[i][1] - ny * w]);
+    }
+    return 'M' + pointList(left) + 'L' + pointList(right.reverse()) + 'Z';
+  }
+
+  function regionTint(name) {
+    if (!name) return null;
+    if (name in REGION_TINT) return TINTS[REGION_TINT[name]];
+    var h = 0;
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    return TINTS[h % TINTS.length];
+  }
+
   var api = {
+    BASE_W: BASE_W,
+    brushWidths: brushWidths,
+    ribbonPath: ribbonPath,
+    regionTint: regionTint,
     kmOnRoad: kmOnRoad,
     elevationAt: elevationAt,
     placeDays: placeDays,

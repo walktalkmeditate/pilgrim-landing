@@ -10,6 +10,13 @@
     'August', 'September', 'October', 'November', 'December'];
   var DAY_MS = 86400000;
   var STALE_DAYS = 10;
+  // The year's meteor showers by their peak (month, day), seen for a few
+  // nights either side.
+  var SHOWERS = [['Quadrantids', 1, 3], ['Lyrids', 4, 22], ['Eta Aquariids', 5, 6], ['Perseids', 8, 12],
+    ['Orionids', 10, 21], ['Leonids', 11, 17], ['Geminids', 12, 14], ['Ursids', 12, 22]];
+  var SHOWER_NIGHTS = 3;
+  var NIGHT_SHIFT_H = 9 - 12;
+  var NUMBER_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
   var KIND_PRIORITY = { threshold: 4, letter: 3, meditation: 2, stillness: 2, offering: 1 };
   // The duck's weather script (rubberduck-walk src/weather.ts) writes one of
   // these words before the comma; anything else paints as plain ink.
@@ -77,11 +84,37 @@
     return (((utcMin + M.equationOfTime(date) + 4 * lon) % 1440) + 1440) % 1440;
   }
 
-  function sunAltitude(date, lat, lon, M) {
+  function sunAltAz(date, lat, lon, M) {
     var decl = M.declination(date) * RAD;
     var H = (solarMinutes(date, lon, M) / 4 - 180) * RAD;
     var phi = lat * RAD;
-    return Math.asin(Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(H)) / RAD;
+    var alt = Math.asin(Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(H));
+    var az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(decl) * Math.cos(phi));
+    return { altitude: alt / RAD, azimuth: ((az / RAD + 180) % 360 + 360) % 360 };
+  }
+
+  function sunAltitude(date, lat, lon, M) {
+    return sunAltAz(date, lat, lon, M).altitude;
+  }
+
+  // The night a moment belongs to, in Japan: its small hours count as the
+  // evening before, the way a shower is watched.
+  function meteorShower(ms) {
+    var night = new Date(ms + NIGHT_SHIFT_H * 3600000);
+    var y = night.getUTCFullYear();
+    var day = Date.UTC(y, night.getUTCMonth(), night.getUTCDate());
+    for (var i = 0; i < SHOWERS.length; i++) {
+      for (var yy = y - 1; yy <= y + 1; yy++) {
+        if (Math.abs(day - Date.UTC(yy, SHOWERS[i][1] - 1, SHOWERS[i][2])) <= SHOWER_NIGHTS * DAY_MS) return SHOWERS[i][0];
+      }
+    }
+    return null;
+  }
+
+  // One wind for the whole sky: slow sines summed, so the lantern, the
+  // cedars and the drifting motes all answer the same gust.
+  function gust(t) {
+    return Math.sin(0.31 * t) * 0.5 + Math.sin(0.73 * t + 1) * 0.3 + Math.sin(1.7 * t + 2) * 0.2;
   }
 
   function isMorning(date, lon, M) {
@@ -277,6 +310,24 @@
     if (m >= 9 && m <= 11) return 'autumn';
     return 'winter';
   }
+  function numberWord(n) {
+    return NUMBER_WORDS[n] || String(n);
+  }
+
+  // What passed between two days on the road: days unwalked, a season turned.
+  function gapNote(newer, older) {
+    var olderEnd = older.kind === 'stillness' ? older.to : older.date;
+    var newerStart = newer.kind === 'stillness' ? newer.from : newer.date;
+    var gap = Math.round((Date.parse(newerStart) - Date.parse(olderEnd)) / DAY_MS) - 1;
+    var turned = seasonOf(newerStart) !== seasonOf(olderEnd) ? seasonOf(newerStart) : null;
+    var parts = [];
+    if (gap >= 1) parts.push(numberWord(gap) + (gap === 1 ? ' day passed' : ' days passed'));
+    if (turned) parts.push(turned + ' began');
+    if (!parts.length) return null;
+    var text = parts.join(', and ');
+    return { text: text.charAt(0).toUpperCase() + text.slice(1) + '.', season: turned };
+  }
+
   // What the duck watches, as something the opening can paint.
   function watchKind(watch) {
     var w = String(watch || '').toLowerCase();
@@ -367,10 +418,6 @@
     return parts.length ? parts.join(' · ') : null;
   }
 
-  function followsNight(darkSky, theme) {
-    return !!darkSky && theme !== 'dark';
-  }
-
 
   var api = {
     groupRest: groupRest,
@@ -391,7 +438,11 @@
     nextSite: nextSite,
     departureLine: departureLine,
     placeJa: placeJa,
-    followsNight: followsNight,
+    meteorShower: meteorShower,
+    sunAltAz: sunAltAz,
+    gust: gust,
+    numberWord: numberWord,
+    gapNote: gapNote,
     formatDate: formatDate,
     STALE_DAYS: STALE_DAYS,
     isStale: isStale,

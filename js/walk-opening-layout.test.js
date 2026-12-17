@@ -73,9 +73,8 @@ ok(/C\.skyLife\(/.test(opening) && /fallsBox\(watch, opening\)/.test(opening), '
 ok(!/innerHTML/.test(life), 'it writes no markup');
 
 console.log('\n=== night follows the duck ===\n');
-ok(/C\.followsNight\(darkSky, own\)/.test(opening) || /WalkCore\.followsNight\(darkSky, own\)/.test(opening), 'the duck\'s dusk and night darken the page');
+ok(!/followsNight|followNight|giveBack/.test(opening), 'night never takes the page from the visitor\'s theme');
 ok(!/writeThemeCookie|localStorage|document\.cookie/.test(opening), 'and nothing is saved: the visitor\'s theme is theirs');
-ok(/addEventListener\('click', function giveBack\(e\)[\s\S]*?stopImmediatePropagation\(\)[\s\S]*?\}, true\)/.test(opening), 'one press of the toggle gives their theme back before main.js cycles it');
 ok(/new MutationObserver\(function \(\) \{[\s\S]*?star\(\)[\s\S]*?sky\.set\(lifeOf\(\)\)/.test(opening), 'switching to star mode stops the opening\'s own stars');
 
 ok(/C\.moonVeil\(state\.weather\)/.test(opening) && /\.walk-opening-moon\[data-veil="veiled"\]/.test(css), 'the moon is veiled by cloud and not drawn in fog, rain or snow');
@@ -85,7 +84,6 @@ ok(/\.walk-back:focus-visible,\s*\.walk-moon:focus-visible,\s*\.walk-source a:fo
 ok(/dark: function \(\) \{ return state\.darkSky \|\| document\.documentElement\.getAttribute\('data-theme'\) === 'dark'; \}/.test(opening) && /o\.dark\(\)/.test(life), 'the falls\' water is drawn for the dark it is on, sky or theme');
 ok(/\.walk-moon \{[^}]*width: 44px;[^}]*height: 44px/.test(css), 'the theme toggle is big enough to touch');
 ok(/\.walk-opening-ridges,\s*\.walk-opening-scene \{[^}]*mask-image: linear-gradient/.test(css), 'the hills fade into the paper at the opening\'s foot');
-ok(/redrawToggle\(toggle, 'Switch to light mode'\)/.test(opening) && /redrawToggle\(toggle, ownLabel\)/.test(opening), 'under the duck\'s night the toggle says what pressing it will do');
 
 ok(/var MOON_PHONE_X = 58;/.test(opening), 'on a phone the moon stands in the title\'s row, well clear of the toggle\'s own moon');
 ok(/renderStats\(state\.stale \|\| duck\.mode === 'resting' \? \{\} : duck\)/.test(opening), 'resting, Next on the road holds only what is next; the plate below says how far the road was');

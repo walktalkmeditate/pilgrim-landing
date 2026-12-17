@@ -43,7 +43,6 @@
   // fall, in the cliff's own box and the opening's width.
   var FALLS = { x: 0.49, top: 0.08, width: 0.016 };
   // The browser bar's color for the dark theme, as js/main.js sets it.
-  var NIGHT_BAR = '#1C1914';
 
   function node(tag, cls, parent, text) {
     var e = document.createElement(tag);
@@ -276,44 +275,6 @@
     addEventListener('pageshow', function () { duck.style.viewTransitionName = ''; });
   }
 
-  // The duck's dusk and night darken the whole page, for this visit only:
-  // the site writes its theme cookie on every load (js/main.js), so a
-  // chosen light theme cannot be told from a default one. The first press
-  // of the toggle gives the visitor their own theme back; after that,
-  // main.js cycles it as on every page.
-  // main.js drew the toggle's moon for the page's theme at load; drawn
-  // again for the theme it now shows, so it never disagrees with the real
-  // moon beside it. moon.js names the phase on the button, so the label
-  // that says what a press does goes back on after it.
-  function redrawToggle(toggle, label) {
-    if (!toggle || !window.Moon) return;
-    while (toggle.firstChild) toggle.removeChild(toggle.firstChild);
-    window.Moon.renderMoon(toggle);
-    if (label) toggle.setAttribute('aria-label', label);
-  }
-
-  function followNight(darkSky) {
-    var root = document.documentElement;
-    var own = root.getAttribute('data-theme');
-    if (!window.WalkCore.followsNight(darkSky, own)) return;
-    var bar = document.querySelector('meta[name="theme-color"]');
-    var ownBar = bar ? bar.content : null;
-    var toggle = document.getElementById('moon-toggle');
-    var ownLabel = toggle ? toggle.getAttribute('aria-label') : null;
-    root.setAttribute('data-theme', 'dark');
-    if (bar) bar.content = NIGHT_BAR;
-    // main.js's own words for what a press does from a light page's night.
-    redrawToggle(toggle, 'Switch to light mode');
-    document.addEventListener('click', function giveBack(e) {
-      if (!e.target.closest || !e.target.closest('#moon-toggle')) return;
-      document.removeEventListener('click', giveBack, true);
-      e.stopImmediatePropagation();
-      root.setAttribute('data-theme', own || 'light');
-      if (bar && ownBar) bar.content = ownBar;
-      redrawToggle(toggle, ownLabel);
-    }, true);
-  }
-
   function render(feed, opts) {
     var opening = document.getElementById('walk-opening');
     var C = window.WalkCore;
@@ -329,7 +290,6 @@
     opening.dataset.weather = state.weather;
     opening.dataset.sky = state.sky;
     document.body.dataset.sky = state.sky;
-    followNight(state.darkSky);
     renderRidges(opts.scroll, opts.duckKm, state.darkSky);
     var watch = renderWatch(C.watchKind(state.stale ? null : feed.duck.watch));
     layoutWatch(watch);
