@@ -59,10 +59,17 @@
     return e;
   }
 
-  // A hanko for kanji (up to four, read in columns from the right), or a
-  // round goshuin ring for a name in Latin letters.
+  // A hanko for kanji (up to four, read in columns from the right), a
+  // temple's number over 番, or a round goshuin ring for a name in Latin
+  // letters.
   function seal(spec, parent, cls) {
     var g = svg('svg', { viewBox: '0 0 40 40', class: cls, 'aria-hidden': 'true' }, parent);
+    if (spec.kind === 'number') {
+      svg('path', { d: 'M3 3.6 L36.6 2.8 L37.2 36.8 L2.6 37.2 Z', class: 'walk-seal-ground' }, g);
+      svg('text', { x: 20, y: 20, 'font-size': spec.text.length > 2 ? 12 : 15, class: 'walk-seal-kanji' }, g).textContent = spec.text;
+      svg('text', { x: 20, y: 33.5, 'font-size': 10, class: 'walk-seal-kanji' }, g).textContent = '番';
+      return g;
+    }
     if (spec.kind === 'kanji') {
       var chars = Array.from(spec.text).slice(0, 4);
       svg('path', { d: 'M3 3.6 L36.6 2.8 L37.2 36.8 L2.6 37.2 Z', class: 'walk-seal-ground' }, g);
@@ -270,7 +277,7 @@
     s.marks = [];
     R.sitesAlong(s.sites, s.anchors, SITE_GAP).forEach(function (p) {
       var m = el('div', 'walk-site', s.margin);
-      if (typeof p.site.n === 'number') seal({ kind: 'kanji', text: p.site.n + '番' }, m, 'walk-site-seal');
+      if (typeof p.site.n === 'number') seal({ kind: 'number', text: String(p.site.n) }, m, 'walk-site-seal');
       var name = el('span', 'walk-site-name', m, p.site.ja || p.site.name);
       if (p.site.ja) name.lang = 'ja';
       m.style.top = p.y + 'px';
@@ -335,7 +342,9 @@
     if (f > s.front) s.front = f;
     var front = s.front;
     s.tiles.forEach(function (t) {
-      var h = Math.max(0, Math.min(TILE + OVERLAP, Math.ceil(front - t.top)));
+      // Each band shows only its own 1600 px; the overlap is room for the
+      // filter, and drawn twice it would darken every seam.
+      var h = Math.max(0, Math.min(TILE, Math.ceil(front - t.top)));
       if (h !== t.shown) { t.rect.setAttribute('height', h); t.shown = h; }
     });
     while (s.next < s.anchors.length && s.anchors[s.next].y < front + 8) s.anchors[s.next++].li.classList.add('is-inked');

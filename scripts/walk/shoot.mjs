@@ -42,28 +42,23 @@ export const SHOTS = [
   { name: 'moon-high-phone-dark', at: JST(DAY, '03:00'), size: 'phone', theme: 'dark' },
   { name: 'night-scrolled', at: JST(DAY, '23:00'), scrollY: 640 },
   { name: 'night-scrolled-phone', at: JST(DAY, '23:00'), size: 'phone', scrollY: 760 },
-  { name: 'unroll-kumano-start', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0 },
-  { name: 'unroll-kumano-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.45 },
-  { name: 'unroll-kumano-end', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 1 },
-  { name: 'unroll-kumano-views-rest', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), unroll: 'hold', almanac: 'almanac-kumano-resting' },
-  { name: 'unroll-kumano-views-end', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), unroll: 1, almanac: 'almanac-kumano-resting' },
   { name: 'opening-kumano-views', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00') },
-  { name: 'unroll-kumano-phone-start', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0, size: 'phone' },
-  { name: 'unroll-kumano-phone-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.45, size: 'phone' },
-  { name: 'unroll-kumano-dark-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.45, theme: 'dark' },
-  { name: 'unroll-kumano-star-mid', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '23:00'), unroll: 0.45, theme: 'star' },
-  { name: 'unroll-walking-mid', fixture: 'feed-nakahechi', at: JST(DAY, '11:00'), unroll: 0.5 },
-  { name: 'unroll-flat', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), unroll: 0.4, route: 'a-road-not-baked' },
-  { name: 'unroll-shikoku-start', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), unroll: 0.02 },
-  { name: 'unroll-shikoku-mid', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), unroll: 0.3 },
-  { name: 'unroll-shikoku-hold', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), unroll: 'hold' },
-  { name: 'unroll-shikoku-end', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), unroll: 1 },
-  { name: 'unroll-shikoku-phone-mid', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), unroll: 0.3, size: 'phone' },
-  { name: 'stacked-short', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), size: 'short', scrollY: 900 },
-  { name: 'stacked-phone-landscape', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), size: 'phone-landscape', scrollY: 700 },
-  { name: 'stacked-reduced', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), reduce: true, scrollY: 900 },
-  { name: 'perf-shikoku-laptop', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), perf: true },
-  { name: 'perf-shikoku-phone-4x', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), size: 'phone', perf: true, throttle: 4 },
+  { name: 'road-kumano-top', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), almanac: 'almanac-kumano-resting', road: 0 },
+  { name: 'road-kumano-mid', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), almanac: 'almanac-kumano-resting', road: 0.5 },
+  { name: 'road-kumano-foot', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), almanac: 'almanac-kumano-resting', road: 1 },
+  { name: 'road-kumano-phone-top', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), almanac: 'almanac-kumano-resting', size: 'phone', road: 0 },
+  { name: 'road-kumano-phone-mid', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), almanac: 'almanac-kumano-resting', size: 'phone', road: 0.5 },
+  { name: 'road-kumano-dark-mid', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), theme: 'dark', road: 0.5 },
+  { name: 'road-kumano-star-mid', fixture: 'feed-kumano-views', at: JST('2026-12-19', '23:00'), theme: 'star', road: 0.5 },
+  { name: 'road-walking', fixture: 'feed-nakahechi', at: JST(DAY, '11:00'), road: 0 },
+  { name: 'road-flat', fixture: 'feed-kumano-resting', at: JST('2026-12-16', '11:00'), route: 'a-road-not-baked', road: 0.4 },
+  { name: 'road-shikoku-rest', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), road: 0 },
+  { name: 'road-shikoku-mid', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), road: 0.3 },
+  { name: 'road-shikoku-phone-mid', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), size: 'phone', road: 0.3 },
+  { name: 'road-reduced', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), reduce: true, road: 0.5 },
+  { name: 'road-phone-landscape', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), size: 'phone-landscape', road: 0.3 },
+  { name: 'perf-shikoku-laptop', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), perf: 'road' },
+  { name: 'perf-shikoku-phone-4x', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), size: 'phone', perf: 'road', throttle: 4 },
 ].map((s) => Object.assign({ fixture: 'feed-nakahechi', size: 'laptop', theme: 'light' }, s));
 
 async function fixture(name, params) {
@@ -182,28 +177,27 @@ async function shoot(c, base, shot, outDir) {
     await s('Runtime.evaluate', { expression: 'scrollTo({ top: ' + shot.scrollY + ', behavior: "instant" })' });
     await new Promise((r) => setTimeout(r, 400));
   }
-  if (shot.unroll !== undefined) {
+  if (shot.road !== undefined) {
     await s('Runtime.evaluate', { expression: `(() => {
-      const d = window.WalkScroll && window.WalkScroll.debug();
+      const d = window.WalkRoad && window.WalkRoad.debug()[0];
       if (!d) return;
-      const h = d.holds[0];
-      const at = ${JSON.stringify(shot.unroll)} === 'hold' && h ? (h.start + h.end) / 2 : d.total * ${typeof shot.unroll === 'number' ? shot.unroll : 0};
-      scrollTo({ top: d.top + at, behavior: 'instant' });
+      scrollTo({ top: Math.max(0, d.top + d.height * ${shot.road} - innerHeight * 0.3), behavior: 'instant' });
     })()` });
     await new Promise((r) => setTimeout(r, 1500));
   }
+
   const probe = await s('Runtime.evaluate', { returnByValue: true, expression:
-    '({ line: (document.getElementById("walk-state-line") || {}).textContent, overflow: document.documentElement.scrollWidth - innerWidth, pinned: document.body.classList.contains("walk-unrolled") })' });
+    '({ line: (document.getElementById("walk-state-line") || {}).textContent, overflow: document.documentElement.scrollWidth - innerWidth, road: window.WalkRoad && window.WalkRoad.debug()[0] })' });
   const { data } = await s('Page.captureScreenshot', { format: 'png' });
   await writeFile(join(outDir, shot.name + '.png'), Buffer.from(data, 'base64'));
-  if (shot.perf) {
+  if (shot.perf === 'road') {
     const timing = await s('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: `(async () => {
-      const d = window.WalkScroll && window.WalkScroll.debug();
+      const d = window.WalkRoad && window.WalkRoad.debug()[0];
       if (!d) return null;
       const times = [];
       let last = performance.now();
       for (let i = 0; i <= 240; i++) {
-        scrollTo(0, d.top + d.total * i / 240);
+        scrollTo(0, d.top + d.height * i / 240 - innerHeight / 2);
         await new Promise((r) => requestAnimationFrame(r));
         const now = performance.now();
         times.push(now - last);
@@ -214,10 +208,12 @@ async function shoot(c, base, shot, outDir) {
     })()` });
     console.log('    frames: ' + JSON.stringify(timing.result.value));
   }
+
   stop();
   await c.send('Target.closeTarget', { targetId });
   const v = probe.result.value || {};
-  console.log('  ' + shot.name.padEnd(28) + ' ' + JSON.stringify(v.line) + (v.overflow > 0 ? '  OVERFLOW ' + v.overflow + 'px' : '') + (v.pinned ? '  pinned' : '  stacked') + (errors.length ? '  ERRORS ' + errors.join(' | ') : ''));
+  const road = v.road ? '  inked ' + v.road.inked + '/' + v.road.stations + ', ' + v.road.sites + ' sites, ' + v.road.regions + ' regions' : '';
+  console.log('  ' + shot.name.padEnd(28) + ' ' + JSON.stringify(v.line) + (v.overflow > 0 ? '  OVERFLOW ' + v.overflow + 'px' : '') + road + (errors.length ? '  ERRORS ' + errors.join(' | ') : ''));
 }
 
 async function main() {

@@ -11,7 +11,8 @@ placeholder copy, not the duck's.
 `node scripts/walk/shoot.mjs <outDir> [--only <name>]` serves the repo, opens
 headless Chrome and photographs every shot in its `SHOTS` list: the opening's
 five skies, phone sizes, dark and star themes, each weather, reduced motion, a
-stale feed and a road with no scroll file. Fixtures are patched in memory
+stale feed, a road with no scroll file, and the road itself at its top, middle
+and foot on Kumano and Shikoku, with frame timing for a long road. Fixtures are patched in memory
 through `/__fixture/<name>.json?mode=&weather=&route=&generated=`; the files
 here never change. Each shot prints the opening line, any horizontal overflow
 and any page error. Analytics are blocked.

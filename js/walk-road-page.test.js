@@ -10,6 +10,10 @@ const path = require('path');
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const road = read('js/walk-road.js');
 const css = read('css/walk-road.css');
+const html = read('walk.html');
+const walk = read('js/walk.js');
+const gone = (f) => !fs.existsSync(path.join(__dirname, '..', f));
+const CDN = 'https://cdn.jsdelivr.net/gh/walktalkmeditate/rubberduck-walk@main/';
 
 let passed = 0, failed = 0;
 const failures = [];
@@ -36,6 +40,30 @@ ok(/kmSinceLastEntry/.test(road) && /e\.author/.test(road), 'a station keeps the
 ok(/a\.target = '_blank'/.test(road) && /'The duck’s own site, chiefrubberduck\.org'/.test(road), 'the duck at the head of the road is a named link');
 ok(/--sway/.test(road) && /var\(--sway, 0px\)/.test(css), 'each station\'s dot sits on the brush, wherever it sways');
 ok(!/walk-road|WalkRoad/.test(read('css/styles.css') + read('js/main.js')), 'nothing lands in the shared files');
+
+console.log('\n=== the page ===\n');
+ok(/<link rel="stylesheet" href="css\/walk-road\.css">/.test(html), 'its stylesheet is linked');
+const order = ['js/walk-core.js', 'js/walk-road-core.js', 'js/walk-opening.js', 'js/walk-road.js', 'js/walk.js'].map((f) => html.indexOf('src="' + f + '"'));
+ok(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), 'scripts load the cores first and the page last');
+ok(/<section class="walk-road-section" aria-label="The duck’s road">\s*<div class="walk-roads" id="walk-road"><\/div>/.test(html), 'the road mounts into its own section');
+ok(!/walk-unroll|walk-scroll|WalkScroll/.test(html + walk), 'the hand-scroll is gone from the page');
+ok(['js/walk-scroll.js', 'js/walk-scroll-core.js', 'css/walk-scroll.css', 'js/walk-scroll-core.test.js', 'js/walk-scroll-page.test.js', 'scripts/walk/check-unroll.mjs'].every(gone), 'and so are its files');
+ok(!/walk-journey|walk-stage-seal|walk-goshuin-row/.test(html) && !/renderJourney|renderStageSeal|renderSealBook|buildPathSvg/.test(walk), 'the old journal, its corner seal and the seal book are gone');
+ok(/id="sumi-dot"/.test(html) && /id="brush-fiber"/.test(html) && !/id="(walk-fiber|walk-bleed|sumi-dot-2|sumi-dot-3|paper-grain)"/.test(html), 'only the filters still drawn with are defined');
+ok(/<noscript><style>\.walk-opening-words \{ opacity: 1 !important; \} #walk-state-line \{ display: none; \}<\/style><\/noscript>/.test(html), 'without script the opening\'s words still show');
+ok(/<noscript><p class="walk-state-line">The duck’s road is drawn by script\.<\/p><\/noscript>/.test(html), 'and say why the road is missing');
+ok(!/walk-entry|walk-dot-|walk-path-|walk-journey|walk-still|walk-stage-seal|walk-duck-marker/.test(read('css/walk.css')), 'the journal\'s rules are gone from walk.css');
+
+console.log('\n=== the page mounts it ===\n');
+ok(/try \{\s*window\.WalkRoad\.mount\(/.test(walk), 'walk.js mounts the road; a failed road cannot take the opening down');
+ok(/placeDays\(items, profile\)/.test(walk) && /kms,/.test(walk), 'the days are placed once, for the opening and the road');
+ok(/almanac\.ics/.test(walk) && /departureDate\(/.test(walk), 'the page reads the almanac for the day the duck may set out');
+
+console.log('\n=== following the duck quietly (rubberduck-walk) ===\n');
+ok(html.includes('<link rel="alternate" type="application/atom+xml" title="duck tabi" href="' + CDN + 'feed.xml">'), 'a feed reader finds the duck\'s words from the page');
+const follow = (html.match(/<p class="walk-follow">[\s\S]*?<\/p>/) || [''])[0];
+ok(follow.includes('href="' + CDN + 'feed.xml"') && follow.includes('href="' + CDN + 'thresholds.xml"'), 'the footer offers its words and its arrivals and departures');
+ok(follow.includes('href="webcal://cdn.jsdelivr.net/gh/walktalkmeditate/rubberduck-walk@main/almanac.ics"'), 'and its calendar');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

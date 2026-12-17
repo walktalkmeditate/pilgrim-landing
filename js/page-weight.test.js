@@ -259,7 +259,8 @@ const BASELINE_KB = {
   // +13.48 (82.85): the unroll — the current pilgrimage as a hand-scroll (js/walk-scroll.js +6.53, js/walk-scroll-core.js +4.06, css/walk-scroll.css +2.25, walk.html +0.29 for its section and ink filters, js/walk.js +0.11 to mount it).
   // +2.19 (85.04): the review's pass — words stand above their own places on a stretched road, a mid-road miss stays in order, the reader keeps their day across a re-pin or unpin, focus never shifts the stage (js/walk-scroll-core.js +1.08, js/walk-scroll.js +1.10, js/walk.js +0.01).
   // +1.49 (86.53): what rubberduck-walk now publishes — a rest names what the duck watches and keeps what it heard, the blank paper counts the moons to the almanac's departure, and the footer offers its Atom feeds and calendar (js/walk-scroll-core.js +0.67, js/walk.js +0.28, js/walk-scroll.js +0.25, walk.html +0.22, css +0.05, js/walk-core.js +0.03).
-  'walk.html':                                  86.53,
+  // -13.91 (72.62): the road — each day a station beside a self-inking brush, in place of the hand-scroll and the journal (js/walk-road.js +6.78, js/walk-road-core.js +4.03, css/walk-road.css +3.24; js/walk-scroll.js -7.90, js/walk-scroll-core.js -5.83 and css/walk-scroll.css -2.29 leave, js/walk.js -8.37 with the journal, its corner seal and the seal book, css/walk.css -3.30, walk.html -0.39).
+  'walk.html':                                  72.62,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,
