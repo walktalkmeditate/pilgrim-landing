@@ -225,6 +225,91 @@
   }
 
 
+  const archives = new Map();
+  let unfurlToken = 0;
+  let unfurled = null;
+
+  function reducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function fold(shelf, box) {
+    for (const b of shelf.querySelectorAll(".walk-shelf-seal")) b.setAttribute("aria-expanded", "false");
+    if (unfurled) {
+      unfurled.destroy();
+      unfurled = null;
+    }
+    box.replaceChildren();
+    box.hidden = true;
+  }
+
+  async function unfurl(p, first, button, shelf, box) {
+    const mine = ++unfurlToken;
+    const open = button.getAttribute("aria-expanded") === "true";
+    fold(shelf, box);
+    if (open) return;
+    button.setAttribute("aria-expanded", "true");
+    box.hidden = false;
+    const note = document.createElement("p");
+    note.className = "walk-unfurl-note";
+    note.setAttribute("role", "status");
+    note.textContent = "Unfurling…";
+    box.append(note);
+
+    let archive;
+    let scroll;
+    try {
+      if (!archives.has(p.archive)) {
+        const res = await fetch(p.archive);
+        if (!res.ok) throw new Error(`archive ${res.status}`);
+        archives.set(p.archive, await res.json());
+      }
+      archive = archives.get(p.archive);
+      scroll = await loadScroll(p.route);
+    } catch (err) {
+      if (mine !== unfurlToken) return;
+      console.error(err);
+      note.textContent = "The road could not be unfurled just now.";
+      button.setAttribute("aria-expanded", "false");
+      return;
+    }
+    if (mine !== unfurlToken) return;
+    note.remove();
+    const host = document.createElement("div");
+    box.append(host);
+    unfurled = window.WalkRoad.mount(host, {
+      items: Core.groupRest(archive.entries || []),
+      scroll,
+      label: `The duck’s days on the ${p.name}`,
+      plate: p,
+      origin: { first, routeName: p.name },
+      reduce: reducedMotion(),
+    });
+    host.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+  }
+
+  function renderShelf(feed) {
+    const shelf = document.getElementById("walk-shelf");
+    const box = document.getElementById("walk-unfurled");
+    const all = feed.pilgrimages || [];
+    const done = all.filter((p) => p.route !== feed.duck.route && p.archive);
+    if (!shelf || !box || done.length === 0) return;
+    for (const p of done) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "walk-shelf-seal";
+      button.setAttribute("aria-expanded", "false");
+      button.setAttribute("aria-controls", "walk-unfurled");
+      window.WalkRoad.seal(Core.sealFor(p), button, "walk-shelf-seal-mark");
+      const caption = document.createElement("span");
+      caption.textContent = Core.sealCaption(p);
+      button.append(caption);
+      button.addEventListener("click", () => unfurl(p, all.indexOf(p) === 0, button, shelf, box));
+      shelf.append(button);
+    }
+    shelf.hidden = false;
+  }
+
   async function main() {
     installLongPressBrush();
 
@@ -261,6 +346,11 @@
       document.getElementById("walk-state-line").textContent = Core.stateLine(feed, STALE_FEED_DAYS, nowMs());
     }
     renderStatsLine(feed);
+    try {
+      renderShelf(feed);
+    } catch (err) {
+      console.error(err);
+    }
 
     if (items.length === 0) {
       if (empty) empty.hidden = false;
@@ -281,7 +371,7 @@
           first: !(feed.pilgrimages || []).some((p) => p.route !== feed.duck.route),
           routeName: feed.duck.routeName,
         },
-        reduce: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        reduce: reducedMotion(),
       });
     } catch (err) {
       console.error(err);

@@ -65,5 +65,13 @@ const follow = (html.match(/<p class="walk-follow">[\s\S]*?<\/p>/) || [''])[0];
 ok(follow.includes('href="' + CDN + 'feed.xml"') && follow.includes('href="' + CDN + 'thresholds.xml"'), 'the footer offers its words and its arrivals and departures');
 ok(follow.includes('href="webcal://cdn.jsdelivr.net/gh/walktalkmeditate/rubberduck-walk@main/almanac.ics"'), 'and its calendar');
 
+console.log('\n=== the shelf ===\n');
+ok(/<div class="walk-shelf" id="walk-shelf" role="group" aria-label="Finished pilgrimages" hidden><\/div>\s*<div class="walk-unfurled" id="walk-unfurled" hidden><\/div>/.test(html), 'the shelf and the place a road unfurls sit below the road');
+ok(/p\.route !== feed\.duck\.route && p\.archive/.test(walk), 'it holds every finished road but the one the duck is on');
+ok(/setAttribute\("aria-expanded", "true"\)/.test(walk) && /aria-controls", "walk-unfurled"/.test(walk), 'a seal says whether its road is open, and which box it opens');
+ok(/"The road could not be unfurled just now\."/.test(walk) && /"Unfurling…"/.test(walk), 'loading and failing are said, in sentences');
+ok(/mine !== unfurlToken/.test(walk), 'a slow archive cannot unfurl over a later tap');
+ok(/\.walk-shelf-seal \{[^}]*min-height: 44px/.test(css), 'a seal is big enough to touch');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

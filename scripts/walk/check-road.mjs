@@ -18,6 +18,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   '.png': 'image/png', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ics': 'text/calendar' };
 const KUMANO = '/walk.html?feed=/scripts/fixtures/walk/feed-kumano-views.json&almanac=/scripts/fixtures/walk/almanac-kumano-resting.ics&at=2026-12-19T11:00:00%2B09:00';
 const SHIKOKU = '/walk.html?feed=/scripts/fixtures/walk/feed-resting-with-seal.json&at=2026-11-29T11:00:00%2B09:00';
+const TWO_SEALS = '/walk.html?feed=/scripts/fixtures/walk/feed-two-seals.json&at=2026-11-29T11:00:00%2B09:00';
 
 let passed = 0, failed = 0;
 const failures = [];
@@ -168,6 +169,24 @@ async function main() {
     const narrow = await laptop.run(READING);
     ok(narrow && narrow.i === wide.i && Math.abs(narrow.top - wide.top) <= 40, 'narrow, still on day ' + wide.i + ': ' + JSON.stringify(narrow));
     await laptop.close();
+
+    console.log('\n=== the shelf unfurls a finished road and folds it ===\n');
+    const shelf = await page(c, base, TWO_SEALS, 1280, 800, false, { block: ['*archive-camino*'] });
+    const seals = await shelf.run(`[...document.querySelectorAll('#walk-shelf .walk-shelf-seal')].map((b) => b.textContent)`);
+    ok(seals.length === 2, 'two finished roads on the shelf: ' + JSON.stringify(seals));
+    await shelf.run(`document.querySelectorAll('#walk-shelf .walk-shelf-seal')[1].click()`);
+    await sleep(1200);
+    const broken = await shelf.run(`({ note: (document.querySelector('#walk-unfurled .walk-unfurl-note') || {}).textContent, open: document.querySelectorAll('#walk-shelf .walk-shelf-seal')[1].getAttribute('aria-expanded') })`);
+    ok(broken.note === 'The road could not be unfurled just now.' && broken.open === 'false', 'an archive that fails says so, and its seal stays closed');
+    await shelf.run(`document.querySelectorAll('#walk-shelf .walk-shelf-seal')[0].click()`);
+    await sleep(2500);
+    const open = await shelf.run(`({ open: document.querySelectorAll('#walk-shelf .walk-shelf-seal')[0].getAttribute('aria-expanded'), stations: document.querySelectorAll('#walk-unfurled .walk-station').length, plate: !!document.querySelector('#walk-unfurled .walk-road-plate'), roads: window.WalkRoad.debug().length })`);
+    ok(open.open === 'true' && open.stations > 50 && open.plate && open.roads === 2, 'Shikoku unfurls below, with its plate: ' + JSON.stringify(open));
+    await shelf.run(`document.querySelectorAll('#walk-shelf .walk-shelf-seal')[0].click()`);
+    await sleep(600);
+    const folded = await shelf.run(`({ open: document.querySelectorAll('#walk-shelf .walk-shelf-seal')[0].getAttribute('aria-expanded'), hidden: document.getElementById('walk-unfurled').hidden, roads: window.WalkRoad.debug().length })`);
+    ok(folded.open === 'false' && folded.hidden && folded.roads === 1, 'tapped again, it folds away and stops being drawn');
+    await shelf.close();
   } finally {
     c.close();
     const exited = new Promise((resolve) => chrome.proc.once('exit', resolve));

@@ -57,6 +57,7 @@ export const SHOTS = [
   { name: 'road-shikoku-phone-mid', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), size: 'phone', road: 0.3 },
   { name: 'road-reduced', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), reduce: true, road: 0.5 },
   { name: 'road-phone-landscape', fixture: 'feed-kumano-views', at: JST('2026-12-19', '11:00'), size: 'phone-landscape', road: 0.3 },
+  { name: 'shelf-unfurled', fixture: 'feed-two-seals', at: JST(DAY, '11:00'), shelf: 0 },
   { name: 'perf-shikoku-laptop', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), perf: 'road' },
   { name: 'perf-shikoku-phone-4x', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), size: 'phone', perf: 'road', throttle: 4 },
 ].map((s) => Object.assign({ fixture: 'feed-nakahechi', size: 'laptop', theme: 'light' }, s));
@@ -176,6 +177,10 @@ async function shoot(c, base, shot, outDir) {
   if (shot.scrollY) {
     await s('Runtime.evaluate', { expression: 'scrollTo({ top: ' + shot.scrollY + ', behavior: "instant" })' });
     await new Promise((r) => setTimeout(r, 400));
+  }
+  if (shot.shelf !== undefined) {
+    await s('Runtime.evaluate', { expression: `document.querySelectorAll('#walk-shelf .walk-shelf-seal')[${shot.shelf}].click()` });
+    await new Promise((r) => setTimeout(r, 2500));
   }
   if (shot.road !== undefined) {
     await s('Runtime.evaluate', { expression: `(() => {
