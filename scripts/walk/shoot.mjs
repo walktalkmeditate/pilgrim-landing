@@ -28,6 +28,9 @@ export const SHOTS = [
   { name: 'walking-dusk', at: JST(DAY, '16:55') },
   { name: 'walking-night', at: JST(DAY, '23:00') },
   { name: 'walking-day-phone', at: JST(DAY, '11:00'), size: 'phone' },
+  { name: 'arrive-0.5', at: JST(DAY, '23:00'), wait: 500 },
+  { name: 'arrive-1.5', at: JST(DAY, '23:00'), wait: 1500 },
+  { name: 'arrive-3', at: JST(DAY, '23:00'), wait: 3000 },
   { name: 'walking-night-phone-dark', at: JST(DAY, '23:00'), size: 'phone', theme: 'dark' },
   { name: 'resting-night-star', at: JST(DAY, '23:00'), mode: 'resting', theme: 'star' },
   { name: 'resting-day-dark', at: JST(DAY, '11:00'), mode: 'resting', theme: 'dark' },
@@ -199,7 +202,7 @@ async function shoot(c, base, shot, outDir) {
   const loaded = new Promise((resolve) => { const off = c.listen((m) => { if (m.sessionId === sessionId && m.method === 'Page.loadEventFired') { off(); resolve(); } }); });
   await s('Page.navigate', { url: pageUrl(base, shot) });
   await loaded;
-  await new Promise((r) => setTimeout(r, 1800));
+  await new Promise((r) => setTimeout(r, shot.wait !== undefined ? shot.wait : 1800));
   if (shot.scrollY) {
     await s('Runtime.evaluate', { expression: 'scrollTo({ top: ' + shot.scrollY + ', behavior: "instant" })' });
     await new Promise((r) => setTimeout(r, 400));

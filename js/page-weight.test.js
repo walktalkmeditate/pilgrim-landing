@@ -270,7 +270,8 @@ const BASELINE_KB = {
   // +0.13 (84.26): the deferred pass — the duck's glyphs pressed into the ink's tone, no transitions under reduced motion, a road that cannot be drawn says so, resting Next holds only what is next (css/walk-road.css +0.10, js/walk-opening.js +0.02, js/walk.js +0.01).
   // +1.20 (85.46): the alive round's cores — tonight's meteor shower, the sun's bearing, one wind for the sky, what passed between days, the brush's widths and ribbon, a wash per province (js/walk-road-core.js +0.98, js/walk-core.js +0.87), less night taking the page from the visitor's theme (js/walk-opening.js -0.64).
   // +5.29 (90.75): the duck, drawn — a layered SVG with poses, a bow, a lantern and snow, in the hero as the link to chiefrubberduck.com (js/walk-duck.js +3.34, css/walk-duck.css +1.06, js/walk-opening.js +0.53, walk.html +0.03), and the theme-true skies, a wash on the visitor's paper at every hour (css/walk.css +0.33).
-  'walk.html':                                  90.75,
+  // +3.09 (93.84): the hero arrives — far to near through haze, a mist the cursor parts, the ranges at their own depths, the sun and moon as lights with a bloom, tonight's phase and shower beneath (js/walk-opening.js +2.01, css/walk.css +1.06, walk.html +0.01).
+  'walk.html':                                  93.84,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,

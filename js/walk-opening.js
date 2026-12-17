@@ -29,7 +29,17 @@
   var DUCK_FEET = 0.84;
   var DUCK_FRAC = { least: 0.12, most: 0.46 };
   var ROAD_X = 170;
-  var hero = { duckAt: null };
+  var ARRIVAL_MS = 4200;
+  var LAMP_LIGHT = { after: 2600, each: 260 };
+  // The halo of each light: the moon cooler on a light page's day, warmer
+  // under the duck's dark sky; the sun always warm.
+  var MOON_GLOW = { dark: '243, 236, 216', light: '255, 255, 255' };
+  var SUN_GLOW = '255, 236, 196';
+  var SUN_UP = 2;
+  var RAYS = 14;
+  var NOTE_BELOW = 46;
+  var DEPTH = { moon: 0.1, scene: 0.75, sway: 26, ease: 0.12 };
+  var hero = { duckAt: null, light: null, lamps: [], shower: null };
   var MARKS = {
     torii: 'M0.5 2.2h11M2 4.4h8M3 2.2v8.6M9 2.2v8.6',
     roof: 'M0.5 5L6 1.5L11.5 5M2 5v5.6M10 5v5.6M1 10.6h10',
@@ -43,6 +53,8 @@
   // fall, in the cliff's own box and the opening's width.
   var FALLS = { x: 0.49, top: 0.08, width: 0.016 };
   // The browser bar's color for the dark theme, as js/main.js sets it.
+
+  function reduced() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
   function node(tag, cls, parent, text) {
     var e = document.createElement(tag);
@@ -139,8 +151,14 @@
     var height = window.WalkRoadCore.heightScale(profile);
     var span = C.ridgeSpan(scroll.km, typeof duckKm === 'number' ? duckKm : scroll.km);
     var mid = C.ridgeLine(height, span[0], span[1], STEPS);
-    svgNode('path', { class: 'walk-ridge walk-ridge--far', d: C.ridgePath(C.ridgeLine(height, 0, scroll.km, STEPS), FAR.base, FAR.amp, VIEW.w, VIEW.h) }, ridges);
-    svgNode('path', { class: 'walk-ridge walk-ridge--mid', d: C.ridgePath(mid, MID.base, MID.amp, VIEW.w, VIEW.h) }, ridges);
+    // Each range and the haze between them sits in its own layer, so the
+    // pointer and the scroll can move them at their own depths.
+    var layer = function (depth) { return svgNode('g', { class: 'walk-opening-depth', 'data-depth': depth }, ridges); };
+    svgNode('path', { class: 'walk-ridge walk-ridge--far', d: C.ridgePath(C.ridgeLine(height, 0, scroll.km, STEPS), FAR.base, FAR.amp, VIEW.w, VIEW.h) }, layer('0.25'));
+    svgNode('rect', { x: -60, y: FAR.base - 80, width: VIEW.w + 120, height: 210, class: 'walk-ridge-haze' }, layer('0.4'));
+    svgNode('path', { class: 'walk-ridge walk-ridge--mid', d: C.ridgePath(mid, MID.base, MID.amp, VIEW.w, VIEW.h) }, layer('0.55'));
+    svgNode('rect', { x: -60, y: MID.base - 40, width: VIEW.w + 120, height: 170, class: 'walk-ridge-haze walk-ridge-haze--near' }, layer('0.7'));
+    hero.lamps = [];
     (scroll.sites || []).forEach(function (site) {
       var mark = C.siteMark(site.kind);
       if (!mark || site.km < span[0] || site.km > span[1]) return;
@@ -149,7 +167,7 @@
       spot.style.left = (t * 100).toFixed(2) + '%';
       spot.style.top = ((MID.base - mid[Math.round(t * STEPS)] * MID.amp) / VIEW.h * 100).toFixed(2) + '%';
       svgNode('path', { d: MARKS[mark] }, svgNode('svg', { viewBox: '0 0 12 11', class: 'walk-scene-mark' }, spot));
-      if (darkSky) node('span', 'walk-scene-lamp', spot);
+      if (darkSky) hero.lamps.push(node('span', 'walk-scene-lamp', spot));
     });
   }
 
@@ -235,38 +253,158 @@
     return { x: r.left - o.left + r.width * FALLS.x - w / 2, w: w, top: r.top - o.top + r.height * FALLS.top, base: r.bottom - o.top - 4 };
   }
 
-  function moonSpot(moon, opening) {
+  function skySpot(body, opening) {
     var box = opening.getBoundingClientRect();
     if (box.width >= NARROW) {
-      var spot = window.WalkCore.moonPlacement(moon.altitude, moon.azimuth, { top: MOON_CLEAR_TOP / box.height * 100, bottom: MOON_SKY_BOTTOM });
+      var spot = window.WalkCore.moonPlacement(body.altitude, body.azimuth, { top: MOON_CLEAR_TOP / box.height * 100, bottom: MOON_SKY_BOTTOM });
       return spot && { x: Math.max(MOON_MIN_X, spot.x), y: spot.y };
     }
-    // On a phone the words fill the width; the moon keeps to the free sky
+    // On a phone the words fill the width; the light keeps to the free sky
     // at the end of the title's line.
     var title = opening.querySelector('.walk-header-title').getBoundingClientRect();
     return { x: MOON_PHONE_X, y: Math.round((title.top + title.height / 2 - box.top) / box.height * 1000) / 10 };
   }
 
-  function renderMoon(moon, nowMs, darkSky, opening) {
+  // The sun or the moon as a light: a breathing bloom, slow rays at night,
+  // and for the moon its real phase.
+  function renderLight(el, kind, phase, darkSky) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+    var s = svgNode('svg', { viewBox: '0 0 200 200', class: 'walk-light walk-light--' + kind, 'aria-hidden': 'true' }, el);
+    var g = svgNode('radialGradient', { id: 'walk-light-halo-' + kind }, svgNode('defs', {}, s));
+    var c = kind === 'sun' ? SUN_GLOW : (darkSky ? MOON_GLOW.dark : MOON_GLOW.light);
+    svgNode('stop', { offset: 0, 'stop-color': 'rgb(' + c + ')', 'stop-opacity': kind === 'sun' ? 0.75 : 0.5 }, g);
+    svgNode('stop', { offset: 0.35, 'stop-color': 'rgb(' + c + ')', 'stop-opacity': kind === 'sun' ? 0.22 : 0.14 }, g);
+    svgNode('stop', { offset: 1, 'stop-color': 'rgb(' + c + ')', 'stop-opacity': 0 }, g);
+    var rays = svgNode('g', { class: 'walk-light-rays' }, s);
+    for (var i = 0; i < RAYS; i++) {
+      var a = i / RAYS * Math.PI * 2;
+      svgNode('path', { d: 'M' + (100 + Math.cos(a) * 30).toFixed(1) + ' ' + (100 + Math.sin(a) * 30).toFixed(1) + 'L' + (100 + Math.cos(a) * 96).toFixed(1) + ' ' + (100 + Math.sin(a) * 96).toFixed(1) }, rays);
+    }
+    svgNode('circle', { cx: 100, cy: 100, r: 98, fill: 'url(#walk-light-halo-' + kind + ')', class: 'walk-light-bloom' }, s);
+    if (kind === 'sun') {
+      svgNode('circle', { cx: 100, cy: 100, r: 15, class: 'walk-light-sun' }, s);
+    } else {
+      svgNode('circle', { cx: 100, cy: 100, r: 15, class: 'walk-light-moon-dark' }, s);
+      svgNode('path', { d: window.WalkRoadCore.moonPath(phase, 100, 100, 15), class: 'walk-light-moon-lit' }, s);
+    }
+  }
+
+  // By day the sun where it really stands; by night the moon at its phase,
+  // with a note beneath it of the phase and any shower falling tonight.
+  function renderSky(state, feed, opts, opening) {
+    var C = window.WalkCore, R = window.WalkRoadCore;
     var el = document.getElementById('walk-opening-moon');
-    if (!el || !window.Moon) return;
+    var note = document.getElementById('walk-opening-note');
+    if (!el) return;
+    var veil = C.moonVeil(state.weather);
+    var coords = feed.duck && feed.duck.coords;
+    var sun = coords ? C.sunAltAz(new Date(opts.now), coords[1], coords[0], window.SunPathMath) : null;
+    var phase = window.Moon ? window.Moon.getMoonPhase(new Date(opts.now)) : null;
+    var useSun = !state.darkSky && !!sun && sun.altitude > SUN_UP && veil !== 'hidden';
+    var body = useSun ? sun : (veil === 'hidden' || phase === null ? null : state.moon);
+    var shower = state.darkSky && veil === 'clear' ? C.meteorShower(opts.now) : null;
+    hero.shower = shower;
+    el.dataset.veil = veil;
+    if (body) {
+      renderLight(el, useSun ? 'sun' : 'moon', phase, state.darkSky);
+      el.setAttribute('aria-label', useSun ? 'The sun' : window.Moon.getMoonPhaseName(phase));
+    }
+    if (note) {
+      note.textContent = '';
+      if (!useSun && body) {
+        node('span', '', note, 'tonight · ' + window.Moon.getMoonPhaseName(phase).toLowerCase());
+        if (shower) node('span', '', note, 'the ' + shower + ' are falling');
+      }
+    }
     var place = function () {
-      var spot = moon && moonSpot(moon, opening);
+      var spot = body && skySpot(body, opening);
       el.hidden = !spot;
+      if (note) note.hidden = !spot || useSun;
+      hero.light = spot || null;
       if (!spot) return;
       el.style.setProperty('--moon-x', spot.x + '%');
       el.style.setProperty('--moon-y', spot.y + '%');
-    };
-    // moon.js shades by the page theme; a dusk or night sky is dark in any
-    // theme, and a light-theme shading there would invert the phase.
-    var paint = function () {
-      var dark = darkSky || document.documentElement.getAttribute('data-theme') === 'dark';
-      window.Moon.renderMoon(el, window.Moon.getMoonPhase(new Date(nowMs)), { isDark: dark });
+      if (note) {
+        note.style.left = spot.x + '%';
+        note.style.top = 'calc(' + spot.y + '% + ' + NOTE_BELOW + 'px)';
+      }
     };
     place();
-    paint();
-    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     addEventListener('resize', place, { passive: true });
+  }
+
+  // The ranges, the scene and the light move at their own depths: a mouse
+  // sways them and parts the mist; scrolling sinks them at their own rates.
+  function depth(opening) {
+    if (reduced()) return;
+    var layers = Array.prototype.slice.call(opening.querySelectorAll('.walk-opening-depth, .walk-opening-scene, .walk-opening-moon'));
+    var mist = opening.querySelector('.walk-opening-mist');
+    var px = 0, tx = 0, raf = 0, top = 0, left = 0, width = 1;
+    function measure() {
+      var b = opening.getBoundingClientRect();
+      top = b.top + window.scrollY;
+      left = b.left;
+      width = b.width || 1;
+    }
+    function apply() {
+      raf = 0;
+      tx += (px - tx) * DEPTH.ease;
+      var sy = Math.min(window.scrollY, window.innerHeight);
+      layers.forEach(function (l) {
+        var moon = l.classList.contains('walk-opening-moon');
+        var d = moon ? DEPTH.moon : l.classList.contains('walk-opening-scene') ? DEPTH.scene : parseFloat(l.getAttribute('data-depth')) || 0.5;
+        var x = tx * d * DEPTH.sway;
+        if (moon) l.style.translate = x.toFixed(1) + 'px ' + (sy * 0.45).toFixed(1) + 'px';
+        else l.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (sy * (0.6 - d) * 0.5).toFixed(1) + 'px)';
+      });
+      if (Math.abs(px - tx) > 0.002) raf = requestAnimationFrame(apply);
+    }
+    function kick() { if (!raf) raf = requestAnimationFrame(apply); }
+    measure();
+    opening.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var x = e.clientX - left, y = e.clientY + window.scrollY - top;
+      px = x / width - 0.5;
+      if (mist) {
+        mist.style.setProperty('--hx', x + 'px');
+        mist.style.setProperty('--hy', y + 'px');
+      }
+      kick();
+    }, { passive: true });
+    opening.addEventListener('pointerleave', function () {
+      if (mist) mist.style.setProperty('--hx', '-999px');
+      px = 0;
+      kick();
+    }, { passive: true });
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', measure, { passive: true });
+  }
+
+  // Far to near: paper, the hour's sky, the ranges through haze, the words
+  // inked one by one, the duck settling, then the lamps lit one by one.
+  // Never with motion reduced, and never again over a page come back to.
+  function arrive(opening) {
+    if (reduced() || cameBack()) return;
+    opening.classList.add('is-before');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        opening.classList.replace('is-before', 'is-arriving');
+        setTimeout(function () { opening.classList.remove('is-arriving'); }, ARRIVAL_MS);
+      });
+    });
+    hero.lamps.forEach(function (lamp, i) {
+      lamp.style.opacity = '0';
+      setTimeout(function () { lamp.style.transition = 'opacity 900ms ease'; lamp.style.opacity = ''; }, LAMP_LIGHT.after + i * LAMP_LIGHT.each);
+    });
+    addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      opening.classList.remove('is-before', 'is-arriving');
+      hero.lamps.forEach(function (lamp) { lamp.style.opacity = ''; });
+    });
+  }
+  function cameBack() {
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    return !!nav && nav.type === 'back_forward';
   }
 
   function watchTopbar(opening) {
@@ -338,9 +476,7 @@
     var link = document.getElementById('walk-opening-duck');
     placeDuck(opening, link);
     var duck = renderDuck(state, link);
-    var veil = C.moonVeil(state.weather);
-    document.getElementById('walk-opening-moon').dataset.veil = veil;
-    renderMoon(veil === 'hidden' ? null : state.moon, opts.now, state.darkSky, opening);
+    renderSky(state, feed, opts, opening);
     var star = function () { return document.body.classList.contains('constellation'); };
     var lifeOf = function () {
       return C.skyLife({ sky: state.sky, weather: state.weather, season: C.seasonOf(new Date(opts.now).toISOString()), star: star() });
@@ -369,6 +505,8 @@
         if (sky) sky.resize();
       }, RELAYOUT_MS);
     }, { passive: true });
+    depth(opening);
+    arrive(opening);
     watchTopbar(opening);
     keepDoorForBack(link);
   }

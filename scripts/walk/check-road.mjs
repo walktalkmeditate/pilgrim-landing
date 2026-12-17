@@ -232,6 +232,17 @@ async function main() {
     const daylight = await page(c, base, KUMANO, 1280, 800, false, { theme: 'light' });
     ok(await daylight.run(`document.documentElement.getAttribute('data-theme')`) === 'light', 'by day the visitor\'s light theme stands');
     await daylight.close();
+    // Chrome keeps the page in its back-forward cache: a page restored from
+    // there must not be left hidden or mid-arrival.
+    const comeBack = await page(c, base, KUMANO, 1280, 800, false, { theme: 'light' });
+    const leaving = await comeBack.run(`(window.__stayed = true, document.querySelector('.walk-opening').classList.contains('is-arriving'))`);
+    await comeBack.run(`location.href = '/press.html'`);
+    await sleep(1200);
+    await comeBack.run(`history.back()`);
+    await sleep(400);
+    const returned = await comeBack.run(`({ before: document.querySelector('.walk-opening').classList.contains('is-before'), arriving: document.querySelector('.walk-opening').classList.contains('is-arriving'), cached: !!window.__stayed })`);
+    ok(leaving && returned.cached && !returned.before && !returned.arriving, 'a page come back to from the cache is whole, never left mid-arrival (review focus 5): ' + JSON.stringify({ leaving, returned }));
+    await comeBack.close();
   } finally {
     c.close();
     const exited = new Promise((resolve) => chrome.proc.once('exit', resolve));

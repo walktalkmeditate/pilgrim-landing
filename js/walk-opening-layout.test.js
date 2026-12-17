@@ -37,8 +37,8 @@ ok(after && !/margin/.test(after), 'the fade into the paper never runs under the
 ok(/in oklab/.test(after) && /var\(--walk-parchment\)\)/.test(after), 'and it blends to the paper itself, not through grey');
 
 console.log('\n=== the moon ===\n');
-ok(/isDark:/.test(opening) && /darkSky/.test(opening), 'the moon is shaded for the sky it is drawn on, not only the theme');
-ok(/moonPlacement\(moon\.altitude, moon\.azimuth, \{ top: MOON_CLEAR_TOP/.test(opening) && /Math\.max\(MOON_MIN_X, spot\.x\)/.test(opening) && /MOON_PHONE_X/.test(opening),
+ok(/darkSky \? MOON_GLOW\.dark : MOON_GLOW\.light/.test(opening), 'the moon is lit for the sky it is drawn on, not only the theme');
+ok(/moonPlacement\(body\.altitude, body\.azimuth, \{ top: MOON_CLEAR_TOP/.test(opening) && /Math\.max\(MOON_MIN_X, spot\.x\)/.test(opening) && /MOON_PHONE_X/.test(opening),
   'the moon keeps to the sky the words leave free: upper right on a wide screen, beside the title on a phone');
 ok(/<div class="walk-opening-moon" id="walk-opening-moon" role="img"/.test(html), 'the moon is an image named by its phase, so its label is read');
 
@@ -50,7 +50,7 @@ console.log('\n=== the hero: the road\'s real hills ===\n');
 ok(/<svg class="walk-opening-ridges" id="walk-opening-ridges" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true" focusable="false"><\/svg>/.test(html), 'the ridges are drawn into the opening, stretched to it');
 ok(/C\.ridgeLine\(height, 0, scroll\.km, STEPS\)/.test(opening), 'the far ridge is the whole road');
 ok(/C\.ridgeSpan\(scroll\.km/.test(opening), 'the middle ridge is the stretch walked last');
-ok(/if \(darkSky\) node\('span', 'walk-scene-lamp'/.test(opening), 'a lamp burns beside each sacred place at dusk and night');
+ok(/if \(darkSky\) hero\.lamps\.push\(node\('span', 'walk-scene-lamp'/.test(opening), 'a lamp burns beside each sacred place at dusk and night');
 ok(/C\.watchKind\(state\.stale \? null : feed\.duck\.watch\)/.test(opening) && /getPointAtLength/.test(opening), 'what the duck watches stands on the ground line, measured, and only when the feed is fresh');
 ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(opening), 'feed text only ever reaches the opening as text');
 
@@ -89,5 +89,33 @@ ok(/var MOON_PHONE_X = 58;/.test(opening), 'on a phone the moon stands in the ti
 ok(/renderStats\(state\.stale \|\| duck\.mode === 'resting' \? \{\} : duck\)/.test(opening), 'resting, Next on the road holds only what is next; the plate below says how far the road was');
 ok(/opts\.departure >= today/.test(opening), 'a departure day already past is not promised as one to come');
 ok(!/data-walk-night/.test(opening), 'no attribute set that nothing reads');
+function outsideMotion(text) {
+  let out = text, at;
+  while ((at = out.indexOf('@media (prefers-reduced-motion: no-preference)')) >= 0) {
+    let depth = 0, i = out.indexOf('{', at);
+    for (; i < out.length; i++) { if (out[i] === '{') depth++; if (out[i] === '}' && --depth === 0) break; }
+    out = out.slice(0, at) + out.slice(i + 1);
+  }
+  return out;
+}
+console.log('\n=== the hero, alive ===\n');
+ok(/C\.meteorShower\(/.test(opening) && /C\.sunAltAz\(/.test(opening), 'the sky asks the core for tonight\'s shower and the sun\'s bearing');
+ok(/'the ' \+ shower \+ ' are falling'/.test(opening) && /'tonight · '/.test(opening), 'the note under the moon says the phase, or that a shower is falling');
+ok(/<p class="walk-opening-note" id="walk-opening-note" aria-hidden="true"><\/p>/.test(html), 'the note is decoration; the moon\'s own label is read');
+ok(/max-width: 640px\)[\s\S]*?\.walk-opening-note \{ display: none; \}/.test(css), 'on a phone the note gives way to the title\'s row');
+ok(/walk-ridge-haze/.test(opening) && /\.walk-ridge-haze/.test(css), 'haze lies between the ranges');
+ok(/--hx/.test(opening) && /pointerType !== 'mouse'/.test(opening), 'a mouse parts the mist; a finger does not');
+const arriveAt = opening.indexOf('function arrive(');
+ok(arriveAt > 0 && /is-arriving/.test(opening) && /reduced\(\)/.test(opening.slice(arriveAt, arriveAt + 400)), 'the hero arrives far to near, never with motion reduced');
+ok(/e\.persisted/.test(opening) && /getEntriesByType\('navigation'\)/.test(opening), 'a page come back to does not arrive again (review focus 5)');
+ok(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\.walk-opening\.is-arriving/.test(css), 'arrival is motion-only CSS');
+ok(/is-before/.test(css) && !/is-before|is-arriving|animation:[^;]*walk-mist-drift/.test(outsideMotion(css)), 'nothing is hidden, moved or drifted for arrival outside the motion block');
+ok(/function renderLight\(/.test(opening) && /walk-light--/.test(opening) && /R\.moonPath\(/.test(opening), 'by night the moon at its phase, by day the sun, each with a bloom');
+ok(/C\.moonVeil\(state\.weather\)/.test(opening), 'the light is veiled by cloud and hidden in fog, rain and snow');
+const depthAt = opening.indexOf('function depth(');
+ok(depthAt > 0 && /passive: true/.test(opening.slice(depthAt, depthAt + 2400)), 'the ranges sink at their own rates as the page scrolls, on passive listeners');
+const applyAt = opening.indexOf('function apply(');
+ok(applyAt > 0 && !/getBoundingClientRect/.test(opening.slice(applyAt, opening.indexOf('\n    }\n', applyAt))), 'a depth frame never reads a box');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

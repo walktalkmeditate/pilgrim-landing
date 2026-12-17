@@ -570,15 +570,52 @@ body.constellation .walk-opening-after { display: none; }
   position: absolute;
   left: var(--moon-x, 70%);
   top: var(--moon-y, 20%);
-  transform: translate(-50%, -50%) scale(1.4);
+  width: 150px;
+  height: 150px;
+  transform: translate(-50%, -50%);
   z-index: -5;
-  opacity: 0.92;
 }
 .walk-opening-moon[hidden] { display: none; }
-.walk-opening[data-sky="dawn"] .walk-opening-moon,
-.walk-opening[data-sky="day"] .walk-opening-moon,
-.walk-opening[data-sky="golden"] .walk-opening-moon { opacity: 0.5; }
-.walk-opening .walk-opening-moon[data-veil="veiled"] { opacity: 0.36; filter: blur(1.2px); }
+
+/* The sky's light (js/walk-opening.js): the sun or the moon in a bloom,
+   rays turning slowly at night, dimmed by a passing cloud. */
+.walk-opening { --cloud: 0; }
+.walk-opening::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: rgba(10, 12, 20, calc(var(--cloud) * 0.12));
+}
+.walk-light { display: block; width: 100%; height: 100%; overflow: visible; opacity: calc(1 - var(--cloud) * 0.55); }
+.walk-light-moon-dark { fill: rgba(20, 24, 40, 0.28); }
+.walk-light-moon-lit { fill: #f6f0de; }
+:root:not([data-theme="dark"]) .walk-opening:not([data-sky="night"]):not([data-sky="dusk"]) .walk-light-moon-dark { fill: rgba(44, 36, 30, 0.08); }
+:root:not([data-theme="dark"]) .walk-opening:not([data-sky="night"]):not([data-sky="dusk"]) .walk-light-moon-lit { fill: rgba(255, 255, 255, 0.92); }
+.walk-light-sun { fill: #fff4d6; }
+.walk-light-rays { transform-box: view-box; transform-origin: 100px 100px; }
+.walk-light-rays path { stroke: rgba(255, 246, 222, 0.16); stroke-width: 1; stroke-linecap: round; }
+.walk-light--moon .walk-light-rays { opacity: 0; }
+.walk-opening[data-sky="night"] .walk-light--moon .walk-light-rays { opacity: 1; }
+.walk-light-bloom { transform-box: view-box; transform-origin: 100px 100px; }
+.walk-opening-moon[data-veil="veiled"] .walk-light { opacity: 0.75; }
+.walk-opening-moon[data-veil="veiled"] .walk-light-moon-lit,
+.walk-opening-moon[data-veil="veiled"] .walk-light-moon-dark { opacity: 0.55; filter: blur(2px); }
+.walk-opening-moon[data-veil="veiled"] .walk-light-bloom { scale: 1.35; }
+@media (prefers-reduced-motion: no-preference) {
+  .walk-light { transition: opacity 0.6s; }
+  .walk-light-bloom { animation: walk-light-breathe 9s ease-in-out infinite; }
+  .walk-light-rays { animation: walk-ray-turn 520s linear infinite, walk-ray-fade 13s ease-in-out infinite; }
+}
+@keyframes walk-light-breathe { 50% { transform: scale(1.12); opacity: 0.8; } }
+@keyframes walk-ray-turn { to { transform: rotate(360deg); } }
+@keyframes walk-ray-fade { 50% { opacity: 0.4; } }
+/* Beneath the moon, tonight's phase and any shower falling. */
+.walk-opening-note {
+  position: absolute; z-index: 1; margin: 0; transform: translateX(-50%); text-align: center; white-space: nowrap; pointer-events: none;
+  font-family: var(--font-ui, "Lato"), "Helvetica Neue", sans-serif; font-size: 0.58rem; letter-spacing: 0.22em; text-transform: uppercase; line-height: 1.8;
+  color: var(--op-muted);
+}
+.walk-opening-note[hidden] { display: none; }
+.walk-opening-note span { display: block; }
+.walk-opening-note span + span { color: var(--op-ink); }
 
 .walk-opening-ground {
   position: absolute;
@@ -692,7 +729,18 @@ body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge
 .walk-scene-seams { fill: none; stroke: rgba(var(--ridge), 1); stroke-width: 0.6; opacity: 0.45; vector-effect: non-scaling-stroke; }
 .walk-scene-cedar { width: 30px; margin-left: -15px; }
 .walk-scene-cedar path { fill: rgba(var(--ridge), calc(var(--scene) + 0.1)); transform-box: fill-box; transform-origin: 50% 100%; }
-.walk-opening-mist { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.walk-opening-mist {
+  position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle 170px at var(--hx, -999px) var(--hy, -999px), transparent 0, transparent 30%, #000 100%);
+          mask-image: radial-gradient(circle 170px at var(--hx, -999px) var(--hy, -999px), transparent 0, transparent 30%, #000 100%);
+}
+/* Haze between the ranges (js/walk-opening.js), so they stand apart. */
+.walk-ridge-haze { fill: rgba(255, 255, 255, 0.16); filter: blur(18px); }
+.walk-ridge-haze--near { fill: rgba(255, 255, 255, 0.2); }
+:root:not([data-theme="dark"]) .walk-opening[data-sky="dusk"] .walk-ridge-haze,
+:root:not([data-theme="dark"]) .walk-opening[data-sky="night"] .walk-ridge-haze { fill: rgba(245, 240, 232, 0.1); }
+[data-theme="dark"] .walk-ridge-haze { fill: rgba(170, 180, 205, 0.08); }
+.walk-opening-depth, .walk-opening-scene { will-change: transform; }
 .walk-opening-mist i { position: absolute; left: -10%; right: -10%; height: 9svh; background: radial-gradient(50% 50% at 50% 50%, var(--op-mist), transparent); }
 .walk-opening-mist i:first-child { top: 52svh; }
 .walk-opening-mist i:last-child { top: 64svh; }
@@ -700,11 +748,12 @@ body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge
   .walk-scene-lamp { animation: walk-lamp 3.2s ease-in-out infinite; }
   .walk-scene-cedar path { animation: walk-cedar 7s ease-in-out infinite; }
   .walk-scene-cedar:nth-child(even) path { animation-delay: -2.3s; }
-  .walk-opening[data-sky] .walk-opening-mist i:first-child { animation: walk-mist-left 6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-  .walk-opening[data-sky] .walk-opening-mist i:last-child { animation: walk-mist-right 7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .walk-opening[data-sky] .walk-opening-mist i:first-child { animation: walk-mist-left 6s cubic-bezier(0.22, 1, 0.36, 1) forwards, walk-mist-drift 64s 6s ease-in-out infinite alternate; }
+  .walk-opening[data-sky] .walk-opening-mist i:last-child { animation: walk-mist-right 7s cubic-bezier(0.22, 1, 0.36, 1) forwards, walk-mist-drift 82s 7s ease-in-out infinite alternate-reverse; }
 }
 @keyframes walk-lamp { 0%, 100% { opacity: 0.9; } 40% { opacity: 0.55; } 60% { opacity: 1; } }
 @keyframes walk-cedar { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.4deg); } }
+@keyframes walk-mist-drift { from { translate: 0 0; } to { translate: -9% 0; } }
 @keyframes walk-mist-left { from { transform: translateX(10%); } to { transform: translateX(-28%); opacity: 0.6; } }
 @keyframes walk-mist-right { from { transform: translateX(-10%); } to { transform: translateX(26%); opacity: 0.55; } }
 
@@ -741,8 +790,45 @@ body.constellation .walk-opening { --ridge: 4, 6, 12; --ridge-far: 0.55; --ridge
 body[data-topbar-on-paper] .walk-topbar::before { opacity: 1; }
 
 
+/* Arrival (js/walk-opening.js), far to near, only when motion is allowed:
+   paper, the hour's sky, the ranges rising through haze, the light, the
+   words inked one by one with a blur clearing, the duck settling. */
+@media (prefers-reduced-motion: no-preference) {
+  .walk-opening.is-before .walk-ridge,
+  .walk-opening.is-before .walk-ridge-haze,
+  .walk-opening.is-before .walk-opening-scene,
+  .walk-opening.is-before .walk-opening-ground,
+  .walk-opening.is-before .walk-opening-duck,
+  .walk-opening.is-before .walk-opening-moon,
+  .walk-opening.is-before .walk-opening-note,
+  .walk-opening.is-before .walk-listen,
+  .walk-opening.is-before .walk-opening-words > * { opacity: 0; }
+  .walk-opening.is-arriving .walk-opening-sky { animation: walk-fade-in 1.6s ease both; }
+  .walk-opening.is-arriving .walk-ridge--far { animation: walk-rise 2.4s cubic-bezier(0.16, 0.8, 0.24, 1) both; }
+  .walk-opening.is-arriving .walk-ridge-haze { animation: walk-fade-in 2.6s 0.4s ease both; }
+  .walk-opening.is-arriving .walk-ridge--mid { animation: walk-rise 2.4s 0.18s cubic-bezier(0.16, 0.8, 0.24, 1) both; }
+  .walk-opening.is-arriving .walk-opening-scene { animation: walk-fade-in 1.8s 0.5s ease both; }
+  .walk-opening.is-arriving .walk-opening-ground { animation: walk-rise 2.2s 0.36s cubic-bezier(0.16, 0.8, 0.24, 1) both; }
+  .walk-opening.is-arriving .walk-opening-moon { animation: walk-fade-in 2.2s 0.2s ease both; }
+  .walk-opening.is-arriving .walk-opening-note { animation: walk-ink-in 1.4s 1.8s ease both; }
+  .walk-opening.is-arriving .walk-opening-duck { animation: walk-duck-in 1.6s 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .walk-opening.is-arriving .walk-opening-words > * { animation: walk-ink-in 1.5s ease both; }
+  .walk-opening.is-arriving .walk-opening-words > :nth-child(1) { animation-delay: 0.25s; }
+  .walk-opening.is-arriving .walk-opening-words > :nth-child(2) { animation-delay: 0.45s; }
+  .walk-opening.is-arriving .walk-opening-words > :nth-child(3) { animation-delay: 0.65s; }
+  .walk-opening.is-arriving .walk-opening-words > :nth-child(4) { animation-delay: 0.75s; }
+  .walk-opening.is-arriving .walk-opening-words > :nth-child(5) { animation-delay: 0.95s; }
+  .walk-opening.is-arriving .walk-opening-words > :nth-child(6) { animation-delay: 1.3s; }
+  .walk-opening.is-arriving .walk-listen { animation: walk-fade-in 1.2s 3s ease both; }
+}
+@keyframes walk-fade-in { from { opacity: 0; } }
+@keyframes walk-rise { from { opacity: 0; transform: translateY(20px); } }
+@keyframes walk-ink-in { from { opacity: 0; filter: blur(3px); } }
+@keyframes walk-duck-in { from { opacity: 0; translate: -36px 6px; } }
+
 @media (max-width: 640px) {
   .walk-opening { padding: 4.5rem 1.25rem calc(22svh + 2rem); }
+  .walk-opening-note { display: none; }
 }
 
 /* The door from the homepage's horizon-duck (css/walk-story.css). */
