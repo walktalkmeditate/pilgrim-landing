@@ -12,6 +12,9 @@
      own ink end;
    - held still for a moment the scene on stage waits, and any move, a
      new scene or leaving wakes it;
+   - the line wears its sky: dew at dawn, nothing by day, motes in the
+     golden hour, fireflies at dusk and night, on the walked part only of
+     the line shown, laid again as the walker goes on, gone with the scene;
    - nothing is marked off the stage, in a hidden tab or under reduced
      motion, and a page opened inside the story starts at once.
    ============================================= */
@@ -34,6 +37,7 @@ function eq(a, e, label) { ok(a === e, label + '  (' + JSON.stringify(a) + ')');
 // The shipped scenes: each with its photos' --at and picture, in both
 // geometries (the landscape and portrait lines carry the same seven).
 const sceneBlocks = html.split('<section class="walk-story-scene"').slice(1);
+const SKIES = sceneBlocks.map(function (b) { return /^[^>]*data-sky="(\w+)"/.exec(b)[1]; });
 const SCENES = sceneBlocks.map(function (block) {
   const out = [];
   const re = /<g class="ws-photo" style="--at:([\d.]+)"[\s\S]*?<image class="ws-photo-image" href="([^"]+)"/g;
@@ -58,12 +62,20 @@ function story(opts) {
   const photos = [];
   let now = 0;
   const scenes = SCENES.map(function (list, i) {
-    const svgs = [0, 1].map(function () {
+    const svgs = [0, 1].map(function (geometry) {
       const kids = [];
-      const svg = { kids: kids, insertBefore: function (n, ref) { const at = ref ? kids.indexOf(ref) : -1; if (at === -1) kids.push(n); else kids.splice(at, 0, n); } };
+      const svg = {
+        kids: kids, display: geometry === 0 ? 'inline' : 'none',
+        insertBefore: function (n, ref) { const at = ref ? kids.indexOf(ref) : -1; if (at === -1) kids.push(n); else kids.splice(at, 0, n); },
+        appendChild: function (n) { n.parentNode = svg; kids.push(n); return n; },
+        removeChild: function (n) { kids.splice(kids.indexOf(n), 1); n.parentNode = null; }
+      };
+      // A straight line 1,000 units long, from (0, 0) to (1000, 0).
       const line = {
         classList: classList(new Set(i === 3 ? ['ws-line', 'ws-honor-yours'] : ['ws-line'])),
-        getAttribute: function () { return 'M0 0L10 0'; }, parentNode: svg
+        getAttribute: function () { return 'M0 0L10 0'; }, parentNode: svg,
+        getTotalLength: function () { return 1000; },
+        getPointAtLength: function (d) { return { x: d, y: 0 }; }
       };
       kids.push(line, { tag: 'dot' });
       Object.defineProperty(line, 'nextSibling', { get: function () { return kids[kids.indexOf(line) + 1] || null; } });
@@ -86,6 +98,7 @@ function story(opts) {
     return {
       style: { getPropertyValue: function (k) { return k === '--hold' && style.hold != null ? String(style.hold) : ''; } },
       classList: classList(classes), classes: classes, svgs: svgs,
+      getAttribute: function (k) { return k === 'data-sky' ? SKIES[i] : null; },
       querySelectorAll: function (sel) { return sel === '.walk-story-line' ? svgs : g; },
       setHold: function (h) { style.hold = h; }
     };
@@ -101,8 +114,13 @@ function story(opts) {
     querySelector: function () { return root; },
     addEventListener: function (t, f) { (docListeners[t] = docListeners[t] || []).push(f); },
     createElementNS: function (ns, tag) {
-      const attrs = {}, props = {};
-      return { tag: tag, attrs: attrs, props: props, setAttribute: function (k, v) { attrs[k] = v; }, style: { setProperty: function (k, v) { props[k] = v; } } };
+      const attrs = {}, props = {}, kids = [];
+      const n = {
+        tag: tag, attrs: attrs, props: props, kids: kids, parentNode: null,
+        setAttribute: function (k, v) { attrs[k] = String(v); }, style: { setProperty: function (k, v) { props[k] = v; } },
+        appendChild: function (c) { c.parentNode = n; kids.push(c); return c; }
+      };
+      return n;
     }
   };
   const win = {
@@ -110,7 +128,8 @@ function story(opts) {
     matchMedia: function () { return { matches: !!opts.reduce, addEventListener: function () {} }; },
     setInterval: function (f) { timers.push(f); return timers.length; },
     clearInterval: function (id) { if (id) timers[id - 1] = null; },
-    Date: { now: function () { return now; } }
+    Date: { now: function () { return now; } },
+    getComputedStyle: function (el) { return { display: el.display || 'inline' }; }
   };
   win.window = win;
   vm.createContext(win);
@@ -180,6 +199,39 @@ eq(w.waiting().join(), '2', 'and waits in its turn');
 w.fire('walkstory:leave');
 eq(w.waiting().length, 0, 'leaving the story ends the wait');
 
+console.log('\n=== the line wears its sky ===\n');
+
+function lifeOf(t, i) {
+  const svg = t.scenes[i].svgs[0];
+  return svg.kids.filter(function (k) { return k.attrs && /\bws-life\b/.test(k.attrs.class || ''); });
+}
+function at(t, i, hold) { t.scenes[i].setHold(hold); t.fire('walkstory:scene', { index: i }); return lifeOf(t, i); }
+
+eq(SKIES.join(' '), 'dawn dawn day day day golden dusk night night night', 'the scenes\' skies, as the page gives them');
+const l = story();
+l.fire('walkstory:enter');
+const dawn = at(l, 1, 0.5);
+ok(dawn.length === 1 && dawn[0].attrs.class === 'ws-life ws-life--dew' && dawn[0].kids.length === 7, 'dawn: seven glints of dew');
+const ink = 0.5 / 0.85 * 1000;
+ok(dawn[0].kids.every(function (c) { return +c.attrs.cx <= ink && +c.attrs.cy === 0; }), 'each on the line, and only on the part already walked');
+ok(l.scenes[1].svgs[1].kids.every(function (k) { return !/ws-life/.test((k.attrs || {}).class || ''); }), 'on the line that is shown, not the other geometry\'s');
+eq(at(l, 2, 0.5).length + lifeOf(l, 1).length, 0, 'by day, nothing; and dawn\'s go with their scene');
+const gold = at(l, 5, 0.5);
+ok(gold.length === 1 && gold[0].kids.length === 9 && gold[0].kids.every(function (c) { return c.attrs.class === 'ws-mote' && +c.attrs.cy < 0; }), 'the golden hour: nine motes, drifting above the line');
+const dusk = at(l, 6, 0.5);
+ok(dusk.length === 1 && dusk[0].kids.length === 6 && dusk[0].kids.every(function (f) { return f.attrs.class === 'ws-firefly' && f.kids.length === 2; }), 'dusk: six fireflies, each a glow and a core');
+eq(at(l, 7, 0.5)[0].kids.length, 7, 'night: seven');
+eq(at(l, 8, 0.03).length, 0, 'none before the line is walked at all');
+eq(at(l, 8, 0.07)[0].kids.length, 2, 'a short walked line has only a couple, not a swarm');
+l.scenes[8].setHold(0.5); l.tick();
+const first = lifeOf(l, 8)[0];
+l.scenes[8].setHold(0.55); l.tick();
+ok(lifeOf(l, 8)[0] === first, 'a step on keeps them where they are');
+l.scenes[8].setHold(0.7); l.tick();
+ok(lifeOf(l, 8).length === 1 && lifeOf(l, 8)[0] !== first, 'further on, they are laid again along the longer line, and the old ones go');
+l.fire('walkstory:leave');
+eq(lifeOf(l, 8).length, 0, 'leaving the story takes them away');
+
 console.log('\n=== only while the story is on stage ===\n');
 
 a.fire('walkstory:leave');
@@ -196,7 +248,7 @@ still.fire('walkstory:enter');
 still.scenes[1].setHold(1);
 still.fire('walkstory:scene', { index: 1 });
 eq(still.markedCount(), 0, 'under reduced motion, nothing moves');
-ok(still.scenes[1].svgs[0].kids.length === 2, 'and no wet ink is drawn');
+ok(still.scenes[1].svgs[0].kids.length === 2, 'and no wet ink is drawn, nor any dew');
 
 const stacked = story({ pinned: false });
 stacked.fire('walkstory:enter');

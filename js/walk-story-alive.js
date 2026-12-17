@@ -16,6 +16,10 @@
  * - The walk waits for the reader: held still for a moment, the scene is
  *   .is-waiting; its walker shifts its weight, the newest photo's ripple
  *   pulses once, and the wet ink dries in place.
+ * - The line wears its sky: dew glints on the walked line at dawn, motes
+ *   drift above it in the golden hour, fireflies rise from it at dusk and
+ *   at night (.ws-life). They are laid on the part already walked, and
+ *   laid again as the walker goes on.
  */
 
 (function () {
@@ -26,6 +30,13 @@
 
   var TICK_MS = 200;
   var WAIT_MS = 1800;
+  // How many of each, and how much further the walker goes before they
+  // are laid again along the longer walked line.
+  var LIFE = { dawn: { kind: 'dew', n: 7 }, golden: { kind: 'mote', n: 9 }, dusk: { kind: 'firefly', n: 6 }, night: { kind: 'firefly', n: 7 } };
+  var RELAY = 0.12;
+  // One for every so many units of walked line, so a short line is not
+  // swarmed; never fewer than two.
+  var SPACING = 60;
   var SVG = 'http://www.w3.org/2000/svg';
   // A photo counts as reached once it has surfaced at the top of its stem.
   var SURFACED = 0.08;
@@ -40,6 +51,7 @@
 
   var active = -1, inView = false, timer = 0, newest = null;
   var lastHold = null, movedAt = 0, waiting = -1, wetDrawn = false;
+  var life = null, lifeInk = -1;
 
   function holdOf(i) {
     var h = parseFloat(scenes[i].style.getPropertyValue('--hold'));
@@ -109,10 +121,73 @@
     }
   }
 
+  // A fixed scatter, so a scene's life looks the same each visit.
+  function rnd(i, k) {
+    var x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function shownLine(scene) {
+    var svgs = scene.querySelectorAll('.walk-story-line');
+    for (var i = 0; i < svgs.length; i++) {
+      if (window.getComputedStyle(svgs[i]).display !== 'none') return svgs[i];
+    }
+    return null;
+  }
+
+  function clearLife() {
+    if (life && life.parentNode) life.parentNode.removeChild(life);
+    life = null;
+    lifeInk = -1;
+  }
+
+  function mark(tag, attrs, parent) {
+    var n = document.createElementNS(SVG, tag);
+    Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    parent.appendChild(n);
+    return n;
+  }
+
+  /* The active scene's sky, laid along the part of its line walked so far. */
+  function layLife() {
+    var scene = scenes[active];
+    var sky = LIFE[scene.getAttribute('data-sky')];
+    var svg = sky && shownLine(scene);
+    var line = svg && svg.querySelector('.ws-line');
+    var end = line && line.classList.contains('ws-honor-yours') ? 0.88 : 0.85;
+    var ink = line ? Math.min(1, holdOf(active) / end) : 0;
+    if (!line || ink < 0.06) { clearLife(); return; }
+    if (life && life.parentNode === svg && ink - lifeInk < RELAY) return;
+    clearLife();
+    var length = line.getTotalLength();
+    var count = Math.max(2, Math.min(sky.n, Math.round(ink * length / SPACING)));
+    life = mark('g', { class: 'ws-life ws-life--' + sky.kind, 'aria-hidden': 'true' }, svg);
+    lifeInk = ink;
+    for (var i = 0; i < count; i++) {
+      var f = Math.min(0.97, (i + 0.25 + 0.5 * rnd(i, 1)) / count) * ink;
+      var p = line.getPointAtLength(f * length);
+      var dur = sky.kind === 'dew' ? 3 + 3 * rnd(i, 2) : sky.kind === 'mote' ? 9 + 5 * rnd(i, 2) : 5 + 4 * rnd(i, 2);
+      var style = '--dur:' + dur.toFixed(2) + 's;--delay:' + (-dur * rnd(i, 3)).toFixed(2) + 's;' +
+        '--dx:' + ((rnd(i, 4) - 0.5) * (sky.kind === 'mote' ? 70 : 30)).toFixed(1) + 'px;' +
+        '--dy:' + (-(sky.kind === 'mote' ? 12 + 24 * rnd(i, 5) : 40 + 50 * rnd(i, 5))).toFixed(1) + 'px';
+      var up = sky.kind === 'mote' ? 8 + 34 * rnd(i, 6) : 0;
+      if (sky.kind === 'firefly') {
+        // Risen a little from the grass beside the line, not all from it.
+        var fx = (p.x + (rnd(i, 7) - 0.5) * 50).toFixed(1), fy = (p.y - 12 * rnd(i, 8)).toFixed(1);
+        var fly = mark('g', { class: 'ws-firefly', style: style }, life);
+        mark('circle', { class: 'ws-firefly-glow', cx: fx, cy: fy, r: 7 }, fly);
+        mark('circle', { class: 'ws-firefly-core', cx: fx, cy: fy, r: 2.2 }, fly);
+      } else {
+        mark('circle', { class: 'ws-' + sky.kind, cx: p.x.toFixed(1), cy: (p.y - up).toFixed(1), r: sky.kind === 'dew' ? 2.6 : 2.1, style: style }, life);
+      }
+    }
+  }
+
   function tick() {
     if (active < 0) return;
     markNewest(newestPhoto());
     watchStillness();
+    layLife();
   }
 
   function running() {
@@ -122,7 +197,7 @@
   function update() {
     clearInterval(timer);
     timer = 0;
-    if (!running()) { markNewest(null); wait(-1); return; }
+    if (!running()) { markNewest(null); wait(-1); clearLife(); return; }
     drawWet();
     lastHold = null;
     tick();
@@ -133,6 +208,7 @@
     active = e.detail.index;
     lastHold = null;
     wait(-1);
+    clearLife();
     if (running()) tick();
   });
   root.addEventListener('walkstory:enter', function () { inView = true; update(); });

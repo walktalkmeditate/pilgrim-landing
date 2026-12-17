@@ -1233,3 +1233,35 @@ body.walk-story-pinned .page-walker-figure { pointer-events: none; }
   .walk-story .ws-dot > circle,
   .walk-story .ws-photo-ripple { animation: none; }
 }
+
+/* The line wears its sky (js/walk-story-alive.js lays them): dew on the
+   walked line at dawn, motes in the golden hour, fireflies at dusk and at
+   night. A handful, on the scene on stage only. */
+.ws-life { pointer-events: none; }
+.ws-life > * { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ws-dew { fill: #fffaf0; stroke: currentColor; stroke-width: 0.7; animation: ws-dew var(--dur) ease-in-out var(--delay) infinite; }
+.ws-mote { fill: var(--dawn); animation: ws-mote var(--dur) linear var(--delay) infinite; }
+.ws-firefly { animation: ws-firefly var(--dur) ease-in-out var(--delay) infinite; }
+.ws-firefly-glow { fill: #f3d27a; opacity: 0.22; }
+.ws-firefly-core { fill: #fbe9b0; }
+@keyframes ws-dew {
+  0%, 100% { opacity: 0; transform: scale(0.4); }
+  40% { opacity: 0.95; transform: scale(1); }
+  60% { opacity: 0.5; transform: scale(0.75); }
+}
+@keyframes ws-mote {
+  0% { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: 0.8; }
+  80% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+@keyframes ws-firefly {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 1; }
+  50% { transform: translate(calc(var(--dx) * -0.6), calc(var(--dy) * 0.5)); }
+  85% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-life { display: none; }
+}
