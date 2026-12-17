@@ -318,7 +318,8 @@ const BASELINE_KB = {
   'terms.html':                                 15.96,
   'seek.html':                                  16.91,
   'now.html':                                    9.63,
-  '404.html':                                    5.24,
+  // +6.78 (12.02): a broken link is a real break, so the 404 mends one — a tea bowl broken along the address's own cracks draws together, red lacquer seeps down them, gold dust settles and they turn gold (js/kintsugi.js +3.65, js/kintsugi-view.js +1.57, css/404.css +1.25; +0.32 of earlier drift). Still the lightest page on the site.
+  '404.html':                                   12.02,
   // Twelve Walkers (2026-11-29): a chapter is its prose, margin notes, the
   // walker's seal and assembled prompt inline, plus css/walkers.css and
   // js/walkers.js shared by the twelve. Sarah is pinned
