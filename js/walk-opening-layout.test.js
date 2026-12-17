@@ -117,5 +117,17 @@ ok(depthAt > 0 && /passive: true/.test(opening.slice(depthAt, depthAt + 2400)), 
 const applyAt = opening.indexOf('function apply(');
 ok(applyAt > 0 && !/getBoundingClientRect/.test(opening.slice(applyAt, opening.indexOf('\n    }\n', applyAt))), 'a depth frame never reads a box');
 
+console.log('\n=== the sky\'s life ===\n');
+ok(/WalkCore\.gust\(/.test(life) && !/function gust\(/.test(life), 'one wind for the whole sky, from the core');
+ok(/o\.onWind\(/.test(life) && /\.wind\(/.test(opening), 'the duck\'s lantern answers the same gust');
+ok(/o\.shower\(\) \? SHOWER_EVERY\[0\] \+ E\(\) \* \(SHOWER_EVERY\[1\] - SHOWER_EVERY\[0\]\) : SHOOT_EVERY\[0\] \+ E\(\) \* \(SHOOT_EVERY\[1\] - SHOOT_EVERY\[0\]\)/.test(life) && /SHOOT_EVERY = \[9, 18\]/.test(life) && /SHOWER_EVERY = \[3, 9\]/.test(life), 'a shooting star every 9–18 s, every 3–9 s on a shower\'s nights');
+ok(/FLOCK_EVERY = \[28, 60\]/.test(life) && /'autumn' \|\| o\.season === 'winter'/.test(life), 'a flock every 28–60 s: geese in autumn and winter, swallows otherwise');
+ok(/o\.onCloud\(/.test(life), 'a cloud crossing the light dims the scene');
+ok(/o\.onEvent\(/.test(life) && /\.peek\(/.test(opening), 'the duck peeks at each event');
+ok(/o\.host\.addEventListener\('click'/.test(life) && /rings\.push/.test(life) && /if \(!o\.reduce\) rings\.push/.test(life), 'tapping the sky leaves a spreading ring, and scrolling a finger leaves none; with motion reduced, no ring');
+ok(/light: function \(\) \{ return hero\.lightAt; \}/.test(opening) && /lantern: function \(\) \{ return hero\.lanternAt; \}/.test(opening), 'a sky frame never reads a box: the light and the lantern are cached by the opening');
+ok(!/getComputedStyle/.test(life) && (life.match(/getBoundingClientRect/g) || []).length <= 1, 'the life reads a box only when tapped');
+ok(/o\.onFrame\(/.test(life) && !/function waddle|setInterval/.test(opening), 'the duck waddles from the sky\'s own loop, so it rests when the sky does');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

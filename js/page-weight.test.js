@@ -271,7 +271,8 @@ const BASELINE_KB = {
   // +1.20 (85.46): the alive round's cores — tonight's meteor shower, the sun's bearing, one wind for the sky, what passed between days, the brush's widths and ribbon, a wash per province (js/walk-road-core.js +0.98, js/walk-core.js +0.87), less night taking the page from the visitor's theme (js/walk-opening.js -0.64).
   // +5.29 (90.75): the duck, drawn — a layered SVG with poses, a bow, a lantern and snow, in the hero as the link to chiefrubberduck.com (js/walk-duck.js +3.34, css/walk-duck.css +1.06, js/walk-opening.js +0.53, walk.html +0.03), and the theme-true skies, a wash on the visitor's paper at every hour (css/walk.css +0.33).
   // +3.09 (93.84): the hero arrives — far to near through haze, a mist the cursor parts, the ranges at their own depths, the sun and moon as lights with a bloom, tonight's phase and shower beneath (js/walk-opening.js +2.01, css/walk.css +1.06, walk.html +0.01).
-  'walk.html':                                  93.84,
+  // +2.11 (95.95): one wind through the sky — shooting stars (more on a shower's nights), geese or swallows, a cloud crossing the light, motes the lantern warms, a tap's ink ring, the duck looking up at each (js/walk-sky-life.js +1.54, js/walk-opening.js +0.63), the cedars swayed by the wind instead of their own loop (css/walk.css -0.05).
+  'walk.html':                                  95.95,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,

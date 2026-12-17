@@ -39,7 +39,14 @@
   var RAYS = 14;
   var NOTE_BELOW = 46;
   var DEPTH = { moon: 0.1, scene: 0.75, sway: 26, ease: 0.12 };
-  var hero = { duckAt: null, light: null, lamps: [], shower: null };
+  // Where the duck's paper lantern hangs in its 594-unit drawing.
+  var LANTERN = { x: 150, y: 467, grid: 594 };
+  var PEEK = { reach: 0.4, lift: 1.6, ms: 2600 };
+  var WADDLE = 4.6;
+  var CEDAR_SWAY = { gust: 1.8, own: 0.6, rate: 0.9 };
+  // What the sky's life reads every frame is kept here, measured only when
+  // the opening is laid out.
+  var hero = { duckAt: null, lanternAt: null, lightAt: null, lit: false, width: 1, height: 1, lamps: [], shower: null };
   var MARKS = {
     torii: 'M0.5 2.2h11M2 4.4h8M3 2.2v8.6M9 2.2v8.6',
     roof: 'M0.5 5L6 1.5L11.5 5M2 5v5.6M10 5v5.6M1 10.6h10',
@@ -212,8 +219,8 @@
     } else {
       for (var i = 0; i < 6; i++) {
         var tree = svgNode('svg', { viewBox: '0 0 20 100', preserveAspectRatio: 'none', class: 'walk-scene-cedar' }, scene);
-        svgNode('path', { d: CEDAR }, tree);
-        parts.push({ el: tree, x: 0.7 + i * 0.045, tall: 28 + (i % 3) * 6, foot: 0.7 + i * 0.045 });
+        var needles = svgNode('path', { d: CEDAR }, tree);
+        parts.push({ el: tree, path: needles, x: 0.7 + i * 0.045, tall: 28 + (i % 3) * 6, foot: 0.7 + i * 0.045, phase: i * 1.3 });
       }
     }
     return { kind: kind, parts: parts };
@@ -320,8 +327,10 @@
       var spot = body && skySpot(body, opening);
       el.hidden = !spot;
       if (note) note.hidden = !spot || useSun;
-      hero.light = spot || null;
+      hero.lightAt = null;
       if (!spot) return;
+      var box = opening.getBoundingClientRect();
+      hero.lightAt = { x: spot.x / 100 * box.width, y: spot.y / 100 * box.height };
       el.style.setProperty('--moon-x', spot.x + '%');
       el.style.setProperty('--moon-y', spot.y + '%');
       if (note) {
@@ -429,9 +438,14 @@
     var gy = groundY(opening, frac);
     if (gy === null) return;
     link.style.left = (frac * 100).toFixed(2) + '%';
-    link.style.top = (gy - (link.offsetHeight || DUCK_BOX) * DUCK_FEET).toFixed(1) + 'px';
+    var size = link.offsetHeight || DUCK_BOX;
+    var top = gy - size * DUCK_FEET;
+    link.style.top = top.toFixed(1) + 'px';
     link.style.bottom = 'auto';
+    hero.width = box.width || 1;
+    hero.height = box.height || 1;
     hero.duckAt = { x: frac * box.width, y: gy };
+    hero.lanternAt = hero.lit ? { x: frac * box.width - size / 2 + LANTERN.x / LANTERN.grid * size, y: top + LANTERN.y / LANTERN.grid * size } : null;
   }
 
   function renderDuck(state, link) {
@@ -474,12 +488,15 @@
     var watch = renderWatch(C.watchKind(state.stale ? null : feed.duck.watch));
     layoutWatch(watch);
     var link = document.getElementById('walk-opening-duck');
+    hero.lit = state.darkSky;
     placeDuck(opening, link);
     var duck = renderDuck(state, link);
     renderSky(state, feed, opts, opening);
     var star = function () { return document.body.classList.contains('constellation'); };
+    var season = C.seasonOf(new Date(opts.now).toISOString());
+    var cloud = 0;
     var lifeOf = function () {
-      return C.skyLife({ sky: state.sky, weather: state.weather, season: C.seasonOf(new Date(opts.now).toISOString()), star: star() });
+      return C.skyLife({ sky: state.sky, weather: state.weather, season: season, star: star() });
     };
     var canvas = document.getElementById('walk-opening-life');
     var sky = canvas && window.WalkSkyLife ? window.WalkSkyLife.start(canvas, {
@@ -488,7 +505,35 @@
       dark: function () { return state.darkSky || document.documentElement.getAttribute('data-theme') === 'dark'; },
       falls: function () { return fallsBox(watch, opening); },
       clear: function () { return wordsBox(opening); },
-      reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      season: season,
+      shower: function () { return !!hero.shower; },
+      light: function () { return hero.lightAt; },
+      lantern: function () { return hero.lanternAt; },
+      onEvent: function (x, y) {
+        if (!duck || !hero.duckAt) return;
+        var dx = (x - hero.duckAt.x) / (hero.width * PEEK.reach);
+        var dy = (hero.duckAt.y - y) / hero.height * PEEK.lift;
+        duck.peek(Math.max(-1, Math.min(1, dx)), Math.max(0, Math.min(1, dy)), PEEK.ms);
+      },
+      onWind: function (g) {
+        if (duck) duck.wind(g);
+        if (watch && watch.kind === 'cedars') {
+          var now = performance.now() / 1000;
+          watch.parts.forEach(function (p) {
+            p.path.style.transform = 'rotate(' + (g * CEDAR_SWAY.gust + Math.sin(now * CEDAR_SWAY.rate + p.phase) * CEDAR_SWAY.own).toFixed(2) + 'deg)';
+          });
+        }
+      },
+      onCloud: function (dim) {
+        var c = Math.round(dim * 50) / 50;
+        if (c === cloud) return;
+        cloud = c;
+        opening.style.setProperty('--cloud', c);
+      },
+      onFrame: function (t) {
+        if (duck && state.pose === 'walking') duck.step(t * WADDLE);
+      },
+      reduce: reduced()
     }) : null;
     var wasStar = star();
     new MutationObserver(function () {
