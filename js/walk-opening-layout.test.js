@@ -129,5 +129,12 @@ ok(/light: function \(\) \{ return hero\.lightAt; \}/.test(opening) && /lantern:
 ok(!/getComputedStyle/.test(life) && (life.match(/getBoundingClientRect/g) || []).length <= 1, 'the life reads a box only when tapped');
 ok(/o\.onFrame\(/.test(life) && !/function waddle|setInterval/.test(opening), 'the duck waddles from the sky\'s own loop, so it rests when the sky does');
 
+console.log('\n=== the camera read ===\n');
+ok(/if \(!useSun && body && state\.darkSky\)/.test(opening) && /note\.hidden = !spot \|\| useSun \|\| !state\.darkSky/.test(opening), 'the note says "tonight" only under the duck\'s dusk and night, never at dawn');
+ok(/ctx\.clip\('evenodd'\)/.test(life) && /function outsideWords\(/.test(life), 'a shooting star, a flock or a cloud never crosses the words');
+ok(/body\.constellation \.walk-opening\[data-sky\] \.walk-opening-sky \{ background: transparent; \}/.test(css), 'in star mode the universe stands behind the hero\'s silhouettes at every hour');
+
+ok(/\.walk-opening\.is-before \.walk-opening-duck:focus-visible,[\s\S]*?\{ animation: none; opacity: 1; \}/.test(css), 'a keyboard reader who tabs in during arrival finds the duck and Listen already there');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.log('\nFailures:\n  ' + failures.join('\n  ')); process.exit(1); }

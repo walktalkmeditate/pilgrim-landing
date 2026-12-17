@@ -321,7 +321,7 @@
     }
     if (note) {
       note.textContent = '';
-      if (!useSun && body) {
+      if (!useSun && body && state.darkSky) {
         node('span', '', note, 'tonight · ' + window.Moon.getMoonPhaseName(phase).toLowerCase());
         if (shower) node('span', '', note, 'the ' + shower + ' are falling');
       }
@@ -329,7 +329,7 @@
     var place = function () {
       var spot = body && skySpot(body, opening);
       el.hidden = !spot;
-      if (note) note.hidden = !spot || useSun;
+      if (note) note.hidden = !spot || useSun || !state.darkSky;
       hero.lightAt = null;
       if (!spot) return;
       var box = opening.getBoundingClientRect();

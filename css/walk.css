@@ -495,7 +495,7 @@ body.constellation #moon-toggle canvas {
 :root:not([data-theme="dark"]) .walk-opening[data-sky="night"] .walk-opening-sky {
   background: linear-gradient(to bottom, rgba(24, 30, 50, 0.36), rgba(24, 30, 50, 0.18) 48%, rgba(24, 30, 50, 0.04) 82%), var(--walk-parchment);
 }
-body.constellation .walk-opening-sky { background: transparent; }
+body.constellation .walk-opening[data-sky] .walk-opening-sky { background: transparent; }
 /* Before the feed says where the duck is, the opening is bare paper with
    the duck on its ground (the door lands it there); the hour's sky and the
    words fade in once js/walk-opening.js sets data-sky. */
@@ -835,6 +835,10 @@ body[data-topbar-on-paper] .walk-topbar::before { opacity: 1; }
   .walk-opening.is-arriving .walk-opening-words > :nth-child(5) { animation-delay: 0.95s; }
   .walk-opening.is-arriving .walk-opening-words > :nth-child(6) { animation-delay: 1.3s; }
   .walk-opening.is-arriving .walk-listen { animation: walk-fade-in 1.2s 3s ease both; }
+  .walk-opening.is-before .walk-opening-duck:focus-visible,
+  .walk-opening.is-before .walk-listen:focus-visible,
+  .walk-opening.is-arriving .walk-opening-duck:focus-visible,
+  .walk-opening.is-arriving .walk-listen:focus-visible { animation: none; opacity: 1; }
 }
 @keyframes walk-fade-in { from { opacity: 0; } }
 @keyframes walk-rise { from { opacity: 0; transform: translateY(20px); } }

@@ -86,6 +86,12 @@ export const SHOTS = [
   { name: 'shelf-unfurled', fixture: 'feed-two-seals', at: JST(DAY, '11:00'), shelf: 0 },
   { name: 'perf-shikoku-laptop', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), perf: 'road' },
   { name: 'perf-shikoku-phone-4x', fixture: 'feed-resting-with-seal', at: JST(DAY, '11:00'), size: 'phone', perf: 'road', throttle: 4 },
+  { name: 'focus-duck', at: JST(DAY, '23:00'), focus: '#walk-opening-duck', wait: 4600 },
+  { name: 'focus-listen', at: JST(DAY, '23:00'), focus: '#walk-listen', wait: 4600 },
+  { name: 'focus-listen-phone-dark', at: JST(DAY, '11:00'), size: 'phone', theme: 'dark', focus: '#walk-listen', wait: 4600 },
+  // Every hour in every theme, on a phone and a laptop.
+  ...[['dawn', '06:35'], ['day', '11:00'], ['golden', '15:50'], ['dusk', '16:55'], ['night', '23:00']].flatMap(([hour, hm]) =>
+    ['light', 'dark', 'star'].flatMap((theme) => ['laptop', 'phone'].map((size) => ({ name: `matrix-${hour}-${theme}-${size}`, at: JST(DAY, hm), theme, size, wait: 4600 })))),
 ].map((s) => Object.assign({ fixture: 'feed-nakahechi', size: 'laptop', theme: 'light' }, s));
 
 async function fixture(name, params) {
@@ -205,6 +211,10 @@ async function shoot(c, base, shot, outDir) {
   await s('Page.navigate', { url: pageUrl(base, shot) });
   await loaded;
   await new Promise((r) => setTimeout(r, shot.wait !== undefined ? shot.wait : 1800));
+  if (shot.focus) {
+    await s('Runtime.evaluate', { expression: 'document.querySelector(' + JSON.stringify(shot.focus) + ').focus()' });
+    await new Promise((r) => setTimeout(r, 300));
+  }
   if (shot.scrollY) {
     await s('Runtime.evaluate', { expression: 'scrollTo({ top: ' + shot.scrollY + ', behavior: "instant" })' });
     await new Promise((r) => setTimeout(r, 400));

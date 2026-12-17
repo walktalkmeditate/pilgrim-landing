@@ -1,7 +1,7 @@
 # /walk, alive: the duck drawn, the hero breathing, the road a brush
 
 **Date:** 2026-12-17
-**Status:** Design from an approved prototype, spec awaiting review
+**Status:** Built on feat/walk-road (PR #49)
 **Branch:** `feat/walk-road` (PR #49, not merged); this round lands on the same branch.
 **Builds on:** `2026-12-16-walk-road-design.md`. Where the two disagree, this spec wins. Its one reversal is that night no longer forces the page dark.
 

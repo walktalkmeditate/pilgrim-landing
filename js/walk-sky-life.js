@@ -200,6 +200,17 @@
       });
     }
 
+    // What passes through the sky passes behind the words, never over them.
+    function outsideWords() {
+      if (!clear) return false;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, w, h);
+      ctx.rect(clear.left, clear.top, clear.right - clear.left, clear.bottom - clear.top);
+      ctx.clip('evenodd');
+      return true;
+    }
+
     function draw(now, still) {
       var dt = still ? 0 : Math.min(0.05, (now - (then || now)) / 1000);
       var t = (now - t0) / 1000;
@@ -209,9 +220,11 @@
       if (o.onFrame && !still) o.onFrame(t);
       ctx.clearRect(0, 0, w, h);
       drawStars(t, still);
+      var clipped = !still && outsideWords();
       if (!still && life.stars) drawShooting(dt);
       if (!still) drawCloud(dt);
       if (!still) drawFlock(t, dt);
+      if (clipped) ctx.restore();
       drawFalls(t, dt, still);
       drawMotes(t, dt, still, g);
       drawRings(dt);
