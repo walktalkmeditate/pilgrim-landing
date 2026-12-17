@@ -43,7 +43,7 @@ ok(/@view-transition\s*\{\s*navigation:\s*auto;?\s*\}/.test(walk), '/walk opts i
 ok(/\.horizon-duck\s*\{[^}]*view-transition-name:\s*walk-duck/.test(home), 'the horizon-duck is named walk-duck');
 ok(/\.walk-opening-duck\s*\{[^}]*view-transition-name:\s*walk-duck/.test(walk), 'the opening duck is named walk-duck');
 ok(!/@view-transition/.test(read('css/styles.css')), 'the shared stylesheet opts no page in');
-ok(/<img class="walk-opening-duck" id="walk-opening-duck"/.test(read('walk.html')), 'the opening duck is in the HTML, ready before any script');
+ok(/<a class="walk-opening-duck" id="walk-opening-duck" href="https:\/\/chiefrubberduck\.com"/.test(read('walk.html')), 'the opening duck is in the HTML, ready before any script');
 ok(/<link rel="stylesheet" href="css\/walk-story\.css">/.test(read('index.html')), 'the homepage loads walk-story.css');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

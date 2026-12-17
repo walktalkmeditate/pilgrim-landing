@@ -447,9 +447,8 @@ body.constellation #moon-toggle canvas {
 }
 
 /* ---- The opening: the duck where it is right now ----
-   js/walk-opening.js sets data-sky (the real hour where the duck is),
-   data-weather (the latest entry's) and the duck's data-pose. Text keeps
-   one ink per sky, as the homepage story does. */
+   js/walk-opening.js sets data-sky (the real hour where the duck is) and
+   data-weather (the latest entry's). Text keeps the theme's ink. */
 
 .walk-opening {
   --op-ink: var(--walk-sky-ink-light);
@@ -602,22 +601,26 @@ body.constellation .walk-opening-after { display: none; }
   filter: url(#brush-fiber);
 }
 
-/* The duck stands on the ground line where it crosses the middle
-   (y 82 of 120 in the ground's viewBox). */
+/* The drawn duck (js/walk-duck.js) stands where the road's axis meets the
+   ground line; js/walk-opening.js measures the line and sets left and top.
+   Before script, the still duck stands on the line's middle. It is the link
+   to the duck's own site. */
 .walk-opening-duck {
   position: absolute;
   left: 50%;
-  bottom: calc(10svh + 12svh * 38 / 120 - 6px);
-  width: 56px;
-  height: 56px;
-  margin-left: -28px;
-  transform-origin: 50% 100%;
+  bottom: calc(10svh + 12svh * 38 / 120 - 18px);
+  width: 128px;
+  height: 128px;
+  margin-left: -64px;
+  display: block;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
 }
-.walk-opening-duck[data-pose="asleep"] { filter: saturate(0.75) brightness(0.9); }
-@media (prefers-reduced-motion: no-preference) {
-  .walk-opening-duck[data-pose="asleep"] { animation: walk-duck-breathe 6s ease-in-out infinite; }
+.walk-opening-duck img { display: block; width: 100%; height: 100%; }
+.walk-opening-duck:focus-visible { outline: 2px solid var(--op-ink); outline-offset: 4px; }
+@media (max-width: 640px) {
+  .walk-opening-duck { width: 96px; height: 96px; margin-left: -48px; }
 }
-@keyframes walk-duck-breathe { 50% { transform: scaleY(1.04); } }
 
 .walk-opening-words { width: min(100%, 36rem); margin: 0; }
 .walk-opening .walk-header-title { color: var(--op-ink); margin: 0 0 1.4rem; font-size: 1.05rem; }

@@ -9,11 +9,6 @@
   'use strict';
 
   var SVG = 'http://www.w3.org/2000/svg';
-  var DUCK_SRC = {
-    walking: 'assets/duck/duck.gif',
-    sitting: 'assets/duck/duck-still.png',
-    asleep: 'assets/duck/duck-still.png'
-  };
   // The moon's center stays clear of the fixed top bar by about half its
   // drawn size (32px canvas at scale 1.4).
   var MOON_CLEAR_TOP = 84;
@@ -30,6 +25,11 @@
   var RELAYOUT_MS = 200;
   // The ground line's own viewBox in walk.html (0 0 1200 120).
   var GROUND = { w: 1200, h: 120, samples: 60 };
+  var DUCK_BOX = 128;
+  var DUCK_FEET = 0.84;
+  var DUCK_FRAC = { least: 0.12, most: 0.46 };
+  var ROAD_X = 170;
+  var hero = { duckAt: null };
   var MARKS = {
     torii: 'M0.5 2.2h11M2 4.4h8M3 2.2v8.6M9 2.2v8.6',
     roof: 'M0.5 5L6 1.5L11.5 5M2 5v5.6M10 5v5.6M1 10.6h10',
@@ -155,19 +155,32 @@
 
   // How far down the scene the ground line is at a share of the width,
   // measured from the line itself, never from a curated offset.
+  // The point of the ground line nearest a fraction across the opening.
+  function groundPoint(line, xFrac) {
+    var len = line.getTotalLength(), best = null;
+    for (var i = 0; i <= GROUND.samples; i++) {
+      var p = line.getPointAtLength(len * i / GROUND.samples);
+      if (!best || Math.abs(p.x / GROUND.w - xFrac) < Math.abs(best.x / GROUND.w - xFrac)) best = p;
+    }
+    return best;
+  }
   function groundPct(xFrac) {
     var line = document.querySelector('.walk-opening-line');
     var scene = document.getElementById('walk-opening-scene');
     if (!line || !scene || !line.getTotalLength) return 78;
     var box = scene.getBoundingClientRect();
     var ground = line.ownerSVGElement.getBoundingClientRect();
-    var len = line.getTotalLength(), best = null;
-    for (var i = 0; i <= GROUND.samples; i++) {
-      var p = line.getPointAtLength(len * i / GROUND.samples);
-      if (!best || Math.abs(p.x / GROUND.w - xFrac) < Math.abs(best.x / GROUND.w - xFrac)) best = p;
-    }
+    var best = groundPoint(line, xFrac);
     return box.height ? (ground.top + best.y / GROUND.h * ground.height - box.top) / box.height * 100 : 78;
   }
+  // The ground line's height, in the opening's pixels, a fraction across.
+  function groundY(opening, xFrac) {
+    var line = document.querySelector('.walk-opening-line');
+    if (!line || !line.getTotalLength) return null;
+    var ground = line.ownerSVGElement.getBoundingClientRect();
+    return ground.top + groundPoint(line, xFrac).y / GROUND.h * ground.height - opening.getBoundingClientRect().top;
+  }
+
 
   function renderWatch(kind) {
     var scene = document.getElementById('walk-opening-scene');
@@ -264,6 +277,38 @@
     }, { rootMargin: '0px 0px -95% 0px' }).observe(opening);
   }
 
+  // The duck stands where the road's axis below meets the ground line, so
+  // the brush can run from its feet into the road.
+  function placeDuck(opening, link) {
+    var section = document.querySelector('.walk-road-section');
+    var box = opening.getBoundingClientRect();
+    var x = box.width * 0.5;
+    if (section) {
+      var r = section.getBoundingClientRect(), cs = getComputedStyle(section);
+      x = r.left - box.left + (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.getPropertyValue('--road-x')) || ROAD_X);
+    }
+    var frac = Math.min(DUCK_FRAC.most, Math.max(DUCK_FRAC.least, x / box.width));
+    var gy = groundY(opening, frac);
+    if (gy === null) return;
+    link.style.left = (frac * 100).toFixed(2) + '%';
+    link.style.top = (gy - (link.offsetHeight || DUCK_BOX) * DUCK_FEET).toFixed(1) + 'px';
+    link.style.bottom = 'auto';
+    hero.duckAt = { x: frac * box.width, y: gy };
+  }
+
+  function renderDuck(state, link) {
+    if (!link || !window.WalkDuck) return null;
+    var duck = window.WalkDuck.create({ pose: state.pose === 'walking' ? 'walking' : state.pose === 'asleep' ? 'asleep' : 'gassho' });
+    link.replaceChildren(duck.el);
+    duck.set('lantern', state.darkSky);
+    duck.set('snow', state.weather === 'snow');
+    link.addEventListener('click', function () {
+      duck.bow();
+      if (window.WalkSound) window.WalkSound.bell(2, false);
+    });
+    return duck;
+  }
+
   // Going back, the browser restores the homepage with the horizon-duck in
   // view and the duck flies home. A link lands at the top of the homepage,
   // far from its horizon, so the duck stays out of that transition.
@@ -280,9 +325,6 @@
     var C = window.WalkCore;
     if (!opening || !C || !window.SunPathMath) return;
     var state = C.openingState(feed, opts.now, opts.scroll, window.SunPathMath);
-    var duck = document.getElementById('walk-opening-duck');
-    duck.dataset.pose = state.pose;
-    if (duck.getAttribute('src') !== DUCK_SRC[state.pose]) duck.setAttribute('src', DUCK_SRC[state.pose]);
     document.getElementById('walk-state-line').textContent = state.line;
     renderPlace(state.stale ? {} : feed.duck);
     renderOffering(state.offering);
@@ -293,6 +335,9 @@
     renderRidges(opts.scroll, opts.duckKm, state.darkSky);
     var watch = renderWatch(C.watchKind(state.stale ? null : feed.duck.watch));
     layoutWatch(watch);
+    var link = document.getElementById('walk-opening-duck');
+    placeDuck(opening, link);
+    var duck = renderDuck(state, link);
     var veil = C.moonVeil(state.weather);
     document.getElementById('walk-opening-moon').dataset.veil = veil;
     renderMoon(veil === 'hidden' ? null : state.moon, opts.now, state.darkSky, opening);
@@ -320,11 +365,12 @@
       clearTimeout(timer);
       timer = setTimeout(function () {
         layoutWatch(watch);
+        placeDuck(opening, link);
         if (sky) sky.resize();
       }, RELAYOUT_MS);
     }, { passive: true });
     watchTopbar(opening);
-    keepDoorForBack(duck);
+    keepDoorForBack(link);
   }
 
   window.WalkOpening = { render: render };

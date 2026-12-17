@@ -269,7 +269,8 @@ const BASELINE_KB = {
   // +0.61 (84.13): the final review's fixes — a rest as tall as its tallest day so stepping moves nothing, the same sky across a resize that changes nothing, the toggle's moon drawn for the theme it shows, place kept by a cut (js/walk-road.js +0.24, js/walk-sky-life.js +0.16, js/walk-opening.js +0.15, css/walk-road.css +0.05).
   // +0.13 (84.26): the deferred pass — the duck's glyphs pressed into the ink's tone, no transitions under reduced motion, a road that cannot be drawn says so, resting Next holds only what is next (css/walk-road.css +0.10, js/walk-opening.js +0.02, js/walk.js +0.01).
   // +1.20 (85.46): the alive round's cores — tonight's meteor shower, the sun's bearing, one wind for the sky, what passed between days, the brush's widths and ribbon, a wash per province (js/walk-road-core.js +0.98, js/walk-core.js +0.87), less night taking the page from the visitor's theme (js/walk-opening.js -0.64).
-  'walk.html':                                  85.46,
+  // +5.29 (90.75): the duck, drawn — a layered SVG with poses, a bow, a lantern and snow, in the hero as the link to chiefrubberduck.com (js/walk-duck.js +3.34, css/walk-duck.css +1.06, js/walk-opening.js +0.53, walk.html +0.03), and the theme-true skies, a wash on the visitor's paper at every hour (css/walk.css +0.33).
+  'walk.html':                                  90.75,
   'guide.html':                                 34.39,
   'compare.html':                               32.25,
   'found.html':                                 20.68,
