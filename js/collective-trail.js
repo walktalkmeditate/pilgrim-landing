@@ -1,91 +1,153 @@
 (function (root) {
   'use strict';
 
-  /* The trail on the homepage: a hand-drawn line across a 1000×180 viewBox,
-     drawn to a fraction of its width that grows with the collective total,
-     with a marker for each route the collective has walked the length of. */
-  var TRAIL_W = 1000, TRAIL_H = 180, TRAIL_PAD = 40, TRAIL_SEGS = 10;
+  /* Where we are today: everyone's walking, laid on a real road.
 
-  function trailGeometry(km){
-    var maxKm = Math.max(km * 1.5, 200);
-    var progress = Math.max(0.08, Math.min(km / maxKm, 0.92));
-    var pts = [];
-    for (var i = 0; i <= TRAIL_SEGS; i++) {
-      pts.push([TRAIL_PAD + (i / TRAIL_SEGS) * (TRAIL_W - TRAIL_PAD * 2) * progress,
-                TRAIL_H / 2 + Math.sin(i * 0.9 + 0.3) * 35 + Math.cos(i * 1.7) * 15]);
+     The road is one of assets/trail-roads.json's (scripts/bake-trail-roads.js):
+     its line north-up in a box whose longer side is 1000, every stage
+     starting on a vertex. The collective's total km over the road's km gives
+     the passes already walked and how far into the next; the stage that
+     reaches, by the stages' own km, names the place. Within a stage the
+     lantern goes by the drawn line's length, so it always stands between the
+     two towns the stage runs between.
+
+     Pure: js/collective-trail-view.js draws what this returns. */
+
+  function points(road){
+    var out = [];
+    for (var i = 0; i < road.pts.length; i += 2) out.push([road.pts[i], road.pts[i + 1]]);
+    return out;
+  }
+
+  function arcs(pts){
+    var at = [0];
+    for (var i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    return at;
+  }
+
+  /* The point `a` along the line, and the segment it lies on. */
+  function pointAt(pts, at, a){
+    if (a <= 0) return { x: pts[0][0], y: pts[0][1], i: 0 };
+    var last = pts.length - 1;
+    if (a >= at[last]) return { x: pts[last][0], y: pts[last][1], i: last - 1 };
+    var lo = 0, hi = last;
+    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (at[mid] <= a) lo = mid; else hi = mid; }
+    var span = at[hi] - at[lo], u = span ? (a - at[lo]) / span : 0;
+    return { x: pts[lo][0] + (pts[hi][0] - pts[lo][0]) * u, y: pts[lo][1] + (pts[hi][1] - pts[lo][1]) * u, i: lo };
+  }
+
+  /* The line between two lengths along it, as points. */
+  function stretch(pts, at, a0, a1){
+    var from = pointAt(pts, at, a0), to = pointAt(pts, at, a1);
+    var out = [[from.x, from.y]];
+    for (var i = from.i + 1; i <= to.i; i++) out.push(pts[i]);
+    out.push([to.x, to.y]);
+    return out;
+  }
+
+  function pathD(pts){
+    return 'M' + pts.map(function (p) { return (Math.round(p[0] * 10) / 10) + ' ' + (Math.round(p[1] * 10) / 10); }).join('L');
+  }
+
+  /* Where `totalKm` puts us on a road `routeKm` long. */
+  function place(road, routeKm, totalKm){
+    var pts = points(road), at = arcs(pts), length = at[at.length - 1];
+    var times = totalKm > 0 ? totalKm / routeKm : 0;
+    var passes = Math.floor(times), frac = times - passes;
+    var stageKm = road.stages.reduce(function (a, s) { return a + s.km; }, 0);
+    var k = frac * stageKm, s = 0, before = 0;
+    while (s < road.stages.length - 1 && before + road.stages[s].km <= k) { before += road.stages[s].km; s++; }
+    var stage = road.stages[s];
+    var within = Math.min(1, Math.max(0, (k - before) / stage.km));
+    var a0 = at[stage.v];
+    var a1 = s + 1 < road.stages.length ? at[road.stages[s + 1].v] : length;
+    var arc = a0 + within * (a1 - a0);
+    var p = pointAt(pts, at, arc);
+    return { passes: passes, frac: frac, stage: s, within: within, arc: arc, length: length, point: [p.x, p.y], pts: pts, at: at };
+  }
+
+  var ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+  function ordinal(n){
+    if (n >= 1 && n <= 10) return ORDINALS[n - 1];
+    var tens = n % 100, ones = n % 10;
+    var suffix = tens >= 11 && tens <= 13 ? 'th' : ones === 1 ? 'st' : ones === 2 ? 'nd' : ones === 3 ? 'rd' : 'th';
+    return n + suffix;
+  }
+
+  /* The last of Shikoku's temples the lantern has reached on this circuit. */
+  function templeReached(road, at){
+    if (!road.temples) return null;
+    var reached = road.temples[0];
+    road.temples.forEach(function (t) { if (at.at[t.v] <= at.arc + 1e-6) reached = t; });
+    return reached;
+  }
+
+  /* The sentence under the milestone: which time round, and where. */
+  function placeLine(road, at){
+    var nth = ordinal(at.passes + 1);
+    var temple = templeReached(road, at);
+    if (temple) {
+      return temple.n === 1
+        ? 'On our ' + nth + ' circuit, we have set out from Temple 1, ' + temple.name + '.'
+        : 'On our ' + nth + " circuit, we've passed Temple " + temple.n + ', ' + temple.name + '.';
     }
-    var segments = [], d = 'M ' + pts[0][0] + ' ' + pts[0][1];
-    for (var j = 1; j < pts.length; j++) {
-      var cx = (pts[j-1][0] + pts[j][0]) / 2;
-      segments.push([pts[j-1], [cx, pts[j-1][1]], [cx, pts[j][1]], pts[j]]);
-      d += ' C ' + cx + ' ' + pts[j-1][1] + ', ' + cx + ' ' + pts[j][1] + ', ' + pts[j][0] + ' ' + pts[j][1];
+    var s = road.stages[at.stage];
+    return 'On our ' + nth + ", we're between " + s.from + ' and ' + s.to + '.';
+  }
+
+  /* A stamp's count: how many times, or how much of the first. */
+  function stamp(routeKm, totalKm){
+    var times = totalKm > 0 ? totalKm / routeKm : 0;
+    if (times >= 1) return { times: Math.floor(times), text: '×' + Math.floor(times) };
+    var pct = times * 100;
+    var text = pct >= 10 ? Math.floor(pct) + '%'
+      : pct >= 1 ? (Math.floor(pct * 10) / 10) + '%'
+      : pct > 0 ? Number(pct.toPrecision(2)) + '%'
+      : '0%';
+    return { times: 0, text: text };
+  }
+
+  /* Earth, Moon and Sun, their distances true to scale in a box 1000 wide.
+     Around the Earth, the equator is a ring and the lantern goes round it.
+     To the Moon or the Sun, the lantern sets off from Earth's surface; the
+     bodies' sizes are drawn true too, except where true is too small to
+     see, and then the scene says it is drawn larger. */
+  var EARTH_R = 6371, MOON_R = 1737, SUN_R = 696000;
+  var MIN_R = 2.5;
+
+  function cosmicScene(entry, totalKm){
+    var times = totalKm > 0 ? totalKm / entry.km : 0;
+    var passes = Math.floor(times), frac = times - passes;
+    if (entry.id === 'around-earth') {
+      var r = 400, cx = 500, cy = 500, angle = frac * 2 * Math.PI;
+      return {
+        kind: 'ring', w: 1000, h: 1000, passes: passes, frac: frac,
+        ring: { cx: cx, cy: cy, r: r },
+        lantern: [cx + r * Math.sin(angle), cy - r * Math.cos(angle)],
+        arc: { cx: cx, cy: cy, r: r, angle: angle }
+      };
     }
-    return { maxKm: maxKm, progress: progress, pts: pts, segments: segments, d: d };
-  }
-
-  /* The drawn line itself as small boxes, sampled along each curve, so a
-     label can be kept from sitting across it. */
-  var LINE_SAMPLES = 24, LINE_HALF = 1.5;
-  function trailLineBoxes(geo){
-    var boxes = [];
-    geo.segments.forEach(function(s){
-      for (var i = 0; i <= LINE_SAMPLES; i++) {
-        var t = i / LINE_SAMPLES, u = 1 - t;
-        var x = u*u*u*s[0][0] + 3*u*u*t*s[1][0] + 3*u*t*t*s[2][0] + t*t*t*s[3][0];
-        var y = u*u*u*s[0][1] + 3*u*u*t*s[1][1] + 3*u*t*t*s[2][1] + t*t*t*s[3][1];
-        boxes.push({ x0: x - LINE_HALF, x1: x + LINE_HALF, y0: y - LINE_HALF, y1: y + LINE_HALF });
-      }
-    });
-    return boxes;
-  }
-
-  /* Each route already walked, as a fraction of the drawn line's length. */
-  function reachedRoutes(asset, km, geo){
-    return ((asset && asset.pilgrimages) || [])
-      .filter(function(r){ return r.km <= km && r.km <= geo.maxKm; })
-      .map(function(r){ return { name: r.nameEn, km: r.km, frac: Math.min(r.km / geo.maxKm, geo.progress) / geo.progress }; });
-  }
-
-  /* Route lengths cluster (Portugués 243, Primitivo 263; St. Olav 643,
-     Francés 764, Norte 788), so labels centred on their markers collide.
-     Working left to right, each label takes the first free spot of: just
-     above its marker, just below it, then a row further out on each side
-     in turn. A spot is free when its box clears every label already placed,
-     every marker, the obstacles given (the trail's line and head) and the
-     view's edges. Where no spot is free, a label keeps the first one. The box is the label's measured width over 9px text: 9 above
-     the baseline and 2 below, with a little air either side. Returns each
-     marker's label position {x, y}, y the baseline, in the markers' order. */
-  var LABEL_ABOVE = 9, LABEL_BELOW = 15, LABEL_ROW = 11, LABEL_ASCENT = 9, LABEL_DESCENT = 2;
-  var LABEL_AIR = 3, LABEL_ROWS = 5, MARKER_R = 3;
-
-  function boxesOverlap(a, b){ return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1; }
-
-  function layoutTrailLabels(markers, obstacles){
-    var taken = (obstacles || []).slice();
-    markers.forEach(function(m){ taken.push({ x0: m.x - MARKER_R, x1: m.x + MARKER_R, y0: m.y - MARKER_R, y1: m.y + MARKER_R }); });
-    var order = markers.map(function(m, i){ return i; }).sort(function(a, b){ return markers[a].x - markers[b].x; });
-    var placed = [];
-    order.forEach(function(i){
-      var m = markers[i], half = m.width / 2 + LABEL_AIR, chosen = null;
-      for (var row = 0; row < LABEL_ROWS && !chosen; row++) {
-        [m.y - LABEL_ABOVE - row * LABEL_ROW, m.y + LABEL_BELOW + row * LABEL_ROW].forEach(function(y){
-          if (chosen) return;
-          var box = { x0: m.x - half, x1: m.x + half, y0: y - LABEL_ASCENT, y1: y + LABEL_DESCENT };
-          if (box.y0 < 0 || box.y1 > TRAIL_H) return;
-          if (taken.some(function(t){ return boxesOverlap(box, t); })) return;
-          chosen = { y: y, box: box };
-        });
-      }
-      if (!chosen) chosen = { y: m.y - LABEL_ABOVE, box: { x0: m.x - half, x1: m.x + half, y0: m.y - LABEL_ABOVE - LABEL_ASCENT, y1: m.y - LABEL_ABOVE + LABEL_DESCENT } };
-      taken.push(chosen.box);
-      placed[i] = { x: m.x, y: chosen.y };
-    });
-    return placed;
+    var far = entry.id === 'to-the-sun' ? SUN_R : MOON_R;
+    var unit = 1000 / (EARTH_R + entry.km + far);
+    var y = 60, earth = { cx: EARTH_R * unit, cy: y, r: EARTH_R * unit };
+    var body = { cx: (EARTH_R + entry.km) * unit, cy: y, r: far * unit };
+    var enlarged = [];
+    if (earth.r < MIN_R) { earth.r = MIN_R; enlarged.push('Earth'); }
+    if (body.r < MIN_R) { body.r = MIN_R; enlarged.push(entry.body); }
+    var walked = Math.max(0, Math.min(totalKm - passes * entry.km, entry.km - EARTH_R - far)) * unit;
+    var x0 = earth.cx + earth.r;
+    return {
+      kind: 'line', w: 1000, h: 120, passes: passes, frac: frac,
+      earth: earth, body: body, unit: unit, enlarged: enlarged,
+      ink: [[x0, y], [x0 + walked, y]],
+      lantern: [x0 + walked, y]
+    };
   }
 
   var api = {
-    TRAIL_W: TRAIL_W, TRAIL_H: TRAIL_H, trailGeometry: trailGeometry, reachedRoutes: reachedRoutes,
-    trailLineBoxes: trailLineBoxes, layoutTrailLabels: layoutTrailLabels
+    points: points, arcs: arcs, pointAt: pointAt, stretch: stretch, pathD: pathD,
+    place: place, ordinal: ordinal, templeReached: templeReached, placeLine: placeLine,
+    stamp: stamp, cosmicScene: cosmicScene
   };
 
   if (typeof module !== 'undefined' && module.exports) {

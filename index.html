@@ -456,85 +456,182 @@
       color: var(--ink-fog);
     }
 
+    /* The collective trail: everyone's km laid on the day's real road
+       (js/collective-trail-view.js). A tall road stands beside its
+       words; a wide one, or a line to the Moon, lies above them. */
     .trail-section {
       padding: 4rem 0 5rem;
+      overflow-x: clip;
     }
 
-    .trail-wide {
-      width: 100%;
+    .trail {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 26rem);
+      gap: var(--padding-xl);
+      align-items: center;
+      max-width: 1080px;
+      margin: 0 auto;
       padding: 0 var(--padding-lg);
-      margin-bottom: var(--padding-xl);
     }
+
+    .trail--wide,
+    .trail--no-map {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: var(--padding-lg);
+    }
+
+    .trail--wide .trail-words,
+    .trail--no-map .trail-words {
+      text-align: center;
+      max-width: 34rem;
+    }
+
+    .trail--no-map .trail-map-cell { display: none; }
+
+    .trail-map-cell {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .trail-map { position: relative; }
 
     .trail-svg {
+      display: block;
       width: 100%;
-      height: 180px;
+      height: 100%;
+      overflow: visible;
     }
 
-    .trail-svg .trail-path {
+    .trail-labels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .trail-label {
+      position: absolute;
+      font-family: var(--font-ui);
+      font-size: 0.6875rem;
+      letter-spacing: 0.02em;
+      color: var(--ink-fog);
+      white-space: nowrap;
+      text-shadow: 0 0 2px var(--parchment), 0 0 4px var(--parchment), 0 0 7px var(--parchment);
+    }
+
+    .trail-label--left { transform: translate(calc(-100% - 9px), -50%); }
+    .trail-label--right { transform: translate(9px, -50%); }
+    .trail-label--above { transform: translate(-50%, calc(-100% - 7px)); }
+    .trail-label--below { transform: translate(-50%, 7px); }
+
+    .trail-caption {
+      margin-top: var(--padding-md);
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.875rem;
+      color: var(--ink-fog);
+      text-align: center;
+    }
+
+    .trail-caption:empty { display: none; }
+
+    .trail-road {
       fill: none;
       stroke: var(--stone);
-      stroke-width: 1.5;
       stroke-linecap: round;
+      stroke-linejoin: round;
       opacity: 0.4;
     }
 
-    .trail-svg .trail-marker {
-      fill: var(--stone);
-      opacity: 0.5;
-    }
+    .trail-road--far { opacity: 0.28; }
 
-    .trail-svg .trail-marker-label {
-      font-family: var(--font-ui);
-      font-size: 9px;
-      fill: var(--fog);
-    }
-
-    .trail-svg .trail-head {
-      fill: var(--stone);
-      opacity: 0.8;
-    }
-
-    .trail-svg .trail-ripple {
+    .trail-ink {
       fill: none;
-      stroke: var(--stone);
-      stroke-width: 0.8;
-      transform-origin: center;
+      stroke: var(--ink);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.78;
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 2.6s cubic-bezier(0.45, 0, 0.25, 1);
+    }
+
+    .trail.is-drawn .trail-ink { stroke-dashoffset: 0; }
+
+    .trail-stop { fill: var(--stone); opacity: 0.45; }
+    .trail-stop.is-passed { fill: var(--ink); opacity: 0.6; }
+    .trail-stop--temple { fill: var(--parchment); stroke: var(--stone); opacity: 0.9; }
+    .trail-stop--temple.is-passed { fill: var(--ink); stroke: none; opacity: 0.75; }
+    .trail-end { fill: var(--stone); opacity: 0.75; }
+
+    .trail-body--earth { fill: var(--moss); }
+    .trail-body--moon { fill: var(--fog); }
+    .trail-body--sun { fill: var(--dawn); }
+
+    .trail-lantern {
+      opacity: 0;
+      transition: opacity 0.9s ease 2.2s;
+    }
+
+    .trail.is-drawn .trail-lantern { opacity: 1; }
+    .trail-lantern-glow { fill: url(#trail-glow); }
+    .trail-lantern-core { fill: var(--dawn); }
+
+    .trail-ripple {
+      fill: none;
+      stroke: var(--dawn);
       transform-box: fill-box;
+      transform-origin: center;
+      animation: trail-ripple 3.2s ease-out infinite;
     }
 
-    .trail-svg .trail-ripple-1 {
-      animation: ripple-expand 3s ease-out infinite;
+    @keyframes trail-ripple {
+      from { transform: scale(1); opacity: 0.55; }
+      to { transform: scale(4.5); opacity: 0; }
     }
 
-    .trail-svg .trail-ripple-2 {
-      animation: ripple-expand 3s ease-out 1s infinite;
+    .trail-walker {
+      animation: trail-walker 2.8s ease-in-out infinite alternate;
+      animation-delay: calc(var(--i) * -0.7s);
     }
 
-    .trail-svg .trail-ripple-3 {
-      animation: ripple-expand 3s ease-out 2s infinite;
+    .trail-walker-core { fill: var(--dawn); }
+    .trail:not(.is-drawn) .trail-walker { visibility: hidden; }
+
+    @keyframes trail-walker {
+      from { opacity: 0.3; }
+      to { opacity: 0.85; }
     }
 
-    @keyframes ripple-expand {
-      0% { transform: scale(1); opacity: 0.4; }
-      100% { transform: scale(5); opacity: 0; }
-    }
+    .trail.is-quick .trail-ink { transition-duration: 1.2s; }
+    .trail.is-quick .trail-lantern { transition-duration: 0.5s; transition-delay: 1s; }
 
     .trail-info {
-      text-align: center;
       opacity: 0;
-      transition: opacity 1s ease 1.5s;
+      transition: opacity 1s ease 1.2s;
     }
 
-    .trail-info.visible {
-      opacity: 1;
+    .trail.is-drawn .trail-info,
+    .trail.is-drawn ~ .trail-info { opacity: 1; }
+
+    .trail-kicker {
+      font-family: var(--font-ui);
+      font-size: 0.6875rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink-fog);
+      margin-bottom: var(--padding-sm);
     }
 
     .trail-milestone {
       font-family: var(--font-display);
       font-style: italic;
-      font-size: 1.25rem;
-      color: var(--stone);
+      font-size: 1.5rem;
+      line-height: 1.3;
+      color: var(--ink);
+      text-wrap: balance;
       margin-bottom: var(--padding-sm);
     }
 
@@ -550,10 +647,41 @@
       border-bottom-color: currentColor;
     }
 
+    .trail-place {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      line-height: 1.45;
+      color: var(--stone);
+      text-wrap: balance;
+      margin-bottom: var(--padding-lg);
+    }
+
+    .trail-question {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.0625rem;
+      line-height: 1.55;
+      color: var(--ink-fog);
+      text-wrap: pretty;
+      margin-bottom: var(--padding-lg);
+    }
+
+    .trail-question::before {
+      content: "";
+      display: block;
+      width: 40px;
+      height: 1px;
+      margin-bottom: var(--padding-md);
+      background: color-mix(in srgb, var(--rust) 55%, transparent);
+    }
+
+    .trail--wide .trail-question::before,
+    .trail--no-map .trail-question::before { margin-inline: auto; }
+
     .trail-stats {
       font-family: var(--font-ui);
       font-size: 0.8125rem;
-      color: var(--fog);
+      color: var(--ink-fog);
       cursor: pointer;
       margin-bottom: var(--padding-xs);
     }
@@ -568,32 +696,17 @@
     .trail-walking {
       font-family: var(--font-ui);
       font-size: 0.75rem;
-      color: var(--fog);
-      opacity: 0.6;
+      color: var(--ink-fog);
       margin-top: var(--padding-sm);
     }
 
     .trail-walking a {
       color: inherit;
       text-decoration: none;
-      transition: opacity 0.2s ease;
     }
 
-    .trail-walking a:hover {
-      opacity: 1;
-    }
-
-    .trail-credit {
-      font-family: var(--font-ui);
-      font-size: 0.6875rem;
-      color: var(--fog);
-      opacity: 0.45;
-      margin-top: var(--padding-sm);
-    }
-
-    .trail-credit a {
-      color: inherit;
-    }
+    .trail-walking a:hover,
+    .trail-walking a:focus-visible { color: var(--ink); }
 
     .trail-flame {
       display: inline-block;
@@ -612,6 +725,121 @@
       33% { transform: scaleY(1.06) scaleX(1.01) rotate(1.5deg); }
       66% { transform: scaleY(0.96) scaleX(0.99) rotate(-0.5deg); }
       100% { transform: scaleY(1.03) scaleX(1) rotate(0.5deg); }
+    }
+
+    /* The passport: every road as its own outline, and how often we've
+       walked it; a stamp turns the map to its road. */
+    .trail-passport {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+      gap: var(--padding-md) var(--padding-xs);
+      max-width: 920px;
+      margin: var(--padding-xl) auto 0;
+      padding: 0 var(--padding-lg);
+    }
+
+    .trail-passport:empty { display: none; }
+
+    .trail-stamp {
+      appearance: none;
+      background: none;
+      border: 0;
+      border-radius: 6px;
+      padding: 6px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font: inherit;
+      color: var(--stone);
+      opacity: 0.6;
+      cursor: pointer;
+      transition: opacity 0.25s ease, color 0.25s ease;
+    }
+
+    .trail-stamp:hover,
+    .trail-stamp:focus-visible { opacity: 1; }
+
+    .trail-stamp[aria-pressed="true"] {
+      opacity: 1;
+      color: var(--ink);
+    }
+
+    .trail-stamp svg {
+      width: 40px;
+      height: 40px;
+      overflow: visible;
+      border-radius: 50%;
+    }
+
+    .trail-stamp.is-today svg {
+      outline: 1px solid color-mix(in srgb, var(--rust) 60%, transparent);
+      outline-offset: 5px;
+    }
+
+    .trail-stamp path,
+    .trail-stamp circle {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .trail-stamp .trail-stamp-walked { stroke: var(--rust); stroke-width: 2.2; }
+
+    .trail-stamp-name {
+      margin-top: 4px;
+      font-family: var(--font-ui);
+      font-size: 0.625rem;
+      letter-spacing: 0.04em;
+      color: var(--ink-fog);
+      white-space: nowrap;
+    }
+
+    .trail-stamp-count {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.9375rem;
+      line-height: 1;
+    }
+
+    .trail-credit {
+      margin-top: var(--padding-xl);
+      text-align: center;
+      font-family: var(--font-ui);
+      font-size: 0.6875rem;
+      color: var(--ink-fog);
+      opacity: 0.7;
+    }
+
+    .trail-credit a { color: inherit; }
+
+    @media (max-width: 760px) {
+      .trail {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: var(--padding-lg);
+        padding: 0 var(--padding-md);
+      }
+
+      .trail-words { text-align: center; }
+      .trail-question::before { margin-inline: auto; }
+
+      .trail-passport {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding: 0 var(--padding-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .trail-ink { transition: none; stroke-dasharray: none; }
+      .trail-lantern,
+      .trail-info { transition: none; }
+      .trail-ripple { animation: none; opacity: 0; }
+      .trail-walker { animation: none; opacity: 0.6; }
+      .trail-flame { animation: none; }
     }
 
     /* The way into /seek, in the walk story's scene 05. Its breath is
@@ -1577,17 +1805,27 @@
     <!-- ==========================================
          10. The Collective Trail
          ========================================== -->
-    <section class="trail-section section" aria-label="Collective trail">
-      <div class="trail-wide">
-        <svg class="trail-svg" id="trail-svg" viewBox="0 0 1000 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <section class="trail-section section" aria-labelledby="trail-milestone">
+      <div class="trail" id="trail">
+        <div class="trail-map-cell" id="trail-map-cell">
+          <div class="trail-map" id="trail-map" aria-hidden="true">
+            <svg class="trail-svg" id="trail-svg"></svg>
+            <div class="trail-labels" id="trail-labels"></div>
+          </div>
+          <p class="trail-caption" id="trail-caption" aria-hidden="true"></p>
+        </div>
+        <div class="trail-words trail-info">
+          <p class="trail-kicker" id="trail-kicker"></p>
+          <p class="trail-milestone" id="trail-milestone"></p>
+          <p class="trail-place" id="trail-place" hidden></p>
+          <p class="trail-question" id="trail-question" hidden></p>
+          <p class="trail-stats" id="trail-stats"></p>
+          <p class="trail-streak" id="trail-streak"></p>
+          <p class="trail-walking" id="trail-walking"></p>
+        </div>
       </div>
-      <div class="section-inner trail-info">
-        <p class="trail-milestone" id="trail-milestone"></p>
-        <p class="trail-stats" id="trail-stats"></p>
-        <p class="trail-streak" id="trail-streak"></p>
-        <p class="trail-walking" id="trail-walking"></p>
-        <p class="trail-credit"><em>route data: <a href="https://github.com/walktalkmeditate/open-pilgrimages" target="_blank" rel="noopener noreferrer">open-pilgrimages</a> &middot; ODbL</em></p>
-      </div>
+      <div class="trail-passport trail-info" id="trail-passport" role="group" aria-label="Every road, and how often we have walked it together"></div>
+      <p class="trail-credit trail-info"><em>route data: <a href="https://github.com/walktalkmeditate/open-pilgrimages" target="_blank" rel="noopener noreferrer">open-pilgrimages</a> &middot; ODbL</em></p>
     </section>
 
     <!-- ==========================================
@@ -1732,6 +1970,7 @@
   <script src="js/home-sunpath-teaser.js" defer></script>
   <script src="js/collective-routes.js"></script>
   <script src="js/collective-trail.js"></script>
+  <script src="js/collective-trail-view.js" defer></script>
   <script src="js/traces-glyphs.js" defer></script>
   <script src="js/traces-cairn.js" defer></script>
   <script src="js/clearing-core.js" defer></script>
@@ -1744,269 +1983,6 @@
   <script src="js/path-line-core.js" defer></script>
   <script src="js/path-line.js" defer></script>
   <script>
-    (function() {
-      var svg = document.getElementById('trail-svg');
-      var milestoneEl = document.getElementById('trail-milestone');
-      var statsEl = document.getElementById('trail-stats');
-      var streakEl = document.getElementById('trail-streak');
-      var walkingEl = document.getElementById('trail-walking');
-      var infoEl = document.querySelector('.trail-info');
-      if (!svg || !milestoneEl || !statsEl) return;
-
-      var imperial = false;
-      var cachedStats = null;
-      var NS = 'http://www.w3.org/2000/svg';
-
-      var COLLECTIVE = null; // { pilgrimages, horizons }, fetched once
-      var assetSettled = false;
-      var trailObserver = null;
-      var trailRevealed = false;
-
-      function renderMilestone(km) {
-        milestoneEl.replaceChildren();
-        if (!COLLECTIVE) { milestoneEl.textContent = 'The path is beginning.'; return; }
-        var m = CollectiveRoutes.select(km, new Date(), COLLECTIVE);
-        var name = m.entry && m.entry.nameEn;
-        // Link only the day's real route to its daylight page; cosmic horizons
-        // and the cold-start line carry no href, so they stay plain text.
-        var idx = (m.daylightHref && name) ? m.label.indexOf(name) : -1;
-        if (idx === -1) { milestoneEl.textContent = m.label; return; }
-        milestoneEl.appendChild(document.createTextNode(m.label.slice(0, idx)));
-        var a = document.createElement('a');
-        a.href = m.daylightHref;
-        a.textContent = name;
-        a.setAttribute('data-umami-event', 'click-trail-daylight');
-        milestoneEl.appendChild(a);
-        milestoneEl.appendChild(document.createTextNode(m.label.slice(idx + name.length)));
-      }
-
-      function pointOnPath(pathEl, frac) {
-        var len = pathEl.getTotalLength();
-        var pt = pathEl.getPointAtLength(len * frac);
-        return { x: pt.x, y: pt.y };
-      }
-
-      function drawTrail(km, isWalkingNow) {
-        if (trailObserver) { trailObserver.disconnect(); trailObserver = null; }
-
-        var geo = CollectiveTrail.trailGeometry(km);
-        var pts = geo.pts;
-
-        while (svg.firstChild) svg.removeChild(svg.firstChild);
-
-        var pathEl = document.createElementNS(NS, 'path');
-        pathEl.setAttribute('d', geo.d);
-        pathEl.setAttribute('class', 'trail-path');
-        svg.appendChild(pathEl);
-
-        var totalLen = pathEl.getTotalLength();
-        var last = pts[pts.length - 1];
-
-        var reached = CollectiveTrail.reachedRoutes(COLLECTIVE, km, geo).map(function(route) {
-          var pt = pointOnPath(pathEl, route.frac);
-          return { x: pt.x, y: pt.y, name: route.name };
-        });
-
-        reached.forEach(function(m) {
-          var marker = document.createElementNS(NS, 'circle');
-          marker.setAttribute('cx', m.x);
-          marker.setAttribute('cy', m.y);
-          marker.setAttribute('r', '3');
-          marker.setAttribute('class', 'trail-marker');
-          svg.appendChild(marker);
-        });
-
-        // Close route lengths put labels on top of one another; the layout
-        // (js/collective-trail.js) moves each to a free spot above or below
-        // its marker, clear of the others and of the trail's line and head.
-        var labels = reached.map(function(m) {
-          var label = document.createElementNS(NS, 'text');
-          label.setAttribute('x', m.x);
-          label.setAttribute('text-anchor', 'middle');
-          label.setAttribute('class', 'trail-marker-label');
-          label.textContent = m.name;
-          svg.appendChild(label);
-          try { m.width = label.getBBox().width; } catch (e) { m.width = m.name.length * 4.8; }
-          return label;
-        });
-        // The head's ripples grow to five times its radius as they fade;
-        // a label keeps clear of the part still visible.
-        var headBox = { x0: last[0] - 12, x1: last[0] + 12, y0: last[1] - 12, y1: last[1] + 12 };
-        var obstacles = [headBox].concat(CollectiveTrail.trailLineBoxes(geo));
-        CollectiveTrail.layoutTrailLabels(reached, obstacles).forEach(function(p, i) {
-          labels[i].setAttribute('y', p.y);
-        });
-
-        var head = document.createElementNS(NS, 'circle');
-        head.setAttribute('cx', last[0]);
-        head.setAttribute('cy', last[1]);
-        head.setAttribute('r', '4');
-        head.setAttribute('class', 'trail-head');
-        svg.appendChild(head);
-
-        for (var r = 1; r <= 3; r++) {
-          var ripple = document.createElementNS(NS, 'circle');
-          ripple.setAttribute('cx', last[0]);
-          ripple.setAttribute('cy', last[1]);
-          ripple.setAttribute('r', '4');
-          ripple.setAttribute('class', 'trail-ripple trail-ripple-' + r);
-          svg.appendChild(ripple);
-        }
-
-        pathEl.style.strokeDasharray = totalLen;
-
-        if (trailRevealed) {
-          pathEl.style.strokeDashoffset = '0';
-          if (infoEl) infoEl.classList.add('visible');
-        } else {
-          pathEl.style.strokeDashoffset = totalLen;
-          trailObserver = new IntersectionObserver(function(entries) {
-            if (entries[0].isIntersecting) {
-              pathEl.style.transition = 'stroke-dashoffset 3s ease';
-              pathEl.style.strokeDashoffset = '0';
-              if (infoEl) infoEl.classList.add('visible');
-              trailRevealed = true;
-              trailObserver.disconnect();
-            }
-          }, { threshold: 0.2 });
-          trailObserver.observe(svg);
-        }
-      }
-
-      function renderStats(stats) {
-        var km = stats.total_distance_km || 0;
-        renderMilestone(km);
-
-        var dist = imperial ? km * 0.621371 : km;
-        var unit = imperial ? 'mi' : 'km';
-        var walks = (stats.total_walks || 0).toLocaleString();
-        var distStr = Math.floor(dist).toLocaleString();
-        var hours = Math.floor((stats.total_meditation_min || 0) / 60);
-        var parts = [walks + ' walks', distStr + ' ' + unit];
-        if (hours > 0) parts.push(hours + ' hrs stillness');
-        statsEl.textContent = parts.join(' \u00B7 ');
-
-        var streak = stats.streak_days || 0;
-        if (streakEl && streak > 1) {
-          streakEl.textContent = '';
-          var flame = document.createElement('span');
-          flame.className = 'trail-flame';
-          var fsvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-          fsvg.setAttribute('width', '16');
-          fsvg.setAttribute('height', '20');
-          fsvg.setAttribute('viewBox', '0 0 16 20');
-          var defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-          var grad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
-          grad.setAttribute('id', 'flameGrad');
-          grad.setAttribute('x1', '0');
-          grad.setAttribute('y1', '1');
-          grad.setAttribute('x2', '0');
-          grad.setAttribute('y2', '0');
-          var s1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-          s1.setAttribute('offset', '0%');
-          s1.setAttribute('stop-color', '#A87B63');
-          var s2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-          s2.setAttribute('offset', '50%');
-          s2.setAttribute('stop-color', '#C4A574');
-          var s3 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-          s3.setAttribute('offset', '100%');
-          s3.setAttribute('stop-color', 'rgba(196,165,116,0.2)');
-          grad.appendChild(s1);
-          grad.appendChild(s2);
-          grad.appendChild(s3);
-          defs.appendChild(grad);
-          fsvg.appendChild(defs);
-          var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          path.setAttribute('d', 'M8 0C8 0 2 7 2 12C2 15.3 4.7 18 8 18C11.3 18 14 15.3 14 12C14 7 8 0 8 0Z');
-          path.setAttribute('fill', 'url(#flameGrad)');
-          fsvg.appendChild(path);
-          var inner = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          inner.setAttribute('d', 'M8 6C8 6 5 10 5 13C5 14.7 6.3 16 8 16C9.7 16 11 14.7 11 13C11 10 8 6 8 6Z');
-          inner.setAttribute('fill', 'rgba(245,235,220,0.4)');
-          fsvg.appendChild(inner);
-          flame.appendChild(fsvg);
-          streakEl.appendChild(flame);
-          streakEl.appendChild(document.createTextNode(' ' + streak + ' days, the path unbroken'));
-        }
-
-        var isWalkingNow = false;
-        if (stats.last_walk_at) {
-          var lastWalk = new Date(stats.last_walk_at);
-          var diffMs = Date.now() - lastWalk.getTime();
-          if (diffMs < 3600000) {
-            isWalkingNow = true;
-            var footerLogo = document.getElementById('footer-logo');
-            if (footerLogo) footerLogo.classList.add('heartbeat');
-          }
-        }
-
-        // The hero's field lights a lantern for each walker (js/hero-field.js).
-        window.PilgrimWalkers = { active: stats.estimated_active || 0, recent: isWalkingNow };
-        window.dispatchEvent(new CustomEvent('pilgrim:walkers', { detail: window.PilgrimWalkers }));
-
-        if (walkingEl) {
-          walkingEl.replaceChildren();
-          var active = stats.estimated_active || 0;
-          if (active > 0 || isWalkingNow) {
-            var nowLink = document.createElement('a');
-            nowLink.href = '/now';
-            nowLink.textContent = active > 0
-              ? 'about ' + active + ' people walking with you right now →'
-              : 'someone walked within the last hour →';
-            walkingEl.appendChild(nowLink);
-          }
-        }
-
-        drawTrail(km, isWalkingNow);
-      }
-
-      statsEl.addEventListener('click', function() {
-        imperial = !imperial;
-        maybeRenderStats();
-      });
-
-      function maybeRenderStats() {
-        if (cachedStats && assetSettled) renderStats(cachedStats);
-      }
-
-      // The CDN copy is what `scripts/publish-collective-routes` updates, so a
-      // route edit reaches this page the moment it reaches the apps — no deploy
-      // in between. The committed copy is the fallback: when the CDN is
-      // unreachable, or sends no CORS header for this origin (which is every
-      // origin but pilgrimapp.org), the trail still draws from real routes.
-      var ROUTES_CDN = 'https://cdn.pilgrimapp.org/collective/routes.json';
-      var ROUTES_LOCAL = '/assets/collective-routes.json';
-
-      function fetchRoutes(url) {
-        return fetch(url).then(function(r) {
-          if (!r.ok) throw new Error(r.status);
-          return r.json();
-        });
-      }
-
-      fetchRoutes(ROUTES_CDN)
-        .catch(function() { return fetchRoutes(ROUTES_LOCAL); })
-        .then(function(asset) { COLLECTIVE = asset; })
-        .catch(function() {
-          // both copies failed — COLLECTIVE stays null; renderMilestone()/drawTrail() fall back gracefully
-        })
-        .then(function() {
-          assetSettled = true;
-          maybeRenderStats();
-        });
-
-      fetch('https://walk.pilgrimapp.org/api/now')
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-          cachedStats = data;
-          maybeRenderStats();
-        })
-        .catch(function() {
-          milestoneEl.textContent = 'The path is beginning.';
-          if (infoEl) infoEl.classList.add('visible');
-        });
-    })();
-
     (function() {
       var haiku = {
         spring: 'Old pond —\na frog jumps in,\nsound of water.',

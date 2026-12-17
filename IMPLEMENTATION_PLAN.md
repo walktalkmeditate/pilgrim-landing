@@ -6,13 +6,13 @@ Spec: `docs/superpowers/specs/2026-12-17-where-we-are-today-design.md`
 **Goal**: `scripts/bake-trail-roads.js` → `assets/trail-roads.json`.
 **Success Criteria**: 8 roads; each polyline north-up in a 1000-unit box; every stage start a vertex, in order; names, reflections, lat/lon, zones per stage; Shikoku's 88 temples in order; `--check` passes on a fresh bake.
 **Tests**: `scripts/bake-trail-roads.test.js` — shape bounds, stage vertices monotonic, first/last vertex near the stage ends, stage km sum ≈ road km, temples 1–88 monotonic, short names, determinism, fail-loud on a missing file.
-**Status**: Not Started
+**Status**: Complete
 
 ## Stage 2: The road, drawn
 **Goal**: today's road, lantern, place, question, passport (tap to turn), cosmic days, walkers now.
 **Success Criteria**: the section replaces the sine trail; labels real-size at 390px; reduced motion still; light/dark/star themes; page-weight note.
-**Tests**: `js/collective-trail.test.js` — passes/fraction, stage lookup, place line, temples passed, cosmic geometry true to scale, passport counts; markup test for the section; page weight.
-**Status**: Not Started
+**Tests**: `js/collective-trail.test.js` — passes/fraction, stage lookup, place line, temples passed, cosmic geometry true to scale, passport counts; `js/collective-trail-view.test.js` — wiring; page weight.
+**Status**: Complete
 
 ## Stage 3: Time
 **Goal**: since you were last here, tomorrow's road, the sky over the lantern.
