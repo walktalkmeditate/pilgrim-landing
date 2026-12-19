@@ -12,11 +12,6 @@
   animation: bob 2s ease-in-out infinite;
 }
 
-/* --- Quote Crossfade --- */
-.hero-quote {
-  transition: opacity 0.6s ease;
-}
-
 /* --- Scroll Reveal --- */
 .reveal {
   opacity: 0;
@@ -43,10 +38,6 @@
   .reveal {
     opacity: 1;
     transform: none;
-    transition: none;
-  }
-
-  .hero-quote {
     transition: none;
   }
 

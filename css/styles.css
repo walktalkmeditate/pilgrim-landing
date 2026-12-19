@@ -189,33 +189,6 @@ a:focus-visible {
   margin-bottom: var(--padding-xl);
 }
 
-.hero-quotes {
-  position: relative;
-  height: 2.4em;
-  width: 100%;
-  max-width: 480px;
-  margin-bottom: var(--padding-xl);
-}
-
-.hero-quote {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: 1.125rem;
-  color: var(--stone);
-  font-style: italic;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-
-.hero-quote.active {
-  opacity: 1;
-}
-
 .moon-phase {
   position: fixed;
   top: var(--padding-lg);
@@ -1045,15 +1018,6 @@ a:focus-visible {
   .hero-title {
     font-size: 2rem;
   }
-
-  .hero-quotes {
-    max-width: 300px;
-  }
-
-  .hero-quote {
-    font-size: 1rem;
-  }
-
 }
 
 .horizon-duck {

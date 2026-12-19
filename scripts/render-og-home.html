@@ -73,8 +73,8 @@
       font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 400;
       font-size: 40px; color: var(--ink-fog); margin-top: 14px;
     }
-    /* The field reads the bottom of .hero-quotes to set its horizon. */
-    .hero-quotes { position: absolute; left: 0; top: 205px; height: 1px; width: 1px; }
+    /* Set the field's horizon independently of the card's typography. */
+    .hero-inscription { position: absolute; left: 0; top: 205px; height: 1px; width: 1px; }
   </style>
 </head>
 <body>
@@ -111,7 +111,7 @@
       </div>
       <p class="tagline">a walking practice</p>
     </div>
-    <div class="hero-quotes"></div>
+    <div class="hero-inscription" aria-hidden="true"></div>
   </header>
   <script src="../js/moon.js"></script>
   <script src="../js/hero-field-core.js"></script>

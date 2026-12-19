@@ -484,6 +484,17 @@
     return t * t * (3 - 2 * t);
   }
 
+  var NO_SUNBREAK = [0, 0, 0];
+
+  // One pool of daylight. Its centre travels from the far slope over the
+  // path and toward the near verge, in the field's metres.
+  function sunbreakAt(seconds) {
+    var progress = (seconds - 1.2) / 7.6;
+    if (progress <= 0 || progress >= 1) return NO_SUNBREAK;
+    var strength = smoothstep(0, 0.26, progress) * (1 - smoothstep(0.62, 1, progress));
+    return [-10 + 21 * progress, 39 - 31 * progress, strength];
+  }
+
   function cloudsFor(date) {
     var night = new Date(date.getFullYear(), date.getMonth(), date.getDate() - (date.getHours() < 6 ? 1 : 0));
     var rand = mulberry32(Math.imul(night.getFullYear() * 400 + night.getMonth() * 32 + night.getDate(), 2654435761));
@@ -586,23 +597,6 @@
     if (o.cores && o.cores <= 4) n *= 0.75;
     if (o.saveData) n *= 0.5;
     return Math.round(clamp(n, 7000, 28000));
-  }
-
-  // The wash behind a whisper (css/hero-field.css): three blooms toward the
-  // start, the end and the middle of the words, sized and placed from the
-  // words themselves, so a line always dries into the same shape. Each
-  // ellipse fits inside the wash's box, or the box would cut it straight.
-  var BLOOMS = [{ x: [24, 36], rx: [16, 24] }, { x: [64, 76], rx: [16, 24] }, { x: [42, 58], rx: [22, 30] }];
-  function bloomFor(text) {
-    var h = 2166136261;
-    for (var i = 0; i < String(text).length; i++) h = Math.imul(h ^ String(text).charCodeAt(i), 16777619);
-    var rand = mulberry32(h);
-    var pick = function (r) { return Math.round(r[0] + rand() * (r[1] - r[0])); };
-    return BLOOMS.map(function (b) {
-      var x = pick(b.x), y = pick([44, 56]);
-      var rx = Math.min(pick(b.rx), x, 100 - x), ry = Math.min(pick([34, 44]), y, 100 - y);
-      return rx + '% ' + ry + '% at ' + x + '% ' + y + '%';
-    });
   }
 
   function mulberry32(seed) {
@@ -793,6 +787,7 @@
     MAX_CLOUDS: MAX_CLOUDS,
     cloudsFor: cloudsFor,
     cloudAt: cloudAt,
+    sunbreakAt: sunbreakAt,
     cloudDensity: cloudDensity,
     moonVeil: moonVeil,
     cloudGlsl: cloudGlsl,
@@ -807,7 +802,6 @@
     bladeBudget: bladeBudget,
     layoutBlades: layoutBlades,
     hexToRgb: hexToRgb,
-    bloomFor: bloomFor,
     palette: palette,
     seasonField: seasonField,
     particlesFor: particlesFor

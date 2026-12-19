@@ -228,51 +228,10 @@
   <link rel="stylesheet" href="css/traces-glyphs.css">
   <link rel="stylesheet" href="css/walk-story.css">
   <link rel="stylesheet" href="css/walkers-scene.css">
-  <link rel="stylesheet" href="css/hero-field.css?v=monthly-whisper">
+  <link rel="stylesheet" href="css/hero-field.css?v=cloudbreak">
   <link rel="stylesheet" href="css/animations.css">
 
   <style>
-    /* =============================================
-       What Pilgrim Is Not
-       ============================================= */
-    .not-pilgrim {
-      padding-top: 3rem;
-      padding-bottom: 5rem;
-    }
-
-    .not-pilgrim h2 {
-      margin-bottom: var(--padding-xl);
-    }
-
-    .not-pilgrim-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: var(--padding-lg);
-      max-width: 560px;
-    }
-
-    .not-pilgrim-list li {
-      font-family: var(--font-body);
-      font-size: 1.0625rem;
-      line-height: 1.55;
-      color: var(--ink);
-      padding-left: 1.5rem;
-      position: relative;
-    }
-
-    .not-pilgrim-list li::before {
-      content: '—';
-      position: absolute;
-      left: 0;
-      color: var(--fog);
-    }
-
-    .not-pilgrim-list strong {
-      font-weight: 600;
-      color: var(--stone);
-    }
-
     /* =============================================
        Store Badges (App Store + Google Play)
        ============================================= */
@@ -1241,9 +1200,8 @@
        1. The Threshold (Hero)
        ========================================== -->
   <header class="hero section">
-    <!-- The painting's inscription: the name, its seal, the line beneath,
-         and the whisper as the poem. The seal is the app's mark cut white
-         out of vermilion, the way a painter's seal is carved. -->
+    <!-- The painting's inscription holds the name, seal and introduction.
+         The seal is the app's mark cut white out of vermilion. -->
     <div class="hero-inscription">
       <div class="hero-signature">
         <h1 class="hero-title">Pilgrim</h1>
@@ -1274,13 +1232,16 @@
         </svg>
       </div>
       <p class="hero-tagline">A walking practice</p>
+      <div class="hero-intro">
+        <p>A free app to take on your everyday walks.</p>
+        <p>Save a thought in your own voice, right where it came to you.</p>
+        <p>Pause along the way for a guided meditation.</p>
+      </div>
 
       <p class="turning-echo" id="turning-echo" hidden>
         <span class="turning-echo-kanji" id="turning-echo-kanji" aria-hidden="true"></span>
         <span class="turning-echo-text" id="turning-echo-text"></span>
       </p>
-
-      <div class="hero-quotes" aria-live="polite" aria-label="Walking wisdom"></div>
 
       <p class="hero-guest-caption" hidden>
         An imagined night on the Camino Francés<br>
@@ -1326,36 +1287,8 @@
         </p>
 
         <p class="anti-position reveal">
-          No leaderboards. No calorie goals. No social feeds. Just you, the path,
-          and whatever arises.
+          Just you, the path, and whatever arises.
         </p>
-      </div>
-    </section>
-
-    <!-- ==========================================
-         3. What Pilgrim Is Not
-         ========================================== -->
-    <section class="not-pilgrim section" aria-label="What Pilgrim Is Not">
-      <div class="section-inner">
-        <h2 class="display-large reveal">What Pilgrim is not</h2>
-
-        <ul class="not-pilgrim-list">
-          <li class="reveal reveal-delay-1">
-            <strong>Not a fitness app.</strong> There are no calorie counters, no personal bests, no badges for streaks.
-          </li>
-          <li class="reveal reveal-delay-2">
-            <strong>Not a social platform.</strong> There is no feed, no following, no comparison.
-          </li>
-          <li class="reveal reveal-delay-3">
-            <strong>Not a data business.</strong> No analytics, no advertising, no behavioral profiling.
-          </li>
-          <li class="reveal reveal-delay-4">
-            <strong>Not a subscription.</strong> No paywall mid-walk, no features gated behind recurring payments.
-          </li>
-          <li class="reveal reveal-delay-5">
-            <strong>Not a cloud service.</strong> Your walks live on your phone.
-          </li>
-        </ul>
       </div>
     </section>
 
@@ -1376,7 +1309,7 @@
     </div>
 
     <!-- ==========================================
-         4. One walk, told by scroll — ten scenes, first light to night.
+         One walk, told by scroll — ten scenes, first light to night.
             Stacked and finished without JS, with reduced motion, and on
             short viewports; js/walk-story.js pins it. Spec:
             docs/superpowers/specs/2026-09-24-one-walk-story-design.md
@@ -2010,12 +1943,13 @@
 
         <p class="body-text reveal">
           Pilgrim is the app I wished existed: a quiet companion for the practice of walking.
-          It captures voice memos when inspiration strikes, offers moments of stillness, and
-          respects the privacy of your inner landscape.
+          It captures voice memos when inspiration strikes and offers moments of stillness.
         </p>
 
         <p class="body-text reveal">
-          It's open-source and completely free — no subscriptions, no ads, no compromise.
+          You can walk at your own pace, free from rankings and feeds. Your walks stay on
+          your phone unless you choose to share them. Pilgrim is open source and free to
+          use without ads, an account, or a subscription.
         </p>
 
         <p class="body-text reveal">
@@ -2235,8 +2169,8 @@
   <script src="js/walk-story-sound.js" defer></script>
   <script src="js/walk-story-relics.js" defer></script>
   <script src="js/walk-story-alive.js" defer></script>
-  <script src="js/hero-field-core.js?v=monthly-whisper" defer></script>
-  <script src="js/hero-field.js?v=monthly-whisper" defer></script>
+  <script src="js/hero-field-core.js?v=cloudbreak" defer></script>
+  <script src="js/hero-field.js?v=cloudbreak" defer></script>
   <script src="js/path-line-core.js" defer></script>
   <script src="js/path-line.js" defer></script>
   <script>

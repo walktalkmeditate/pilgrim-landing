@@ -199,79 +199,6 @@
     setTheme(next);
   }
 
-  // --- Quotes ---
-  // Source: pilgrim-ios whispers-bootstrap.json (manifest v4), seven
-  // energies \u2014 presence, wonder, gratitude, compassion, courage, lightness,
-  // stillness. Same words a walker hears at a whisper on the trail.
-  // Colors per category live in hero-field.css and mirror
-  // WhisperCategory.borderColor in pilgrim-ios. Refresh when the app's
-  // whisper bundle changes.
-  var quotes = [
-    { text: 'What do you see right now?', category: 'presence' },
-    { text: 'Feel your feet on the earth', category: 'presence' },
-    { text: 'You are here', category: 'presence' },
-    { text: 'step by step, moment by moment, I free myself from the constructs of my mind', category: 'presence' },
-    { text: 'The most powerful person is the one who is most aware', category: 'presence' },
-    { text: 'You are doing great', category: 'lightness' },
-    { text: 'Whatever you were worrying about can wait', category: 'lightness' },
-    { text: 'Take a breath', category: 'lightness' },
-    { text: 'Something extraordinary is happening', category: 'wonder' },
-    { text: 'The light left its source long ago', category: 'wonder' },
-    { text: 'You are spinning through space', category: 'wonder' },
-    { text: 'Thank the one who planted this tree', category: 'gratitude' },
-    { text: 'Your body carried you here', category: 'gratitude' },
-    { text: 'This moment is a gift', category: 'gratitude' },
-    { text: 'Others have walked here with heavy hearts', category: 'compassion' },
-    { text: 'Set something down', category: 'compassion' },
-    { text: 'The path does not ask you to be perfect', category: 'compassion' },
-    { text: 'The next step is the only one that matters', category: 'courage' },
-    { text: 'What you seek is also seeking you', category: 'courage' },
-    { text: 'You already know the answer', category: 'courage' },
-    { text: 'Be still', category: 'stillness' },
-    { text: 'Breathe', category: 'stillness' },
-    { text: 'You are an animal on the earth', category: 'stillness' }
-  ];
-
-  // Shuffle so the same line doesn't lead every page load.
-  for (var qi = quotes.length - 1; qi > 0; qi--) {
-    var qj = Math.floor(Math.random() * (qi + 1));
-    var qt = quotes[qi]; quotes[qi] = quotes[qj]; quotes[qj] = qt;
-  }
-
-  var currentQuoteIndex = 0;
-  var quoteInterval = null;
-
-  function initQuotes() {
-    var container = document.querySelector('.hero-quotes');
-    if (!container) return;
-
-    quotes.forEach(function (quote, i) {
-      var el = document.createElement('span');
-      el.className = 'hero-quote' + (i === 0 ? ' active' : '');
-      el.textContent = quote.text;
-      el.dataset.category = quote.category;
-      container.appendChild(el);
-    });
-
-    quoteInterval = setInterval(nextQuote, 8000);
-
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) {
-        clearInterval(quoteInterval);
-      } else {
-        quoteInterval = setInterval(nextQuote, 8000);
-      }
-    });
-  }
-
-  function nextQuote() {
-    var els = document.querySelectorAll('.hero-quote');
-    if (!els.length) return;
-    els[currentQuoteIndex].classList.remove('active');
-    currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
-    els[currentQuoteIndex].classList.add('active');
-  }
-
   // --- Scroll Reveal ---
   function initScrollReveal() {
     var reveals = document.querySelectorAll('.reveal');
@@ -784,7 +711,6 @@
     setTheme(getPreferredTheme());
 
     initTurningEcho();
-    initQuotes();
     initScrollReveal();
     initScrollTracker();
     initParallax();

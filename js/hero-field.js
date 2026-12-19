@@ -44,6 +44,15 @@
     'float noise(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);' +
     '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }';
 
+  // The path and the roots of the grass share one soft-edged pool of light.
+  var SUNBREAK =
+    'float sunbreakAt(vec2 p, vec3 light){' +
+    '  vec2 q = p - light.xy;' +
+    '  q.x += q.y * 0.42;' +
+    '  q /= vec2(11.0, 8.0);' +
+    '  return light.z * (1.0 - smoothstep(0.12, 1.0, dot(q, q)));' +
+    '}';
+
   var BLADE_VS = [
     'precision highp float;',
     'attribute vec2 aV;',
@@ -61,14 +70,16 @@
     'uniform vec4 uPuffV[8];',
     'uniform vec4 uRing[4];',
     'uniform vec4 uWake[4];',
-    'uniform vec3 uFront;',
+    'uniform vec3 uSunbreak;',
     'varying float vT;',
     'varying float vKind;',
     'varying float vGust;',
     'varying float vFog;',
     'varying float vTone;',
     'varying float vSide;',
+    'varying mediump vec2 vSunbreak;',
     NOISE,
+    SUNBREAK,
     'vec2 spine(float t, float b, float h, float stiff){',
     '  float s = pow(t, stiff);',
     '  if (b < 0.002) return vec2(0.5 * b * s * s * h, t * h);',
@@ -92,8 +103,6 @@
     '  float gc = along - uTime * 3.4;',
     '  float n = noise(vec2(gc * 0.065, across * 0.03)) * 0.72 + noise(vec2(gc * 0.17 + 13.0, across * 0.09)) * 0.38;',
     '  float gust = smoothstep(0.46, 0.98, n);',
-    '  float fd = (along - uFront.x) / uFront.z;',
-    '  gust = max(gust, uFront.y * exp(-fd * fd));',
     '  float sway = sin(uTime * (1.1 + aB.x * 0.9) + aB.x * 6.2831 + gc * 0.45) * 0.06;',
     '  vec2 bend = uWind * (0.05 + gust * 0.8 + sway) + vec2(cos(aB.z), sin(aB.z)) * aB.w;',
     '  for (int i = 0; i < 8; i++) {',
@@ -161,6 +170,7 @@
     '  vTone = aB.x;',
     '  vSide = side;',
     '  vFog = 1.0 - exp(-max(vz, 0.0) * 0.03);',
+    '  vSunbreak = vec2(sunbreakAt(p, uSunbreak), uSunbreak.z);',
     '}'
   ].join('\n');
 
@@ -193,6 +203,7 @@
     'varying float vFog;',
     'varying float vTone;',
     'varying float vSide;',
+    'varying mediump vec2 vSunbreak;',
     'void main(){',
     '  float plume = vKind * smoothstep(0.3, 0.62, vT);',
     '  vec3 c = uStem * (0.86 + 0.28 * vTone);',
@@ -229,6 +240,12 @@
     '  c = mix(c, uRim, clamp(vGust * lane * top * 0.8, 0.0, 0.75));',
     '  vec2 dm = (fc - uLight.xy) / max(uLight.z, 1.0);',
     '  c = mix(c, uShade, exp(-dot(dm, dm) * 9.0) * uSil);',
+    // The cloud's soft shadow makes room for the light. The stalks stay in
+    // ink and the feathers catch more light as they turn.
+    '  float cloudShade = max(0.0, vSunbreak.y - vSunbreak.x);',
+    '  c = mix(c, uShade, cloudShade * (0.1 + 0.11 * vFog));',
+    '  float flash = vSunbreak.x * (0.1 + top * (0.19 + vGust * 0.24) + plume * 0.36);',
+    '  c = mix(c, vec3(1.0, 0.976, 0.92), flash);',
     '  float a = mix(1.0, 0.82, plume);',
     '  vec4 col = vec4(c * a, a);',
     '  float y01 = 1.0 - gl_FragCoord.y / uRes.y;',
@@ -328,6 +345,7 @@
     'uniform float uMoonShow;',
     'uniform vec4 uSun;',
     'uniform float uHorizonGlow;',
+    'uniform vec3 uSunbreak;',
     'uniform vec4 uStars;',
     'uniform float uCamino;',
     'uniform vec4 uBg;',
@@ -356,6 +374,7 @@
     C.pathGlsl(),
     C.bokashiGlsl(),
     C.cloudGlsl(),
+    SUNBREAK,
     'void main(){',
     '  vec2 fc = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);',
     '  float y01 = fc.y / uRes.y;',
@@ -441,6 +460,16 @@
     // Ink-wash clouds drift across the band of sky below the words; over
     // the moon they veil it, and near it their thin edges catch its light.
     '    vec2 cp = vec2(fc.x / uRes.x, (y01 / uHorizon - uCloudBand.x) / (uCloudBand.y - uCloudBand.x));',
+    '    float opening = 0.0;',
+    '    if (uSunbreak.z > 0.0 && cp.y > 0.0 && cp.y < 1.0) {',
+    '      float gapX = 0.5 + 0.5 * uSunbreak.x / (uProj.x * max(8.0, uSunbreak.y - uWalk));',
+    '      float gap = (cp.x - gapX) / 0.23;',
+    '      float bank = smoothstep(0.0, 0.32, cp.y) * (1.0 - smoothstep(0.64, 1.0, cp.y));',
+    '      opening = exp(-gap * gap) * bank * uSunbreak.z;',
+    '      float grain = 0.45 + 0.55 * noise(cp * vec2(9.0, 2.7));',
+    '      col.rgb = mix(col.rgb, uCloudC, bank * grain * uSunbreak.z * (1.0 - exp(-gap * gap)) * 0.52);',
+    '      col.rgb = mix(col.rgb, vec3(1.0, 0.983, 0.936), opening * 0.34);',
+    '    }',
     '    vec2 mq = (fc - uMoon.xy) / (uMoon.z * 6.0);',
     '    float nearMoon = exp(-dot(mq, mq)) * uMoonShow;',
     '    for (int i = 0; i < 4; i++) {',
@@ -448,7 +477,7 @@
     '      if (cl.z <= 0.0) continue;',
     '      float base = cloudShape(cp, cl) * uCloudD[i].x;',
     '      float wisp = noise(vec2((cp.x - cl.x) / cl.z * 3.0 + uCloudD[i].y, cp.y / cl.w * 2.2)) * 0.55 + noise(vec2(cp.x * 31.0, cp.y * 9.0) + uCloudD[i].y) * 0.45;',
-    '      float dens = base * smoothstep(0.3, 0.7, wisp * 0.75 + base * 0.45);',
+    '      float dens = base * smoothstep(0.3, 0.7, wisp * 0.75 + base * 0.45) * (1.0 - opening * 0.84);',
     '      float lining = smoothstep(0.04, 0.3, dens) * (1.0 - smoothstep(0.3, 0.75, dens)) * nearMoon;',
     '      col = mix(col, vec4(uCloudC, 1.0), dens * 0.88);',
     '      col.rgb += uMoonLit * lining * (0.12 + 0.25 * uDark);',
@@ -471,6 +500,13 @@
     '    float glane = exp(-gx * gx / (gw * gw)) * uLane.x;',
     '    g = mix(g, uDusk, uLane.y * 0.45 * (1.0 - glane) * smoothstep(0.0, 0.25, k));',
     '    g = mix(g, uRim, glane * 0.14);',
+    '    if (uSunbreak.z > 0.0 && d < 60.0) {',
+    '      float lit = sunbreakAt(vec2(x, d), uSunbreak);',
+    '      vec3 paper = mix(vec3(0.95, 0.892, 0.79), vec3(1.0, 0.988, 0.946), onPath);',
+    '      float shade = (uSunbreak.z - lit) * (1.0 - smoothstep(40.0, 60.0, d));',
+    '      g = mix(g, uDusk, shade * 0.1);',
+    '      g = mix(g, paper, lit * (0.22 + 0.53 * onPath));',
+    '    }',
     '    col = vec4(g, 1.0);',
     '  }',
     // A lantern lights the air and the ground around it, not only the grass,
@@ -527,10 +563,10 @@
 
   function build() {
     blade = program(BLADE_VS, BLADE_FS, ['uRes', 'uProj', 'uEye', 'uWalk', 'uTime', 'uGrow', 'uDpr',
-      'uWind', 'uPuff', 'uPuffV', 'uRing', 'uWake', 'uFront', 'uStem', 'uPlume', 'uMist', 'uSheen',
+      'uWind', 'uPuff', 'uPuffV', 'uRing', 'uWake', 'uSunbreak', 'uStem', 'uPlume', 'uMist', 'uSheen',
       'uSheenK', 'uBg', 'uFadeFrom', 'uLight', 'uLane', 'uShade', 'uRim', 'uLamp', 'uLampC', 'uSil']);
     sky = program(SKY_VS, SKY_FS, ['uRes', 'uHorizon', 'uPaper', 'uMist', 'uGround', 'uMoonLit',
-      'uSunGlow', 'uMoon', 'uMoonShow', 'uSun', 'uHorizonGlow', 'uStars', 'uCamino', 'uBg', 'uFadeFrom',
+      'uSunGlow', 'uMoon', 'uMoonShow', 'uSun', 'uHorizonGlow', 'uSunbreak', 'uStars', 'uCamino', 'uBg', 'uFadeFrom',
       'uProj', 'uEye', 'uWalk', 'uPathC', 'uPathFade', 'uMeteor', 'uMeteorB', 'uMeteorC',
       'uDusk', 'uDark', 'uVignette', 'uLight', 'uLane', 'uRim', 'uCloud', 'uCloudD', 'uCloudBand', 'uCloudC',
       'uLamp', 'uLampC']);
@@ -596,6 +632,7 @@
   // Carrión (km 365) and the open Meseta (km 380), from assets/darkness/camino-frances.json.
   // Convert the magnitude difference to relative brightness for the painted glow.
   var CAMINO_GLOW = 1 - Math.pow(10, (20.4 - 21.7) / 2.5);
+  var inscription = hero.querySelector('.hero-inscription');
   var guestCaption = hero.querySelector('.hero-guest-caption');
   var whisper = hero.querySelector('.hero-whisper');
   var WHISPER_DEPTH = 16;
@@ -608,7 +645,7 @@
   var MAX_PUFFS = 8;
   var mover = null, scroller = null;
   var rings = [];
-  var front = { pos: -999, strength: 0, width: 3.5, speed: 9, until: 0 };
+  var sunbreakTime = 0;
   var running = false, raf = 0, visible = false, t0 = 0, lastNow = 0;
   var WIND = C.WIND;
   var FADE_FROM = 0.9;
@@ -673,9 +710,8 @@
     // Where the words end, measured against the hero itself: the
     // inscription that holds them is positioned, so offsetTop would be
     // measured from it instead.
-    var skyCopy = camino && guestCaption ? guestCaption : hero.querySelector('.hero-quotes');
     var heroRect = hero.getBoundingClientRect();
-    contentBottom = skyCopy ? skyCopy.getBoundingClientRect().bottom - heroRect.top : h * 0.45;
+    contentBottom = inscription ? inscription.getBoundingClientRect().bottom - heroRect.top : h * 0.45;
     heroTop = heroRect.top + window.scrollY;
     W = w; H = h;
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -723,6 +759,7 @@
     var rw = canvas.width, rh = canvas.height;
     var rise = C.riseAt(walk);
     var eye = C.eyeAt(walk);
+    var sunbreak = C.sunbreakAt(!night && bodies.sun.visible ? sunbreakTime : 0);
 
     // Where tonight's clouds are, and how much of the key light they veil.
     var bandTop = Math.min(0.9, (contentBottom + 8) / horizonPx), bandBottom = 0.97;
@@ -770,6 +807,7 @@
     gl.uniform1f(su.uMoonShow, moonShow * Math.min(1, grow * 1.6));
     gl.uniform4f(su.uSun, sunPx[0] * dpr, sunPx[1] * dpr, sunPx[2] * dpr, sunPx[3] * grow);
     gl.uniform1f(su.uHorizonGlow, horizonGlow);
+    gl.uniform3fv(su.uSunbreak, sunbreak);
     gl.uniform1f(su.uCamino, camino ? CAMINO_GLOW : 0);
     if (starSince === null) {
       gl.uniform4f(su.uStars, 0, 0, 0, dpr);
@@ -834,11 +872,11 @@
     });
     gl.uniform4fv(bu.uRing, ringData);
     gl.uniform4fv(bu.uWake, wakeData);
-    gl.uniform3f(bu.uFront, front.pos, front.strength, front.width);
+    gl.uniform3fv(bu.uSunbreak, sunbreak);
     gl.uniform3fv(bu.uStem, colors.stem);
     gl.uniform3fv(bu.uPlume, colors.plume);
     gl.uniform3fv(bu.uMist, colors.mist);
-    gl.uniform3fv(bu.uSheen, front.strength > 0.01 && front.rgb ? mixRgb(sheen.rgb, front.rgb, 0.45 * front.strength) : sheen.rgb);
+    gl.uniform3fv(bu.uSheen, sheen.rgb);
     gl.uniform1f(bu.uSheenK, sheen.strength);
     gl.uniform4fv(bu.uBg, bg);
     gl.uniform1f(bu.uFadeFrom, FADE_FROM);
@@ -1036,13 +1074,7 @@
       if (rings[i].age > 3.6) rings.splice(i, 1);
     }
 
-    if (front.until > time) {
-      front.pos += front.speed * dt;
-      var left = front.until - time;
-      front.strength = Math.min(1, (time - front.began) * 1.5, left * 0.8);
-    } else {
-      front.strength = 0;
-    }
+    if (!night && bodies.sun.visible) sunbreakTime += dt;
 
     if (ownLitAt === null && time - stillSince > C.STILL_SECONDS) ownLitAt = time;
     if (meteor && time - meteor.start > METEOR_SECONDS) meteor = null;
@@ -1080,15 +1112,6 @@
     guestCaption.hidden = !camino;
     meteor = null;
     return true;
-  }
-
-  function gustFront(rgb) {
-    if (reduced) return;
-    var time = (performance.now() - t0) / 1000;
-    front.pos = -26;
-    front.began = time;
-    front.until = time + 7.5;
-    front.rgb = rgb;
   }
 
   // ---------- the visitor ----------
@@ -1157,11 +1180,6 @@
     scroller = { y: window.scrollY, t: now };
   }
 
-  function parseRgb(css) {
-    var m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(css || '');
-    return m ? [m[1] / 255, m[2] / 255, m[3] / 255] : null;
-  }
-
   // ---------- start ----------
 
   try {
@@ -1221,6 +1239,12 @@
     measure();
     paintStill();
   });
+  if (inscription && window.ResizeObserver) {
+    new ResizeObserver(function () {
+      measure();
+      paintStill();
+    }).observe(inscription);
+  }
 
   window.addEventListener('scroll', onScroll, { passive: true });
   if (!reduced) {
@@ -1245,33 +1269,6 @@
   new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
   new MutationObserver(repaint).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-  // Each new whisper arrives on a gust in its energy's hue; the words
-  // themselves are ink, so the hue is read from --energy, not the text.
-  function energyOf(el) {
-    var style = getComputedStyle(el);
-    return C.hexToRgb(style.getPropertyValue('--energy')) || parseRgb(style.color);
-  }
-  // Each whisper's wash takes the shape its own words make.
-  function bloom(el) {
-    C.bloomFor(el.textContent).forEach(function (b, i) { el.style.setProperty('--bloom-' + (i + 1), b); });
-  }
-  var quotes = hero.querySelector('.hero-quotes');
-  if (quotes) {
-    Array.prototype.forEach.call(quotes.querySelectorAll('.hero-quote'), bloom);
-    new MutationObserver(function (records) {
-      for (var i = 0; i < records.length; i++) {
-        var el = records[i].target;
-        if (records[i].type === 'childList') {
-          Array.prototype.forEach.call(records[i].addedNodes, function (n) { if (n.nodeType === 1) bloom(n); });
-        } else if (el.classList && el.classList.contains('active')) {
-          bloom(el);
-          gustFront(energyOf(el));
-          return;
-        }
-      }
-    }).observe(quotes, { attributes: true, attributeFilter: ['class'], subtree: true, childList: true });
-  }
-
   setInterval(function () { readSky(); paintStill(); }, 60000);
 
   window.addEventListener('pilgrim:walkers', function (e) {
@@ -1286,9 +1283,4 @@
     paintStill();
     start();
   });
-
-  if (!reduced) {
-    // The first wind, once the field has risen.
-    setTimeout(function () { gustFront(null); }, GROW_SECONDS * 600);
-  }
 })();
