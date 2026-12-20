@@ -81,18 +81,21 @@ const BASELINE_KB = {
   // -3.47 to -3.59 each (to 120.99–125.46, at full season): the shared
   // css/styles.css lost the Reliquary's, the palette's and the footprints'
   // rules when the homepage folded them into its walk story (2026-12-17).
-  'sunpath/2026-spring-equinox/index.html':    120.99,
-  'sunpath/2026-summer-solstice/index.html':   125.27,
-  'sunpath/2026-autumn-equinox/index.html':    125.02,
-  'sunpath/2026-winter-solstice/index.html':   122.33,
-  'sunpath/2027-spring-equinox/index.html':    122.22,
-  'sunpath/2027-summer-solstice/index.html':   125.38,
-  'sunpath/2027-autumn-equinox/index.html':    124.82,
-  'sunpath/2027-winter-solstice/index.html':   122.62,
-  'sunpath/2028-spring-equinox/index.html':    122.38,
-  'sunpath/2028-summer-solstice/index.html':   125.46,
-  'sunpath/2028-autumn-equinox/index.html':    124.63,
-  'sunpath/2028-winter-solstice/index.html':   122.47,
+  // +3.23 to +3.24 each at full season for the sky chart, local star guide,
+  // and links between the four globe views. The catalogue is fetched by the chart.
+  // +0.19 to +0.20 each for entry points into the on-demand local horizon.
+  'sunpath/2026-spring-equinox/index.html':    124.42,
+  'sunpath/2026-summer-solstice/index.html':   128.70,
+  'sunpath/2026-autumn-equinox/index.html':    128.46,
+  'sunpath/2026-winter-solstice/index.html':   125.75,
+  'sunpath/2027-spring-equinox/index.html':    125.65,
+  'sunpath/2027-summer-solstice/index.html':   128.82,
+  'sunpath/2027-autumn-equinox/index.html':    128.25,
+  'sunpath/2027-winter-solstice/index.html':   126.04,
+  'sunpath/2028-spring-equinox/index.html':    125.81,
+  'sunpath/2028-summer-solstice/index.html':   128.89,
+  'sunpath/2028-autumn-equinox/index.html':    128.05,
+  'sunpath/2028-winter-solstice/index.html':   125.90,
   // +0.05 (68.75): the same series (js/sunpath-math.js +0.05).
   // -3.27 (65.48): the shared css/styles.css lost the Reliquary's rules (-3.24).
   'moonpath/index.html':                        65.48,

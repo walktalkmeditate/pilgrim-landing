@@ -1,0 +1,152 @@
+.sunpath-horizon {
+  margin: 2.25rem auto 1.5rem;
+  text-align: left;
+}
+
+#sunpath-horizon-panel { scroll-margin-top: 1.35rem; }
+
+.sunpath-horizon [hidden] { display: none; }
+
+.sunpath-horizon-head h2 {
+  margin: 0 0 .7rem;
+  color: var(--ink);
+  font: 400 clamp(1.75rem, 4vw, 2.35rem)/1.1 var(--font-display);
+}
+
+.sunpath-horizon-picker,
+.sunpath-horizon-save,
+.sunpath-horizon-jumps,
+.sunpath-horizon-scene-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .9rem;
+}
+
+.sunpath-horizon-picker label {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-width: 0;
+  max-width: 100%;
+  font-size: .9rem;
+}
+
+.sunpath-horizon select,
+.sunpath-horizon button,
+.sunpath-horizon-save a {
+  max-width: 100%;
+  padding: .34rem .64rem;
+  border: 1px solid var(--stone);
+  border-radius: .35rem;
+  background: var(--parchment);
+  color: var(--ink);
+  font: inherit;
+  font-size: .9rem;
+}
+
+.sunpath-horizon select { min-width: 0; }
+.sunpath-horizon button { cursor: pointer; }
+.sunpath-horizon button:disabled { opacity: .54; cursor: default; }
+.sunpath-horizon-status { margin: .45rem 0; color: var(--stone); }
+.sunpath-horizon-status:empty { display: none; }
+
+.sunpath-horizon-scene {
+  margin-top: .85rem;
+  overflow: hidden;
+  border-radius: .55rem;
+  background: #151820;
+  color: #f2e9dc;
+}
+
+.sunpath-horizon-scene-head {
+  justify-content: space-between;
+  padding: .65rem .9rem;
+  font-size: .86rem;
+}
+
+.sunpath-horizon-scene canvas {
+  display: block;
+  width: 100%;
+  height: clamp(160px, 38vw, 270px);
+}
+
+.sunpath-horizon-scrub { padding: .1rem .9rem .75rem; }
+
+.sunpath-horizon-timeline { display: flex; align-items: center; gap: .65rem; }
+
+.sunpath-horizon-timeline button {
+  flex: none;
+  background: transparent;
+  border-color: #a98864;
+  color: #f4d5ac;
+}
+
+.sunpath-horizon-scrub input {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  margin: .25rem 0 .55rem;
+  accent-color: #e5ae70;
+  cursor: ew-resize;
+}
+
+.sunpath-horizon-jumps { justify-content: space-between; gap: .2rem; }
+
+.sunpath-horizon-jumps button {
+  border-color: transparent;
+  background: transparent;
+  color: #f4d5ac;
+  padding: .25rem .15rem;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.sunpath-horizon-visit {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+  border-bottom: 1px solid var(--stone);
+  padding: .95rem 0 1rem;
+}
+
+.sunpath-horizon h3 {
+  margin: 0 0 .22rem;
+  font: 400 1.3rem var(--font-display);
+}
+
+.sunpath-horizon-visit p { margin: 0; }
+.sunpath-horizon-note { color: var(--stone); font-size: .9rem; }
+.sunpath-horizon-note:empty { display: none; }
+.sunpath-horizon-save a { text-decoration: none; }
+.sunpath-horizon-save a:hover { text-decoration: underline; }
+.sunpath-horizon-year { margin-top: 1.05rem; }
+
+.sunpath-horizon-year table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: .92rem;
+}
+
+.sunpath-horizon-year td,
+.sunpath-horizon-year th {
+  padding: .35rem .35rem .35rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--stone) 35%, transparent);
+  vertical-align: middle;
+}
+
+.sunpath-horizon-year th { font-weight: 400; }
+.sunpath-horizon-year thead th { color: var(--stone); }
+.sunpath-horizon-year td:last-child { min-width: 5.1rem; }
+
+.sunpath-daylight-meter {
+  display: block;
+  width: min(100%, 9.5rem);
+  height: .28rem;
+  margin: .25rem 0 .12rem;
+  border-radius: 1rem;
+  background: linear-gradient(to right, #bd854e var(--daylight-length), color-mix(in srgb, var(--stone) 23%, transparent) 0);
+}

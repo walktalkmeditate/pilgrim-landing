@@ -449,12 +449,10 @@
       earth.quaternion.copy(qLat.multiply(qLon));
     }
 
-    // ---- Continuous animation loop with battery-safe pausing ----
+    // ---- On-demand rendering, continuous only for the live globe's idle spin ----
     // `running` = tab visible AND globe intersecting viewport.
-    // `dragging` = user is actively dragging (pauses idle spin, not the loop).
-    // `idleEnabled` = false while a monument popover is open, so the globe
-    //                 doesn't drift out from under the popover.
-    var running = true;
+    var intersects = true;
+    var running = !document.hidden;
     var dragging = false;
     var idleEnabled = true;
     var needsRender = true;
@@ -473,6 +471,8 @@
     }
 
     function toggleLoop() {
+      running = intersects && !document.hidden;
+      lastTimestamp = 0;
       if (running) ensureLoop();
       else cancelLoop();
     }
@@ -501,21 +501,18 @@
         glRenderer.render(scene, camera);
       }
 
-      if (running) raf = requestAnimationFrame(tick);
+      if (running && idleEnabled && !dragging) raf = requestAnimationFrame(tick);
     }
 
     // Pause/resume based on visibility and intersection.
     var io = new IntersectionObserver(function (entries) {
-      running = entries[0].isIntersecting;
-      lastTimestamp = 0;
+      intersects = entries[0].isIntersecting;
       toggleLoop();
     });
     io.observe(container);
 
     document.addEventListener('visibilitychange', onVisibilityChange);
     function onVisibilityChange() {
-      running = !document.hidden;
-      lastTimestamp = 0;
       toggleLoop();
     }
 
@@ -578,6 +575,10 @@
 
     function setIdle(on) {
       idleEnabled = !!on;
+      if (idleEnabled) {
+        lastTimestamp = 0;
+        ensureLoop();
+      }
     }
 
     function destroy() {
@@ -639,6 +640,7 @@
       dragging = false;
       lastTimestamp = 0;  // reset dt so the first idle frame doesn't jump
       if (opts && opts.onDragEnd) opts.onDragEnd(e);
+      if (idleEnabled) ensureLoop();
     }
 
     canvas.addEventListener('pointerdown',   onDragStart);

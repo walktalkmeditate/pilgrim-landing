@@ -115,18 +115,23 @@
       </noscript>
 
       <div class="sunpath-globe-stage">
+        <canvas class="sunpath-star-chart" id="sunpath-star-chart" role="img" aria-label="Fixed star chart"></canvas>
         <div class="sunpath-globe-wrap" id="sunpath-globe">
           <div class="sunpath-popover" id="sunpath-monument-popover" hidden role="dialog" aria-live="polite"></div>
         </div>
       </div>
 
+      <button type="button" class="sunpath-constellations" id="sunpath-constellations" aria-pressed="false" hidden>Show constellations</button>
       <p class="sunpath-subsolar-caption" id="sunpath-subsolar" aria-live="polite">listening for the sun…</p>
 
       <!-- Your sky — opt-in geolocation, never stored or sent -->
       <div class="sunpath-yoursky">
-        <button type="button" class="sunpath-yoursky-btn" id="sunpath-yoursky-btn">where’s the sun from where you are? →</button>
+        <button type="button" class="sunpath-yoursky-btn" id="sunpath-yoursky-btn" hidden>where’s the sun from where you are? →</button>
         <p class="sunpath-yoursky-readout" id="sunpath-yoursky-readout" aria-live="polite" hidden></p>
+        <button type="button" class="sunpath-yoursky-btn" id="sunpath-tonight-btn" hidden>What can I see tonight?</button>
+        <button type="button" class="sunpath-yoursky-btn" id="sunpath-explore-btn" aria-controls="sunpath-horizon-panel" hidden>Explore a place</button>
       </div>
+      <div id="sunpath-horizon-panel"></div>
 
       <p class="sunpath-globe-hint">drag to rotate · tap a gold pin to read its alignment</p>
 
@@ -344,6 +349,7 @@
     <!-- provenance: keep byte-identical with scripts/sunpath/permalink-template.mjs -->
     <details class="sunpath-method">
       <summary>How this is computed</summary>
+      <p>The globe’s sky uses positions and brightness from the <a href="https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=V%2F50">Yale Bright Star Catalogue</a>. The local guide estimates where to look under clear skies using <a href="https://aa.usno.navy.mil/faq/alt_az">U.S. Naval Observatory equations</a>.</p>
       <p><em>The sun's position uses the NOAA Solar Calculator's equations — declination within 0.004°, the equation of time within 4 seconds, against JPL Horizons for 2000–2050. The moon and the deep-time scrubber use Meeus, <cite>Astronomical Algorithms</cite> (2nd ed.). Ancient solar and lunar alignments are pinned from archaeological literature (Ruggles, <cite>Astronomy in Prehistoric Britain and Ireland</cite>), not derived from the model. Good for contemplation, not for navigation. The deep-time horizon uses each year's obliquity (valid roughly 3000 BC–3000 AD) for the sunrise/sunset azimuth, against a fixed alignment bearing: Stonehenge's solstitial axis (Lockyer &amp; Penrose 1901; Ruggles 1997) and the great-circle bearing from Ōmori-Katsuyama to Mt. Iwaki's summit, whose winter-solstice sunset is documented by Kaner (World Archaeology 115, 2022) and the UNESCO Jōmon listing. Azimuths assume a flat sea-level horizon and ignore atmospheric refraction (~0.5°) and disc radius, so they mark the geometric event, not the first gleam.</em></p>
     </details>
 
@@ -381,6 +387,7 @@
   <script src="/js/vendor/d3-geo.min.js"></script>
   <script src="/js/vendor/topojson-client.min.js"></script>
   <script src="/js/sunpath-globe-svg.js"></script>
+  <script src="/js/sunpath-sky.js"></script>
   <script src="/js/sunpath.js"></script>
   <script src="/js/sunpath-tools.js"></script>
   <script src="/js/sunpath-time-machine.js"></script>

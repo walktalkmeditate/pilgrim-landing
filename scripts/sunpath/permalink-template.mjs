@@ -42,6 +42,7 @@ const GLOBE_SCRIPTS = [
   '/js/vendor/d3-geo.min.js',
   '/js/vendor/topojson-client.min.js',
   '/js/sunpath-globe-svg.js',
+  '/js/sunpath-sky.js',
   '/js/sunpath.js',
   '/js/sunpath-temporal.js'
 ];
@@ -190,9 +191,10 @@ export function renderPermalink(data, archive, { fullSeason = false } = {}) {
   // Archive list — same year, in canonical order, with self-links pointing
   // back to each turning's permalink (catches the copy-paste bug the old
   // hand-edited pages had).
-  const archiveItems = TURNING_KEYS
+  const orderedTurnings = TURNING_KEYS
     .map((k) => archive.find((t) => t.key === k))
-    .filter(Boolean)
+    .filter(Boolean);
+  const archiveItems = orderedTurnings
     .map((t) => `          <li class="sunpath-archive-item" data-turning="${t.key}">
             <a href="/sunpath/${t.year}-${t.key}">
               <span class="sunpath-archive-kanji" aria-hidden="true">${htmlText(t.kanji)}</span>
@@ -200,6 +202,9 @@ export function renderPermalink(data, archive, { fullSeason = false } = {}) {
               <span class="sunpath-archive-date">${htmlText(t.displayDate)}</span>
             </a>
           </li>`)
+    .join('\n');
+  const comparisonLinks = orderedTurnings
+    .map((t) => `          <a href="/sunpath/${t.year}-${t.key}/#sunpath-globe-view"${t.key === data.key ? ' aria-current="page"' : ''}>${htmlText(t.name)}</a>`)
     .join('\n');
 
   // Deep-time drift hook — only the solstices drift; an equinox sunrise
@@ -327,9 +332,13 @@ ${plateMarkup(data, lead, { fullSeason })}
 
       <section class="sunpath-flourish" id="sunpath-turning-flourish" hidden></section>
 
-      <section class="sunpath-section sunpath-section--hero" aria-label="${htmlAttr(data.ariaLabel)}" data-lazy-scripts="${GLOBE_SCRIPTS.join(' ')}">
+      <section class="sunpath-section sunpath-section--hero" id="sunpath-globe-view" aria-label="${htmlAttr(data.ariaLabel)}" data-lazy-scripts="${GLOBE_SCRIPTS.join(' ')}">
         <h2 class="sunpath-title">${htmlText(data.h1)}</h2>
         <p class="sunpath-tagline">${htmlText(data.tagline)}</p>
+
+        <nav class="sunpath-globe-turnings" aria-label="Compare the four turnings">
+${comparisonLinks}
+        </nav>
 
         <noscript>
           <div class="sunpath-noscript">
@@ -339,13 +348,20 @@ ${plateMarkup(data, lead, { fullSeason })}
         </noscript>
 
         <div class="sunpath-globe-stage">
+          <canvas class="sunpath-star-chart" id="sunpath-star-chart" role="img" aria-label="Fixed star chart"></canvas>
           <div class="sunpath-globe-wrap" id="sunpath-globe">
             <div class="sunpath-popover" id="sunpath-monument-popover" hidden role="dialog" aria-live="polite"></div>
           </div>
         </div>
 
+        <button type="button" class="sunpath-constellations" id="sunpath-constellations" aria-pressed="false" hidden>Show constellations</button>
         <p class="sunpath-subsolar-caption" id="sunpath-subsolar" aria-live="polite">listening for the sun…</p>
         <p class="sunpath-globe-hint">drag to rotate · tap a gold pin to read its alignment</p>
+        <div class="sunpath-yoursky">
+          <button type="button" class="sunpath-yoursky-btn" id="sunpath-tonight-btn" hidden>What can I see tonight?</button>
+          <button type="button" class="sunpath-yoursky-btn" id="sunpath-explore-btn" aria-controls="sunpath-horizon-panel" hidden>Explore a place</button>
+        </div>
+        <div id="sunpath-horizon-panel"></div>
 ${deepTimeBlock}
         <p class="sunpath-see-live">
           <a href="/sunpath/">See the sun move through the whole year on the live Sun Path →</a>
@@ -364,6 +380,7 @@ ${walkedLine}
         <summary>How this is computed</summary>
         <p><em>The sun's position uses the NOAA Solar Calculator's equations — declination within 0.004°, the equation of time within 4 seconds, against JPL Horizons for 2000–2050. The moon and the deep-time scrubber use Meeus, <cite>Astronomical Algorithms</cite> (2nd ed.). Ancient solar and lunar alignments are pinned from archaeological literature (Ruggles, <cite>Astronomy in Prehistoric Britain and Ireland</cite>), not derived from the model. Good for contemplation, not for navigation. The deep-time horizon uses each year's obliquity (valid roughly 3000 BC–3000 AD) for the sunrise/sunset azimuth, against a fixed alignment bearing: Stonehenge's solstitial axis (Lockyer &amp; Penrose 1901; Ruggles 1997) and the great-circle bearing from Ōmori-Katsuyama to Mt. Iwaki's summit, whose winter-solstice sunset is documented by Kaner (World Archaeology 115, 2022) and the UNESCO Jōmon listing. Azimuths assume a flat sea-level horizon and ignore atmospheric refraction (~0.5°) and disc radius, so they mark the geometric event, not the first gleam.</em></p>
         <p><em>The plate's staff walks the 88 temples of the Shikoku pilgrimage, one temple per turning, and its sun is the same NOAA series, at the temple. ${htmlText(TEMPLES.source.attribution)} The place under the sun is named from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0) and measured to Natural Earth's coastlines (public domain). The strip's colours are the daily sky photos at <a href="https://ig.fz.ax/">ig.fz.ax</a> (CC0); a photo's time is read as the same clock hour at the temple, never as the same sun.</em></p>
+        <p>The globe’s sky uses positions and brightness from the <a href="https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=V%2F50">Yale Bright Star Catalogue</a>. The local guide estimates where to look under clear skies using <a href="https://aa.usno.navy.mil/faq/alt_az">U.S. Naval Observatory equations</a>.</p>
       </details>
 
     </div>

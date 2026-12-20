@@ -97,18 +97,80 @@ body.constellation .sunpath-temporal-status[data-turning="winter-solstice"] { --
 .sunpath-noscript p:last-child { margin-bottom: 0; }
 .sunpath-noscript strong { font-weight: 400; font-style: italic; color: var(--ink); }
 
-/* --- Globe stage (dark sky panel) --- */
+/* --- Globe and its fixed celestial backdrop --- */
 
 .sunpath-globe-stage {
   position: relative;
-  margin: 1.5rem auto;
-  max-width: 520px;
-  aspect-ratio: 1 / 1;
-  /* No dark backdrop — the globe is self-contained, so it blends into the page in
-     any mode (a dark panel looked muddy on the parchment/light theme). The mask
-     fades the sun's glow before it can reach the square canvas edge. */
-  -webkit-mask: radial-gradient(circle at 50% 50%, #000 60%, transparent 72%);
-          mask: radial-gradient(circle at 50% 50%, #000 60%, transparent 72%);
+  display: grid;
+  place-items: center;
+  width: min(900px, calc(100vw - 12px));
+  margin: .75rem 0 0;
+  left: 50%;
+  transform: translateX(-50%);
+  aspect-ratio: 1.8;
+}
+
+.sunpath-globe-stage::before,
+.sunpath-star-chart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sunpath-globe-stage::before {
+  content: "";
+  background:
+    radial-gradient(ellipse at 64% 45%, #2f223d 0%, transparent 53%),
+    radial-gradient(ellipse at 33% 60%, #1a2746 0%, #0e101d 68%);
+  mask-image: radial-gradient(ellipse 50% 50%, #000 65%, #000b 85%, transparent 100%);
+}
+
+.sunpath-star-chart { mask-image: radial-gradient(ellipse 50% 50%, #000 76%, transparent 100%); }
+
+.sunpath-constellations {
+  border: 1px solid var(--stone);
+  border-radius: 100px;
+  padding: .22rem .85rem;
+  margin: .2rem 0 .65rem;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: .88rem;
+  cursor: pointer;
+}
+
+.sunpath-constellations[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--parchment);
+}
+
+.sunpath-globe-turnings {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .2rem 1.1rem;
+  margin: 0 auto;
+  font-size: .9rem;
+}
+
+.sunpath-globe-turnings a {
+  color: var(--stone);
+  text-underline-offset: .2em;
+}
+
+.sunpath-globe-turnings a[aria-current] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .sunpath-globe-stage { aspect-ratio: 1.35; }
+}
+
+@media (max-width: 450px) {
+  .sunpath-globe-stage { aspect-ratio: 1.13; }
 }
 
 /* Deep-time drift hook (hero) */
@@ -143,15 +205,20 @@ body.constellation .sunpath-temporal-status[data-turning="winter-solstice"] { --
   font-style: italic; opacity: 0.9; line-height: 1.55; margin: 0.55rem 0 0;
 }
 
+.sunpath-yoursky-btn + .sunpath-yoursky-readout + .sunpath-yoursky-btn { margin-top: .45rem; }
+
 .sunpath-globe-stage .sunpath-globe-canvas,
 .sunpath-globe-stage .sunpath-globe-svg { width: 100%; height: 100%; display: block; }
+.sunpath-globe-stage .sunpath-globe-canvas {
+  mask-image: radial-gradient(circle, #000 62%, transparent 72%);
+}
 
 /* --- Globe --- */
 
 .sunpath-globe-wrap {
   position: relative;
-  width: 100%;
-  height: 100%;
+  width: min(366px, 64%, 72vw);
+  aspect-ratio: 1;
 }
 
 .sunpath-globe-svg {
@@ -703,23 +770,10 @@ body.constellation .sunpath-footer-links a:hover {
 
 /* --- Star mode adaptations --- */
 
-body.constellation .sunpath-sphere {
-  fill: transparent;
-  stroke: rgba(200, 192, 255, 0.35);
-}
-
-body.constellation .sunpath-graticule-path {
-  stroke: rgba(200, 192, 255, 0.18);
-}
-
-body.constellation .sunpath-land-path {
-  fill: rgba(232, 224, 255, 0.5);
-  stroke: rgba(200, 192, 255, 0.35);
-}
-
-body.constellation .sunpath-night-path {
-  fill: rgba(0, 0, 8, 0.55);
-}
+/* The fixed stars disappear behind Earth in both renderers and every theme. */
+.sunpath-globe-stage .sunpath-sphere { fill: #202336; stroke: #a58c90; }
+.sunpath-globe-stage .sunpath-graticule-path { stroke: #cbc5e1; }
+.sunpath-globe-stage .sunpath-land-path { fill: #b5aecf; stroke: #c3a5a6; }
 
 /* Monument pins keep their gold in star mode — distinct from stars. */
 

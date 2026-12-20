@@ -413,12 +413,15 @@ gates were written for.
 |---|---|
 | `/sunpath` at `b270938` (spec only, no code) | 90.63 KB |
 | **after §A** | **103.51 KB — +7.64 KB** |
+| **with star chart and horizon entry points** | **107.59 KB — +11.72 KB** |
 | budget | 12.00 KB, plus 0.10 KB for each archive year after 2027 (12.10 KB with 2028) |
 | §B, had it shipped | +10.50 KB → 22.36 KB total, over |
 
-The figure is **pinned by a test** (`js/sunpath-budget.test.js`), which recomputes it
+The current figure is **pinned by a test** (`js/sunpath-budget.test.js`), which recomputes it
 per-file from the shipped page and then reads this row back out of this document and
-compares. Three numbers drifted in this repo's specs across three review rounds on the
+compares. The star chart also fetches a 6.58 KB gzipped catalogue when the globe initializes.
+The local horizon's scripts and styles load when the reader opens that view.
+Three numbers drifted in this repo's specs across three review rounds on the
 sibling page — and this one drifted too, three ways at once (95.85 in D6, 95.55 here, 95.54
 in the test's own output) inside a paragraph claiming it could not. What made that possible
 was a baseline measured with Apple `gzip -9` and a total computed with Node `zlib`: a

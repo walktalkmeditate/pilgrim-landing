@@ -356,7 +356,7 @@
 
     // The turning and instant the page is about: js/sunpath-turnings.js,
     // loaded after this, writes that turning's facts, and js/sunpath.js
-    // freezes the globe at the instant and turns it to face.
+    // freezes the globe at the instant and frames it for comparison.
     root.__sunpathForce = { turning: tl.key, date: tl.instant };
     var near = new root.IntersectionObserver(function (entries) {
       if (!entries.some(function (e) { return e.isIntersecting; })) return;

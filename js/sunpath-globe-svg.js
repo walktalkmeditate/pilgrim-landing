@@ -7,8 +7,10 @@
 
   function createSvgGlobe(container, opts) {
     var GLOBE_SIZE = (opts && opts.size) || 480;
+    // Match the globe's apparent size in the WebGL camera.
+    var radius = GLOBE_SIZE * 0.408;
     var projection = d3.geoOrthographic()
-      .scale(GLOBE_SIZE / 2 - 4)
+      .scale(radius)
       .translate([GLOBE_SIZE / 2, GLOBE_SIZE / 2])
       .rotate([0, -10])
       .clipAngle(90);
@@ -69,7 +71,7 @@
       clip.appendChild(svgEl('circle', {
         cx: GLOBE_SIZE / 2,
         cy: GLOBE_SIZE / 2,
-        r: GLOBE_SIZE / 2 - 4
+        r: radius
       }));
       defs.appendChild(clip);
       s.appendChild(defs);
@@ -79,7 +81,7 @@
         'class': 'sunpath-sphere',
         cx: GLOBE_SIZE / 2,
         cy: GLOBE_SIZE / 2,
-        r: GLOBE_SIZE / 2 - 4
+        r: radius
       }));
       s.appendChild(sphereLayer);
 

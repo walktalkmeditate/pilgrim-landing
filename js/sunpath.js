@@ -28,6 +28,8 @@
   var monuments = [];
   var rotation = [0, -10];
   var scrubDate = null;
+  var fixedTurning = false;
+  var localGlobe = false;
   var idleTimerId = null;
   var dragState = null;
   var renderer = null;
@@ -47,10 +49,8 @@
     dom.deeptimeToggle = document.getElementById('sunpath-deeptime-toggle');
     dom.deeptimePanel = document.getElementById('sunpath-deeptime-panel');
     dom.deeptimeCaption = document.getElementById('sunpath-deeptime-caption');
-    dom.yourskyBtn = document.getElementById('sunpath-yoursky-btn');
     // (deep-time scrubber dropped — the zoomed "Walk through time" widget below
     //  carries the interactive drift; the hero shows the beam + the fact.)
-    dom.yourskyReadout = document.getElementById('sunpath-yoursky-readout');
 
     if (!dom.globeContainer) return;
 
@@ -58,7 +58,14 @@
     // setting window.__sunpathForce.date before this script runs.
     if (window.__sunpathForce && window.__sunpathForce.date) {
       scrubDate = new Date(window.__sunpathForce.date);
-      rotateTo(M.subsolarPoint(scrubDate));
+      fixedTurning = true;
+      // Hold north up and frame the sun near the same limb at every turning.
+      rotation = [68 - M.subsolarPoint(scrubDate).lon, 0];
+    }
+
+    if (window.SunPathSky) {
+      window.SunPathSky.setupChart(document.getElementById('sunpath-star-chart'),
+        document.getElementById('sunpath-constellations'));
     }
 
     if (typeof d3 === 'undefined') {
@@ -79,7 +86,9 @@
     setupYearScrub();
     setupTimelapse();
     setupDeepTime();
-    setupYourSky();
+    setupSkyLocation('sunpath-yoursky', showYourSky);
+    setupHorizonTrigger('sunpath-tonight-btn', { locate: true });
+    setupHorizonTrigger('sunpath-explore-btn');
     renderTilt(activeDate());
 
     // Esc dismisses popover.
@@ -199,10 +208,11 @@
     if (!m) return;
     dom.deeptimePanel.hidden = false;
     dom.deeptimeToggle.setAttribute('aria-expanded', 'true');
+    localGlobe = false;
     rotation = [-m.lon, -m.lat];
     if (renderer) {
       renderer.setRotation(rotation);
-      if (renderer.setIdle) renderer.setIdle(false);
+      updateIdleSpin();
     }
     // No scrubber — draw the present-day alignment beam + state the drift fact.
     applyDrift(new Date().getUTCFullYear());
@@ -213,7 +223,7 @@
     dom.deeptimeToggle.setAttribute('aria-expanded', 'false');
     driftState = { year: null };
     if (renderer) {
-      if (renderer.setIdle) renderer.setIdle(true);
+      updateIdleSpin();
       renderer.render(buildState());
     }
   }
@@ -266,52 +276,85 @@
 
   // --- Your sky — opt-in geolocation (requested only on tap; never stored or sent) ---
 
-  function setupYourSky() {
-    if (!dom.yourskyBtn) return;
-    dom.yourskyBtn.addEventListener('click', requestYourSky);
-  }
+  var locationRequest = null;
 
-  // Last request ISSUED wins, not last settled: two taps with a slow first
-  // fix let the stale answer overwrite the fresh one.
-  var yourSkyToken = 0;
-
-  function requestYourSky() {
-    if (!navigator.geolocation) {
-      showYourSky(null, 'Your browser can’t share a location.');
-      return;
+  function requestLocation() {
+    if (!locationRequest) {
+      locationRequest = new Promise(function (resolve, reject) {
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+        }, reject, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
+      }).finally(function () { locationRequest = null; });
     }
-    var token = ++yourSkyToken;
-    dom.yourskyReadout.hidden = false;
-    dom.yourskyReadout.textContent = 'locating…';
-    navigator.geolocation.getCurrentPosition(
-      function (pos) {
-        if (token !== yourSkyToken) return;
-        showYourSky({ lat: pos.coords.latitude, lon: pos.coords.longitude });
-      },
-      function () {
-        if (token !== yourSkyToken) return;
-        showYourSky(null, 'Couldn’t read your location — no worries.');
-      },
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
-    );
+    return locationRequest;
   }
 
-  function showYourSky(loc, errMsg) {
-    if (!dom.yourskyReadout) return;
-    dom.yourskyReadout.hidden = false;
-    if (!loc) { dom.yourskyReadout.textContent = errMsg || 'No location.'; return; }
+  function setupSkyLocation(id, show) {
+    var button = document.getElementById(id + '-btn');
+    var output = document.getElementById(id + '-readout');
+    if (!button || !output) return;
+    button.hidden = false;
+    button.addEventListener('click', function () {
+      if (button.getAttribute('aria-disabled') === 'true') return;
+      output.hidden = false;
+      if (!navigator.geolocation) {
+        output.textContent = 'Your browser can’t share a location.';
+        return;
+      }
+      button.setAttribute('aria-disabled', 'true');
+      output.textContent = 'finding your location…';
+      requestLocation().then(function (loc) {
+        return show(loc, output);
+      }, function () {
+        output.textContent = 'Couldn’t read your location. You can try again.';
+      }).catch(function () {
+        output.textContent = 'Your sky guide is temporarily unavailable. Try again in a moment.';
+      }).finally(function () {
+        button.removeAttribute('aria-disabled');
+      });
+    });
+  }
+
+  function setupHorizonTrigger(id, request) {
+    var button = document.getElementById(id);
+    if (!button || !window.SunPathSky) return;
+    button.hidden = false;
+    button.addEventListener('click', function () { openHorizon(request); });
+  }
+
+  function openHorizon(request) {
+    var target = document.getElementById('sunpath-horizon-panel');
+    if (!target) return Promise.resolve();
+    return import('/js/sunpath-horizon.mjs').then(function (module) {
+      var forced = window.__sunpathForce;
+      return module.openHorizon({
+        target: target, math: M, sky: window.SunPathSky, turnings: window.Turnings,
+        turning: forced ? new Date(forced.date) : null,
+        locate: requestLocation, centre: centreHorizon
+      }, request);
+    }).catch(function () {
+      var note = htmlEl('p', null, 'The local horizon is temporarily unavailable. Try again in a moment.');
+      note.setAttribute('role', 'status');
+      target.replaceChildren(note);
+    });
+  }
+
+  function centreHorizon(place) {
+    localGlobe = true;
+    rotation = [-place.lon, -place.lat];
+    if (dom.popover) dom.popover.hidden = true;
+    redrawAll();
+    updateIdleSpin();
+  }
+
+  function showYourSky(loc, output) {
     var date = activeDate();
     var sub = M.subsolarPoint(date);
     var distKm = M.greatCircleKm(loc.lat, loc.lon, sub.lat, sub.lon);
     var altDeg = 90 - (distKm / M.EARTH_R_KM) * 180 / Math.PI;
     var sunriseAz = M.sunriseAzimuth(loc.lat, date);
     // Re-centre the globe on the viewer and hold it there.
-    rotation = [-loc.lon, -loc.lat];
-    if (renderer) {
-      renderer.setRotation(rotation);
-      if (renderer.setIdle) renderer.setIdle(false);
-      renderer.render(buildState());
-    }
+    centreHorizon(loc);
     // The dark-hours clause (after-the-sun D3) extends this readout rather
     // than adding a control of its own. If sunpath-tools has not loaded, or
     // the latitude is unusable, the clause is simply absent — this path
@@ -320,7 +363,7 @@
       ? window.SunPathTools.yourSkyDarkClause(loc.lat)
       : '';
 
-    dom.yourskyReadout.textContent =
+    output.textContent =
       yourSkyText(altDeg, distKm, sunriseAz) + (darkClause ? ' ' + darkClause : '');
   }
 
@@ -380,15 +423,31 @@
       dom.popover.appendChild(htmlEl('p', 'sunpath-detail-source', '— ' + m.sourceNote));
     }
 
-    if (renderer && renderer.setIdle) renderer.setIdle(false);
-    positionPopover(m);
+    if (window.SunPathSky && document.getElementById('sunpath-horizon-panel')) {
+      var visit = htmlEl('button', 'sunpath-yoursky-btn', 'Take me there');
+      visit.type = 'button';
+      visit.addEventListener('click', function () {
+        hideMonumentPopover();
+        openHorizon({ place: m, turning: fixedTurning });
+      });
+      dom.popover.appendChild(visit);
+    }
     dom.popover.hidden = false;
+    positionPopover(m);
+    updateIdleSpin();
   }
 
   function hideMonumentPopover() {
     if (!dom.popover) return;
     dom.popover.hidden = true;
-    if (renderer && renderer.setIdle) renderer.setIdle(true);
+    updateIdleSpin();
+  }
+
+  function updateIdleSpin() {
+    if (!renderer || !renderer.setIdle) return;
+    renderer.setIdle(!fixedTurning && !localGlobe &&
+      (!dom.popover || dom.popover.hidden) &&
+      (!dom.deeptimePanel || dom.deeptimePanel.hidden));
   }
 
   function positionPopover(m) {
@@ -418,7 +477,7 @@
     // Clamp to wrap bounds.
     if (left < 0) left = 0;
     if (top < 0) top = 0;
-    if (top + popH > wrapRect.height) top = wrapRect.height - popH;
+    if (top + popH > wrapRect.height) top = Math.max(0, wrapRect.height - popH);
 
     dom.popover.style.left = left + 'px';
     dom.popover.style.top = top + 'px';
@@ -446,6 +505,7 @@
   }
 
   function rotateTo(m) {
+    localGlobe = false;
     rotation = [-m.lon, -m.lat];
     redrawAll();
   }
@@ -482,6 +542,7 @@
         try { svgEl2.setPointerCapture(dragState.pointerId); } catch (err) {}
       }
       dragState.captured = true;
+      localGlobe = false;
       hideMonumentPopover();
     }
     var sensitivity = 0.5;
@@ -657,7 +718,7 @@
   // Bump when the lazy globe renderer changes — it's injected after load, so a
   // normal reload's cache bypass doesn't cover it, and returning visitors would
   // otherwise keep an old copy.
-  var GLOBE_ASSET_VERSION = '20260622-2';
+  var GLOBE_ASSET_VERSION = '20261220';
 
   window.__loadThree = function () {
     if (window.THREE) return Promise.resolve(window.THREE);
@@ -698,6 +759,7 @@
         gl.render(buildState());
         renderer.destroy();
         renderer = gl;
+        updateIdleSpin();
         if (gl.resize) gl.resize();
       })
       .catch(function (e) { console.warn('GL globe unavailable, staying on SVG', e); });

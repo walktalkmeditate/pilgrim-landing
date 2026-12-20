@@ -957,7 +957,7 @@ const ROOT = path.join(__dirname, '..');
 const GLOBE = [
   '/js/sunpath-globe-math.js', '/js/sunpath-capability.js', '/js/vendor/d3-array.min.js',
   '/js/vendor/d3-geo.min.js', '/js/vendor/topojson-client.min.js', '/js/sunpath-globe-svg.js',
-  '/js/sunpath.js', '/js/sunpath-temporal.js'
+  '/js/sunpath-sky.js', '/js/sunpath.js', '/js/sunpath-temporal.js'
 ];
 const TURNING_PAGES = fs.readdirSync(path.join(ROOT, 'sunpath'))
   .filter(function (d) { return /^\d{4}-[a-z]+-[a-z]+$/.test(d); })
@@ -1086,8 +1086,8 @@ section('js/sunpath.js, added after the page has loaded');
   });
   bootSunpath('complete', force, function (globe) {
     const sun = usnoSubsolar(Date.parse(WINTER.instant)), view = globe.views[0] || [];
-    near(view[0], -sun.lon, 0.05, 'it starts turned to the place under the sun at the instant: longitude');
-    near(view[1], -sun.lat, 0.05, '...and latitude');
+    near(view[0], 68 - sun.lon, 0.05, 'it starts with the sun along the same limb at the turning');
+    near(view[1], 0, 0.05, '...with the equator across the middle');
   });
 }
 

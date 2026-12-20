@@ -120,9 +120,16 @@
 
       <section class="sunpath-flourish" id="sunpath-turning-flourish" hidden></section>
 
-      <section class="sunpath-section sunpath-section--hero" aria-label="Where the sun stood at the spring equinox 2026" data-lazy-scripts="/js/sunpath-globe-math.js /js/sunpath-capability.js /js/vendor/d3-array.min.js /js/vendor/d3-geo.min.js /js/vendor/topojson-client.min.js /js/sunpath-globe-svg.js /js/sunpath.js /js/sunpath-temporal.js">
+      <section class="sunpath-section sunpath-section--hero" id="sunpath-globe-view" aria-label="Where the sun stood at the spring equinox 2026" data-lazy-scripts="/js/sunpath-globe-math.js /js/sunpath-capability.js /js/vendor/d3-array.min.js /js/vendor/d3-geo.min.js /js/vendor/topojson-client.min.js /js/sunpath-globe-svg.js /js/sunpath-sky.js /js/sunpath.js /js/sunpath-temporal.js">
         <h2 class="sunpath-title">Spring Equinox 2026</h2>
         <p class="sunpath-tagline">the northern crossing — 20 March, 14:45 UTC</p>
+
+        <nav class="sunpath-globe-turnings" aria-label="Compare the four turnings">
+          <a href="/sunpath/2026-spring-equinox/#sunpath-globe-view" aria-current="page">Spring Equinox</a>
+          <a href="/sunpath/2026-summer-solstice/#sunpath-globe-view">Summer Solstice</a>
+          <a href="/sunpath/2026-autumn-equinox/#sunpath-globe-view">Autumn Equinox</a>
+          <a href="/sunpath/2026-winter-solstice/#sunpath-globe-view">Winter Solstice</a>
+        </nav>
 
         <noscript>
           <div class="sunpath-noscript">
@@ -132,13 +139,20 @@
         </noscript>
 
         <div class="sunpath-globe-stage">
+          <canvas class="sunpath-star-chart" id="sunpath-star-chart" role="img" aria-label="Fixed star chart"></canvas>
           <div class="sunpath-globe-wrap" id="sunpath-globe">
             <div class="sunpath-popover" id="sunpath-monument-popover" hidden role="dialog" aria-live="polite"></div>
           </div>
         </div>
 
+        <button type="button" class="sunpath-constellations" id="sunpath-constellations" aria-pressed="false" hidden>Show constellations</button>
         <p class="sunpath-subsolar-caption" id="sunpath-subsolar" aria-live="polite">listening for the sun…</p>
         <p class="sunpath-globe-hint">drag to rotate · tap a gold pin to read its alignment</p>
+        <div class="sunpath-yoursky">
+          <button type="button" class="sunpath-yoursky-btn" id="sunpath-tonight-btn" hidden>What can I see tonight?</button>
+          <button type="button" class="sunpath-yoursky-btn" id="sunpath-explore-btn" aria-controls="sunpath-horizon-panel" hidden>Explore a place</button>
+        </div>
+        <div id="sunpath-horizon-panel"></div>
 
         <p class="sunpath-see-live">
           <a href="/sunpath/">See the sun move through the whole year on the live Sun Path →</a>
@@ -189,6 +203,7 @@
         <summary>How this is computed</summary>
         <p><em>The sun's position uses the NOAA Solar Calculator's equations — declination within 0.004°, the equation of time within 4 seconds, against JPL Horizons for 2000–2050. The moon and the deep-time scrubber use Meeus, <cite>Astronomical Algorithms</cite> (2nd ed.). Ancient solar and lunar alignments are pinned from archaeological literature (Ruggles, <cite>Astronomy in Prehistoric Britain and Ireland</cite>), not derived from the model. Good for contemplation, not for navigation. The deep-time horizon uses each year's obliquity (valid roughly 3000 BC–3000 AD) for the sunrise/sunset azimuth, against a fixed alignment bearing: Stonehenge's solstitial axis (Lockyer &amp; Penrose 1901; Ruggles 1997) and the great-circle bearing from Ōmori-Katsuyama to Mt. Iwaki's summit, whose winter-solstice sunset is documented by Kaner (World Archaeology 115, 2022) and the UNESCO Jōmon listing. Azimuths assume a flat sea-level horizon and ignore atmospheric refraction (~0.5°) and disc radius, so they mark the geometric event, not the first gleam.</em></p>
         <p><em>The plate's staff walks the 88 temples of the Shikoku pilgrimage, one temple per turning, and its sun is the same NOAA series, at the temple. Contains information from Open Pilgrimages, made available under the ODbL. Route data © OpenStreetMap contributors. The place under the sun is named from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0) and measured to Natural Earth's coastlines (public domain). The strip's colours are the daily sky photos at <a href="https://ig.fz.ax/">ig.fz.ax</a> (CC0); a photo's time is read as the same clock hour at the temple, never as the same sun.</em></p>
+        <p>The globe’s sky uses positions and brightness from the <a href="https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=V%2F50">Yale Bright Star Catalogue</a>. The local guide estimates where to look under clear skies using <a href="https://aa.usno.navy.mil/faq/alt_az">U.S. Naval Observatory equations</a>.</p>
       </details>
 
     </div>

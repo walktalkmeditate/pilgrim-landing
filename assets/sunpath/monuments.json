@@ -1,6 +1,7 @@
 [
   {
     "id": "stonehenge",
+    "timeZone": "Europe/London",
     "name": "Stonehenge",
     "lat": 51.1789,
     "lon": -1.8262,
@@ -15,6 +16,7 @@
   },
   {
     "id": "newgrange",
+    "timeZone": "Europe/Dublin",
     "name": "Newgrange",
     "lat": 53.6947,
     "lon": -6.4756,
@@ -28,6 +30,7 @@
   },
   {
     "id": "omori-katsuyama",
+    "timeZone": "Asia/Tokyo",
     "name": "Ōmori-Katsuyama",
     "lat": 40.6664,
     "lon": 140.3344,
@@ -42,6 +45,7 @@
   },
   {
     "id": "karnak",
+    "timeZone": "Africa/Cairo",
     "name": "Karnak Temple",
     "lat": 25.7188,
     "lon": 32.6573,
@@ -55,6 +59,7 @@
   },
   {
     "id": "chichen-itza",
+    "timeZone": "America/Merida",
     "name": "Chichen Itza — Pyramid of Kukulkan",
     "lat": 20.6843,
     "lon": -88.5678,
@@ -68,6 +73,7 @@
   },
   {
     "id": "machu-picchu",
+    "timeZone": "America/Lima",
     "name": "Machu Picchu — Intihuatana",
     "lat": -13.1631,
     "lon": -72.5450,
@@ -81,6 +87,7 @@
   },
   {
     "id": "cahokia",
+    "timeZone": "America/Chicago",
     "name": "Cahokia — Woodhenge",
     "lat": 38.6553,
     "lon": -90.0625,
@@ -94,6 +101,7 @@
   },
   {
     "id": "goseck",
+    "timeZone": "Europe/Berlin",
     "name": "Goseck Circle",
     "lat": 51.1986,
     "lon": 11.8556,

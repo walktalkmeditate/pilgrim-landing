@@ -74,6 +74,7 @@ var BASELINE_BYTES = {
   'js/vendor/d3-geo.min.js':          13069,
   'js/vendor/topojson-client.min.js':  2605,
   'js/sunpath-globe-svg.js':           2493,
+  'js/sunpath-sky.js':                    0, // star chart and local sky guide added after the baseline
   'js/sunpath.js':                     7100,
   'js/sunpath-tools.js':               4283,
   'js/sunpath-time-machine.js':        2974,
@@ -208,9 +209,9 @@ ok(deltaKb <= allowedKb,
 console.log('=== The spec states what this file measures (AC #14) ===\n');
 
 var spec = fs.readFileSync(SPEC_PATH, 'utf8');
-var stated = /\|\s*\*\*after §A\*\*\s*\|\s*\*\*([\d.]+) KB — \+([\d.]+) KB\*\*\s*\|/.exec(spec);
+var stated = /\|\s*\*\*with star chart and horizon entry points\*\*\s*\|\s*\*\*([\d.]+) KB — \+([\d.]+) KB\*\*\s*\|/.exec(spec);
 
-ok(!!stated, 'the spec states its post-§A weight as "**after §A** | **N KB — +N KB**"');
+ok(!!stated, 'the spec states current weight with the star chart and horizon entry points');
 if (stated) {
   var statedNow = parseFloat(stated[1]);
   var statedDelta = parseFloat(stated[2]);
@@ -230,7 +231,7 @@ if (stated) {
   // this branch actually shipped (the smallest was 0.12 KB).
   var SPEC_TOL_KB = 0.25;
   ok(Math.abs(statedNow - nowKb) < SPEC_TOL_KB,
-    'the spec\'s post-§A weight is the weight this file measures (±'
+    'the spec\'s current weight is the weight this file measures (±'
       + SPEC_TOL_KB + ' KB; off by ' + Math.abs(statedNow - nowKb).toFixed(3) + ')');
   ok(Math.abs(statedDelta - deltaKb) < SPEC_TOL_KB,
     'and its delta is the delta this file measures (±' + SPEC_TOL_KB + ' KB; off by '
