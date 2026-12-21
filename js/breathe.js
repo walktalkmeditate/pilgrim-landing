@@ -40,9 +40,26 @@
       window.matchMedia('(prefers-color-scheme: dark)').matches;
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', breathe);
-  } else {
+  function start() {
     breathe();
+    var wash = document.getElementById('breathe-wash');
+    if (!wash || !wash.hasAttribute('data-live-hour')) return;
+
+    function refresh() {
+      if (!document.hidden) breathe();
+    }
+
+    setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) refresh();
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refresh);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
   }
 })();
