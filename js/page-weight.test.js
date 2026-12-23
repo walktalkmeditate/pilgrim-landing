@@ -270,7 +270,8 @@ const BASELINE_KB = {
   // +4.59 (184.09): the lightbox made of the walk — a photo never shows the last one first (+0.33); it opens in the sky of the scene it was taken in, grows out of the pin tapped and goes back into it, stands as its sepia print and develops, drifts, steps by arrow, key, swipe or the seven pins on scene 07's route inked to it, and closes on a brush ensō (js/walk-story-relics.js +2.65, css/walk-story.css +1.25, index.html +0.69).
   // +0.52 (184.61): the story's links end in their own marks, none with an emoji form (⁂ ⌘ ► ❦ for ↗), the apps' versions sit beside their source, and the newest release by its name under the footer's store badges, baked from GitHub by scripts/bake-app-releases.mjs (index.html +0.52).
   // +1.41 (186.02): the stretch walked while you were away is mended like a cracked bowl — wet red lacquer the visit it appears, gold dust settling and drying to gold the visit after, said in one line (js/collective-trail.js +0.55, js/collective-trail-view.js +0.29, index.html +0.57).
-  'index.html':                                 186.02,
+  // +1.76 (187.78): the moon's scene — the walked line lifts and becomes the painted ridge (js/walk-story-lift.js, css/walk-story.css); the painting's six layers (190 KB of WebP) load only near it
+  'index.html':                                 187.78,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).
@@ -320,6 +321,15 @@ const BASELINE_KB = {
   // -3.46 (15.96): the shared css/styles.css lost the Reliquary's rules (-3.24); net of -0.22 of earlier drift.
   'terms.html':                                 15.96,
   'seek.html':                                  16.91,
+  // Draw a walk. The brush (js/brush/, js/draw-worker.js, js/draw-paint.js: 36 KB) loads only once someone draws.
+  // +4.29 (14.62): a drawing can be sent as a letter, and is painted a part at a time (js/draw.js, js/draw-core.js, css/draw.css, draw.html).
+  // +0.72 (15.34): the brush and the print moved to js/sheet.js, shared with /moon, and links go through plgr.im.
+  'draw.html':                                  15.34,
+  'letter.html':                                15.23,
+  // The moon we all walked. Its brush (js/moon-worker.js, js/moon-paint.js, js/brush/) loads beside the page.
+  'moon.html':                                  11.54,
+  // The year scroll. Its twelve paintings (740 KB) are pictures and load as they near the screen.
+  'year.html':                                   6.81,
   // +2.67: the lantern, hour-specific prompts, and the pocket view.
   'now.html':                                   12.30,
   // +6.78 (12.02): a broken link is a real break, so the 404 mends one — a tea bowl broken along the address's own cracks draws together, red lacquer seeps down them, gold dust settles and they turn gold (js/kintsugi.js +3.65, js/kintsugi-view.js +1.57, css/404.css +1.25; +0.32 of earlier drift). Still the lightest page on the site.

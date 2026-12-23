@@ -1,0 +1,83 @@
+/* Draw a walk. Loaded after walkers-base.css by draw.html alone. */
+
+body.draw {
+  --paper: #EDEBE4;
+  --brush: #2C241E;
+  --ink: #F0EBE1;
+  --fog: #A39B91;
+  --dawn: #D4A87A;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --ui: Lato, system-ui, sans-serif;
+  --w: min(100vw - 48px, (100svh - 208px) * 2 / 3, 640px);
+  margin: 0;
+  background: #15130F;
+  color: var(--ink);
+}
+body.draw *, body.draw *::before, body.draw *::after { box-sizing: border-box; }
+body.draw [hidden] { display: none; }
+body.draw .walkers-back { position: absolute; }
+
+main { padding-top: 64px; }
+.sheet {
+  position: relative;
+  width: max(240px, var(--w));
+  aspect-ratio: 2 / 3;
+  margin: 0 auto;
+  background: var(--paper);
+  color: var(--brush);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .5);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.sheet canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sheet-words { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 12% 12%; pointer-events: none; }
+.sheet-words h1 { font: 300 clamp(42px, calc(var(--w) * .15), 84px)/.98 var(--serif); margin: 0; }
+body[data-letter] .sheet-words h1 { font-size: clamp(32px, calc(var(--w) * .125), 72px); }
+.sheet-words p { font: 400 clamp(18px, calc(var(--w) * .046), 24px)/1.4 var(--serif); margin: 18px 0 0; text-wrap: balance; }
+
+/* A letter, before it is opened. */
+.sheet-words button, .sheet-words a { pointer-events: auto; }
+.sheet-words button { min-height: 48px; margin: 28px 0 0; padding: 0 26px; border: 1px solid var(--brush); background: none; color: var(--brush); font: 400 16px var(--ui); cursor: pointer; transition: background .3s, color .3s; }
+.sheet-words button:hover { background: var(--brush); color: var(--paper); }
+.sheet-words :is(button, a):focus-visible { outline: 2px solid #8A5A2B; outline-offset: 3px; }
+.sheet-words a { color: inherit; }
+#said { margin: 22px auto 0; max-width: 26em; font: italic 400 26px/1.3 var(--serif); overflow-wrap: anywhere; text-wrap: balance; }
+
+/* Wet ink breathes while the brush works. */
+.is-painting #wet { animation: wet 1.6s ease-in-out infinite alternate; }
+@keyframes wet { from { opacity: 1; } to { opacity: .55; } }
+
+.under { width: min(100vw - 12px, max(360px, var(--w))); margin: 0 auto; text-align: center; }
+body[data-letter] .under { min-height: 200px; }
+#hint { min-height: 1.35em; margin: 16px 0 4px; font: 400 21px/1.35 var(--serif); }
+.tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(0px, 1vw, 6px); }
+.tools button { min-height: 44px; padding: 0 clamp(8px, 2.6vw, 12px); border: 0; background: none; color: var(--fog); font: 400 14px var(--ui); cursor: pointer; transition: color .3s; }
+.tools button:hover { color: var(--ink); }
+.tools button:focus-visible { outline: 2px solid var(--dawn); outline-offset: -4px; color: var(--ink); }
+.tools #save { color: var(--dawn); }
+
+#letter-form { max-width: 26rem; margin: 10px auto 0; padding: 0 12px; }
+#letter-form label { display: block; font: 400 18px/1.35 var(--serif); }
+#letter-form input { width: 100%; min-height: 44px; margin-top: 6px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--fog); border-radius: 0; background: none; color: var(--ink); font: 400 21px var(--serif); text-align: center; }
+#letter-form input:focus { outline: none; border-bottom: 2px solid var(--dawn); }
+#letter-form button { min-height: 44px; margin-top: 8px; padding: 0 16px; border: 0; background: none; color: var(--dawn); font: 700 15px var(--ui); cursor: pointer; }
+#letter-form button:hover { color: var(--ink); }
+#letter-form button:focus-visible { outline: 2px solid var(--dawn); outline-offset: -4px; }
+
+.after { max-width: 34rem; margin: 0 auto; padding: clamp(56px, 12vh, 110px) 24px 64px; }
+.after h2 { font: 300 clamp(34px, 6vw, 52px)/1.04 var(--serif); margin: 0; }
+.after p { font: 400 20px/1.5 var(--serif); color: #C9C1B6; margin: 18px 0 0; }
+.after a { color: var(--ink); }
+.after a:hover, .after a:focus-visible { color: var(--dawn); }
+.after .stores { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.after .stores a { font: 700 14px/44px var(--ui); color: var(--dawn); }
+.after .stores a:hover, .after .stores a:focus-visible { color: var(--ink); }
+.after .small { font-size: 17px; color: var(--fog); }
+
+@media (prefers-reduced-motion: reduce) {
+  .is-painting #wet { animation: none; }
+  .tools button { transition: none; }
+}

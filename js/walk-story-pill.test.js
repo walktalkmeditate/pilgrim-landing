@@ -685,7 +685,7 @@ function columnRight(vw, vh, W, scene, what) {
   return inset + (pct(s.left) + pct(s.width)) * (W - 2 * inset);
 }
 
-// Scene 09's copy is the story's tallest: the privacy lines and the call
+// Scene 11's copy is the story's tallest: the privacy lines and the call
 // to act. A short stage compacts it and hides none of it (the markup
 // test), so it must still fit: below the stage's top, and above every
 // walked line (scene 07's ring rises nearest). Its height is estimated
@@ -705,7 +705,7 @@ const INLINE_CSS = html.slice(html.indexOf('<style>'), html.indexOf('</style>'))
 const BADGE = decls(/\.app-store-badge,\s*\.google-play-badge \{([^}]*)\}/.exec(INLINE_CSS)[1]);
 const BADGE_ROW = decls(/\n\s*\.store-badges \{([^}]*)\}/.exec(INLINE_CSS)[1]);
 const finale = (function () {
-  const from = story.indexOf('id="scene-10"');
+  const from = story.indexOf('id="scene-11"');
   return story.slice(from, story.indexOf('</section>', from));
 })();
 
@@ -714,7 +714,7 @@ function plainText(markup) {
 }
 function finaleText(re) {
   const m = re.exec(finale);
-  if (!m) throw new Error('scene 10 is missing ' + re);
+  if (!m) throw new Error('scene 11 is missing ' + re);
   return plainText(m[1]);
 }
 
@@ -760,7 +760,7 @@ function finaleBox(vw, vh, W) {
   const list = style('.ws-list', ['.ws-list']), item = style('.ws-list li', ['.ws-list li']);
   const itemM = margins(item, len), listM = margins(list, len);
   const items = (/<ul class="ws-list">([\s\S]*?)<\/ul>/.exec(finale) || ['', ''])[1].split('</li>').map(plainText).filter(Boolean);
-  if (items.length < 4) throw new Error('scene 10 is expected to list its four privacy lines');
+  if (items.length < 4) throw new Error('scene 11 is expected to list its four privacy lines');
   blocks.push({
     h: items.reduce(function (a, t) { return a + wrappedLines(t, FINALE_EM.list, bodyPx, col) * bodyPx * +(item['line-height'] || bodyLh); }, 0) +
       (items.length - 1) * Math.max(itemM[0], itemM[1]),
@@ -803,6 +803,7 @@ const KIND = {
   rail: 'the docked pill meets the rail\'s reach',
   traces: 'the docked pill meets scene 06\'s traces',
   copy: 'a phone stands within a rem of its copy',
+  painting: 'the moon\'s painting meets its copy, the docked pill, the rail or the stage\'s edge',
   finaleTop: 'the finale\'s copy starts above the stage',
   finale: 'the finale\'s copy meets a walked line'
 };
@@ -904,6 +905,28 @@ function checkPhoneCopy(vw, vh, check) {
   });
 }
 
+// The painting stands where a phone would, and is wider for its height.
+function paintingBox(vw, vh, W) {
+  const s = cascade(['.walk-story--pinned .ws-painting'], vw, vh, 'light');
+  if (s.transform !== 'translate(-50%, -50%)') throw new Error('the painting is expected to centre on its place: ' + s.transform);
+  const inset = frameInset(vw, vh, W);
+  const height = cssLength(s.height, { pct: vh, vw: vw, vh: vh });
+  const cx = inset + cssLength(s.left, { pct: W - 2 * inset, vw: vw, vh: vh }), cy = pct(s.top) * vh;
+  return [cx - height / 3, cy - height / 2, cx + height / 3, cy + height / 2];
+}
+function checkPainting(vw, vh, check) {
+  if (vw <= 720) return;
+  stages(vw, vh, function (W, at) {
+    const box = paintingBox(vw, vh, W);
+    const said = ' the painting at [' + box.map(Math.round).join(', ') + ']';
+    const edge = columnRight(vw, vh, W, 'moon', '.walk-story-copy');
+    check(KIND.painting, box[0] - edge >= COPY_CLEAR_PX, at + ':' + said + ' stands clear of its copy, which ends at ' + Math.round(edge));
+    const pill = pillBox(vw, vh, W, 'light', C.pillLabel(C.LIFT_SCENE), true);
+    check(KIND.painting, !boxesOverlap(grow(pill, CLEAR_PX), box), at + ':' + said + ' keeps clear of the docked pill at [' + pill.map(Math.round).join(', ') + ']');
+    check(KIND.painting, !boxesOverlap(railBox(vw, vh, W), box) && box[1] >= 0, at + ':' + said + ' keeps clear of the rail and stays on the stage');
+  });
+}
+
 function checkFinale(vw, vh, check) {
   if (vw <= 720) return;
   stages(vw, vh, function (W, at) {
@@ -920,6 +943,7 @@ const named = function (kind, cond, label) { ok(cond, label); };
   ['on a desktop or tablet, the docked pill keeps clear of every phone', checkPillPhones],
   ['the docked pill keeps clear of the rail, and of scene 06\'s traces', checkRailTraces],
   ['on a desktop or tablet, no phone meets the copy beside it', checkPhoneCopy],
+  ['on a desktop or tablet, the moon\'s painting stands clear', checkPainting],
   ['on a desktop or tablet, the finale stands whole on the stage', checkFinale]
 ].forEach(function (section) {
   console.log('\n=== ' + section[0] + ' ===\n');
@@ -995,6 +1019,7 @@ GRIDS.forEach(function (grid) {
       checkPillPhones(vw, vh, check);
       checkRailTraces(vw, vh, check);
       checkPhoneCopy(vw, vh, check);
+      checkPainting(vw, vh, check);
       checkFinale(vw, vh, check);
       stagesChecked++;
       if (whole) clean++;

@@ -3,7 +3,7 @@
  * order of execution.
  *
  * Without this file, with reduced motion, without sticky or svh, or on a
- * viewport under 560px tall, the story stays ten stacked sections in
+ * viewport under 560px tall, the story stays eleven stacked sections in
  * their finished states: every act in css/walk-story.css reads
  * var(--hold, 1) and nothing sets --hold. Pinned, each frame first reads
  * the scroll position and every moving dot's point, then writes: --hold on
@@ -49,6 +49,8 @@
   var after = document.getElementById('after-walk-story');
   var videoScene = video ? scenes.indexOf(video.closest('.walk-story-scene')) : -1;
   var tracesScene = sceneIndex('traces');
+  var moonScene = sceneIndex('moon');
+  var lift = window.WalkStoryLift;
   var portraitQuery = window.matchMedia('(max-width: 720px)');
   var clearings = root.querySelector('.ws-clearings');
   // Pinned or stacked is decided by the small viewport's height, 100svh,
@@ -158,6 +160,7 @@
       s.hold = -1;   // re-place every dot in the geometry now on screen
       s.lineOpacity = -1;
     });
+    if (lift) lift.measure(portrait);
     current = -1;    // and re-apply the scene, whose pill may dock by width
     readScroll();
   }
@@ -248,6 +251,7 @@
         if (pt) t.dot.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + ')');
       });
       state[m.j].hold = m.hold;
+      if (lift && m.j === moonScene) lift.draw(m.hold);
     });
     for (j = 0; j < n; j++) {
       s = state[j];
@@ -285,7 +289,7 @@
   function settle() {
     var run = height - stageHeight;
     if (run <= 0) return;
-    var raw = (scrollTop - top) / run;
+    var raw = C.progressOf((scrollTop - top) / run);
     if (!demoed && tracesScene !== -1 && window.TracesCairn &&
         raw >= C.holdStartProgress(tracesScene, n) && raw < (tracesScene + 1) / n) {
       demoed = true;
@@ -332,8 +336,8 @@
     settle();
   }
 
-  // Pinned, the story is 14 screens of 100svh, so a resize moves the
-  // page below it by 14 times the change, and pinning or unpinning by
+  // Pinned, the story is 16 screens of 100svh, so a resize moves the
+  // page below it by 16 times the change, and pinning or unpinning by
   // the difference between its two heights. past is how far past its end
   // the reader was before; undefined, they were not past it.
   function keepPast(past) {
@@ -486,7 +490,7 @@
     if (pinned && i !== -1) scrollToScene(i, false);
   });
 
-  // Skipping means skipping: no smooth ride through 14 screens. It
+  // Skipping means skipping: no smooth ride through 16 screens. It
   // lands a pixel past the end: an observer counts an edge that only
   // touches the window as in view, and offsetHeight rounds, so landing
   // on the end could leave the story pinned with nothing in it showing.

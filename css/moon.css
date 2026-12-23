@@ -1,0 +1,64 @@
+/* The moon we all walked. Loaded after walkers-base.css by moon.html alone. */
+
+body.moon {
+  --paper: #EDEBE4;
+  --ink: #F0EBE1;
+  --soft: #C9C1B6;
+  --fog: #A39B91;
+  --dawn: #D4A87A;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --ui: Lato, system-ui, sans-serif;
+  margin: 0;
+  background: #15130F;
+  color: var(--ink);
+}
+body.moon *, body.moon *::before, body.moon *::after { box-sizing: border-box; }
+body.moon [hidden] { display: none; }
+body.moon .walkers-back { position: absolute; }
+
+main { padding: 64px 24px 0; }
+.wall { display: grid; justify-content: center; gap: 28px clamp(36px, 6vw, 88px); }
+#painting { display: block; width: min(100vw - 48px, 520px); aspect-ratio: 2 / 3; background: var(--paper); box-shadow: 0 18px 60px rgba(0, 0, 0, .5); }
+
+.words { max-width: 27rem; }
+.words h1 { font: 300 clamp(44px, 5.4vw, 76px)/.98 var(--serif); margin: 0; text-wrap: balance; }
+.words .now { margin: 26px 0 0; font: 400 26px/1.25 var(--serif); }
+#moon-name { display: block; }
+#moon-night { display: block; min-height: 1.4em; margin-top: 5px; font: 400 15px/1.4 var(--ui); color: var(--fog); font-variant-numeric: tabular-nums; }
+#said { list-style: none; margin: 20px 0 0; padding: 0; font: 400 21px/1.4 var(--serif); color: var(--soft); }
+#said:empty { display: none; }
+#said li + li { margin-top: 5px; }
+#hint { margin: 20px 0 0; font: 400 21px/1.4 var(--serif); color: var(--soft); }
+#hint:empty { display: none; }
+.tools { min-height: 44px; margin: 18px 0 0 -12px; }
+.tools button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--dawn); font: 400 15px var(--ui); cursor: pointer; transition: color .3s; }
+.tools button:hover { color: var(--ink); }
+.tools button:focus-visible { outline: 2px solid var(--dawn); outline-offset: -4px; }
+
+@media (min-width: 860px) {
+  .wall { grid-template-columns: auto minmax(0, 27rem); align-items: center; }
+  #painting { width: min(46vw, (100svh - 128px) * 2 / 3, 640px); min-width: 300px; }
+}
+
+#before { max-width: 1080px; margin: 0 auto; padding-top: clamp(64px, 12vh, 120px); }
+#before h2, .after h2 { font: 300 clamp(34px, 5vw, 48px)/1.06 var(--serif); margin: 0; text-wrap: balance; }
+#moons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, 40vw), 1fr)); gap: 28px 20px; list-style: none; margin: 26px 0 0; padding: 0; }
+#moons button { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+#moons canvas { display: block; width: 100%; aspect-ratio: 2 / 3; margin-bottom: 9px; background: var(--paper); opacity: .25; transition: opacity 1s; }
+#moons .is-dry canvas { opacity: 1; }
+#moons .title { display: block; font: 400 20px/1.2 var(--serif); }
+#moons .when { display: block; margin-top: 2px; font: 400 14px/1.4 var(--ui); color: var(--fog); }
+#moons button:hover .title, #moons [aria-current] .title { color: var(--dawn); }
+#moons button:focus-visible { outline: 2px solid var(--dawn); outline-offset: 5px; }
+
+.after { max-width: 34rem; margin: 0 auto; padding: clamp(64px, 12vh, 120px) 0 64px; }
+.after p { font: 400 20px/1.5 var(--serif); color: var(--soft); margin: 18px 0 0; }
+.after a { color: var(--ink); }
+.after a:hover, .after a:focus-visible { color: var(--dawn); }
+.after .stores { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.after .stores a { font: 700 14px/44px var(--ui); color: var(--dawn); }
+.after .stores a:hover, .after .stores a:focus-visible { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tools button, #moons canvas { transition: none; }
+}

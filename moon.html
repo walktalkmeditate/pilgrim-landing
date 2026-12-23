@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function () {
+      var p = location.pathname;
+      if (p.endsWith('.html') && p !== '/404.html') {
+        history.replaceState(null, '',
+          p.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+          + location.search + location.hash);
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The moon we all walked · Pilgrim</title>
+  <meta name="description" content="One ink painting for every moon, grown from everyone's walks. A few walks raise a hill and plant its pines, and nobody can tell whose they were.">
+  <link rel="canonical" href="https://pilgrimapp.org/moon">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The moon we all walked">
+  <meta property="og:description" content="One ink painting for every moon, grown from everyone's walks. A few walks raise a hill and plant its pines, and nobody can tell whose they were.">
+  <meta property="og:url" content="https://pilgrimapp.org/moon">
+  <meta property="og:site_name" content="Pilgrim">
+  <meta property="og:image" content="https://pilgrimapp.org/assets/og-moon.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="One moon on four of its nights: an empty sheet at first, then hills, pines and birds.">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The moon we all walked">
+  <meta name="twitter:description" content="One ink painting for every moon, grown from everyone's walks. A few walks raise a hill and plant its pines, and nobody can tell whose they were.">
+  <meta name="twitter:image" content="https://pilgrimapp.org/assets/og-moon.png">
+  <meta name="twitter:image:alt" content="One moon on four of its nights: an empty sheet at first, then hills, pines and birds.">
+
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/pilgrim-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "The moon we all walked",
+    "url": "https://pilgrimapp.org/moon",
+    "description": "One ink painting for every moon, grown from everyone's walks. A few walks raise a hill and plant its pines, and nobody can tell whose they were.",
+    "image": "https://pilgrimapp.org/assets/og-moon.png",
+    "isPartOf": { "@type": "WebSite", "name": "Pilgrim", "url": "https://pilgrimapp.org" }
+  }
+  </script>
+
+  <script defer src="https://analytics.walktalkmeditate.org/script.js" data-website-id="29086588-fb14-43db-84b6-2528fa3f47fa"></script>
+
+  <link rel="stylesheet" href="/css/walkers-base.css">
+  <link rel="stylesheet" href="/css/moon.css">
+</head>
+<body class="walker moon">
+
+  <a href="/" class="walkers-back">&larr; pilgrimapp.org</a>
+
+  <main>
+    <div class="wall">
+      <canvas id="painting" width="1000" height="1500" role="img" aria-label="A sheet of paper, not painted yet"></canvas>
+      <div class="words">
+        <h1>The moon we all walked</h1>
+        <p class="now"><span id="moon-name">&nbsp;</span> <span id="moon-night"></span></p>
+        <ul id="said"></ul>
+        <p id="hint" role="status"></p>
+        <div class="tools">
+          <button type="button" id="grow" hidden data-umami-event="moon-grow">Watch it grow</button>
+          <button type="button" id="save" hidden data-umami-event="moon-save">Save</button>
+        </div>
+        <noscript><p>This painting needs JavaScript. The <a href="/year">year of paintings</a> does not.</p></noscript>
+      </div>
+    </div>
+
+    <section id="before" aria-labelledby="before-title" hidden>
+      <h2 id="before-title">Every moon so far</h2>
+      <ul id="moons"></ul>
+    </section>
+
+    <section class="after">
+      <h2>Nobody can tell which hill is theirs.</h2>
+      <p>People who turn on Walk with the collective in Pilgrim add their walks to one shared count: how far, how long they sat, how long they talked. It never says who, or where.</p>
+      <p>Once a night, if at least three more walks have come in, they go into the painting together. The moon in it is as full as the real one, and the walker reaches the far side when the moon is over. Then a new sheet begins.</p>
+      <p>Your own moon is painted too, from your walks alone. That one stays on your phone.</p>
+      <p>See <a href="/year">a whole year of them</a>, or <a href="/draw">draw a walk here</a>.</p>
+      <p class="stores"><a href="https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056" data-umami-event="click-app-store" data-umami-event-placement="moon-end">App Store</a><a href="https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim" data-umami-event="click-google-play" data-umami-event-placement="moon-end">Google Play</a></p>
+    </section>
+  </main>
+
+  <script defer src="/js/moon-core.js"></script>
+  <script defer src="/js/sheet.js"></script>
+  <script defer src="/js/moon-page.js"></script>
+</body>
+</html>

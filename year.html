@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function () {
+      var p = location.pathname;
+      if (p.endsWith('.html') && p !== '/404.html') {
+        history.replaceState(null, '',
+          p.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+          + location.search + location.hash);
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A year on one scroll · Pilgrim</title>
+  <meta name="description" content="Twelve people walked for a year, and every month became an ink painting. Slide through them, January to December, and open the story behind each one.">
+  <link rel="canonical" href="https://pilgrimapp.org/year">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="A year on one scroll">
+  <meta property="og:description" content="Twelve people walked for a year, and every month became an ink painting. Slide through them, January to December, and open the story behind each one.">
+  <meta property="og:url" content="https://pilgrimapp.org/year">
+  <meta property="og:site_name" content="Pilgrim">
+  <meta property="og:image" content="https://pilgrimapp.org/assets/og-year.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ink paintings of a year of walks, joined side by side.">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="A year on one scroll">
+  <meta name="twitter:description" content="Twelve people walked for a year, and every month became an ink painting. Slide through them, January to December, and open the story behind each one.">
+  <meta name="twitter:image" content="https://pilgrimapp.org/assets/og-year.png">
+  <meta name="twitter:image:alt" content="Ink paintings of a year of walks, joined side by side.">
+
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/pilgrim-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "A year on one scroll",
+  "url": "https://pilgrimapp.org/year",
+  "description": "Twelve people walked for a year, and every month became an ink painting. Slide through them, January to December, and open the story behind each one.",
+  "image": "https://pilgrimapp.org/assets/og-year.png",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Pilgrim",
+    "url": "https://pilgrimapp.org"
+  },
+  "about": {
+    "@type": "CreativeWorkSeries",
+    "@id": "https://pilgrimapp.org/walkers#series",
+    "name": "Twelve Walkers",
+    "url": "https://pilgrimapp.org/walkers"
+  }
+}
+  </script>
+
+  <script defer src="https://analytics.walktalkmeditate.org/script.js" data-website-id="29086588-fb14-43db-84b6-2528fa3f47fa"></script>
+
+  <link rel="stylesheet" href="/css/walkers-base.css">
+  <link rel="stylesheet" href="/css/year.css">
+</head>
+<body class="walker year">
+
+  <a href="/" class="walkers-back">&larr; pilgrimapp.org</a>
+
+  <main class="scroll" tabindex="0" aria-label="A scroll of twelve paintings. It slides sideways.">
+      <span class="rod" aria-hidden="true"></span>
+      <header class="sheet sheet--title">
+        <h1>A year on one scroll</h1>
+        <p>Twelve people, twelve months of walking. Each month became a painting. Slide along, and open the one you want to know.</p>
+      </header>
+      <ol class="months">
+        <li class="month" id="rosa"><a href="/walkers/rosa" draggable="false" data-umami-event="year-open" data-umami-event-walker="rosa"><img src="/assets/year/rosa.webp" alt="Snow falling on white hills under a gray moon. One line of footprints passes a hare and leads to a walker in a red hat, near a small red gate." width="800" height="1200" draggable="false" decoding="async"><span class="words"><span class="when">January</span> <span class="who">Rosa walks the same road every day.</span></span></a></li>
+        <li class="month" id="ben"><a href="/walkers/ben" draggable="false" data-umami-event="year-open" data-umami-event-walker="ben"><img src="/assets/year/ben.webp" alt="A dark blue lake at night with paper lanterns floating on it. A walker in a red hat stands on the bank." width="800" height="1200" draggable="false" decoding="async"><span class="words"><span class="when">February</span> <span class="who">Ben is ninety days sober.</span></span></a></li>
+        <li class="month" id="sarah"><a href="/walkers/sarah" draggable="false" data-umami-event="year-open" data-umami-event-walker="sarah"><img src="/assets/year/sarah.webp" alt="A pale river winding down between misty hills at dawn, under a violet sky. A walker in a red hat stands on the bank." width="800" height="1200" draggable="false" decoding="async" loading="lazy"><span class="words"><span class="when">March</span> <span class="who">Sarah has something to write.</span></span></a></li>
+        <li class="month" id="john"><a href="/walkers/john" draggable="false" data-umami-event="year-open" data-umami-event-walker="john"><img src="/assets/year/john.webp" alt="A field of bluebells reaching to the far hills, with a small red gate where the field ends." width="800" height="1200" draggable="false" decoding="async" loading="lazy"><span class="words"><span class="when">April</span> <span class="who">John lost his wife.</span></span></a></li>
+        <li class="month" id="tomas"><a href="/walkers/tomas" draggable="false" data-umami-event="year-open" data-umami-event-walker="tomas"><img src="/assets/year/tomas.webp" alt="Sharp green mountains rising one behind another out of the mist. A small walker in a red hat follows a stream toward a red gate." width="800" height="1200" draggable="false" decoding="async" loading="lazy"><span class="words"><span class="when">May</span> <span class="who">Tomás is walking to Santiago.</span></span></a></li>
+        <li class="month" id="maya"><a href="/walkers/maya" draggable="false" data-umami-event="year-open" data-umami-event-walker="maya"><img src="/assets/year/maya.webp" alt="A chain of pale blue lakes, each with an island and a pine, running down from the hills to a walker in a red hat." width="800" height="1200" draggable="false" decoding="async" loading="lazy"><span class="words"><span class="when">June</span> <span class="who">Maya can't sit still.</span></span></a></li>
+        <li class="month" id="priya"><a href="/walkers/priya" draggable="false" data-umami-event="year-open" data-umami-event-walker="priya"><img src="/assets/year/priya.webp" alt="A walker in a red hat crossing a long wooden bridge over a river in the rain." width="800" height="1200" draggable="false" decoding="async" loading="lazy"><span class="words"><span class="when">July</span> <span class="who">Priya has twenty minutes.</span></span></a></li>
+        <li class="month" id="daniel"><a href="/walkers/daniel" draggable="false" data-umami-event="year-open" data-umami-event-walker="daniel"><img src="/assets/year/daniel.webp" alt="A full moon and shooting stars over still water, with the moon again on its surface. A walker in a red hat stands beside a frog on a small island." width="800" height="1200" draggable="false" decoding="async" loading="lazy"><span class="words"><span class="when">August</span> <span class="who">Daniel can't sleep.</span></span></a></li>
+        <li class="month" id="amara"><a href="/walkers/amara" draggable="false" data-umami-event="year-open" data-umami-event-walker="amara"><img src="/assets/year/amara.webp" alt="Stone steps climbing through tall cedars under one red gate after another, with a pink tree in bloom beside the first." width="800" height="1200" draggable="false" decoding="async" loading="lazy"><span class="words"><span class="when">September</span> <span class="who">Amara has to decide.</span></span></a></li>
+        <li class="month" id="grace"><a href="/walkers/grace" draggable="false" data-umami-event="year-open" data-umami-event-walker="grace"><img src="/assets/year/grace.webp" alt="A thousand birds winding across an evening sky above a low orange light, and a walker in a red hat below them." width="800" height="1200" draggable="false" decoding="async" loading="lazy"><span class="words"><span class="when">October</span> <span class="who">Grace is far from home.</span></span></a></li>
+        <li class="month" id="elijah"><a href="/walkers/elijah" draggable="false" data-umami-event="year-open" data-umami-event-walker="elijah"><img src="/assets/year/elijah.webp" alt="Tall reeds bending in the wind in front of a large moon, with the red hat of a walker just showing among them." width="800" height="1200" draggable="false" decoding="async" loading="lazy"><span class="words"><span class="when">November</span> <span class="who">Elijah is learning to walk again.</span></span></a></li>
+        <li class="month" id="walter"><a href="/walkers/walter" draggable="false" data-umami-event="year-open" data-umami-event-walker="walter"><img src="/assets/year/walter.webp" alt="One old pine with snow on its branches under a red dusk. A walker in a red hat stands at its foot, and a crow stands nearby." width="800" height="1200" draggable="false" decoding="async" loading="lazy"><span class="words"><span class="when">December</span> <span class="who">Walter is forgetting.</span></span></a></li>
+      </ol>
+      <section class="sheet sheet--end">
+        <h2>Yours is still blank.</h2>
+        <p>Pilgrim paints one of these for every moon you walk. It grows with each walk, on your phone, and it stays there.</p>
+        <p><a href="/draw" data-umami-event="year-open-draw">Draw a walk here</a> and see what it becomes.</p>
+        <div class="stores"><a href="https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056" data-umami-event="click-app-store" data-umami-event-placement="year-end">App Store</a><a href="https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim" data-umami-event="click-google-play" data-umami-event-placement="year-end">Google Play</a></div>
+      </section>
+      <span class="rod" aria-hidden="true"></span>
+  </main>
+
+  <nav class="year-months" aria-label="Months">
+    <ol><li><a href="#rosa" aria-label="January">J<span class="rest">an</span></a></li><li><a href="#ben" aria-label="February">F<span class="rest">eb</span></a></li><li><a href="#sarah" aria-label="March">M<span class="rest">ar</span></a></li><li><a href="#john" aria-label="April">A<span class="rest">pr</span></a></li><li><a href="#tomas" aria-label="May">M<span class="rest">ay</span></a></li><li><a href="#maya" aria-label="June">J<span class="rest">un</span></a></li><li><a href="#priya" aria-label="July">J<span class="rest">ul</span></a></li><li><a href="#daniel" aria-label="August">A<span class="rest">ug</span></a></li><li><a href="#amara" aria-label="September">S<span class="rest">ep</span></a></li><li><a href="#grace" aria-label="October">O<span class="rest">ct</span></a></li><li><a href="#elijah" aria-label="November">N<span class="rest">ov</span></a></li><li><a href="#walter" aria-label="December">D<span class="rest">ec</span></a></li></ol>
+  </nav>
+
+  <footer class="colophon">
+    <p>These walkers are composites, written from the ways people walk with Pilgrim. The app's own brush painted their months.</p>
+    <p><a href="/walkers">Read all twelve</a></p>
+  </footer>
+
+  <script defer src="/js/year.js"></script>
+</body>
+</html>

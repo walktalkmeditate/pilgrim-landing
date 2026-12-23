@@ -207,7 +207,7 @@ function lifeOf(t, i) {
 }
 function at(t, i, hold) { t.scenes[i].setHold(hold); t.fire('walkstory:scene', { index: i }); return lifeOf(t, i); }
 
-eq(SKIES.join(' '), 'dawn dawn day day day golden dusk night night night', 'the scenes\' skies, as the page gives them');
+eq(SKIES.join(' '), 'dawn dawn day day day golden dusk dusk night night night', 'the scenes\' skies, as the page gives them');
 const l = story();
 l.fire('walkstory:enter');
 const dawn = at(l, 1, 0.5);
@@ -220,7 +220,7 @@ const gold = at(l, 5, 0.5);
 ok(gold.length === 1 && gold[0].kids.length === 9 && gold[0].kids.every(function (c) { return c.attrs.class === 'ws-mote' && +c.attrs.cy < 0; }), 'the golden hour: nine motes, drifting above the line');
 const dusk = at(l, 6, 0.5);
 ok(dusk.length === 1 && dusk[0].kids.length === 6 && dusk[0].kids.every(function (f) { return f.attrs.class === 'ws-firefly' && f.kids.length === 2; }), 'dusk: six fireflies, each a glow and a core');
-eq(at(l, 7, 0.5)[0].kids.length, 7, 'night: seven');
+eq(at(l, 8, 0.5)[0].kids.length, 7, 'night: seven');
 eq(at(l, 8, 0.03).length, 0, 'none before the line is walked at all');
 eq(at(l, 8, 0.07)[0].kids.length, 2, 'a short walked line has only a couple, not a swarm');
 l.scenes[8].setHold(0.5); l.tick();

@@ -243,7 +243,7 @@ body.constellation .ws-honor-theirs { stroke-dasharray: 0.01 0.012; opacity: 0.6
 }
 .ws-photos-open:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 .ws-photos-open::after { content: " →"; }
-/* Text links only: scene 10's store badges are links in the copy too. */
+/* Text links only: scene 11's store badges are links in the copy too. */
 .walk-story-copy p a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
 .ws-list { list-style: none; padding: 0; margin: 1rem 0; }
 .ws-list li { margin: 0.3rem 0; }
@@ -684,7 +684,7 @@ body.constellation .ws-photo-km { paint-order: stroke; stroke: var(--ws-star-gro
    clips instead, and overflow: clip makes no scroll container, so
    sticky still works. Scenes already clip themselves. --- */
 
-.walk-story--pinned { height: calc(10 * 1.4 * 100svh); overflow: clip; }
+.walk-story--pinned { height: calc(11.5 * 1.4 * 100svh); overflow: clip; }
 .walk-story--pinned .walk-story-stage { position: sticky; top: 0; height: 100svh; }
 .walk-story--pinned .walk-story-atmosphere { display: block; position: absolute; top: 0; left: 0; right: 0; height: 100lvh; }
 .walk-story--pinned .ws-sky { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
@@ -1380,4 +1380,53 @@ body.walk-story-pinned .page-walker-figure { pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ws-life { display: none; }
+}
+
+/* --- 08 · The moon. The line lifts (js/walk-story-lift.js), ink runs
+   down from it, and each layer of the painting is the whole picture with
+   more of it painted, so a mask is all a reveal needs. --- */
+
+.ws-painting { position: relative; aspect-ratio: 2 / 3; width: min(100%, 420px); overflow: hidden; border-radius: 2px; background: #efeade; box-shadow: 0 50px 90px -40px rgba(12, 8, 20, 0.7), 0 14px 30px -18px rgba(12, 8, 20, 0.5); }
+.ws-ink { position: absolute; inset: 0; width: 100%; height: 100%; --k: clamp(0, (var(--hold, 1) - var(--from)) / var(--for), 1); }
+/* Before its turn a layer is off: its mask's soft edge would show the
+   ink of the layers before it too soon. */
+.ws-ink:not(.ws-ink--0) { opacity: clamp(0, calc(var(--k) * 8), 1); }
+.ws-ink--1 { --from: 0.38; --for: 0.14; -webkit-mask-image: linear-gradient(#000 calc(25% + var(--k) * 50%), transparent calc(35% + var(--k) * 50%)); mask-image: linear-gradient(#000 calc(25% + var(--k) * 50%), transparent calc(35% + var(--k) * 50%)); }
+.ws-ink--2 { --from: 0.5; --for: 0.12; -webkit-mask-image: radial-gradient(ellipse 130% 34% at 43% 80%, #000 calc(var(--k) * 115% - 15%), transparent calc(var(--k) * 115%)); mask-image: radial-gradient(ellipse 130% 34% at 43% 80%, #000 calc(var(--k) * 115% - 15%), transparent calc(var(--k) * 115%)); }
+.ws-ink--3 { --from: 0.62; --for: 0.1; -webkit-mask-image: linear-gradient(75deg, #000 calc(40% + var(--k) * 60%), transparent calc(50% + var(--k) * 60%)); mask-image: linear-gradient(75deg, #000 calc(40% + var(--k) * 60%), transparent calc(50% + var(--k) * 60%)); }
+.ws-ink--4 { --from: 0.72; --for: 0.12; -webkit-mask-image: linear-gradient(to top, #000 calc(var(--k) * 90% - 20%), transparent calc(var(--k) * 90%)); mask-image: linear-gradient(to top, #000 calc(var(--k) * 90% - 20%), transparent calc(var(--k) * 90%)); }
+.ws-ink--5 { --from: 0.82; --for: 0.15; -webkit-mask-image: radial-gradient(circle farthest-corner at 27% 20%, #000 calc(var(--k) * 125% - 25%), transparent calc(var(--k) * 125%)); mask-image: radial-gradient(circle farthest-corner at 27% 20%, #000 calc(var(--k) * 125% - 25%), transparent calc(var(--k) * 125%)); }
+
+.walk-story--pinned .walk-story-scene[data-scene="moon"] .walk-story-line { z-index: 2; pointer-events: none; }
+.ws-lift { display: none; }
+.walk-story--pinned .ws-lift { display: inline; fill: none; stroke: currentColor; stroke-width: var(--ws-stroke); stroke-linecap: round; stroke-linejoin: round; }
+.walk-story--pinned .ws-lift--ink { stroke: #26406a; }
+/* It starts as the walked line it takes over from, and ends inked over. */
+.ws-lift { --woken: clamp(0, var(--hold, 1) / 0.08, 1); }
+.ws-lift path { opacity: calc((0.35 + 0.65 * var(--woken)) * (1 - clamp(0, (var(--hold, 1) - 0.44) / 0.1, 1))); }
+.ws-lift circle { opacity: calc((0.35 + 0.35 * var(--woken)) * (1 - clamp(0, (var(--hold, 1) - 0.82) / 0.04, 1))); }
+.ws-lift--ink { opacity: var(--woken); }
+
+.ws-becomes { list-style: none; margin: 0; padding: 0; font-family: var(--font-body, inherit); font-size: clamp(1.05rem, 1.35vw, 1.3rem); line-height: 1.75; }
+.ws-becomes li { opacity: clamp(0, calc((var(--hold, 1) - var(--at)) / 0.06), 1); }
+.ws-year { opacity: clamp(0, calc((var(--hold, 1) - var(--at)) / 0.06), 1); margin: 0.9rem 0 0; font-size: clamp(1.05rem, 1.35vw, 1.3rem); }
+.ws-year:focus-within { opacity: 1; }
+
+.walk-story--pinned .ws-painting { position: absolute; left: 68%; top: 47%; height: min(78%, 800px, 60vw); width: auto; transform: translate(-50%, -50%); }
+/* From 721 to 1000px the pill docks up the stage's right side, so there the
+   copy narrows and the painting takes what is left: beside the pill on a
+   stage as wide as it is tall, above it on a taller one
+   (js/walk-story-pill.test.js). */
+@media (min-width: 721px) and (max-width: 1024px) {
+  .walk-story--pinned .walk-story-scene[data-scene="moon"] .walk-story-copy { width: 34%; }
+}
+@media (min-width: 721px) and (max-width: 1000px) {
+  .walk-story--pinned .ws-painting { left: 67.5%; height: min(78%, 82vw - 4.5rem, 2 * (53% - 21.25vw - 3.8rem)); }
+}
+@media (min-width: 721px) and (max-width: 1000px) and (min-aspect-ratio: 1/1) {
+  .walk-story--pinned .ws-painting { left: calc(68.5% - 4.05rem); height: min(78%, 84vw - 17.5rem); }
+}
+@media (max-width: 720px) {
+  .walk-story--pinned .ws-painting { position: relative; grid-column: 1 / -1; grid-row: 2; left: auto; top: auto; transform: none; justify-self: center; height: 100%; max-height: calc(88vw * 1.5); }
+  .ws-becomes { font-size: 0.98rem; line-height: 1.5; }
 }

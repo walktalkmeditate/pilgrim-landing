@@ -34,12 +34,12 @@ function near(actual, expected, label, tol) {
 
 console.log('\n=== the scene table ===\n');
 
-eq(C.SCENES.length, 10, 'ten scenes');
+eq(C.SCENES.length, 11, 'eleven scenes');
 eq(C.SCENES.map(function (s) { return s.id; }).join(','),
-  'set-out,wander,stillness,honor,seek,traces,home,give,others,yours-alone', 'scenes in story order');
+  'set-out,wander,stillness,honor,seek,traces,home,moon,give,others,yours-alone', 'scenes in story order');
 ok(C.SCENES.every(function (s) { return C.SKIES.indexOf(s.sky) !== -1; }), 'every scene wears a known sky');
 eq(C.SCENES[0].sky, 'dawn', 'the story opens at dawn');
-eq(C.SCENES[8].sky, 'night', 'and ends at night');
+eq(C.SCENES[10].sky, 'night', 'and ends at night');
 ok(C.SCENES.every(function (s, i) {
   return i === 0 || C.SKIES.indexOf(s.sky) >= C.SKIES.indexOf(C.SCENES[i - 1].sky);
 }), 'the sky never runs backward');
@@ -48,7 +48,14 @@ console.log('\n=== storyProgress ===\n');
 
 eq(C.storyProgress(0, 1000, 5000, 800), 0, 'above the story is 0');
 eq(C.storyProgress(1000, 1000, 5000, 800), 0, 'the story\'s top is 0');
-near(C.storyProgress(3100, 1000, 5000, 800), 0.5, 'halfway through the pinned run is 0.5');
+// The moon's scene is half as long again, so the run counts in lengths.
+near(C.storyProgress(1000 + 4200 * 3 / C.STORY_LENGTH, 1000, 5000, 800), 3 / 11, 'three lengths in, three scenes have passed');
+near(C.storyProgress(1000 + 4200 * (C.LIFT_SCENE + 0.75) / C.STORY_LENGTH, 1000, 5000, 800), (C.LIFT_SCENE + 0.5) / 11, 'the moon\'s scene is half over after three quarters of a length');
+near(C.storyProgress(1000 + 4200 * (C.LIFT_SCENE + 2.5) / C.STORY_LENGTH, 1000, 5000, 800), (C.LIFT_SCENE + 2) / 11, 'and the scenes after it run at the common pace');
+[-0.2, 0, 0.3, 0.64, 0.7, 0.75, 0.9, 1, 1.3].forEach(function (r) {
+  near(C.runOf(C.progressOf(r)), r, 'the run and the progress undo each other at ' + r);
+});
+ok(C.progressOf(-0.1) < 0 && C.progressOf(1.1) > 1, 'what lies outside the story stays outside it');
 eq(C.storyProgress(9999, 1000, 5000, 800), 1, 'below the story is 1');
 eq(C.storyProgress(1200, 1000, 800, 800), 0, 'a story no taller than its stage never divides by zero');
 
@@ -93,25 +100,33 @@ ok(C.PAST_LINE_OPACITY_FAR_COMPACT < C.PAST_LINE_OPACITY_COMPACT && C.PAST_LINE_
 eq(C.lineOpacity(4, 5, true), C.PAST_LINE_OPACITY_COMPACT, 'on a phone the scene just walked keeps the quieter opacity');
 eq(C.lineOpacity(2, 5, true), C.PAST_LINE_OPACITY_FAR_COMPACT,
   'on a phone an older line fades to a trace: a narrow screen folds the whole walk into one knot');
-eq(C.lineOpacity(0, 7, true), C.PAST_LINE_OPACITY_FAR_COMPACT, 'even the first line, by scene 08');
+eq(C.lineOpacity(0, 8, true), C.PAST_LINE_OPACITY_FAR_COMPACT, 'even the first line, by scene 09');
 eq(C.lineOpacity(5, 5, true), 1, 'on a phone the line being walked is still full');
-eq(C.lineOpacity(8, 9, true), C.PAST_LINE_OPACITY_COMPACT, 'on a phone the finale keeps the line home, which runs below its copy');
-eq(C.lineOpacity(7, 9, true), 0, 'but the older lines run under the finale\'s copy, so they are put away');
-eq(C.lineOpacity(9, 9, true), 1, 'on a phone the finale keeps its own last metres and the walker');
-eq(C.lineOpacity(8, 9), C.PAST_LINE_OPACITY, 'on a desktop the finale keeps the whole walk');
+eq(C.lineOpacity(9, 10, true), C.PAST_LINE_OPACITY_COMPACT, 'on a phone the finale keeps the line home, which runs below its copy');
+eq(C.lineOpacity(8, 10, true), 0, 'but the older lines run under the finale\'s copy, so they are put away');
+eq(C.lineOpacity(10, 10, true), 1, 'on a phone the finale keeps its own last metres and the walker');
+eq(C.lineOpacity(9, 10), C.PAST_LINE_OPACITY, 'on a desktop the finale keeps the whole walk');
+// In the moon's scene the walked line lifts into the painting, so none is
+// left on the ground; once painted, the walk is there again.
+eq(C.SCENES[C.LIFT_SCENE].id, 'moon', 'the lift is the moon\'s scene');
+for (let j = 0; j < C.LIFT_SCENE; j++) {
+  ok(C.lineOpacity(j, C.LIFT_SCENE) === 0 && C.lineOpacity(j, C.LIFT_SCENE, true) === 0, 'line ' + (j + 1) + ' has left the ground while it lifts');
+  eq(C.lineOpacity(j, C.LIFT_SCENE + 1), C.PAST_LINE_OPACITY, 'and lies where it was walked in the scene after');
+}
+eq(C.lineOpacity(6, C.LIFT_SCENE + 1, true), C.PAST_LINE_OPACITY_COMPACT, 'on a phone the line home counts as the last one walked: the next sets out from it');
 
 console.log('\n=== lineOpacityAt: the lines hand over with the scroll ===\n');
 
-// x = p * 10 is the story in scenes. Through a scene's hold every line
+// x = p * 11 is the story in scenes. Through a scene's hold every line
 // wears lineOpacity; across the crossfade into the next it eases from
 // one to the other, driven by the scroll like the fronts, both ways.
 [false, true].forEach(function (compact) {
   const tag = compact ? 'phone' : 'desktop';
   let holdsOk = true;
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 11; i++) {
     [C.FADE, 0.5, 1 - C.FADE].forEach(function (l) {
-      for (let j = 0; j < 10; j++) {
-        if (Math.abs(C.lineOpacityAt(j, (i + l) / 10, 10, compact) - C.lineOpacity(j, i, compact)) > 1e-12) holdsOk = false;
+      for (let j = 0; j < 11; j++) {
+        if (Math.abs(C.lineOpacityAt(j, (i + l) / 11, 11, compact) - C.lineOpacity(j, i, compact)) > 1e-12) holdsOk = false;
       }
     });
   }
@@ -119,18 +134,18 @@ console.log('\n=== lineOpacityAt: the lines hand over with the scroll ===\n');
   let worst = 0;
   const lastAt = [];
   for (let k = 0; k <= 9000; k++) {
-    for (let j = 0; j < 10; j++) {
-      const o = C.lineOpacityAt(j, k / 9000, 10, compact);
+    for (let j = 0; j < 11; j++) {
+      const o = C.lineOpacityAt(j, k / 9000, 11, compact);
       if (k) worst = Math.max(worst, Math.abs(o - lastAt[j]));
       lastAt[j] = o;
     }
   }
   ok(worst < 0.01, tag + ': no line jumps: a 1/9000 scroll step moves none by 0.01 or more  (' + worst.toFixed(4) + ')');
 });
-near(C.lineOpacityAt(5, (6 - C.FADE) / 10, 10, false), 1, 'the line just walked is still whole as the crossfade begins');
-near(C.lineOpacityAt(5, (6 + C.FADE) / 10, 10, false), C.PAST_LINE_OPACITY, 'and has stepped back by the time the next hold begins');
-near(C.lineOpacityAt(6, (6 - C.FADE) / 10, 10, false), 0, 'the next scene\'s line arrives with its scene, from nothing');
-const midway = C.lineOpacityAt(5, 6 / 10, 10, false);
+near(C.lineOpacityAt(5, (6 - C.FADE) / 11, 11, false), 1, 'the line just walked is still whole as the crossfade begins');
+near(C.lineOpacityAt(5, (6 + C.FADE) / 11, 11, false), C.PAST_LINE_OPACITY, 'and has stepped back by the time the next hold begins');
+near(C.lineOpacityAt(6, (6 - C.FADE) / 11, 11, false), 0, 'the next scene\'s line arrives with its scene, from nothing');
+const midway = C.lineOpacityAt(5, 6 / 11, 11, false);
 ok(midway > C.PAST_LINE_OPACITY && midway < 1, 'at the boundary itself the hand-over is under way  (' + midway.toFixed(3) + ')');
 
 console.log('\n=== inkTurns and inkVeil: the ink changes out of sight ===\n');
@@ -166,23 +181,23 @@ console.log('\n=== skyWeights and layerOpacities ===\n');
 
 function sum(w) { return Object.keys(w).reduce(function (a, k) { return a + w[k]; }, 0); }
 let sumsOk = true, maxStep = 0, prev = null;
-for (let i = 0; i <= 900; i++) {
-  const w = C.skyWeights(i / 900, 10);
+for (let i = 0; i <= 990; i++) {
+  const w = C.skyWeights(i / 990, 11);
   if (Math.abs(sum(w) - 1) > 1e-9) sumsOk = false;
   if (prev) C.SKIES.forEach(function (s) { maxStep = Math.max(maxStep, Math.abs(w[s] - prev[s])); });
   prev = w;
 }
 ok(sumsOk, 'sky weights sum to 1 everywhere');
 // An eased blend is steepest halfway, at 1.5 times the linear rate
-// (0.042 per 1/900 step), so the bound is set just above that.
-ok(maxStep < 0.07, 'the sky never snaps: a 1/900 scroll step moves no weight by 0.07 or more  (' + maxStep.toFixed(4) + ')');
+// (0.042 per 1/990 step), so the bound is set just above that.
+ok(maxStep < 0.07, 'the sky never snaps: a 1/990 scroll step moves no weight by 0.07 or more  (' + maxStep.toFixed(4) + ')');
 // A linear blend of golden into dusk spends a long stretch as flat mud;
 // an eased one holds each sky longer and crosses the middle quickly.
-const quarter = C.skyWeights((6 - C.FADE / 2) / 10, 10);
+const quarter = C.skyWeights((6 - C.FADE / 2) / 11, 11);
 ok(quarter.dusk > 0 && quarter.dusk < 0.25, 'the crossfade eases: a quarter of the way in, the next sky has less than a quarter  (' + quarter.dusk.toFixed(3) + ')');
-near(C.skyWeights(6 / 10, 10).dusk, 0.5, 'and is even at the boundary', 1e-9);
+near(C.skyWeights(6 / 11, 11).dusk, 0.5, 'and is even at the boundary', 1e-9);
 C.SCENES.forEach(function (s, i) {
-  const w = C.skyWeights(C.holdStartProgress(i, 10) + 0.3 / 10, 10);
+  const w = C.skyWeights(C.holdStartProgress(i, 11) + 0.3 / 11, 11);
   eq(w[s.sky], 1, 'through scene ' + (i + 1) + '\'s hold the sky is its own: ' + s.sky);
 });
 eq(C.layerOpacities({ dawn: 0, day: 0, golden: 0.7, dusk: 0.3, night: 0 }).join(','), '0,0,1,0.3,0',
@@ -213,10 +228,10 @@ eq(C.lineInk('honor', 0.44), C.honorReveal(0.44).ink, 'Honor inks on the stage\'
 console.log('\n=== pillLabel and holdStartProgress ===\n');
 
 eq(C.pillLabel(0), 'Begin walking', 'scene 1 invites');
-for (let i = 1; i <= 8; i++) eq(C.pillLabel(i), 'Keep walking', 'scene ' + (i + 1) + ' keeps walking');
-eq(C.pillLabel(9), null, 'scene 10 has no pill: its store badges end the story');
-near(C.holdStartProgress(3, 10), (3 + 0.12) / 10, 'a jump aims at the start of the scene\'s hold');
-const landed = C.sceneAt(C.holdStartProgress(3, 10), 10);
+for (let i = 1; i <= 9; i++) eq(C.pillLabel(i), 'Keep walking', 'scene ' + (i + 1) + ' keeps walking');
+eq(C.pillLabel(10), null, 'scene 11 has no pill: its store badges end the story');
+near(C.holdStartProgress(3, 11), (3 + 0.12) / 11, 'a jump aims at the start of the scene\'s hold');
+const landed = C.sceneAt(C.holdStartProgress(3, 11), 11);
 eq(landed.index, 3, 'and lands inside the scene it names');
 near(C.holdLocal(landed.local), 0, 'at the very start of its hold', 1e-9);
 
@@ -226,32 +241,32 @@ console.log('\n=== sceneScrollTop and runScene: a turned phone keeps its scene =
 // and the two pinned layouts differ: the story's height is in svh and the
 // page above it reflows with the width. So the scene is carried across,
 // never the raw scroll position.
-const portrait = { top: 1480, height: 10 * 1.4 * 844, stage: 844 };
-const desktop = { top: 1210, height: 10 * 1.4 * 900, stage: 900 };
+const portrait = { top: 1480, height: C.STORY_LENGTH * 1.4 * 844, stage: 844 };
+const desktop = { top: 1210, height: C.STORY_LENGTH * 1.4 * 900, stage: 900 };
 [portrait, desktop].forEach(function (g, gi) {
   const tag = gi ? '1440x900' : '390x844';
-  for (let i = 0; i < 10; i++) {
-    const y = C.sceneScrollTop(i, 10, g.top, g.height, g.stage);
-    eq(C.runScene(y, g.top, g.height, g.stage, 10), i, tag + ': scrolling to scene ' + (i + 1) + ' puts it on stage');
-    const at = C.sceneAt(C.storyProgress(y, g.top, g.height, g.stage), 10);
+  for (let i = 0; i < 11; i++) {
+    const y = C.sceneScrollTop(i, 11, g.top, g.height, g.stage);
+    eq(C.runScene(y, g.top, g.height, g.stage, 11), i, tag + ': scrolling to scene ' + (i + 1) + ' puts it on stage');
+    const at = C.sceneAt(C.storyProgress(y, g.top, g.height, g.stage), 11);
     const hold = C.holdLocal(at.local);
     ok(hold >= 0 && hold < 0.01, tag + ': at the start of its hold  (' + hold.toFixed(4) + ')');
   }
 });
 let roundTrip = true;
-for (let i = 0; i < 10; i++) {
-  const kept = C.runScene(C.sceneScrollTop(i, 10, portrait.top, portrait.height, portrait.stage), portrait.top, portrait.height, portrait.stage, 10);
-  const back = C.sceneScrollTop(kept, 10, desktop.top, desktop.height, desktop.stage);
-  if (C.runScene(back, desktop.top, desktop.height, desktop.stage, 10) !== i) roundTrip = false;
+for (let i = 0; i < 11; i++) {
+  const kept = C.runScene(C.sceneScrollTop(i, 11, portrait.top, portrait.height, portrait.stage), portrait.top, portrait.height, portrait.stage, 11);
+  const back = C.sceneScrollTop(kept, 11, desktop.top, desktop.height, desktop.stage);
+  if (C.runScene(back, desktop.top, desktop.height, desktop.stage, 11) !== i) roundTrip = false;
 }
 ok(roundTrip, 'the scene kept in one pinned layout is the scene landed on in another');
-eq(C.runScene(portrait.top - 1, portrait.top, portrait.height, portrait.stage, 10), -1, 'above the story there is no scene to keep');
-eq(C.runScene(portrait.top, portrait.top, portrait.height, portrait.stage, 10), 0, 'at its top the first scene is on stage');
-eq(C.runScene(portrait.top + portrait.height - portrait.stage, portrait.top, portrait.height, portrait.stage, 10), 9,
+eq(C.runScene(portrait.top - 1, portrait.top, portrait.height, portrait.stage, 11), -1, 'above the story there is no scene to keep');
+eq(C.runScene(portrait.top, portrait.top, portrait.height, portrait.stage, 11), 0, 'at its top the first scene is on stage');
+eq(C.runScene(portrait.top + portrait.height - portrait.stage, portrait.top, portrait.height, portrait.stage, 11), 10,
   'at the end of the run the last scene is on stage');
-eq(C.runScene(portrait.top + portrait.height - portrait.stage + 1, portrait.top, portrait.height, portrait.stage, 10), -1,
+eq(C.runScene(portrait.top + portrait.height - portrait.stage + 1, portrait.top, portrait.height, portrait.stage, 11), -1,
   'past the run, with the stage scrolling away, there is none');
-eq(C.runScene(1200, 1000, 800, 800, 10), -1, 'a story no taller than its stage keeps no scene');
+eq(C.runScene(1200, 1000, 800, 800, 11), -1, 'a story no taller than its stage keeps no scene');
 
 console.log('\n=== labelScale ===\n');
 

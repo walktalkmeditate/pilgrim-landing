@@ -1,0 +1,89 @@
+/* A year on one scroll. Loaded after walkers-base.css by year.html alone. */
+
+body.year {
+  --paper: #EDEBE4;
+  --brush: #2C241E;
+  --ink: #F0EBE1;
+  --fog: #A39B91;
+  --dawn: #D4A87A;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --ui: Lato, system-ui, sans-serif;
+  /* The sheets are two by three, and each one is painted over the edge of the one before. */
+  --h: clamp(300px, 100svh - 250px, 860px);
+  --w: calc(var(--h) * 2 / 3);
+  --lap: calc(var(--w) * .2);
+  /* Eased at both ends, so no edge shows where one sheet begins. */
+  --melt: linear-gradient(to right, transparent, rgba(0, 0, 0, .04) calc(var(--lap) * .12), rgba(0, 0, 0, .16) calc(var(--lap) * .26), rgba(0, 0, 0, .5) calc(var(--lap) * .5), rgba(0, 0, 0, .84) calc(var(--lap) * .74), rgba(0, 0, 0, .96) calc(var(--lap) * .88), #000 var(--lap));
+  margin: 0;
+  background: #15130F;
+  color: var(--ink);
+}
+body.year *, body.year *::before, body.year *::after { box-sizing: border-box; }
+
+/* Fixed, it would lie on the paintings. */
+body.year .walkers-back { position: absolute; }
+
+.scroll {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 64px;
+  padding: 14px clamp(20px, 6vw, 90px) 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.scroll::-webkit-scrollbar { display: none; }
+.scroll:focus-visible { outline: 1px solid var(--dawn); outline-offset: -2px; }
+.scroll.is-held { cursor: grabbing; scroll-behavior: auto; user-select: none; }
+
+.rod { position: relative; z-index: 20; flex: none; width: 14px; height: calc(var(--h) + 20px); margin: -10px -4px 0; border-radius: 3px; background: linear-gradient(to right, #2B1C13, #7A5338 38%, #4A3020 70%, #20140D); box-shadow: 0 0 22px rgba(0, 0, 0, .55); }
+
+.sheet { flex: none; height: var(--h); background: var(--paper); color: var(--brush); }
+.sheet--title { width: calc(min(78vw, 470px) + var(--lap)); padding: 0 calc(var(--lap) + 12px) 0 clamp(26px, 4vw, 48px); display: flex; flex-direction: column; justify-content: center; }
+.sheet--title h1 { font: 300 clamp(46px, calc(var(--h) * .115), 76px)/.98 var(--serif); margin: 0; }
+.sheet--title p { font: 400 clamp(18px, calc(var(--h) * .034), 21px)/1.45 var(--serif); margin: 22px 0 0; }
+
+.sheet--end { width: calc(min(84vw, 480px) + var(--lap)); margin-left: calc(var(--lap) * -1); padding: 0 clamp(24px, 4vw, 44px) 0 calc(var(--lap) + 24px); display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 13; -webkit-mask-image: var(--melt); mask-image: var(--melt); }
+.sheet--end h2 { font: 300 clamp(32px, calc(var(--h) * .07), 46px)/1.04 var(--serif); margin: 0; }
+.sheet--end p { font: 400 clamp(17px, calc(var(--h) * .032), 20px)/1.45 var(--serif); margin: 16px 0 0; }
+.sheet--end p a { color: #6E4F27; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.sheet--end p a:hover, .sheet--end p a:focus-visible { color: var(--brush); }
+.sheet--end .stores { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 18px; }
+.sheet--end .stores a { font: 700 14px/44px var(--ui); color: #6E4F27; }
+.sheet--end .stores a:hover, .sheet--end .stores a:focus-visible { color: var(--brush); }
+
+.months { display: flex; flex: none; list-style: none; margin: 0; padding: 0; }
+.month { flex: none; width: var(--w); margin-left: calc(var(--lap) * -1); scroll-margin-inline: calc(50vw - var(--w) / 2); }
+.month a { display: block; color: inherit; -webkit-user-drag: none; }
+.month a:focus-visible { outline: none; }
+.month img { display: block; width: var(--w); height: var(--h); -webkit-mask-image: var(--melt); mask-image: var(--melt); -webkit-user-drag: none; }
+.month .words { display: block; padding: 16px 10px 4px calc(var(--lap) + 4px); }
+.month .when { display: block; font: 400 13px var(--ui); color: var(--fog); }
+.month .who { display: inline-block; margin-top: 5px; font: 400 clamp(20px, calc(var(--h) * .038), 25px)/1.18 var(--serif); text-wrap: balance; }
+.month a:hover .who, .month a:focus-visible .who { color: var(--dawn); }
+.month a:focus-visible .who { outline: 2px solid var(--dawn); outline-offset: 5px; border-radius: 2px; }
+
+.year-months { padding: 0 clamp(8px, 4vw, 48px); }
+.year-months ol { display: flex; justify-content: center; list-style: none; margin: 0; padding: 0; }
+.year-months a { display: block; position: relative; min-width: 24px; padding: 0 clamp(4px, 1.1vw, 14px); font: 400 13px/44px var(--ui); color: var(--fog); text-align: center; transition: color .3s; }
+.year-months a:hover, .year-months a:focus-visible, .year-months a[aria-current] { color: var(--ink); }
+.year-months a:focus-visible { outline: 2px solid var(--dawn); outline-offset: -4px; }
+.year-months a[aria-current]::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: 9px; border-bottom: 1px solid var(--dawn); }
+.year-months a.is-now { color: var(--dawn); }
+@media (max-width: 639px) {
+  .year-months li { flex: 1; }
+  .year-months a { padding: 0; }
+  .year-months .rest { display: none; }
+}
+
+.colophon { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 40px; padding: 34px clamp(20px, 6vw, 90px) 48px; }
+.colophon p { font: italic 400 17px/1.45 var(--serif); color: var(--fog); margin: 0; max-width: 56ch; }
+.colophon a { color: var(--ink); }
+.colophon a:hover, .colophon a:focus-visible { color: var(--dawn); }
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll { scroll-behavior: auto; }
+  .year-months a { transition: none; }
+}

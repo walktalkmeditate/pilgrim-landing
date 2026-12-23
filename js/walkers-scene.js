@@ -1,4 +1,4 @@
-/* Scene 09 · Others: the fan of twelve walkers comes alive. Marks this
+/* Scene 10 · Others: the fan of twelve walkers comes alive. Marks this
  * month with a moonlit halo and a caption, inks the branches of chapters
  * already read (localStorage, never sent), and starts the whisper's mote
  * and the footsteps. The core is DOM-free so js/walkers-scene.test.js can

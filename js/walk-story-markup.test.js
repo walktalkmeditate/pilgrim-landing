@@ -4,7 +4,7 @@
    Run via:  node js/walk-story-markup.test.js
 
    Static checks on the shipped page, not on proxies:
-   - the ten scenes are the core's ten, in its order, wearing its skies;
+   - the eleven scenes are the core's eleven, in its order, wearing its skies;
    - every phone string is one the app really shows (cited per string);
    - the Honor stage is the bake's, byte for byte, in both geometries;
    - nothing in the story is a bare .story or waits on the page's
@@ -41,13 +41,13 @@ const start = html.indexOf('<section class="walk-story"');
 const end = html.indexOf('<div id="after-walk-story">');
 const story = start !== -1 && end > start ? html.slice(start, end) : '';
 
-console.log('\n=== one story, ten scenes, the core\'s order ===\n');
+console.log('\n=== one story, eleven scenes, the core\'s order ===\n');
 
 ok(story.length > 0, 'index.html carries the story, closed by #after-walk-story');
 eq(count(html, '<section class="walk-story"'), 1, 'exactly one story');
 const scenes = Array.from(story.matchAll(
   /<section class="walk-story-scene[^"]*" id="scene-(\d+)" data-scene="([a-z-]+)" data-sky="([a-z]+)" aria-labelledby="scene-\d+-title">/g));
-eq(scenes.length, 10, 'ten scenes');
+eq(scenes.length, 11, 'eleven scenes');
 scenes.forEach(function (m, i) {
   eq(+m[1], i + 1, 'scene ' + (i + 1) + ' is #scene-' + (i + 1));
   eq(m[2], C.SCENES[i].id, 'scene ' + (i + 1) + ' is ' + C.SCENES[i].id);
@@ -59,12 +59,13 @@ story.split(/(?=<section class="walk-story-scene)/).slice(1).forEach(function (b
   eq(h2 ? count(h2[2], '<em>') : 0, 1, 'scene ' + (i + 1) + '\'s headline has exactly one italic word');
   ok(b.indexOf('walk-story-line--landscape') !== -1 && b.indexOf('walk-story-line--portrait') !== -1,
     'scene ' + (i + 1) + ' carries its own line in both geometries');
-  eq(count(b, 'class="ws-dot"'), 2, 'scene ' + (i + 1) + ' has a walker dot in each geometry');
+  // The moon's line is the whole walk, lifted: no walker is out on it.
+  if (C.SCENES[i].id !== 'moon') eq(count(b, 'class="ws-dot"'), 2, 'scene ' + (i + 1) + ' has a walker dot in each geometry');
 });
 
 console.log('\n=== the rail ===\n');
 
-// Tab order is DOM order: after scene 10, the pill would never be reached
+// Tab order is DOM order: after scene 11, the pill would never be reached
 // tabbing forward, and the first Tab after the skip link would jump from
 // scene 01 to scene 04's first link.
 const firstScene = story.indexOf('<section class="walk-story-scene');
@@ -74,8 +75,8 @@ ok(story.indexOf('<a class="walk-story-pill"') !== -1 && story.indexOf('<a class
   'and so does the pill');
 ok(story.indexOf('<a class="walk-story-skip"') < story.indexOf('<nav class="walk-story-rail"'),
   'the skip link is still the story\'s first stop');
-const rail = Array.from(story.matchAll(/<a href="#scene-(\d+)" aria-label="Scene (\d+) of 10: ([^"]+)"><\/a>/g));
-eq(rail.length, 10, 'ten rail links');
+const rail = Array.from(story.matchAll(/<a href="#scene-(\d+)" aria-label="Scene (\d+) of 11: ([^"]+)"><\/a>/g));
+eq(rail.length, 11, 'eleven rail links');
 rail.forEach(function (m, i) {
   ok(+m[1] === i + 1 && +m[2] === i + 1, 'rail ' + (i + 1) + ' points at its own scene');
   eq(m[3], C.SCENES[i].name, 'rail ' + (i + 1) + ' names ' + C.SCENES[i].name);
@@ -236,7 +237,9 @@ const sceneBlock = function (n) {
 };
 ['landscape', 'portrait'].forEach(function (g) {
   let prevEnd = null;
-  for (let n = 1; n <= 10; n++) {
+  for (let n = 1; n <= C.SCENES.length; n++) {
+    // The moon's scene draws the whole walk, lifted (js/walk-story-lift.test.js).
+    if (C.SCENES[n - 1].id === 'moon') continue;
     const block = sceneBlock(n);
     const from = block.indexOf('walk-story-line--' + g);
     const svg = block.slice(from, block.indexOf('</svg>', from));
@@ -253,7 +256,7 @@ const sceneBlock = function (n) {
     }
     if (prevEnd) {
       ok(Math.abs(start[0] - prevEnd[0]) < 0.5 && Math.abs(start[1] - prevEnd[1]) < 0.5,
-        g + ' · scene ' + n + ' starts where scene ' + (n - 1) + ' ended  (' + start + ' vs ' + prevEnd + ')');
+        g + ' · scene ' + n + ' starts where the line before it ended  (' + start + ' vs ' + prevEnd + ')');
     }
     prevEnd = end;
   }
@@ -265,13 +268,13 @@ Array.from(sceneBlock(7).matchAll(/class="ws-line" d="M[\d. ]+C[\d. ]+ ([\d.]+) 
   // a right angle into the ring; a short last handle makes that a hairpin.
   if (!i) ok(+m[4] - +m[2] >= 60, 'scene 7 (landscape): the approach\'s last handle is long enough (' + (+m[4] - +m[2]) + ') to curl into the ring, not kink');
 });
-const finalePortrait = sceneBlock(10).slice(sceneBlock(10).indexOf('walk-story-line--portrait'));
+const finalePortrait = sceneBlock(11).slice(sceneBlock(11).indexOf('walk-story-line--portrait'));
 ok(/class="ws-moon-lit" data-cx="[\d.]+" data-cy="[\d.]+" data-r="[\d.]+"/.test(finalePortrait) && /class="ws-moon-halo"/.test(finalePortrait),
   'on a phone the finale has its moon too, painted to tonight\'s phase, so it does not end on empty sky');
-const followers = Array.from(sceneBlock(8).matchAll(/class="ws-follower" d="([^"]+)"/g)).map(function (m) { return m[1]; });
-const walked = Array.from(sceneBlock(8).matchAll(/class="ws-line" d="([^"]+)"/g)).map(function (m) { return m[1]; });
-eq(followers.length, 2, 'scene 8 has a follower in each geometry');
-ok(followers.every(function (d, i) { return d !== walked[i]; }), 'scene 8: whoever follows walks beside your line, not hidden under it');
+const followers = Array.from(sceneBlock(9).matchAll(/class="ws-follower" d="([^"]+)"/g)).map(function (m) { return m[1]; });
+const walked = Array.from(sceneBlock(9).matchAll(/class="ws-line" d="([^"]+)"/g)).map(function (m) { return m[1]; });
+eq(followers.length, 2, 'scene 9 has a follower in each geometry');
+ok(followers.every(function (d, i) { return d !== walked[i]; }), 'scene 9: whoever follows walks beside your line, not hidden under it');
 
 const fogScene = sceneBlock(5);
 const fogStops = Array.from(fogScene.matchAll(/<radialGradient id="ws-fog[^"]*">([\s\S]*?)<\/radialGradient>/g)).map(function (m) { return m[1]; });
@@ -299,12 +302,12 @@ console.log('\n=== acts and ways out ===\n');
 eq(count(story, 'data-seek-door'), 1, 'one seek door, keyed by data-seek-door');
 ok(/<svg class="wisp"/.test(story) && story.indexOf('id="cairn-stack"') !== -1, 'the wisp and the cairn live in the story');
 ok(story.indexOf('data-umami-event="click-app-store"') !== -1 && story.indexOf('data-umami-event="click-google-play"') !== -1,
-  'scene 10 carries both store badges, events unchanged');
-ok(story.indexOf('href="/privacy"') !== -1, 'scene 10 links the privacy policy');
-const finale = story.slice(story.indexOf('id="scene-10"'), story.indexOf('</section>', story.indexOf('id="scene-10"')));
+  'scene 11 carries both store badges, events unchanged');
+ok(story.indexOf('href="/privacy"') !== -1, 'scene 11 links the privacy policy');
+const finale = story.slice(story.indexOf('id="scene-11"'), story.indexOf('</section>', story.indexOf('id="scene-11"')));
 ok(finale.indexOf('What you make on a walk stays on your phone, unless you choose to share it.') !== -1,
-  'scene 10 says what stays on the phone, and that sharing is the walker\'s choice');
-ok(story.indexOf('data-umami-event="walk-with-me-demo"') !== -1, 'scene 8 carries the demo walk');
+  'scene 11 says what stays on the phone, and that sharing is the walker\'s choice');
+ok(story.indexOf('data-umami-event="walk-with-me-demo"') !== -1, 'scene 9 carries the demo walk');
 ok(story.indexOf('data-umami-event="enter-seek"') !== -1, 'scene 5 carries the way into /seek');
 ok(/<video class="ws-video"[^>]*poster="assets\/screenshots\/03_meditation\.png"/.test(story),
   'the meditation video has a poster for Low Power Mode and reduced motion');
@@ -328,9 +331,9 @@ ok(css.indexOf('var(--hold, 1) / ' + C.HONOR.inkEnd + ',') !== -1, 'Honor inks o
 ok(css.indexOf('(var(--hold, 1) - ' + C.HONOR.closingAt + ') / ') !== -1, 'the closing line waits for ' + C.HONOR.closingAt);
 ok(css.indexOf('(var(--hold, 1) - var(--at)) / ' + C.HONOR.momentFade) !== -1, 'moments surface over ' + C.HONOR.momentFade);
 ok(/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.ws-ring[^}]*animation:\s*none/.test(css), 'reduced motion stills the breathing ring');
-const pinnedHeight = css.match(/\.walk-story--pinned \{ height: calc\((\d+) \* ([\d.]+) \* 100svh\)/);
-ok(!!pinnedHeight && +pinnedHeight[1] === C.SCENES.length && Math.round(+pinnedHeight[2] * 100) === C.SCENE_VH,
-  'the pinned story is ' + C.SCENES.length + ' scenes of ' + C.SCENE_VH + 'svh, the core\'s SCENE_VH  (' + (pinnedHeight && pinnedHeight.slice(1).join(' x ')) + ')');
+const pinnedHeight = css.match(/\.walk-story--pinned \{ height: calc\(([\d.]+) \* ([\d.]+) \* 100svh\)/);
+ok(!!pinnedHeight && +pinnedHeight[1] === C.STORY_LENGTH && Math.round(+pinnedHeight[2] * 100) === C.SCENE_VH,
+  'the pinned story is ' + C.STORY_LENGTH + ' lengths of ' + C.SCENE_VH + 'svh, the core\'s SCENE_VH  (' + (pinnedHeight && pinnedHeight.slice(1).join(' x ')) + ')');
 // A path revealed by dashoffset over pathLength 1 with a gap of 1 leaves
 // a zero-length dash at its far end while hidden, and a round cap paints
 // it: a dot announcing where the line will end. A gap of 2 puts the next
@@ -348,7 +351,24 @@ const lastReveal = css.match(/\.ws-summary-timer,\s*\.ws-summary \.ws-stat-row \
 ok(!!lastReveal && +lastReveal[1] + +lastReveal[2] <= 0.55 + 1e-9,
   'scene 07: the summary is whole by hold 0.55, so a reader who stops mid-scene sees a finished screen');
 const share = story.slice(story.indexOf('ws-screen--share'), story.indexOf('ws-safari'));
-ok(share.indexOf('<use href="#ws-streets"/>') !== -1, 'scene 08: the shared page opens over the walk\'s map, as the live page does');
+ok(share.indexOf('<use href="#ws-streets"/>') !== -1, 'scene 09: the shared page opens over the walk\'s map, as the live page does');
+
+console.log('\n=== the moon\'s painting ===\n');
+
+const moonScene = story.slice(story.indexOf('data-scene="moon"'), story.indexOf('</section>', story.indexOf('data-scene="moon"')));
+const layers = Array.from(moonScene.matchAll(/<img class="ws-ink ws-ink--(\d)" src="([^"]+)" alt="" width="(\d+)" height="(\d+)" loading="lazy"/g));
+eq(layers.map(function (m) { return m[1]; }).join(','), '0,1,2,3,4,5', 'the painting is laid in six layers, the bare paper first');
+ok(layers.every(function (m) { return +m[4] === +m[3] * 1.5 && fs.existsSync(path.join(ROOT, m[2])); }), 'each is on disk, a sheet of the app\'s 2:3');
+const inkTimes = layers.slice(1).map(function (m) {
+  const r = new RegExp('\\.ws-ink--' + m[1] + ' \\{ --from: ([\\d.]+); --for: ([\\d.]+);').exec(css);
+  return r ? [+r[1], +r[1] + +r[2]] : [NaN, NaN];
+});
+ok(inkTimes.every(function (t, i) { return t[1] <= 1 && (!i || t[0] >= inkTimes[i - 1][1] - 0.021); }),
+  'each layer waits for the one before it, and the last is whole before the hold ends  (' + JSON.stringify(inkTimes) + ')');
+const becomes = Array.from(moonScene.matchAll(/<li style="--at:([\d.]+)">/g)).map(function (m) { return +m[1]; });
+eq(becomes.length, 4, 'four lines say what became what');
+ok(becomes.every(function (at, i) { return Math.abs(at - inkTimes[i][0]) <= 0.03; }), 'and each arrives with its own layer');
+ok(/<div class="ws-painting" role="img" aria-label="[^"]{40,}">/.test(moonScene), 'the painting is described to those who cannot see it');
 
 console.log('\n=== the goshuin, pressed from the story\'s one walk ===\n');
 
@@ -470,7 +490,7 @@ ok(/\.walk-story-pill\.is-docked\s*\{[^}]*right:/.test(css) && /classList\.toggl
 ['landscape', 'portrait'].forEach(function (g) {
   const boxes = Array.from(story.matchAll(new RegExp('<svg class="walk-story-line walk-story-line--' + g + '" viewBox="([^"]+)" preserveAspectRatio="([^"]+)"', 'g')))
     .map(function (m) { return m[1] + ' / ' + m[2]; });
-  eq(boxes.length, 10, g + ': ten scenes draw the line');
+  eq(boxes.length, 11, g + ': eleven scenes draw the line');
   eq(new Set(boxes).size, 1, g + ': every scene shares one viewBox and alignment, so their lines meet on screen');
 });
 ok(/viewBox="-10 -240 510 1100" preserveAspectRatio="xMinYMax meet"/.test(story),

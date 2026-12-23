@@ -1,4 +1,4 @@
-// The homepage's scene 09: the walk-story's line splits into twelve
+// The homepage's scene 10: the walk-story's line splits into twelve
 // branches, one per walker, January at the top. Each branch's tip curls
 // into that walker's own route and stops at one shared edge; after it come
 // three left-aligned columns, moon · month · sentence. Written into

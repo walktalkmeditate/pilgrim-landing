@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<!-- The /year link card, 1200x630: seven of the twelve paintings joined as on the page.
+     Chrome headless with a 1200x670 window, then crop to 1200x630 (see build-og-walkers.sh). -->
+<html lang="en"><head><meta charset="UTF-8"><title>Render year card</title>
+<style>
+  * { margin: 0; padding: 0; } html, body { width: 1200px; height: 630px; overflow: hidden; background: #15130F; }
+  div { display: flex; height: 510px; margin-top: 60px; }
+  img { height: 510px; width: 340px; flex: none; margin-left: -68px; -webkit-mask-image: linear-gradient(to right, transparent, #000 68px); }
+  img:first-child { margin-left: -90px; }
+</style></head>
+<body><div><img src="../assets/year/ben.webp"><img src="../assets/year/john.webp"><img src="../assets/year/tomas.webp"><img src="../assets/year/daniel.webp"><img src="../assets/year/walter.webp"></div></body></html>

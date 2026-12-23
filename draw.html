@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function () {
+      var p = location.pathname;
+      if (p.endsWith('.html') && p !== '/404.html') {
+        history.replaceState(null, '',
+          p.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+          + location.search + location.hash);
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Draw a walk, get a painting · Pilgrim</title>
+  <meta name="description" content="Draw a line with your finger and it becomes a mountain, a river or a lake, painted in ink by the same brush Pilgrim uses. Nothing you draw leaves your device unless you send it.">
+  <link rel="canonical" href="https://pilgrimapp.org/draw">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Draw a walk, get a painting">
+  <meta property="og:description" content="Draw a line with your finger and it becomes a mountain, a river or a lake, painted in ink by the same brush Pilgrim uses. Nothing you draw leaves your device unless you send it.">
+  <meta property="og:url" content="https://pilgrimapp.org/draw">
+  <meta property="og:site_name" content="Pilgrim">
+  <meta property="og:image" content="https://pilgrimapp.org/assets/og-draw.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="An ink painting of a mountain, a lake and a moon, with the lines someone drew showing beside it.">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Draw a walk, get a painting">
+  <meta name="twitter:description" content="Draw a line with your finger and it becomes a mountain, a river or a lake, painted in ink by the same brush Pilgrim uses. Nothing you draw leaves your device unless you send it.">
+  <meta name="twitter:image" content="https://pilgrimapp.org/assets/og-draw.png">
+  <meta name="twitter:image:alt" content="An ink painting of a mountain, a lake and a moon, with the lines someone drew showing beside it.">
+
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/pilgrim-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Draw a walk, get a painting",
+    "url": "https://pilgrimapp.org/draw",
+    "description": "Draw a line with your finger and it becomes a mountain, a river or a lake, painted in ink by the same brush Pilgrim uses. Nothing you draw leaves your device unless you send it.",
+    "image": "https://pilgrimapp.org/assets/og-draw.png",
+    "isPartOf": { "@type": "WebSite", "name": "Pilgrim", "url": "https://pilgrimapp.org" }
+  }
+  </script>
+
+  <script defer src="https://analytics.walktalkmeditate.org/script.js" data-website-id="29086588-fb14-43db-84b6-2528fa3f47fa" data-exclude-hash="true"></script>
+
+  <link rel="stylesheet" href="/css/walkers-base.css">
+  <link rel="stylesheet" href="/css/draw.css">
+</head>
+<body class="walker draw">
+
+  <a href="/" class="walkers-back">&larr; pilgrimapp.org</a>
+
+  <main>
+    <div class="sheet" id="sheet">
+      <canvas id="painting" width="1000" height="1500" role="img" aria-label="A blank sheet of paper to draw on"></canvas>
+      <canvas id="wet" width="1000" height="1500" aria-hidden="true"></canvas>
+      <div class="sheet-words" id="sheet-words">
+        <h1>Draw a walk</h1>
+        <p>One line, any way you like. Then lift your hand.</p>
+      </div>
+    </div>
+    <div class="under">
+      <p id="hint" role="status"></p>
+      <div class="tools">
+        <button type="button" id="for-me">Draw one for me</button>
+        <button type="button" id="undo" hidden>Undo</button>
+        <button type="button" id="again" hidden>New sheet</button>
+        <button type="button" id="save" hidden data-umami-event="draw-save">Save</button>
+        <button type="button" id="send" hidden data-umami-event="draw-send">Send as a letter</button>
+      </div>
+      <form id="letter-form" hidden>
+        <label for="letter-words">A few words to go with it, if you like</label>
+        <input id="letter-words" type="text" maxlength="140" autocomplete="off">
+        <button type="submit" id="letter-go">Copy the link</button>
+        <input id="letter-link" type="text" readonly hidden aria-label="The link to your letter">
+      </form>
+      <noscript><p>Drawing needs JavaScript. The <a href="/year">year of paintings</a> does not.</p></noscript>
+    </div>
+
+    <section class="after">
+      <h2>In the app you don't draw. You walk.</h2>
+      <p>Pilgrim paints one picture for every moon you walk, with this same brush. Your routes, your climbs, the places you stopped and the weather you had decide what is in it.</p>
+      <p>See <a href="/year">a whole year of them</a>, on one scroll.</p>
+      <p class="stores"><a href="https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056" data-umami-event="click-app-store" data-umami-event-placement="draw-end">App Store</a><a href="https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim" data-umami-event="click-google-play" data-umami-event-placement="draw-end">Google Play</a></p>
+      <p class="small">The season and the hour on this page come from your device's own date and clock. Each new sheet is another place. Nothing you draw leaves it unless you send a letter, and then the drawing and your words travel inside the link itself. We never see them.</p>
+    </section>
+  </main>
+
+  <script defer src="/js/draw-core.js"></script>
+  <script defer src="/js/sheet.js"></script>
+  <script defer src="/js/draw.js"></script>
+</body>
+</html>
