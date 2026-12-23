@@ -44,7 +44,7 @@
 
   var stats = null, routes = null, roads = null, baseline = null, skies = null;
   var routesSettled = false, roadsAsked = false;
-  var shownId = null, imperial = false, revealed = false, current = null;
+  var shownId = null, revealed = false, current = null;
 
   function make(tag, attrs, parent) {
     var n = document.createElementNS(NS, tag);
@@ -114,7 +114,7 @@
     placeEl.hidden = !placeEl.textContent;
     renderSky(entry, at);
     var road = !cosmic && at ? roads.roads[entry.id] : null;
-    var s = (cosmic || road) ? T.since(road, entry.km, baseline, total(), Date.now(), READER_TZ, imperial) : null;
+    var s = (cosmic || road) ? T.since(road, entry.km, baseline, total(), Date.now(), READER_TZ, window.Units.imperial()) : null;
     sinceEl.textContent = s ? s.text : '';
     sinceEl.hidden = !s;
     return s;
@@ -135,7 +135,7 @@
 
   function renderStats() {
     var km = total();
-    var dist = imperial ? km * 0.621371 : km;
+    var imperial = window.Units.imperial(), dist = imperial ? km * 0.621371 : km;
     var parts = [(stats.total_walks || 0).toLocaleString() + ' walks',
       Math.floor(dist).toLocaleString() + (imperial ? ' mi' : ' km')];
     var hours = Math.floor((stats.total_meditation_min || 0) / 60);
@@ -570,12 +570,12 @@
     window.dispatchEvent(new CustomEvent('pilgrim:walkers', { detail: window.PilgrimWalkers }));
   }
 
-  statsEl.addEventListener('click', function () {
-    imperial = !imperial;
+  statsEl.addEventListener('click', window.Units.toggle);
+  window.addEventListener('pilgrim:units', function () {
     if (!stats) return;
     renderStats();
     if (current) {
-      var s = T.since(current.entry.kind === 'cosmic' ? null : roads && roads.roads[current.entry.id], current.entry.km, baseline, total(), Date.now(), READER_TZ, imperial);
+      var s = T.since(current.entry.kind === 'cosmic' ? null : roads && roads.roads[current.entry.id], current.entry.km, baseline, total(), Date.now(), READER_TZ, window.Units.imperial());
       if (s) sinceEl.textContent = s.text;
     }
   });

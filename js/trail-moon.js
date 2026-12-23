@@ -17,13 +17,21 @@
   function worthSeeing(moons) { return moons.filter(function (it) { return it.notes.length >= FEW; })[0]; }
 
   function words(C, it, now) {
+    function make(tag, name, text) { var e = document.createElement(tag); e.className = 'trail-moon-' + name; e.textContent = text; return e; }
     var sum = C.totals(it.notes), n = C.nightOf(it.moon, now), over = now >= it.moon.end;
+    function walked() { return sum.walks.toLocaleString('en-US') + ' walks and ' + window.Units.text(sum.km) + (over ? ' painted it.' : ' so far.'); }
+    var far = make('button', 'sum', walked());
+    far.type = 'button';
+    far.addEventListener('click', window.Units.toggle);
+    window.addEventListener('pilgrim:units', function () { far.textContent = walked(); });
+    link.textContent = 'The moon we all walked';
+    link.className = 'trail-moon-title';
     return [
-      ['title', 'The moon we all walked'],
-      ['when', it.moon.name + (over ? ' ' + it.moon.year : ', night ' + n.night + ' of ' + n.of)],
-      ['sum', sum.walks.toLocaleString('en-US') + ' walks and ' + sum.km.toLocaleString('en-US') + '\u00a0km ' + (over ? 'painted it.' : 'so far.')],
-      ['next', over ? 'The next has just begun.' : 'It grows overnight.'],
-    ].map(function (w) { var e = document.createElement('span'); e.className = 'trail-moon-' + w[0]; e.textContent = w[1]; return e; });
+      link,
+      make('span', 'when', it.moon.name + (over ? ' ' + it.moon.year : ', night ' + n.night + ' of ' + n.of)),
+      far,
+      make('span', 'next', over ? 'The next has just begun.' : 'It grows overnight.'),
+    ];
   }
 
   // It hangs as it was before the last walks came in, and what they added comes up through the paper.
@@ -38,8 +46,9 @@
       brush({ id: 2, moon: it.moon, notes: it.notes, now: end }),
     ]).then(function (was) {
       put(was[still ? 1 : 0], 1);
-      link.replaceChildren.apply(link, [c].concat(words(C, it, now)));
-      link.parentNode.classList.add('is-painted');
+      var box = link.parentNode;
+      box.replaceChildren.apply(box, [c].concat(words(C, it, now)));
+      box.classList.add('is-painted');
       if (still) return;
       new IntersectionObserver(function (seen, eye) {
         if (!seen[seen.length - 1].isIntersecting) return;

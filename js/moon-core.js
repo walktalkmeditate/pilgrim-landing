@@ -61,10 +61,10 @@
 
   function count(n, one) { return n.toLocaleString('en-US') + ' ' + one + (n === 1 ? '' : 's'); }
   // What the walks became, one sentence each, and nothing about what is not in the picture.
-  function said(moon, notes, now) {
+  function said(moon, notes, now, distance) {
     var p = plan(moon, notes, now), s = p.sum, out = [];
     if (!notes.length) return out;
-    out.push(s.km.toLocaleString('en-US') + ' km of road raised the hills.');
+    out.push((distance ? distance(s.km) : s.km.toLocaleString('en-US') + ' km') + ' of road raised the hills.');
     out.push(count(s.walks, 'walk') + ' planted the pines.');
     if (p.water) out.push(count(s.meditation, 'minute') + ' of sitting still filled the ' + p.water.kind + '.');
     if (p.flocks.length) out.push(count(s.talk, 'minute') + ' of talking became the birds.');

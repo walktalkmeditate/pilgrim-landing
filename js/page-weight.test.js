@@ -273,7 +273,8 @@ const BASELINE_KB = {
   // +1.76 (187.78): the moon's scene — the walked line lifts and becomes the painted ridge (js/walk-story-lift.js, css/walk-story.css); the painting's six layers (190 KB of WebP) load only near it
   // +1.48 (189.26): the finished painting asks for a line back (js/walk-story-draw.js, css/walk-story.css); the paper and the brush (js/draw-core.js, js/sheet.js, js/home-sheet.js) load only once it is touched
   // +1.95 (191.21): the moon we all walked hangs under the collective trail once a few nights of walks are in it (js/trail-moon.js, index.html); its brush loads only then, near the screen
-  'index.html':                                 191.21,
+  // +0.73 (191.94): kilometers or miles is one choice for the trail's numbers and the moon's, kept for the next visit (js/units.js)
+  'index.html':                                 191.94,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).
@@ -331,7 +332,8 @@ const BASELINE_KB = {
   'letter.html':                                15.90,
   // The moon we all walked. Its brush (js/moon-worker.js, js/moon-paint.js, js/brush/) loads beside the page.
   // +2.71 (14.25): js/sheet.js now holds the paper too, which this page does not use.
-  'moon.html':                                  14.25,
+  // +0.78 (15.03): and it is kept here too (js/units.js, js/moon-page.js).
+  'moon.html':                                  15.03,
   // The year scroll. Its twelve paintings (740 KB) are pictures and load as they near the screen.
   'year.html':                                   6.81,
   // +2.67: the lantern, hour-specific prompts, and the pocket view.
