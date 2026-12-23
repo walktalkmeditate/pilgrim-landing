@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!-- The /moon link card, 1200x630: one moon on four of its nights, from made-up walks. Chrome
+     headless with a 1200x670 window, then crop to 1200x630 (see build-og-walkers.sh). -->
+<html lang="en"><head><meta charset="UTF-8"><title>Render moon card</title>
+<style>
+  * { margin: 0; padding: 0; } html, body { width: 1200px; height: 630px; overflow: hidden; background: #15130F; }
+  body { display: flex; justify-content: center; align-items: center; gap: 24px; }
+  canvas { width: 264px; height: 396px; background: #EDEBE4; }
+</style></head>
+<body>
+<script src="../js/brush/engine.js"></script><script src="../js/brush/compose.js"></script><script src="../js/brush/scenes.js"></script><script src="../js/brush/marks.js"></script><script src="../js/moon-core.js"></script><script src="../js/moon-paint.js"></script>
+<script>
+  const moon = MoonCore.moonAt(Date.UTC(2027, 3, 20)), nights = Array.from({ length: 13 }, (_, i) => ({ date: new Date(moon.start + (i + 1) * 2.1 * 864e5).toISOString().slice(0, 10), walks: 3 + (i * 7) % 4, km: 8 + (i * 5) % 11, meditation: (i % 2) * 9, talk: ((i + 1) % 3) * 8 }));
+  [0, 3, 7, 13].forEach((n) => {
+    const c = document.createElement('canvas'); c.width = 1000; c.height = 1500; document.body.append(c);
+    c.getContext('2d').drawImage(moonPaint(moon, nights.slice(0, n), n === 13 ? moon.end : moon.start + (n + 1) * 2.1 * 864e5), 0, 0);
+  });
+</script></body></html>

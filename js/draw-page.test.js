@@ -11,7 +11,7 @@ const ok = (c, l) => { if (c) { passed++; console.log('  ✓ ' + l); } else { fa
 const page = read('draw.html'), script = read('js/draw.js'), worker = read('js/draw-worker.js');
 
 console.log('\n=== nothing leaves ===\n');
-ok(![script, worker, read('js/draw-paint.js'), read('js/draw-core.js')].some((s) => /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|umami|localStorage|geolocation/.test(s)), 'no script on this page sends, stores or locates');
+ok(![script, worker, read('js/sheet.js'), read('js/draw-paint.js'), read('js/draw-core.js')].some((s) => /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|umami|localStorage|geolocation/.test(s)), 'no script on this page sends, stores or locates');
 ok(/Nothing you draw leaves/.test(page), 'and the page says so');
 const mail = read('letter.html');
 ok([page, mail].every((h) => /analytics[^>]*data-exclude-hash="true"/.test(h)), 'the visitor count is never told what is in a letter');

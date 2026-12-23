@@ -19,42 +19,9 @@
   function newPlace() { return 1 + Math.floor(Math.random() * 900); }
   var kinds = function () { return strokes.map(function (l) { return C.kindOf(l.s); }); };
 
-  /* The brush: beside the page where it can be, on it where it cannot. */
-  var brush = null, waiting = {};
-  function onPage() {
-    var files = ['engine', 'compose', 'scenes', 'marks'].map(function (f) { return '/js/brush/' + f + '.js'; }).concat('/js/draw-paint.js');
-    var ready = files.reduce(function (before, src) {
-      return before.then(function () {
-        return new Promise(function (done, fail) {
-          var s = document.createElement('script'); s.src = src; s.onload = done; s.onerror = fail; document.head.appendChild(s);
-        });
-      });
-    }, Promise.resolve());
-    return function (job) { return ready.then(function () {
-      // A breath first, so the end of the line is on the screen before the page stops to paint.
-      return new Promise(function (go) { setTimeout(go, 40); });
-    }).then(function () { return window.drawPaint(job.strokes, job.when, job.seed); }); };
-  }
-  function inWorker() {
-    var w = new Worker('/js/draw-worker.js');
-    w.onmessage = function (e) {
-      var d = e.data, f = waiting[d.id];
-      if (!f) return;
-      if (!d.last) { f.part(d.image, d.of); return; }
-      delete waiting[d.id]; f.done(d.image);
-    };
-    w.onerror = function (e) { e.preventDefault(); var all = waiting; waiting = {}; Object.keys(all).forEach(function (k) { all[k].fail(e); }); };
-    return function (job, part) { return new Promise(function (done, fail) { waiting[job.id] = { done: done, fail: fail, part: part }; w.postMessage(job); }); };
-  }
+  var brush = null;
   function ready() {
-    if (!brush) {
-      var able = typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && !!new OffscreenCanvas(1, 1).getContext('2d');
-      if (!able) brush = onPage();
-      else {
-        var beside = inWorker(), here = null;
-        brush = function (j, part) { return here ? here(j) : beside(j, part).catch(function () { here = onPage(); return here(j); }); };
-      }
-    }
+    brush = brush || window.Sheet.brush('/js/draw-worker.js', '/js/draw-paint.js', function (job) { return window.drawPaint(job.strokes, job.when, job.seed); });
     return brush;
   }
 
@@ -221,15 +188,6 @@
     demo++; strokes = []; when = null; seed = newPlace(); repaint(null); forMe.focus();
   });
 
-  /* A mounted print: the painting on paper, with the page's name small underneath. */
-  function print() {
-    var c = document.createElement('canvas'), M = 60, g = c.getContext('2d');
-    c.width = W + M * 2; c.height = H + M * 2 + 44;
-    g.fillStyle = '#EDEBE4'; g.fillRect(0, 0, c.width, c.height);
-    g.drawImage(showing, M, M);
-    g.fillStyle = '#6B6158'; g.font = '26px Lato, sans-serif'; g.textAlign = 'center'; g.fillText('pilgrimapp.org/draw', c.width / 2, H + M + 66);
-    return new Promise(function (done, fail) { c.toBlob(function (b) { if (b) done(b); else fail(new Error('no picture')); }, 'image/jpeg', 0.92); });
-  }
   // Nobody waits for the paint to dry: the last part, if it is here, is shown at once.
   function finish() {
     var end = parts[parts.length - 1];
@@ -240,13 +198,7 @@
   }
   save.addEventListener('click', function () {
     if (!finish()) { tell('The brush is still working. Try again in a moment.'); return; }
-    print().then(function (blob) {
-      var file = new File([blob], 'a-walk-i-drew.jpg', { type: 'image/jpeg' });
-      if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] }))
-        return navigator.share({ files: [file] }).catch(function (e) { if (e.name !== 'AbortError') throw e; });
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
-    }).catch(function (e) { tell('The picture could not be saved. Try once more.'); console.error(e); });
+    window.Sheet.keep(showing, 'pilgrimapp.org/draw', 'a-walk-i-drew.jpg').catch(function (e) { tell('The picture could not be saved. Try once more.'); console.error(e); });
   });
 
   // plgr.im sends a visitor on to pilgrimapp.org/letter, and the browser carries the part after the # along by itself.

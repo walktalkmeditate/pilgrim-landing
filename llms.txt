@@ -97,6 +97,7 @@ place-name etymology.
 - [Walk](https://pilgrimapp.org/walk) — circle walks programme
 - [A year on one scroll](https://pilgrimapp.org/year) — the Twelve Walkers' year as twelve ink paintings, painted with the app's own brush
 - [Draw a walk](https://pilgrimapp.org/draw) — draw a line and it becomes an ink painting, in the browser, with nothing sent anywhere unless you send it to someone as a letter, inside the link itself
+- [The moon we all walked](https://pilgrimapp.org/moon) — one ink painting per moon, grown from everyone's anonymous walk totals, never from fewer than three walks at a time
 - [Press](https://pilgrimapp.org/press) — press kit
 - [GitHub: pilgrim-ios](https://github.com/walktalkmeditate/pilgrim-ios) — iOS source
 - [GitHub: pilgrim-android](https://github.com/walktalkmeditate/pilgrim-android) — Android source
