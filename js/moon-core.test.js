@@ -58,6 +58,7 @@ ok(C.stages(jan, nights(jan, 2), jan.end + 90 * DAY).pop().now === jan.end, 'a m
 console.log('\n=== in words ===\n');
 const said = C.said(jan, nights(jan, 3, { walks: 5, km: 20, meditation: 9, talk: 14 }), jan.start + 9 * DAY).join(' ');
 ok(/60 km/.test(said) && /15 walks/.test(said) && /27 minutes/.test(said) && /42 minutes/.test(said), 'every number is what was walked');
+ok(!C.plan(jan, nights(jan, 3), jan.start + 9 * DAY).sealed && C.plan(jan, nights(jan, 3), jan.end).sealed && !C.plan(jan, [], jan.end).sealed, 'a moon is sealed when it is over, if anyone walked it');
 ok(/^37 mi of road/.test(C.said(jan, nights(jan, 3, { km: 20 }), jan.end, () => '37 mi')[0]), 'in whatever unit it is asked for');
 ok(!/still|talk/i.test(C.said(jan, nights(jan, 3), jan.end).join(' ')), 'and nothing is said about what is not there');
 const kinds = [0, 1, 2, 3, 4].map((i) => { const m = C.moonAt(jan.start + (i * 29.6 + 3) * DAY), a = nights(m, 2, { meditation: 9 }); return [C.plan(m, a, m.end).water.kind, C.said(m, a, m.end).join(' ')]; });

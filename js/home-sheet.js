@@ -7,7 +7,7 @@
   'use strict';
   var C = window.DrawCore, S = window.Sheet;
   // The ground js/draw-paint.js lays under the walker: its height every 30 across, from 500.
-  var GROUND = [1462, 1455, 1453, 1447, 1442, 1443, 1438, 1436, 1442, 1448, 1453, 1451, 1459], STANDS = 610, GOES = 800, STEPS = 14;
+  var GROUND = [1462, 1455, 1453, 1447, 1442, 1443, 1438, 1436, 1442, 1448, 1453, 1451, 1459], STANDS = 610, GOES = 800;
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var sheet = document.querySelector('.ws-painting'), invite = sheet.querySelector('.ws-invite'), doors = sheet.closest('.walk-story-scene').querySelectorAll('.ws-year');
   var about = sheet.getAttribute('aria-label'), words = Array.from(doors, function (d) { return Array.from(d.childNodes); });
@@ -94,12 +94,7 @@
   function setOff() {
     if (walked || still.matches || !walker.animate) return;
     walked = true;
-    var ground = function (x) { var i = (x - 500) / 30, a = Math.floor(i); return GROUND[a] + (GROUND[a + 1] - GROUND[a]) * (i - a); };
-    var way = Array.from({ length: STEPS + 1 }, function (_, i) {
-      var x = STANDS + ((GOES - STANDS) * i) / STEPS, lift = i % 2 ? 4 : 0;
-      return { transform: 'translate(' + ((x - STANDS) / 10).toFixed(2) + 'cqw, ' + ((ground(x) - ground(STANDS) - lift) / 10).toFixed(2) + 'cqw) rotate(' + (i % 2 ? 2 : i && i < STEPS ? -1 : 0) + 'deg)', easing: 'ease-in-out' };
-    });
-    walker.animate(way, { duration: 6300, delay: 500, fill: 'forwards' });
+    S.walk(walker, STANDS, GOES, function (x) { var i = (x - 500) / 30, a = Math.floor(i); return GROUND[a] + (GROUND[a + 1] - GROUND[a]) * (i - a); }, 500);
   }
 
   // Whoever moves on without drawing leaves the painting as it was.

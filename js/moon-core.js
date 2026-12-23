@@ -138,9 +138,18 @@
       sky: some(notes.length, 3.2), sun: -7 + r() * 15, glow: Math.floor(r() * 5),
       water: sum.meditation ? { kind: land.water, x: side(W[0]), y: W[1], wide: W[2] + W[3] * some(sum.meditation, 38), tilt: W[4], seed: moon.k } : null,
       walker: notes.length ? 120 + 760 * age : null,
+      // A moon that is over is finished, so it is sealed, in the corner of the sky the moon is not in.
+      sealed: age === 1 && notes.length > 0, seal: { x: (flip ? 1 - land.moon[0] : land.moon[0]) < 0.5 ? 834 : 56, y: 60, wide: 110 },
     };
   }
 
-  var api = { newMoon: newMoon, moonAt: moonAt, nightOf: nightOf, notesOf: notesOf, timeOf: timeOf, totals: totals, moonsOf: moonsOf, stages: stages, said: said, describe: describe, plan: plan };
+  // The seal, cut in a stone 100 wide: the walker inside a full moon. `moon` is the paper showing through.
+  var SEAL = { moon: 'M50 13C71 12 87 29 87 50C88 71 71 87 50 87C29 88 13 71 13 50C12 29 29 13 50 13Z' };
+  SEAL.stone = 'M7 8C24 4 71 7 93 5C97 25 93 70 96 93C74 97 27 93 7 96C3 73 8 30 7 8Z' + SEAL.moon
+    + 'M45 21C50 30 60 38 70 42C54 46 36 46 20 42C30 38 40 30 45 21Z'
+    + 'M37 47C31 56 28 66 28 76L39 76L41 69L49 69L51 76L62 76C62 66 59 56 53 47Z'
+    + 'M73 30L77 30L77 75L73 75ZM58 53L73 57L73 61L60 57.5Z';
+
+  var api = { newMoon: newMoon, moonAt: moonAt, nightOf: nightOf, notesOf: notesOf, timeOf: timeOf, totals: totals, moonsOf: moonsOf, stages: stages, said: said, describe: describe, plan: plan, SEAL: SEAL };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MoonCore = api;
 })(typeof self !== 'undefined' ? self : this);

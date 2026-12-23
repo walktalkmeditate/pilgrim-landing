@@ -1,0 +1,68 @@
+/* The moon we all walked, hung under the collective trail as a scroll. js/trail-moon.js loads
+ * this with it. Everything on the scroll is measured in its own width (cqw). */
+.trail-moon.is-painted {
+  position: relative; isolation: isolate;
+  display: grid; grid-template: 1fr auto auto auto 1.15fr / clamp(9.75rem, 43vw, 17.5rem) minmax(0, 17rem);
+  column-gap: clamp(1.4rem, 5vw, 3.5rem); row-gap: 0.4rem;
+  width: fit-content; margin: var(--padding-xl) auto 0; padding-inline: var(--padding-md);
+  text-align: left; color: var(--ink);
+}
+.is-painted > :is(a, .trail-moon-when, .trail-moon-sum, .trail-moon-next) { grid-column: 2; justify-self: start; line-height: 1.35; text-wrap: balance; }
+.is-painted > .trail-moon-title { align-self: end; border: 0; color: inherit; font-size: clamp(1.5rem, 3.2vw, 2.1rem); line-height: 1.12; transition: color 0.3s ease; }
+.trail-moon-title:hover { color: var(--stone); }
+/* The whole of it leads to the moon's page, all but the distance, which changes its unit. */
+.trail-moon-title::after { content: ""; position: absolute; inset: 0; }
+.trail-moon-sum { position: relative; z-index: 1; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.trail-moon-sum:focus-visible { outline: 2px solid var(--stone); outline-offset: 3px; }
+.trail-moon-sum, .trail-moon-next { color: var(--ink-fog); }
+
+/* --- the scroll --- */
+.trail-scroll { grid-row: 1 / -1; container-type: inline-size; display: block; }
+.trail-scroll span, .trail-scroll canvas, .trail-scroll img { display: block; }
+.scroll-hung { position: relative; padding-top: 13cqw; transform-origin: 50% 0.6cqw; }
+.scroll-cord { position: absolute; top: 0; left: 0; width: 100%; height: 14cqw; overflow: visible; }
+.scroll-cord path { fill: none; stroke: #9C8358; stroke-width: 0.55; }
+.scroll-cord circle { fill: #8B7355; }
+.scroll-rod { position: relative; z-index: 1; height: 2cqw; margin-inline: -0.6cqw; border-radius: 1cqw; background: linear-gradient(#7A5B42, #4A3426 55%, #33241B); }
+.scroll-drop { position: relative; }
+.scroll-shade { position: absolute; inset: 2cqw 1cqw 0; box-shadow: 0 5cqw 12cqw rgba(20, 14, 10, 0.34), 0 1cqw 3cqw rgba(20, 14, 10, 0.25); opacity: 0; transition: opacity 1.4s ease 1.2s; }
+.scroll-cloth {
+  position: relative; padding: 21cqw 7.5cqw 12cqw;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.2), transparent 5%, transparent 95%, rgba(0, 0, 0, 0.2)),
+    linear-gradient(rgba(0, 0, 0, 0.22), transparent 4%, transparent 95%, rgba(0, 0, 0, 0.3)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='.6'%3E%3Cpath d='M0 8a8 8 0 0 1 16 0M2.7 8a5.3 5.3 0 0 1 10.6 0M5.4 8a2.6 2.6 0 0 1 5.2 0M-8 4a8 8 0 0 1 8-4M8 4a8 8 0 0 0-8-4M8 4a8 8 0 0 1 8-4M16 4a8 8 0 0 0 0 0'/%3E%3C/svg%3E"),
+    var(--cloth);
+}
+.scroll-ribbon { position: absolute; top: 0; left: 30%; width: 3cqw; height: 18.4cqw; background: linear-gradient(90deg, rgba(0, 0, 0, 0.16), transparent 25% 75%, rgba(0, 0, 0, 0.16)), var(--band); box-shadow: 0 0.4cqw 1cqw rgba(0, 0, 0, 0.25); }
+.scroll-ribbon + .scroll-ribbon { left: auto; right: 30%; }
+.scroll-sheet { position: relative; border-block: solid var(--band); border-width: 2.8cqw 0 1.9cqw; box-shadow: 0 0 0 0.25cqw rgba(0, 0, 0, 0.18); }
+.scroll-field { position: relative; overflow: hidden; }
+.scroll-field canvas { width: 100%; height: auto; }
+.scroll-field .scroll-air { position: absolute; inset: 0; height: 100%; }
+.scroll-walker { position: absolute; width: 22%; height: auto; transform-origin: 50% 87%; }
+.scroll-seal { position: absolute; width: 11%; fill: #B3271E; opacity: 0; }
+/* The rod it is rolled on comes down with the cloth, and grows thin as it gives it up. */
+.scroll-fall { position: absolute; inset: 0; pointer-events: none; }
+.scroll-roller { position: absolute; left: -2.6cqw; right: -2.6cqw; bottom: -2.6cqw; height: 4.4cqw; border-radius: 1.2cqw; background: linear-gradient(rgba(255, 255, 255, 0.2), transparent 45%, rgba(0, 0, 0, 0.45)), linear-gradient(90deg, #7D5A3F 3.2cqw, var(--cloth) 3.2cqw calc(100% - 3.2cqw), #7D5A3F calc(100% - 3.2cqw)); }
+
+.scroll-cloth { clip-path: inset(0 -1cqw 95% -1cqw); transition: clip-path 2.8s cubic-bezier(0.35, 0.05, 0.25, 1); }
+.scroll-fall { transform: translateY(-95%); transition: transform 2.8s cubic-bezier(0.35, 0.05, 0.25, 1); }
+.scroll-roller { transform: scaleY(2.1); transition: transform 2.8s cubic-bezier(0.35, 0.05, 0.25, 1); }
+.is-hung .scroll-cloth { clip-path: inset(0 -1cqw 0 -1cqw); }
+.is-hung :is(.scroll-fall, .scroll-roller) { transform: none; }
+.is-hung .scroll-shade { opacity: 1; }
+.is-hung .scroll-hung { animation: scroll-sway 4.6s ease-in-out 2.1s; }
+@keyframes scroll-sway { 18% { transform: rotate(1.1deg); } 40% { transform: rotate(-0.7deg); } 62% { transform: rotate(0.35deg); } 82% { transform: rotate(-0.12deg); } }
+.is-hung .scroll-seal { opacity: 1; animation: scroll-stamp 0.55s cubic-bezier(0.5, 0, 0.9, 0.5) 3.4s backwards; }
+@keyframes scroll-stamp { 0% { opacity: 0; transform: scale(1.9) rotate(-7deg); } 70% { opacity: 1; transform: scale(0.94); } 100% { opacity: 1; transform: none; } }
+
+/* At night the painted moon lights the page, as much as it is lit itself. */
+.scroll-glow { display: none; }
+[data-theme="dark"] .scroll-glow { display: block; position: absolute; z-index: -1; width: 64rem; height: 64rem; margin: -32rem; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(250, 226, 200, 0.34), rgba(250, 222, 200, 0.13) 32%, rgba(245, 215, 200, 0.04) 64%, transparent); opacity: 0; transition: opacity 3.5s ease 1.4s; }
+[data-theme="dark"] .is-hung .scroll-glow { opacity: var(--lit); }
+
+@media (prefers-reduced-motion: reduce) {
+  .is-painted :is(.scroll-cloth, .scroll-fall, .scroll-roller, .scroll-shade, .scroll-glow, .trail-moon-title) { transition: none; }
+  .is-hung :is(.scroll-hung, .scroll-seal) { animation: none; }
+}

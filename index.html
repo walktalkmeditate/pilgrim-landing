@@ -988,34 +988,6 @@
       font-size: 1.125rem;
     }
 
-    /* Once a few nights of walks are in it, the moon itself (js/trail-moon.js). */
-    .trail-moon.is-painted {
-      position: relative;
-      display: grid;
-      grid-template: 1fr auto auto auto 1fr / clamp(8.5rem, 38vw, 15rem) minmax(0, 17rem);
-      column-gap: clamp(1.25rem, 4vw, 2.5rem);
-      row-gap: 0.4rem;
-      width: fit-content;
-      margin: var(--padding-xl) auto 0;
-      padding-inline: var(--padding-md);
-      text-align: left;
-      color: var(--ink);
-    }
-    .trail-moon canvas {
-      grid-row: 1 / -1;
-      width: 100%;
-      height: auto;
-      box-shadow: 0 0.6rem 2rem rgba(44, 36, 30, 0.22);
-    }
-    .is-painted > :is(a, span, button) { grid-column: 2; justify-self: start; line-height: 1.35; text-wrap: balance; }
-    .is-painted > .trail-moon-title { align-self: end; border: 0; color: inherit; font-size: clamp(1.5rem, 3.2vw, 2.1rem); line-height: 1.12; transition: color 0.3s ease; }
-    .trail-moon-title:hover { color: var(--stone); }
-    /* The whole of it leads to the moon's page, all but the distance, which changes its unit. */
-    .trail-moon-title::after { content: ""; position: absolute; inset: 0; }
-    .trail-moon-sum { position: relative; z-index: 1; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
-    .trail-moon-sum:focus-visible { outline: 2px solid var(--stone); outline-offset: 3px; }
-    .trail-moon-sum, .trail-moon-next { color: var(--ink-fog); }
-
     .trail-credit {
       margin-top: var(--padding-xl);
       text-align: center;

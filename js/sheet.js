@@ -24,7 +24,7 @@
       var d = e.data, f = waiting[d.id];
       if (!f) return;
       if (!d.last) { f.part(d.image, d.of); return; }
-      delete waiting[d.id]; f.done(d.image);
+      delete waiting[d.id]; d.image.ground = d.ground; f.done(d.image);
     };
     w.onerror = function (e) { e.preventDefault(); var all = waiting; waiting = {}; Object.keys(all).forEach(function (k) { all[k].fail(e); }); };
     return function (job, part) { return new Promise(function (done, fail) { waiting[job.id] = { done: done, fail: fail, part: part }; w.postMessage(job); }); };
@@ -171,6 +171,16 @@
     sheet.addEventListener('pointercancel', function (e) { if (drawing && e.pointerId === drawing.id) { drawing = null; on.lost(); } });
   }
 
+  // The walker, a picture that stands at from[0], goes to `to` over ground(x), a small step at a time.
+  function walk(walker, from, to, ground, wait) {
+    var steps = Math.max(2, Math.round((to - from) / 14) & ~1);
+    var way = Array.from({ length: steps + 1 }, function (_, i) {
+      var x = from + ((to - from) * i) / steps, lift = i % 2 ? 4 : 0;
+      return { transform: 'translate(' + (((x - from) / 220) * 100).toFixed(2) + '%, ' + (((ground(x) - ground(from) - lift) / 180) * 100).toFixed(2) + '%) rotate(' + (i % 2 ? 2 : i && i < steps ? -1 : 0) + 'deg)', easing: 'ease-in-out' };
+    });
+    return walker.animate(way, { duration: steps * 450, delay: wait, fill: 'forwards' });
+  }
+
   // A mounted print: the painting on paper, with a few words small underneath.
   function print(image, words) {
     var c = document.createElement('canvas'), M = 60, W = image.width, H = image.height, g = c.getContext('2d');
@@ -190,5 +200,5 @@
     });
   }
 
-  window.Sheet = { brush: brush, paper: paper, hand: hand, keep: keep, SKY: SKY, FOOT: FOOT };
+  window.Sheet = { brush: brush, paper: paper, hand: hand, walk: walk, keep: keep, SKY: SKY, FOOT: FOOT };
 })();
