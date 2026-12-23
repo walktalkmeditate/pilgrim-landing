@@ -49,5 +49,13 @@ ok(Math.abs(lake[1] - 600) < 6 && Math.abs(lake[3] - 300) < 12 && Math.abs(lake[
 ok(seen.indexOf(seen.find((s) => s[0] === 'ridge' && s[1].rough === 0)) < seen.indexOf(lake), 'what is farther is painted first, whatever was drawn first');
 ok(seen.includes('pilgrim') && seen.includes('animal fox'), 'someone walks it, and after a few walks there is company');
 
+console.log('\n=== another sheet, another place ===\n');
+const now = { doy: 357, sun: -2, temp: 0 }, lands = Array.from({ length: 60 }, (_, i) => ctx.countryOf(i + 1, now));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+ok(same(ctx.countryOf(9, now), ctx.countryOf(9, now)), 'one sheet stays the same place while it is drawn on');
+ok(new Set(lands.map((l) => JSON.stringify(l.hills))).size >= 10 && new Set(lands.map((l) => l.weather)).size === 3, 'new sheets differ in their hills and their weather');
+ok(lands.every((l) => Math.abs(l.sun - now.sun) <= 3.5), 'but the hour stays the visitor\'s own');
+ok(Array.from({ length: 60 }, (_, i) => ctx.countryOf(i + 1, { doy: 190, sun: 40, temp: 25 })).every((l) => l.weather !== 'snow'), 'and it does not snow in summer');
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 process.exit(failed ? 1 : 0);
