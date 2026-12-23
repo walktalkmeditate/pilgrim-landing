@@ -272,7 +272,8 @@ const BASELINE_KB = {
   // +1.41 (186.02): the stretch walked while you were away is mended like a cracked bowl — wet red lacquer the visit it appears, gold dust settling and drying to gold the visit after, said in one line (js/collective-trail.js +0.55, js/collective-trail-view.js +0.29, index.html +0.57).
   // +1.76 (187.78): the moon's scene — the walked line lifts and becomes the painted ridge (js/walk-story-lift.js, css/walk-story.css); the painting's six layers (190 KB of WebP) load only near it
   // +1.48 (189.26): the finished painting asks for a line back (js/walk-story-draw.js, css/walk-story.css); the paper and the brush (js/draw-core.js, js/sheet.js, js/home-sheet.js) load only once it is touched
-  'index.html':                                 189.26,
+  // +1.95 (191.21): the moon we all walked hangs under the collective trail once a few nights of walks are in it (js/trail-moon.js, index.html); its brush loads only then, near the screen
+  'index.html':                                 191.21,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).

@@ -988,6 +988,28 @@
       font-size: 1.125rem;
     }
 
+    /* Once a few nights of walks are in it, the moon itself (js/trail-moon.js). */
+    .trail-moon.is-painted { margin-top: var(--padding-xl); }
+    .trail-moon.is-painted a {
+      display: inline-grid;
+      grid-template: 1fr auto auto auto 1fr / clamp(8.5rem, 38vw, 15rem) minmax(0, 17rem);
+      column-gap: clamp(1.25rem, 4vw, 2.5rem);
+      row-gap: 0.4rem;
+      text-align: left;
+      color: var(--ink);
+      margin-inline: var(--padding-md);
+    }
+    .trail-moon canvas {
+      grid-row: 1 / -1;
+      width: 100%;
+      height: auto;
+      box-shadow: 0 0.6rem 2rem rgba(44, 36, 30, 0.22);
+    }
+    .trail-moon-title, .trail-moon-when, .trail-moon-sum, .trail-moon-next { grid-column: 2; line-height: 1.35; text-wrap: balance; }
+    .trail-moon-title { align-self: end; font-size: clamp(1.5rem, 3.2vw, 2.1rem); line-height: 1.12; }
+    .trail-moon-sum, .trail-moon-next { color: var(--ink-fog); }
+    .trail-moon a:is(:hover, :focus-visible) .trail-moon-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+
     .trail-credit {
       margin-top: var(--padding-xl);
       text-align: center;
@@ -2206,6 +2228,7 @@
   <script src="js/collective-routes.js"></script>
   <script src="js/collective-trail.js"></script>
   <script src="js/collective-trail-view.js" defer></script>
+  <script src="js/trail-moon.js" defer></script>
   <script src="js/traces-glyphs.js" defer></script>
   <script src="js/traces-cairn.js" defer></script>
   <script src="js/clearing-core.js" defer></script>

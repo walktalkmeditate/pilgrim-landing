@@ -141,6 +141,6 @@
     };
   }
 
-  var api = { newMoon: newMoon, moonAt: moonAt, nightOf: nightOf, notesOf: notesOf, moonsOf: moonsOf, stages: stages, said: said, describe: describe, plan: plan };
+  var api = { newMoon: newMoon, moonAt: moonAt, nightOf: nightOf, notesOf: notesOf, timeOf: timeOf, totals: totals, moonsOf: moonsOf, stages: stages, said: said, describe: describe, plan: plan };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MoonCore = api;
 })(typeof self !== 'undefined' ? self : this);
