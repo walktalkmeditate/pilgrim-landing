@@ -110,6 +110,7 @@ ${walks.map(monthHtml).join('\n')}
       <section class="sheet sheet--end">
         <h2>Yours is still blank.</h2>
         <p>Pilgrim paints one of these for every moon you walk. It grows with each walk, on your phone, and it stays there.</p>
+        <p><a href="/draw" data-umami-event="year-open-draw">Draw a walk here</a> and see what it becomes.</p>
         <div class="stores"><a href="${APP_STORE}" data-umami-event="click-app-store" data-umami-event-placement="year-end">App Store</a><a href="${GOOGLE_PLAY}" data-umami-event="click-google-play" data-umami-event-placement="year-end">Google Play</a></div>
       </section>
       <span class="rod" aria-hidden="true"></span>

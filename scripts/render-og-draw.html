@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- The /draw link card, 1200x630: the lines someone drew, and what they became. Chrome
+     headless with a 1200x670 window, then crop to 1200x630 (see build-og-walkers.sh). -->
+<html lang="en"><head><meta charset="UTF-8"><title>Render draw card</title>
+<style>
+  * { margin: 0; padding: 0; } html, body { width: 1200px; height: 630px; overflow: hidden; background: #15130F; }
+  body { display: flex; justify-content: center; align-items: center; gap: 70px; height: 630px; }
+  canvas { width: 360px; height: 540px; background: #EDEBE4; }
+</style></head>
+<body>
+<canvas id="lines" width="1000" height="1500"></canvas><canvas id="painting" width="1000" height="1500"></canvas>
+<script src="../js/brush/engine.js"></script><script src="../js/brush/compose.js"></script><script src="../js/brush/scenes.js"></script><script src="../js/brush/marks.js"></script><script src="../js/draw-core.js"></script><script src="../js/draw-paint.js"></script>
+<script>
+  const along = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+  const walks = [
+    along(80, (t) => { const e = t < 0.4 ? t / 0.4 : (1 - t) / 0.6; return [120 + 760 * t, 850 - 330 * Math.pow(e, 1.25) + 26 * Math.sin(t * 17) * e]; }),
+    along(60, (t) => { const a = t * 6.283, q = 1 + 0.12 * Math.sin(3 * a + 1); return [430 + 230 * q * Math.cos(a), 1090 + 84 * q * Math.sin(a)]; }),
+    along(60, (t) => [700 + 105 * Math.cos(t * 6.283), 250 + 105 * Math.sin(t * 6.283)]),
+    [[790, 1180]],
+  ];
+  const g = document.getElementById('lines').getContext('2d');
+  g.strokeStyle = g.fillStyle = '#2C241E'; g.lineWidth = 11; g.lineCap = g.lineJoin = 'round';
+  walks.forEach((s) => { g.beginPath(); if (s.length < 2) { g.arc(s[0][0], s[0][1], 10, 0, 7); g.fill(); return; } s.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.stroke(); });
+  document.getElementById('painting').getContext('2d').drawImage(drawPaint(walks, { doy: 292, sun: -2, temp: 12 }, 12), 0, 0);
+</script></body></html>

@@ -31,11 +31,11 @@
     var scroll = document.querySelector('.scroll');
     var months = [].slice.call(document.querySelectorAll('.month'));
     var links = [].slice.call(document.querySelectorAll('.year-months a'));
-    var boxes = [], front = -1, waiting = false;
+    var boxes = [], front = -1, waiting = false, settled = 0;
 
+    // Offsets, not rectangles: rectangles are wrong while Safari is sliding to a month named in the link.
     function measure() {
-      var from = scroll.getBoundingClientRect().left - scroll.scrollLeft;
-      boxes = months.map(function (el) { var r = el.getBoundingClientRect(); return [r.left - from, r.width]; });
+      boxes = months.map(function (el) { return [el.offsetLeft - scroll.offsetLeft, el.offsetWidth]; });
     }
     function mark() {
       waiting = false;
@@ -44,7 +44,11 @@
       front = i;
       links.forEach(function (a, j) { if (j === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     }
-    function soon() { if (!waiting) { waiting = true; root.requestAnimationFrame(mark); } }
+    // And once more at rest, because Safari's last step can come after the frame that was to show it.
+    function soon() {
+      clearTimeout(settled); settled = setTimeout(mark, 200);
+      if (!waiting) { waiting = true; root.requestAnimationFrame(mark); }
+    }
 
     measure(); mark();
     scroll.addEventListener('scroll', soon, { passive: true });

@@ -48,6 +48,8 @@ body.year .walkers-back { position: absolute; }
 .sheet--end { width: calc(min(84vw, 480px) + var(--lap)); margin-left: calc(var(--lap) * -1); padding: 0 clamp(24px, 4vw, 44px) 0 calc(var(--lap) + 24px); display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 13; -webkit-mask-image: var(--melt); mask-image: var(--melt); }
 .sheet--end h2 { font: 300 clamp(32px, calc(var(--h) * .07), 46px)/1.04 var(--serif); margin: 0; }
 .sheet--end p { font: 400 clamp(17px, calc(var(--h) * .032), 20px)/1.45 var(--serif); margin: 16px 0 0; }
+.sheet--end p a { color: #6E4F27; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.sheet--end p a:hover, .sheet--end p a:focus-visible { color: var(--brush); }
 .sheet--end .stores { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 18px; }
 .sheet--end .stores a { font: 700 14px/44px var(--ui); color: #6E4F27; }
 .sheet--end .stores a:hover, .sheet--end .stores a:focus-visible { color: var(--brush); }

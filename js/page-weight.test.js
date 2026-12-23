@@ -321,6 +321,8 @@ const BASELINE_KB = {
   // -3.46 (15.96): the shared css/styles.css lost the Reliquary's rules (-3.24); net of -0.22 of earlier drift.
   'terms.html':                                 15.96,
   'seek.html':                                  16.91,
+  // Draw a walk. The brush (js/brush/, js/draw-worker.js, js/draw-paint.js: 36 KB) loads only once someone draws.
+  'draw.html':                                  10.33,
   // The year scroll. Its twelve paintings (740 KB) are pictures and load as they near the screen.
   'year.html':                                   6.81,
   // +2.67: the lantern, hour-specific prompts, and the pocket view.
