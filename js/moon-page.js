@@ -38,14 +38,34 @@
     });
   }
 
+  // How far is a button: it turns kilometers into miles, here and on the homepage.
+  function say(it, at) {
+    var way = window.Units.text;
+    said.textContent = '';
+    C.said(it.moon, it.notes, at, way).forEach(function (line, i) {
+      var li = document.createElement('li');
+      if (!i) {
+        var b = document.createElement('button'), far = line.split(' of road')[0];
+        b.type = 'button'; b.textContent = far; b.addEventListener('click', window.Units.toggle);
+        li.appendChild(b); line = line.slice(far.length);
+      }
+      li.appendChild(document.createTextNode(line)); said.appendChild(li);
+    });
+  }
+  window.addEventListener('pilgrim:units', function () {
+    if (!hung) return;
+    var held = said.contains(document.activeElement);
+    say(hung, Math.min(now, hung.moon.end));
+    if (held) said.querySelector('button').focus();
+  });
+
   /* Hang a moon on the wall: all at once, or growing from its empty sky. */
   function hang(it, slowly) {
     var mine = ++run, all = C.stages(it.moon, it.notes, now), end = all[all.length - 1];
     var stages = slowly && !still.matches ? all : [end];
     hung = it; showing = null; grow.hidden = save.hidden = true;
     name.textContent = it.moon.name;
-    said.textContent = '';
-    C.said(it.moon, it.notes, end.now).forEach(function (line) { var li = document.createElement('li'); li.textContent = line; said.appendChild(li); });
+    say(it, end.now);
     tellNight(it.moon, end.now);
     tell(it.notes.length ? '' : 'Only sky so far. The first hill rises once three more walks are in.');
     painting.setAttribute('aria-label', C.describe(it.moon, it.notes, end.now));

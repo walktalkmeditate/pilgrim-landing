@@ -3,7 +3,8 @@
  * drawn. The season and the sky come from `when`, and the rest of the country behind it
  * from `seed`, so each new sheet is another place and one sheet stays the same place. Runs in
  * js/draw-worker.js, or on the page where a worker cannot draw. `show`, when given, is handed
- * the unfinished sheet after the far country and after each walk, with which walks were new.
+ * the unfinished sheet after the far country and after each walk, with which walks were new. `alone`
+ * leaves the walker out.
  */
 // Far hills as [middle, half width, height, how far below the horizon], and how often snow or mist comes.
 const COUNTRIES = [
@@ -22,7 +23,7 @@ function countryOf(seed, when) {
   return { hills: hills.map(([x, ...rest]) => [flip ? 1000 - x : x, ...rest]), horizon, glow, sun, weather, gray: weather === 'clear' ? 0 : 0.35 };
 }
 const PARTS = 7;
-function drawPaint(strokes, when, seed, show) {
+function drawPaint(strokes, when, seed, show, alone) {
   const { W, H, mix, clamp, ss, fbm, rng } = Emaki, C = self.DrawCore, X = Scenes.kit, K = Compose.kit;
   const walks = strokes.map((s, i) => ({ s, i, kind: C.kindOf(s) }));
   const lakes = walks.filter((w) => w.kind === 'lake').map((w) => w.s);
@@ -76,6 +77,9 @@ function drawPaint(strokes, when, seed, show) {
 
   if (land.weather === 'mist') X.mist(p, 1010 + (seed % 7) * 22, 34, 0.42, seed + 9);
   if (snow) for (let i = 0, f = rng(seed * 13); i < 190; i++) K.dot(p, f() * W, f() * H, 1.4 + f() * f() * 5, 0.5 + f() * 0.45, [0.99, 0.985, 0.97]);
+
+  // On the homepage the walker is already standing on the paper, so only the ground comes to them.
+  if (alone) { hill({ cx: 700, w: 520, h: 60, base: 1501, seed: 71, tone: 1, sharp: 0.1, rough: 2, mist: 0.6 }); return p.render(); }
 
   // Someone is walking it, on whichever side of the foot of the page has more room.
   const busy = (left) => walks.reduce((n, w) => n + w.s.filter(([x, y]) => y > 1230 && x < 500 === left).length, 0);

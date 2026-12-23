@@ -106,9 +106,10 @@ function page(opts) {
       return Promise.resolve({ ok: true, json: function () { return Promise.resolve(JSON.parse(JSON.stringify(body))); } });
     },
     IntersectionObserver: function (fn, o) { observers.push({ fn: fn, margin: o && o.rootMargin, io: this }); this.observe = function () {}; this.disconnect = function () {}; },
-    CustomEvent: function (type, init) { this.type = type; this.detail = init.detail; },
-    dispatchEvent: function (e) { dispatched.push(e); },
-    addEventListener: function () {},
+    CustomEvent: function (type, init) { this.type = type; this.detail = init && init.detail; },
+    heard: {},
+    dispatchEvent: function (e) { dispatched.push(e); (this.heard[e.type] || []).forEach(function (f) { f(e); }); },
+    addEventListener: function (type, f) { (this.heard[type] = this.heard[type] || []).push(f); },
     requestAnimationFrame: function (f) { f(); },
     innerWidth: 1440, innerHeight: 900,
     localStorage: {
@@ -124,6 +125,7 @@ function page(opts) {
   win.document.hidden = false;
   vm.runInContext(read('js/moon.js'), win);
   vm.runInContext(read('js/collective-routes.js'), win);
+  vm.runInContext(read('js/units.js'), win);
   vm.runInContext(read('js/collective-trail.js'), win);
   vm.runInContext(read('js/collective-trail-view.js'), win);
   return { ids: ids, observers: observers, dispatched: dispatched, asked: asked, win: win, ticks: ticks };
@@ -200,8 +202,12 @@ var STATS = { total_walks: 494, total_distance_km: 1253.8, total_meditation_min:
 
   p.ids['trail-stats'].click();
   eq(p.ids['trail-stats'].textContent, '494 walks · 779 mi · 8 hrs stillness', 'a tap gives miles');
+  eq(p.win.localStorage.store['pilgrim-units'], 'mi', 'kept for the next visit');
   p.ids['trail-stats'].click();
   ok(/1,253 km/.test(p.ids['trail-stats'].textContent), 'and another, km again');
+  p.win.Units.toggle();
+  ok(/779 mi/.test(p.ids['trail-stats'].textContent), 'the unit chosen anywhere else is followed here');
+  p.win.Units.toggle();
 
   console.log('\n=== since you were last here, the sky there, and tomorrow ===\n');
 

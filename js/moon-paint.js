@@ -1,7 +1,8 @@
 /* Paints the moon we all walked with the app's own brush (js/brush/). js/moon-core.js decides
- * where everything stands; this only draws it, farthest first.
+ * where everything stands; this only draws it, farthest first. `bare` leaves the walker and the
+ * seal to the page, and the picture then says how high the ground is, every 20 across.
  */
-function moonPaint(moon, notes, now) {
+function moonPaint(moon, notes, now, bare) {
   const { W, H, PIG: P, ss, mix, rng } = Emaki, X = Scenes.kit, K = Compose.kit;
   const plan = self.MoonCore.plan(moon, notes, now), snow = moon.month === 11 || moon.month < 2 ? 0.75 : 0;
   const temp = 12 - 13 * Math.cos(((moon.doy - 20) / 365) * 6.283), at = plan.moon;
@@ -37,10 +38,20 @@ function moonPaint(moon, notes, now) {
     X.flow(p, Array.from({ length: 160 }, (_, i) => { const t = i / 159; return [water.x + Math.sin(t * 7.5 + a) * (30 + 130 * t) * (1 - 0.35 * t), water.y + t * (H - water.y + 40), mix(3, water.wide, Math.pow(t, 1.6))]; }));
   }
   [...plan.groves].sort((a, b) => a.y - b.y).forEach((g) => X.islet(p, g.x, g.y, 0.6 + 0.62 * ss(1030, 1400, g.y), rng(g.seed), g.n));
+  let ground = null;
   if (plan.walker !== null) {
     const top = hill({ cx: plan.flip ? 380 : 620, w: 800, h: 84, base: 1488, seed: moon.k + 71, tone: 1, sharp: 0.1, rough: 2, mist: 0.6 });
-    X.pilgrim(p, plan.walker, top(Math.round(plan.walker)) + 5, 104, 1);
+    if (bare) ground = Array.from({ length: 51 }, (_, i) => Math.round(top(Math.min(999, i * 20))) + 5);
+    else X.pilgrim(p, plan.walker, top(Math.round(plan.walker)) + 5, 104, 1);
   }
   if (snow && notes.length) for (let i = 0, f = rng(moon.k * 13); i < 150; i++) K.dot(p, f() * W, f() * H, 1.3 + f() * f() * 4.5, 0.5 + f() * 0.4, [0.99, 0.985, 0.97]);
-  return p.render();
+  const picture = p.render();
+  if (plan.sealed && !bare) {
+    const g = picture.getContext('2d'), s = plan.seal;
+    g.save(); g.translate(s.x, s.y); g.scale(s.wide / 100, s.wide / 100);
+    g.fillStyle = '#F3EDE0'; g.fill(new Path2D(self.MoonCore.SEAL.moon));
+    g.fillStyle = '#B3271E'; g.fill(new Path2D(self.MoonCore.SEAL.stone), 'evenodd'); g.restore();
+  }
+  picture.ground = ground;
+  return picture;
 }

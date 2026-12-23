@@ -1386,16 +1386,36 @@ body.walk-story-pinned .page-walker-figure { pointer-events: none; }
    down from it, and each layer of the painting is the whole picture with
    more of it painted, so a mask is all a reveal needs. --- */
 
-.ws-painting { position: relative; aspect-ratio: 2 / 3; width: min(100%, 420px); overflow: hidden; border-radius: 2px; background: #efeade; box-shadow: 0 50px 90px -40px rgba(12, 8, 20, 0.7), 0 14px 30px -18px rgba(12, 8, 20, 0.5); }
+.ws-painting { position: relative; container-type: inline-size; aspect-ratio: 2 / 3; width: min(100%, 420px); overflow: hidden; border-radius: 2px; background: #efeade; box-shadow: 0 50px 90px -40px rgba(12, 8, 20, 0.7), 0 14px 30px -18px rgba(12, 8, 20, 0.5); }
 .ws-ink { position: absolute; inset: 0; width: 100%; height: 100%; --k: clamp(0, (var(--hold, 1) - var(--from)) / var(--for), 1); }
 /* Before its turn a layer is off: its mask's soft edge would show the
    ink of the layers before it too soon. */
 .ws-ink:not(.ws-ink--0) { opacity: clamp(0, calc(var(--k) * 8), 1); }
-.ws-ink--1 { --from: 0.38; --for: 0.14; -webkit-mask-image: linear-gradient(#000 calc(25% + var(--k) * 50%), transparent calc(35% + var(--k) * 50%)); mask-image: linear-gradient(#000 calc(25% + var(--k) * 50%), transparent calc(35% + var(--k) * 50%)); }
-.ws-ink--2 { --from: 0.5; --for: 0.12; -webkit-mask-image: radial-gradient(ellipse 130% 34% at 43% 80%, #000 calc(var(--k) * 115% - 15%), transparent calc(var(--k) * 115%)); mask-image: radial-gradient(ellipse 130% 34% at 43% 80%, #000 calc(var(--k) * 115% - 15%), transparent calc(var(--k) * 115%)); }
-.ws-ink--3 { --from: 0.62; --for: 0.1; -webkit-mask-image: linear-gradient(75deg, #000 calc(40% + var(--k) * 60%), transparent calc(50% + var(--k) * 60%)); mask-image: linear-gradient(75deg, #000 calc(40% + var(--k) * 60%), transparent calc(50% + var(--k) * 60%)); }
-.ws-ink--4 { --from: 0.72; --for: 0.12; -webkit-mask-image: linear-gradient(to top, #000 calc(var(--k) * 90% - 20%), transparent calc(var(--k) * 90%)); mask-image: linear-gradient(to top, #000 calc(var(--k) * 90% - 20%), transparent calc(var(--k) * 90%)); }
-.ws-ink--5 { --from: 0.82; --for: 0.15; -webkit-mask-image: radial-gradient(circle farthest-corner at 27% 20%, #000 calc(var(--k) * 125% - 25%), transparent calc(var(--k) * 125%)); mask-image: radial-gradient(circle farthest-corner at 27% 20%, #000 calc(var(--k) * 125% - 25%), transparent calc(var(--k) * 125%)); }
+.ws-ink--1 { --from: 0.38; --for: 0.12; -webkit-mask-image: linear-gradient(#000 calc(25% + var(--k) * 50%), transparent calc(35% + var(--k) * 50%)); mask-image: linear-gradient(#000 calc(25% + var(--k) * 50%), transparent calc(35% + var(--k) * 50%)); }
+.ws-ink--2 { --from: 0.48; --for: 0.1; -webkit-mask-image: radial-gradient(ellipse 130% 34% at 43% 80%, #000 calc(var(--k) * 115% - 15%), transparent calc(var(--k) * 115%)); mask-image: radial-gradient(ellipse 130% 34% at 43% 80%, #000 calc(var(--k) * 115% - 15%), transparent calc(var(--k) * 115%)); }
+.ws-ink--3 { --from: 0.58; --for: 0.09; -webkit-mask-image: linear-gradient(75deg, #000 calc(40% + var(--k) * 60%), transparent calc(50% + var(--k) * 60%)); mask-image: linear-gradient(75deg, #000 calc(40% + var(--k) * 60%), transparent calc(50% + var(--k) * 60%)); }
+.ws-ink--4 { --from: 0.66; --for: 0.1; -webkit-mask-image: linear-gradient(to top, #000 calc(var(--k) * 90% - 20%), transparent calc(var(--k) * 90%)); mask-image: linear-gradient(to top, #000 calc(var(--k) * 90% - 20%), transparent calc(var(--k) * 90%)); }
+.ws-ink--5 { --from: 0.74; --for: 0.13; -webkit-mask-image: radial-gradient(circle farthest-corner at 27% 20%, #000 calc(var(--k) * 125% - 25%), transparent calc(var(--k) * 125%)); mask-image: radial-gradient(circle farthest-corner at 27% 20%, #000 calc(var(--k) * 125% - 25%), transparent calc(var(--k) * 125%)); }
+
+/* The finished painting asks for a line back (js/walk-story-draw.js), in the snow at its foot. */
+.ws-invite { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; opacity: clamp(0, calc((var(--hold, 1) - 0.85) / 0.05), 1); }
+.ws-invite[hidden] { display: none; }
+.ws-invite span { position: absolute; left: 7%; bottom: 2.2%; color: #2c241e; font: italic 500 1rem/0.98 var(--font-body, serif); font-size: 7.4cqw; text-align: left; transition: transform 0.5s ease; }
+.ws-invite:hover span { transform: translateX(1.5cqw); }
+/* What is drawn takes the painting's place (js/home-sheet.js), and like it is there only once the scene is. */
+.ws-sheet, .ws-walker { opacity: clamp(0, calc((var(--hold, 1) - 0.8) / 0.05), 1); transition: opacity 0.8s ease; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ws-sheet { position: absolute; inset: 0; cursor: crosshair; touch-action: none; }
+.ws-sheet canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ws-sheet.is-opening { --edge: #000 calc(var(--open, 0%) - 25%), transparent var(--open, 0%); -webkit-mask-image: radial-gradient(circle farthest-corner at var(--x) var(--y), var(--edge)); mask-image: radial-gradient(circle farthest-corner at var(--x) var(--y), var(--edge)); }
+.ws-sheet.is-painting .ws-wet { animation: ws-wet 1.6s ease-in-out infinite alternate; }
+@keyframes ws-wet { to { opacity: 0.55; } }
+.ws-walker { position: absolute; left: 50%; top: 86%; width: 22%; height: auto; pointer-events: none; transform-origin: 50% 87%; }
+:is(.ws-sheet, .ws-walker).is-gone { opacity: 0; pointer-events: none; }
+.ws-back { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+@media (prefers-reduced-motion: reduce) {
+  .ws-invite span, .ws-sheet, .ws-walker { transition: none; }
+  .ws-sheet.is-painting .ws-wet { animation: none; }
+}
 
 .walk-story--pinned .walk-story-scene[data-scene="moon"] .walk-story-line { z-index: 2; pointer-events: none; }
 .ws-lift { display: none; }
@@ -1411,6 +1431,7 @@ body.walk-story-pinned .page-walker-figure { pointer-events: none; }
 .ws-becomes li { opacity: clamp(0, calc((var(--hold, 1) - var(--at)) / 0.06), 1); }
 .ws-year { opacity: clamp(0, calc((var(--hold, 1) - var(--at)) / 0.06), 1); margin: 0.9rem 0 0; font-size: clamp(1.05rem, 1.35vw, 1.3rem); }
 .ws-year:focus-within { opacity: 1; }
+.ws-year--quiet { margin-top: 0.35rem; font-size: clamp(0.95rem, 1.15vw, 1.1rem); }
 
 .walk-story--pinned .ws-painting { position: absolute; left: 68%; top: 47%; height: min(78%, 800px, 60vw); width: auto; transform: translate(-50%, -50%); }
 /* From 721 to 1000px the pill docks up the stage's right side, so there the

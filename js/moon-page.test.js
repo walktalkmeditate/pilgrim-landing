@@ -15,7 +15,7 @@ const wanted = [...worker.matchAll(/'([^']+\.js)'/g)].map((m) => 'js/' + m[1]);
 ok(wanted.length === 6 && wanted.every((f) => fs.existsSync(path.join(ROOT, f))), 'the worker finds its brush');
 ok([...page.matchAll(/(?:src|href)="\/((?:js|css|assets)\/[^"]+)"/g)].every((m) => fs.existsSync(path.join(ROOT, m[1]))), 'the page finds its files');
 ok([...script.matchAll(/getElementById\('([^']+)'\)/g)].every((m) => page.includes(`id="${m[1]}"`)), 'the script finds its page');
-ok(/window\.Sheet = \{ brush: brush, keep: keep \}/.test(read('js/sheet.js')) && page.indexOf('/js/sheet.js') < page.indexOf('/js/moon-page.js'), 'and the brush before it');
+ok(/window\.Sheet = \{ brush: brush, .*keep: keep/.test(read('js/sheet.js')) && page.indexOf('/js/sheet.js') < page.indexOf('/js/moon-page.js'), 'and the brush before it');
 ok(!/<script[^>]*brush/.test(page), 'the brush does not hold up the page');
 ok(fs.existsSync(path.join(ROOT, 'assets/og-moon.png')) && page.includes('/assets/og-moon.png'), 'the link card exists');
 ok(read('sitemap.xml').includes('https://pilgrimapp.org/moon<') && read('llms.txt').includes('https://pilgrimapp.org/moon)'), 'the sitemap and llms.txt know it');
