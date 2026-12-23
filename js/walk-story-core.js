@@ -45,10 +45,18 @@
     { id: 'seek', name: 'Seek', sky: 'day' },
     { id: 'traces', name: 'Traces', sky: 'golden' },
     { id: 'home', name: 'Home', sky: 'dusk' },
+    { id: 'moon', name: 'The moon', sky: 'dusk' },
     { id: 'give', name: 'Give', sky: 'night' },
     { id: 'others', name: 'Others', sky: 'night' },
     { id: 'yours-alone', name: 'Yours alone', sky: 'night' }
   ];
+
+  // The moon's scene, where the walked line lifts into the painting. It has
+  // the most to show, so it is given half as much scroll again.
+  var LIFT_SCENE = 7;
+  var LIFT_LENGTH = 1.5;
+  // The pinned story's length, counted in scenes.
+  var STORY_LENGTH = SCENES.length - 1 + LIFT_LENGTH;
 
   var HONOR = {
     inkEnd: 0.88,
@@ -78,6 +86,7 @@
       'seek': ['gentle-stream', 0.8],
       'traces': ['deep-forest', 0.7],
       'home': ['evening-crickets', 1],
+      'moon': ['evening-crickets', 0.9],
       'give': ['evening-crickets', 0.7],
       'others': ['evening-crickets', 0.4],
       'yours-alone': [null, 0]
@@ -93,10 +102,27 @@
     return v < lo ? lo : (v > hi ? hi : v);
   }
 
+  // Scroll runs in lengths, the story in scenes: these two trade a fraction
+  // of the pinned run for the story's progress, and back. Outside 0..1 they
+  // carry on, so what lies before or past the story stays there.
+  function progressOf(run) {
+    var x = run * STORY_LENGTH;
+    if (x > LIFT_SCENE + LIFT_LENGTH) x -= LIFT_LENGTH - 1;
+    else if (x > LIFT_SCENE) x = LIFT_SCENE + (x - LIFT_SCENE) / LIFT_LENGTH;
+    return x / SCENES.length;
+  }
+
+  function runOf(progress) {
+    var x = progress * SCENES.length;
+    if (x > LIFT_SCENE + 1) x += LIFT_LENGTH - 1;
+    else if (x > LIFT_SCENE) x = LIFT_SCENE + (x - LIFT_SCENE) * LIFT_LENGTH;
+    return x / STORY_LENGTH;
+  }
+
   function storyProgress(scrollY, top, height, stageHeight) {
     var run = height - stageHeight;
     if (run <= 0) return 0;
-    return clamp((scrollY - top) / run, 0, 1);
+    return progressOf(clamp((scrollY - top) / run, 0, 1));
   }
 
   function sceneAt(p, n) {
@@ -134,9 +160,14 @@
   // runs below the copy and leads to the walker.
   function lineOpacity(j, current, compact) {
     if (j > current) return 0;
+    // The line walked this far lifts off the ground and becomes the ridge;
+    // the painting made, the walk is back where it was walked.
+    if (j < LIFT_SCENE && current === LIFT_SCENE) return 0;
     if (j === current) return 1;
     if (!compact) return PAST_LINE_OPACITY;
-    if (j === current - 1) return PAST_LINE_OPACITY_COMPACT;
+    // The moon draws no line of its own, so home's is the last one walked.
+    var last = current - 1 === LIFT_SCENE ? current - 2 : current - 1;
+    if (j === last) return PAST_LINE_OPACITY_COMPACT;
     return current === SCENES.length - 1 ? 0 : PAST_LINE_OPACITY_FAR_COMPACT;
   }
 
@@ -242,14 +273,14 @@
 
   // Scene i on stage at the start of its hold, a pixel in against rounding.
   function sceneScrollTop(i, n, top, height, stageHeight) {
-    return top + holdStartProgress(i, n) * (height - stageHeight) + 1;
+    return top + runOf(holdStartProgress(i, n)) * (height - stageHeight) + 1;
   }
 
   // The scene on stage at scrollY; -1 above or below the pinned run.
   function runScene(scrollY, top, height, stageHeight, n) {
     var run = height - stageHeight;
     if (run <= 0 || scrollY < top || scrollY > top + run) return -1;
-    return sceneAt((scrollY - top) / run, n).index;
+    return sceneAt(progressOf((scrollY - top) / run), n).index;
   }
 
   // The counter-scale for the labels at a viewBox drawn at vbScale screen
@@ -316,6 +347,10 @@
     SCENES: SCENES,
     HONOR: HONOR,
     clamp: clamp,
+    LIFT_SCENE: LIFT_SCENE,
+    STORY_LENGTH: STORY_LENGTH,
+    progressOf: progressOf,
+    runOf: runOf,
     storyProgress: storyProgress,
     sceneAt: sceneAt,
     holdLocal: holdLocal,

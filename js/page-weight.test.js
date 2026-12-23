@@ -270,7 +270,8 @@ const BASELINE_KB = {
   // +4.59 (184.09): the lightbox made of the walk — a photo never shows the last one first (+0.33); it opens in the sky of the scene it was taken in, grows out of the pin tapped and goes back into it, stands as its sepia print and develops, drifts, steps by arrow, key, swipe or the seven pins on scene 07's route inked to it, and closes on a brush ensō (js/walk-story-relics.js +2.65, css/walk-story.css +1.25, index.html +0.69).
   // +0.52 (184.61): the story's links end in their own marks, none with an emoji form (⁂ ⌘ ► ❦ for ↗), the apps' versions sit beside their source, and the newest release by its name under the footer's store badges, baked from GitHub by scripts/bake-app-releases.mjs (index.html +0.52).
   // +1.41 (186.02): the stretch walked while you were away is mended like a cracked bowl — wet red lacquer the visit it appears, gold dust settling and drying to gold the visit after, said in one line (js/collective-trail.js +0.55, js/collective-trail-view.js +0.29, index.html +0.57).
-  'index.html':                                 186.02,
+  // +1.76 (187.78): the moon's scene — the walked line lifts and becomes the painted ridge (js/walk-story-lift.js, css/walk-story.css); the painting's six layers (190 KB of WebP) load only near it
+  'index.html':                                 187.78,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).

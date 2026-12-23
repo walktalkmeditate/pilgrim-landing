@@ -1,4 +1,4 @@
-/* Scene 09 · Others: the fan of twelve walkers. Loaded by index.html only.
+/* Scene 10 · Others: the fan of twelve walkers. Loaded by index.html only.
    The markup is generated (scripts/walkers/fan.mjs), between the
    walkers-scene markers. It draws with the story's var(--hold, 1), so
    stacked, without JS or under reduced motion, it is simply drawn. */
@@ -58,7 +58,7 @@
   .walk-story--pinned .wf--portrait { height: 100%; }
 }
 
-/* Scene 10's moon stands where the fan's columns do; it rises only once
+/* Scene 11's moon stands where the fan's columns do; it rises only once
    its own scene is on stage, so the two never share the crossfade. */
 .walk-story--pinned .walk-story-scene[data-scene="yours-alone"] :is(.ws-moon-halo, .ws-moon-disc, .ws-moon-lit) { transition: opacity 0.6s var(--ws-ease); }
 .walk-story--pinned .walk-story-scene[data-scene="yours-alone"]:not(.is-active) :is(.ws-moon-halo, .ws-moon-disc, .ws-moon-lit) { opacity: 0; }
