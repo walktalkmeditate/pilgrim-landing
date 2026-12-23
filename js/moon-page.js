@@ -47,7 +47,7 @@
     said.textContent = '';
     C.said(it.moon, it.notes, end.now).forEach(function (line) { var li = document.createElement('li'); li.textContent = line; said.appendChild(li); });
     tellNight(it.moon, end.now);
-    tell(it.notes.length ? '' : 'No walks have reached this moon yet. Its first hill rises once three are in.');
+    tell(it.notes.length ? '' : 'Only sky so far. The first hill rises once three more walks are in.');
     painting.setAttribute('aria-label', C.describe(it.moon, it.notes, end.now));
     list.querySelectorAll('button').forEach(function (b) { if (b.moon === it) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
 
