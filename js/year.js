@@ -31,15 +31,15 @@
     var scroll = document.querySelector('.scroll');
     var months = [].slice.call(document.querySelectorAll('.month'));
     var links = [].slice.call(document.querySelectorAll('.year-months a'));
-    var boxes = [], front = -1, waiting = false, settled = 0;
+    var front = -1, waiting = false, settled = 0, aim = months.findIndex(function (el) { return '#' + el.id === root.location.hash; });
 
-    // Offsets, not rectangles: rectangles are wrong while Safari is sliding to a month named in the link.
-    function measure() {
-      boxes = months.map(function (el) { return [el.offsetLeft - scroll.offsetLeft, el.offsetWidth]; });
+    // Asked for each time, because the sheets change size with the window.
+    function boxes() {
+      return months.map(function (el) { return [el.offsetLeft - scroll.offsetLeft, el.offsetWidth]; });
     }
     function mark() {
       waiting = false;
-      var i = monthAt(boxes, scroll.scrollLeft, scroll.clientWidth);
+      var i = monthAt(boxes(), scroll.scrollLeft, scroll.clientWidth);
       if (i === front) return;
       front = i;
       links.forEach(function (a, j) { if (j === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
@@ -50,9 +50,19 @@
       if (!waiting) { waiting = true; root.requestAnimationFrame(mark); }
     }
 
-    measure(); mark();
+    mark();
     scroll.addEventListener('scroll', soon, { passive: true });
-    root.addEventListener('resize', function () { measure(); soon(); });
+    function goTo(i, how) {
+      var b = boxes()[i];
+      scroll.scrollTo({ left: b[0] + b[1] / 2 - scroll.clientWidth / 2, behavior: how });
+    }
+    // The sheets are as wide as the window is tall. When that changes (a phone turned, or Safari settling
+    // while it opens a link to one month) the same month stays in the middle.
+    ['pointerdown', 'wheel', 'keydown'].forEach(function (moved) { scroll.addEventListener(moved, function () { aim = -1; }, { passive: true }); });
+    if ('ResizeObserver' in root) new ResizeObserver(function () {
+      if (aim >= 0 || (front >= 0 && scroll.scrollLeft > 0)) goTo(aim >= 0 ? aim : front, 'instant');
+      soon();
+    }).observe(months[0]);
 
     var now = links[new Date().getMonth()];
     now.classList.add('is-now');
@@ -62,7 +72,7 @@
     links.forEach(function (a, i) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
-        scroll.scrollTo({ left: boxes[i][0] + boxes[i][1] / 2 - scroll.clientWidth / 2 });
+        aim = i; goTo(i, 'auto');
         root.history.replaceState(null, '', a.getAttribute('href'));
       });
     });
