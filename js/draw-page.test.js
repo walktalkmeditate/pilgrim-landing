@@ -31,6 +31,7 @@ ok(['sheet', 'painting', 'wet', 'sheet-words', 'hint', 'undo', 'again', 'save', 
 ok(fs.existsSync(path.join(ROOT, 'assets/og-draw.png')), 'the link card exists');
 ok(read('sitemap.xml').includes('https://pilgrimapp.org/draw<') && read('llms.txt').includes('https://pilgrimapp.org/draw)'), 'the sitemap and llms.txt know it');
 ok(/href="\/draw"/.test(read('year.html')) && /href="\/year"/.test(page), 'the year and the sheet lead to each other');
+ok(/href="\/draw"/.test(read('index.html')), 'and the homepage leads here');
 ok(!/<script[^>]*brush/.test(page), 'the brush is not loaded until someone draws');
 
 console.log('\n=== for everyone ===\n');
