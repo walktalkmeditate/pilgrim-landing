@@ -322,7 +322,9 @@ const BASELINE_KB = {
   'terms.html':                                 15.96,
   'seek.html':                                  16.91,
   // Draw a walk. The brush (js/brush/, js/draw-worker.js, js/draw-paint.js: 36 KB) loads only once someone draws.
-  'draw.html':                                  10.33,
+  // +4.29 (14.62): a drawing can be sent as a letter, and is painted a part at a time (js/draw.js, js/draw-core.js, css/draw.css, draw.html).
+  'draw.html':                                  14.62,
+  'letter.html':                                14.52,
   // The year scroll. Its twelve paintings (740 KB) are pictures and load as they near the screen.
   'year.html':                                   6.81,
   // +2.67: the lantern, hour-specific prompts, and the pocket view.

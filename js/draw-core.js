@@ -153,6 +153,57 @@
     return out;
   }
 
-  var api = { W: W, H: H, box: box, lengthOf: lengthOf, resample: resample, smooth: smooth, kindOf: kindOf, crest: crest, runOut: runOut, depth: depth, when: when, isSouth: isSouth, describe: describe, hint: hint, invent: invent };
+  // The fewest points that keep a line within a hair of where it was drawn, so it fits in a link.
+  function tidy(s) {
+    var keep = [0, s.length - 1], todo = [[0, s.length - 1]];
+    while (todo.length) {
+      var span = todo.pop(), a = s[span[0]], b = s[span[1]], dx = b[0] - a[0], dy = b[1] - a[1], worst = 2.5, at = 0;
+      for (var i = span[0] + 1; i < span[1]; i++) {
+        var t = Math.max(0, Math.min(1, ((s[i][0] - a[0]) * dx + (s[i][1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+        var d = Math.hypot(s[i][0] - a[0] - t * dx, s[i][1] - a[1] - t * dy);
+        if (d > worst) { worst = d; at = i; }
+      }
+      if (at) { keep.push(at); todo.push([span[0], at], [at, span[1]]); }
+    }
+    return s.filter(function (p, i) { return keep.indexOf(i) >= 0; });
+  }
+
+  /* A letter: the lines, the place and hour they were drawn in, and a few words, packed into
+   * the part of a link that a browser keeps to itself. Whole numbers of seven bits a byte,
+   * each point as a step from the one before it, and a sum in front to know a link cut short. */
+  var LETTER = 1, WORDS_MAX = 140;
+  function fewWords(text) { return Array.from(String(text).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').trim()).slice(0, WORDS_MAX).join('').trim(); }
+  function sum(bytes) { return bytes.reduce(function (n, b) { return (n * 31 + b) % 65521; }, 7 + bytes.length); }
+  function seal(letter) {
+    var out = [LETTER], x = 0, y = 0, text = new TextEncoder().encode(fewWords(letter.words || ''));
+    function put(n) { while (n > 127) { out.push((n & 127) | 128); n = Math.floor(n / 128); } out.push(n); }
+    function step(n) { n = Math.round(n); put(n < 0 ? -n * 2 - 1 : n * 2); }
+    put(letter.seed); put(letter.when.doy); step(letter.when.sun * 10); step(letter.when.temp); put(letter.strokes.length);
+    letter.strokes.forEach(function (s) { put(s.length); s.forEach(function (p) { step(p[0] - x); step(p[1] - y); x = p[0]; y = p[1]; }); });
+    text.forEach(function (b) { out.push(b); });
+    var n = sum(out);
+    return btoa(String.fromCharCode.apply(null, [n >> 8, n & 255].concat(out))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  // Anyone can write a link, so nothing in one is taken on trust: null for whatever is not a letter.
+  function open(link) {
+    var bytes, at = 0;
+    try { bytes = Array.from(atob(String(link).replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }); } catch (e) { return null; }
+    var told = bytes[0] * 256 + bytes[1]; bytes = bytes.slice(2);
+    if (bytes.length < 7 || told !== sum(bytes) || bytes[at++] !== LETTER) return null;
+    function take() { var n = 0, k = 1, b; do { b = bytes[at++]; n += (b & 127) * k; k *= 128; } while (b > 127 && k < 1e9); return b === undefined || b > 127 ? NaN : n; }
+    function step() { var n = take(); return n % 2 ? -(n + 1) / 2 : n / 2; }
+    function within(n, a, b) { return n >= a && n <= b; }
+    var seed = take(), doy = take(), sun = step() / 10, temp = step(), many = take(), strokes = [], x = 0, y = 0;
+    if (!within(seed, 1, 99999) || !within(doy, 1, 366) || !within(sun, -90, 90) || !within(temp, -60, 60) || !within(many, 1, 200)) return null;
+    for (var i = 0; i < many; i++) {
+      var n = take(), s = [];
+      if (!within(n, 1, 2000)) return null;
+      for (var k = 0; k < n; k++) { x += step(); y += step(); if (!within(x, 0, W) || !within(y, 0, H)) return null; s.push([x, y]); }
+      strokes.push(s);
+    }
+    return { strokes: strokes, seed: seed, when: { doy: doy, sun: sun, temp: temp }, words: fewWords(new TextDecoder().decode(new Uint8Array(bytes.slice(at)))) };
+  }
+
+  var api = { W: W, H: H, box: box, lengthOf: lengthOf, resample: resample, smooth: smooth, kindOf: kindOf, crest: crest, runOut: runOut, depth: depth, when: when, isSouth: isSouth, describe: describe, hint: hint, invent: invent, tidy: tidy, seal: seal, open: open, WORDS_MAX: WORDS_MAX };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DrawCore = api;
 })(typeof self !== 'undefined' ? self : this);

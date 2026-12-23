@@ -69,5 +69,23 @@ let kinds = [], wrong = 0;
 for (let i = 0; i < 300; i++) { const had = i % 9 ? kinds : []; const s = C.invent(had, rand), k = C.kindOf(s); if (had.length < 6 && had.includes(k)) wrong++; if (s.some(([x, y]) => x < 0 || x > 1000 || y < 0 || y > 1500)) wrong++; kinds = had.concat(k); }
 ok(wrong === 0, 'each kind once before any comes again, and always on the page');
 
+console.log('\n=== a letter ===\n');
+const drawn = [peak, ring(500, 1100, 160), ring(300, 250, 90), [[800, 1200]]].map((s) => C.tidy(s.map((q) => q.map(Math.round))));
+const sent = { strokes: drawn, seed: 417, when: { doy: 357, sun: -7.3, temp: -1 }, words: 'For Mika. The hill behind your house 山 🌙' };
+const link = C.seal(sent), got = C.open(link);
+ok(JSON.stringify(got) === JSON.stringify(sent), 'opens as exactly what was sealed: lines, place, hour and words');
+ok(/^[A-Za-z0-9_-]+$/.test(link) && link.length < 900, 'and is a short, plain piece of a link  (' + link.length + ' characters)');
+ok(drawn.every((s, i) => C.kindOf(s) === ['ridge', 'lake', 'moon', 'tree'][i]), 'tidying a line does not change what it is');
+const far = (q, s) => Math.min(...s.slice(1).map((b, i) => { const a = s[i], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); }));
+ok(Math.max(...peak.map((q) => far(q, drawn[0]))) < 4, 'nor where it runs');
+ok(drawn[0].length < peak.length, 'only how much there is to carry');
+ok([...Array(link.length).keys()].every((n) => C.open(link.slice(0, n)) === null), 'a link cut short anywhere is known to be');
+let odd = 0; for (let i = 0; i < link.length; i++) { const x = link.slice(0, i) + (link[i] === 'A' ? 'B' : 'A') + link.slice(i + 1); let r = null; try { r = C.open(x); } catch (e) { odd++; } if (r && r.strokes.some((s) => s.some(([a, b]) => !(a >= 0 && a <= 1000 && b >= 0 && b <= 1500)))) odd++; }
+ok(odd === 0, 'a damaged one never breaks the page');
+ok(C.open('') === null && C.open('%%%') === null && C.open('top') === null, 'and neither does something else entirely');
+ok(C.open(C.seal({ ...sent, words: 'a'.repeat(500) })).words.length === C.WORDS_MAX, 'the words are few');
+ok(C.open(C.seal({ ...sent, words: '  two\n\nlines\u0007 ' })).words === 'two lines', 'and stay on their line');
+ok(C.open(C.seal({ ...sent, words: '' })).words === '', 'or are left out');
+
 console.log(`\npassed: ${passed}\nfailed: ${failed}`);
 process.exit(failed ? 1 : 0);

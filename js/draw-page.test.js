@@ -13,6 +13,16 @@ const page = read('draw.html'), script = read('js/draw.js'), worker = read('js/d
 console.log('\n=== nothing leaves ===\n');
 ok(![script, worker, read('js/draw-paint.js'), read('js/draw-core.js')].some((s) => /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|umami|localStorage|geolocation/.test(s)), 'no script on this page sends, stores or locates');
 ok(/Nothing you draw leaves/.test(page), 'and the page says so');
+const mail = read('letter.html');
+ok([page, mail].every((h) => /analytics[^>]*data-exclude-hash="true"/.test(h)), 'the visitor count is never told what is in a letter');
+
+console.log('\n=== a letter ===\n');
+ok(/<body[^>]*data-letter/.test(mail) && ['sealed', 'open', 'torn', 'said'].every((id) => mail.includes(`id="${id}"`)), 'the page that opens one is there');
+ok([...script.matchAll(/getElementById\('([^']+)'\)/g)].map((m) => m[1]).filter((id) => !['open', 'said'].includes(id)).every((id) => page.includes(`id="${id}"`) && mail.includes(`id="${id}"`)), 'and has everything the script looks for');
+ok(/said\.textContent = letter\.words/.test(script) && !/innerHTML/.test(script), 'the words are only ever words');
+ok(/name="robots" content="noindex"/.test(mail) && !read('sitemap.xml').includes('/letter'), 'a letter is not for searching');
+ok(fs.existsSync(path.join(ROOT, 'assets/og-letter.png')) && /og-letter\.png/.test(mail), 'and its link card exists');
+ok(!/—/.test(mail), 'no em dash there either');
 
 console.log('\n=== everything is there ===\n');
 const wanted = [...worker.matchAll(/'([^']+\.js)'/g)].map((m) => 'js/' + m[1]);
@@ -48,6 +58,14 @@ const lake = seen.find((s) => s[0] === 'lake');
 ok(Math.abs(lake[1] - 600) < 6 && Math.abs(lake[3] - 300) < 12 && Math.abs(lake[4].tilt - 1) < 0.05, 'so is the lake');
 ok(seen.indexOf(seen.find((s) => s[0] === 'ridge' && s[1].rough === 0)) < seen.indexOf(lake), 'what is farther is painted first, whatever was drawn first');
 ok(seen.includes('pilgrim') && seen.includes('animal fox'), 'someone walks it, and after a few walks there is company');
+
+console.log('\n=== a part at a time ===\n');
+const shown = []; ctx.drawPaint([ring(600, 1000, 150), across, ring(300, 250, 90), [[800, 1200]]], { doy: 20, sun: 10, temp: 0 }, 5, (_, of) => shown.push([...of]));
+ok(JSON.stringify(shown) === '[[2],[1],[0],[3]]' || JSON.stringify(shown) === '[[2],[1],[3],[0]]', 'the sky with its moon, then each walk from the farthest');
+const many = []; ctx.drawPaint(Array.from({ length: 30 }, (_, i) => [[100 + i * 25, 900]]), { doy: 20, sun: 10, temp: 0 }, 5, (_, of) => many.push(of.length));
+ok(many.length <= 8 && many.reduce((a, b) => a + b) === 30, 'and a full sheet does not take all day');
+const bare = []; ctx.drawPaint([ring(300, 250, 90)], { doy: 20, sun: 10, temp: 0 }, 5, (_, of) => bare.push([...of]));
+ok(JSON.stringify(bare) === '[[0]]', 'a moon alone is enough');
 
 console.log('\n=== another sheet, another place ===\n');
 const now = { doy: 357, sun: -2, temp: 0 }, lands = Array.from({ length: 60 }, (_, i) => ctx.countryOf(i + 1, now));

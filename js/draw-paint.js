@@ -1,8 +1,9 @@
 /* Paints a sheet of drawn walks with the app's own brush (js/brush/, copied from
  * pilgrim-ios docs/superpowers/reference/emaki). Everything drawn stays where it was
  * drawn. The season and the sky come from `when`, and the rest of the country behind it
- * from `seed`, so each new sheet is another place and one sheet stays the same place. Runs in js/draw-worker.js, or on
- * the page where a worker cannot draw.
+ * from `seed`, so each new sheet is another place and one sheet stays the same place. Runs in
+ * js/draw-worker.js, or on the page where a worker cannot draw. `show`, when given, is handed
+ * the unfinished sheet after the far country and after each walk, with which walks were new.
  */
 // Far hills as [middle, half width, height, how far below the horizon], and how often snow or mist comes.
 const COUNTRIES = [
@@ -20,7 +21,8 @@ function countryOf(seed, when) {
   const cold = when.temp < 5, weather = w < (cold ? 0.4 : 0) ? 'snow' : w > 0.72 ? 'mist' : 'clear';
   return { hills: hills.map(([x, ...rest]) => [flip ? 1000 - x : x, ...rest]), horizon, glow, sun, weather, gray: weather === 'clear' ? 0 : 0.35 };
 }
-function drawPaint(strokes, when, seed) {
+const PARTS = 7;
+function drawPaint(strokes, when, seed, show) {
   const { W, H, mix, clamp, ss, fbm, rng } = Emaki, C = self.DrawCore, X = Scenes.kit, K = Compose.kit;
   const walks = strokes.map((s, i) => ({ s, i, kind: C.kindOf(s) }));
   const lakes = walks.filter((w) => w.kind === 'lake').map((w) => w.s);
@@ -37,6 +39,7 @@ function drawPaint(strokes, when, seed) {
   // Snow hides a ridge's edge, so it stays on the hills behind: the edge that was drawn is the point.
   land.hills.forEach(([cx, w, h, down], i) => hill({ cx, w, h, base: land.horizon + down, seed: seed + 3.4 + i * 5.8, tone: 0.28 + i * 0.03, snow }));
   if (land.weather === 'mist') X.mist(p, land.horizon - 40, 46, 0.7, seed);
+  if (show) show(p.render(), walks.filter((w) => w.kind === 'moon').map((w) => w.i));
 
   const paint = {
     ridge({ s, i }) {
@@ -62,10 +65,14 @@ function drawPaint(strokes, when, seed) {
     },
     tree({ s, i }) { X.islet(p, s[0][0], s[0][1], mix(0.8, 2.3, ss(500, 1450, s[0][1])), rng(seed + i * 31), 1); },
     birds({ s, i }) { K.murmur(p, 34 + (i % 3) * 12, s[0][0] / W, s[0][1], { t: 0.55 }, rng(seed + i * 17)); },
-    moon() {},
   };
   const far = (w) => (w.kind === 'birds' ? 0 : C.depth(w.kind, w.s));
-  [...walks].sort((a, b) => far(a) - far(b)).forEach((w) => paint[w.kind](w));
+  const order = walks.filter((w) => w.kind !== 'moon').sort((a, b) => far(a) - far(b)), several = Math.ceil(order.length / PARTS);
+  for (let i = 0; i < order.length; i += several) {
+    const part = order.slice(i, i + several);
+    part.forEach((w) => paint[w.kind](w));
+    if (show) show(p.render(), part.map((w) => w.i));
+  }
 
   if (land.weather === 'mist') X.mist(p, 1010 + (seed % 7) * 22, 34, 0.42, seed + 9);
   if (snow) for (let i = 0, f = rng(seed * 13); i < 190; i++) K.dot(p, f() * W, f() * H, 1.4 + f() * f() * 5, 0.5 + f() * 0.45, [0.99, 0.985, 0.97]);

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function () {
+      var p = location.pathname;
+      if (p.endsWith('.html') && p !== '/404.html') {
+        history.replaceState(null, '',
+          p.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+          + location.search + location.hash);
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>A walk, drawn for you · Pilgrim</title>
+  <meta name="description" content="Someone drew you a walk. Open it, and watch the lines become an ink painting.">
+  <link rel="canonical" href="https://pilgrimapp.org/letter">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="A walk, drawn for you">
+  <meta property="og:description" content="Someone drew you a walk. Open it, and watch the lines become an ink painting.">
+  <meta property="og:url" content="https://pilgrimapp.org/letter">
+  <meta property="og:site_name" content="Pilgrim">
+  <meta property="og:image" content="https://pilgrimapp.org/assets/og-letter.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A sheet of paper with a mountain, a lake and a moon drawn on it in a few lines.">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="A walk, drawn for you">
+  <meta name="twitter:description" content="Someone drew you a walk. Open it, and watch the lines become an ink painting.">
+  <meta name="twitter:image" content="https://pilgrimapp.org/assets/og-letter.png">
+  <meta name="twitter:image:alt" content="A sheet of paper with a mountain, a lake and a moon drawn on it in a few lines.">
+
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/pilgrim-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+  <script defer src="https://analytics.walktalkmeditate.org/script.js" data-website-id="29086588-fb14-43db-84b6-2528fa3f47fa" data-exclude-hash="true"></script>
+
+  <link rel="stylesheet" href="/css/walkers-base.css">
+  <link rel="stylesheet" href="/css/draw.css">
+</head>
+<body class="walker draw" data-letter>
+
+  <a href="/" class="walkers-back">&larr; pilgrimapp.org</a>
+
+  <main>
+    <div class="sheet" id="sheet">
+      <canvas id="painting" width="1000" height="1500" role="img" aria-label="A letter, not opened yet"></canvas>
+      <canvas id="wet" width="1000" height="1500" aria-hidden="true"></canvas>
+      <div class="sheet-words" id="sheet-words">
+        <div id="sealed" hidden>
+          <h1>A walk,<br>drawn for you</h1>
+          <button type="button" id="open">Open it</button>
+        </div>
+        <div id="torn" hidden>
+          <h1>This letter got lost</h1>
+          <p>Part of its link is missing. Ask for it once more, or <a href="/draw">draw one of your own</a>.</p>
+        </div>
+      </div>
+    </div>
+    <div class="under">
+      <p id="said" aria-live="polite" dir="auto" hidden></p>
+      <p id="hint" role="status"></p>
+      <div class="tools">
+        <button type="button" id="for-me">Draw one for me</button>
+        <button type="button" id="undo" hidden>Undo</button>
+        <button type="button" id="again" hidden>New sheet</button>
+        <button type="button" id="save" hidden data-umami-event="draw-save">Save</button>
+        <button type="button" id="send" hidden data-umami-event="draw-send">Send as a letter</button>
+      </div>
+      <form id="letter-form" hidden>
+        <label for="letter-words">A few words to go with it, if you like</label>
+        <input id="letter-words" type="text" maxlength="140" autocomplete="off">
+        <button type="submit" id="letter-go">Copy the link</button>
+        <input id="letter-link" type="text" readonly hidden aria-label="The link to your letter">
+      </form>
+      <noscript><p>Opening a letter needs JavaScript. The <a href="/year">year of paintings</a> does not.</p></noscript>
+    </div>
+
+    <section class="after">
+      <h2>In the app you don't draw. You walk.</h2>
+      <p>Pilgrim paints one picture for every moon you walk, with this same brush. Your routes, your climbs, the places you stopped and the weather you had decide what is in it.</p>
+      <p>See <a href="/year">a whole year of them</a>, on one scroll.</p>
+      <p class="stores"><a href="https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056" data-umami-event="click-app-store" data-umami-event-placement="draw-end">App Store</a><a href="https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim" data-umami-event="click-google-play" data-umami-event-placement="draw-end">Google Play</a></p>
+      <p class="small">The drawing and its words came inside the link itself. We never see them, and no copy is kept.</p>
+    </section>
+  </main>
+
+  <script defer src="/js/draw-core.js"></script>
+  <script defer src="/js/draw.js"></script>
+</body>
+</html>
