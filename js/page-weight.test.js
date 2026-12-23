@@ -271,7 +271,8 @@ const BASELINE_KB = {
   // +0.52 (184.61): the story's links end in their own marks, none with an emoji form (⁂ ⌘ ► ❦ for ↗), the apps' versions sit beside their source, and the newest release by its name under the footer's store badges, baked from GitHub by scripts/bake-app-releases.mjs (index.html +0.52).
   // +1.41 (186.02): the stretch walked while you were away is mended like a cracked bowl — wet red lacquer the visit it appears, gold dust settling and drying to gold the visit after, said in one line (js/collective-trail.js +0.55, js/collective-trail-view.js +0.29, index.html +0.57).
   // +1.76 (187.78): the moon's scene — the walked line lifts and becomes the painted ridge (js/walk-story-lift.js, css/walk-story.css); the painting's six layers (190 KB of WebP) load only near it
-  'index.html':                                 187.78,
+  // +1.48 (189.26): the finished painting asks for a line back (js/walk-story-draw.js, css/walk-story.css); the paper and the brush (js/draw-core.js, js/sheet.js, js/home-sheet.js) load only once it is touched
+  'index.html':                                 189.26,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).
@@ -324,10 +325,12 @@ const BASELINE_KB = {
   // Draw a walk. The brush (js/brush/, js/draw-worker.js, js/draw-paint.js: 36 KB) loads only once someone draws.
   // +4.29 (14.62): a drawing can be sent as a letter, and is painted a part at a time (js/draw.js, js/draw-core.js, css/draw.css, draw.html).
   // +0.72 (15.34): the brush and the print moved to js/sheet.js, shared with /moon, and links go through plgr.im.
-  'draw.html':                                  15.34,
-  'letter.html':                                15.23,
+  // +0.67 (16.01): the paper that the ink soaks into moved to js/sheet.js, shared with the homepage, and a line begun there is opened here.
+  'draw.html':                                  16.01,
+  'letter.html':                                15.90,
   // The moon we all walked. Its brush (js/moon-worker.js, js/moon-paint.js, js/brush/) loads beside the page.
-  'moon.html':                                  11.54,
+  // +2.71 (14.25): js/sheet.js now holds the paper too, which this page does not use.
+  'moon.html':                                  14.25,
   // The year scroll. Its twelve paintings (740 KB) are pictures and load as they near the screen.
   'year.html':                                   6.81,
   // +2.67: the lantern, hour-specific prompts, and the pocket view.

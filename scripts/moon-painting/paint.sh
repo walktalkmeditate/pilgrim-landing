@@ -1,5 +1,5 @@
 #!/bin/bash
-# Paints assets/moon/stage-0..5.webp and crest.json with the app's own brush.
+# Paints assets/moon/stage-0..5.webp, walker.webp and crest.json with the app's own brush.
 # Usage: scripts/moon-painting/paint.sh <pilgrim-ios>/docs/superpowers/reference/emaki
 # After a repaint, copy crest.json's heights into CREST in js/walk-story-lift.js.
 set -euo pipefail
@@ -16,7 +16,9 @@ work, here = sys.argv[1:]
 out = json.loads(html.unescape(re.search(r'<pre id="out">(.*?)</pre>', open(work + '/dom.html').read(), re.S)[1]))
 for i, url in enumerate(out['imgs']):
     open(f'{work}/stage-{i}.png', 'wb').write(base64.b64decode(url.split(',')[1]))
+open(work + '/walker.png', 'wb').write(base64.b64decode(out['walker'].split(',')[1]))
 json.dump(out['crest'], open(here + '/crest.json', 'w'))
 P
 for i in 0 1 2 3 4 5; do magick "$work/stage-$i.png" -resize 800x1200 -quality 80 "$here/../../assets/moon/stage-$i.webp"; done
+magick "$work/walker.png" -quality 90 -define webp:alpha-quality=95 "$here/../../assets/moon/walker.webp"
 echo "painted; working files in $work"

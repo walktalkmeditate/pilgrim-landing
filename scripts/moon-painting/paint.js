@@ -25,10 +25,23 @@ function paint(has) {
     const r = rng(9); for (let i = 0; i < 4; i++) p.pine(p.g, 760 + i * 62, 1440 + (i % 2) * 9, [250, 330, 280, 190][i], r, (r() - 0.5) * 0.3); p.press(pig, 1.3, [560, 1000, 1000, 1470], 0.35);
     X.pilgrim(p, 610, 1446, 104, 1);
   }
+  if (has.walker) X.pilgrim(p, 610, 1446, 104, 1);
   return p.render();
 }
 const stages = [{}, { ridge: 1 }, { ridge: 1, lake: 1 }, { ridge: 1, lake: 1, birds: 1 }, { ridge: 1, lake: 1, birds: 1, others: 1 }, { ridge: 1, lake: 1, birds: 1, others: 1, sky: 1, moon: 1 }];
 const out = { imgs: [] };
 for (const s of stages) { const c = paint(s), v = document.createElement('canvas'); v.width = W; v.height = H; v.getContext('2d').drawImage(c, 0, 0); out.imgs.push(v.toDataURL('image/png')); }
 out.crest = crest;
+// The walker cut out of the paper, for a sheet where everything else is gone: whatever darkens the paper is ink.
+{
+  const box = [500, 1290, 220, 180], px = (has) => { const v = document.createElement('canvas'); v.width = W; v.height = H; const g = v.getContext('2d'); g.drawImage(paint(has), 0, 0); return g.getImageData(...box).data; };
+  const bare = px({}), on = px({ walker: 1 }), v = document.createElement('canvas'); [, , v.width, v.height] = box;
+  const g = v.getContext('2d'), cut = g.createImageData(v.width, v.height);
+  for (let i = 0; i < on.length; i += 4) {
+    const a = Math.max(...[0, 1, 2].map((c) => 1 - on[i + c] / bare[i + c]));
+    if (a < 0.02) continue;
+    [0, 1, 2].forEach((c) => { cut.data[i + c] = (on[i + c] - bare[i + c] * (1 - a)) / a; }); cut.data[i + 3] = 255 * a;
+  }
+  g.putImageData(cut, 0, 0); out.walker = v.toDataURL('image/png');
+}
 const pre = document.createElement('pre'); pre.id = 'out'; pre.textContent = JSON.stringify(out); document.body.append(pre);
