@@ -8,7 +8,7 @@ const YEAR = (() => {
     // The same road every day: many walks, all of them hers and Arne's.
     rosa: { scene: 'snow', n: 9, id: 41, each: () => ({ km: 2.6, honor: false }), last: { cond: 'snow' }, set: { visits: 4, home: 8, visitor: 'hare' } },
     // Ninety nights, and a lantern lit for each walk he took instead of a drink.
-    ben: { scene: 'lanterns', n: 14, id: 52, each: (r) => ({ km: 2 + r() * 3, cond: r() < 0.5 ? 'snow' : 'clear', sunUp: false }), set: { visitor: 'owl' } },
+    ben: { scene: 'lanterns', n: 14, id: 52, each: (r) => ({ km: 2 + r() * 3, cond: r() < 0.5 ? 'snow' : 'clear', sunUp: false }) },
     // The ice goes out and the chapter comes with it.
     sarah: { scene: 'river', n: 5, id: 63, each: (r) => ({ km: 2 + r() * 2, talk: r() * 4, cond: 'fog' }), last: { talk: 6 } },
     // Bluebells, in the colors the route was known for.

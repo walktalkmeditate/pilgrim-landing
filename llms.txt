@@ -95,6 +95,7 @@ place-name etymology.
 
 - [Found](https://pilgrimapp.org/found) — finder's stories archive
 - [Walk](https://pilgrimapp.org/walk) — circle walks programme
+- [A year on one scroll](https://pilgrimapp.org/year) — the Twelve Walkers' year as twelve ink paintings, painted with the app's own brush
 - [Press](https://pilgrimapp.org/press) — press kit
 - [GitHub: pilgrim-ios](https://github.com/walktalkmeditate/pilgrim-ios) — iOS source
 - [GitHub: pilgrim-android](https://github.com/walktalkmeditate/pilgrim-android) — Android source

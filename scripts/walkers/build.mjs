@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { validateWalk } from './walk-schema.mjs';
 import { renderStoryPage } from './story-page.mjs';
 import { renderContentsPage, weighPage, PAGE_CAP } from './contents.mjs';
+import { renderYearPage } from './year.mjs';
 import { renderFan } from './fan.mjs';
 import { inkPath } from './ink-line.mjs';
 import { turningForDate } from './turnings.mjs';
@@ -81,6 +82,7 @@ if (weight.total > PAGE_CAP) {
   throw new Error(`walkers/index.html is ${weight.total} B raw, over the ${PAGE_CAP} B cap: plates ${weight.plates} B, seals ${weight.seals} B, markup ${weight.markup} B`);
 }
 outputs.set('walkers/index.html', contentsHtml);
+outputs.set('year.html', renderYearPage({ chapters }));
 
 const sitemapPath = resolve(ROOT, 'sitemap.xml');
 const indexEntry = `  <url>\n    <loc>https://pilgrimapp.org/walkers</loc>\n    <lastmod>${datePublished}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>`;

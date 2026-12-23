@@ -25,6 +25,9 @@ body.walkers-index *, body.walkers-index *::before, body.walkers-index *::after 
 .lede { font: italic 400 21px/1.5 var(--serif); color: #C9C1B6; margin: 0; }
 .lede small { display: block; margin-top: 18px; font: 400 12px var(--ui); font-style: normal; color: var(--fog); letter-spacing: .04em; }
 
+.lede small a { display: inline-block; color: #C9C1B6; line-height: 24px; }
+.lede small a:hover, .lede small a:focus-visible { color: var(--dawn); }
+
 .yr { list-style: none; margin: 0; padding: 0 0 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .yr > li { display: flex; }
 
