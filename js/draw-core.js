@@ -153,7 +153,10 @@
     return out;
   }
 
-  // The fewest points that keep a line within a hair of where it was drawn, so it fits in a link.
+  // The fewest points that keep a line within a hair of where it was drawn, so it fits in a link,
+  // on a grid of three thousandths of its width, where most steps take a single byte.
+  var GRID = 3;
+  function onGrid(v, top) { return Math.min(Math.floor(top / GRID), Math.max(0, Math.round(v / GRID))) * GRID; }
   function tidy(s) {
     var keep = [0, s.length - 1], todo = [[0, s.length - 1]];
     while (todo.length) {
@@ -165,7 +168,7 @@
       }
       if (at) { keep.push(at); todo.push([span[0], at], [at, span[1]]); }
     }
-    return s.filter(function (p, i) { return keep.indexOf(i) >= 0; });
+    return s.filter(function (p, i) { return keep.indexOf(i) >= 0; }).map(function (p) { return [onGrid(p[0], W), onGrid(p[1], H)]; });
   }
 
   /* A letter: the lines, the place and hour they were drawn in, and a few words, packed into
@@ -179,7 +182,7 @@
     function put(n) { while (n > 127) { out.push((n & 127) | 128); n = Math.floor(n / 128); } out.push(n); }
     function step(n) { n = Math.round(n); put(n < 0 ? -n * 2 - 1 : n * 2); }
     put(letter.seed); put(letter.when.doy); step(letter.when.sun * 10); step(letter.when.temp); put(letter.strokes.length);
-    letter.strokes.forEach(function (s) { put(s.length); s.forEach(function (p) { step(p[0] - x); step(p[1] - y); x = p[0]; y = p[1]; }); });
+    letter.strokes.forEach(function (s) { put(s.length); s.forEach(function (p) { step((p[0] - x) / GRID); step((p[1] - y) / GRID); x = p[0]; y = p[1]; }); });
     text.forEach(function (b) { out.push(b); });
     var n = sum(out);
     return btoa(String.fromCharCode.apply(null, [n >> 8, n & 255].concat(out))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -198,7 +201,7 @@
     for (var i = 0; i < many; i++) {
       var n = take(), s = [];
       if (!within(n, 1, 2000)) return null;
-      for (var k = 0; k < n; k++) { x += step(); y += step(); if (!within(x, 0, W) || !within(y, 0, H)) return null; s.push([x, y]); }
+      for (var k = 0; k < n; k++) { x += step() * GRID; y += step() * GRID; if (!within(x, 0, W) || !within(y, 0, H)) return null; s.push([x, y]); }
       strokes.push(s);
     }
     return { strokes: strokes, seed: seed, when: { doy: doy, sun: sun, temp: temp }, words: fewWords(new TextDecoder().decode(new Uint8Array(bytes.slice(at)))) };

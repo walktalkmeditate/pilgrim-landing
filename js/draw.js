@@ -249,13 +249,16 @@
     }).catch(function (e) { tell('The picture could not be saved. Try once more.'); console.error(e); });
   });
 
+  // plgr.im sends a visitor on to pilgrimapp.org/letter, and the browser carries the part after the # along by itself.
+  var SHORT = location.hostname === 'pilgrimapp.org' ? 'https://plgr.im/letter' : location.origin + '/letter';
+
   /* Send it as a letter. The drawing travels in the link, after the #, which no server is ever told. */
   var byShare = window.matchMedia('(pointer: coarse)').matches && !!navigator.share;
   document.getElementById('letter-go').textContent = byShare ? 'Share the link' : 'Copy the link';
   send.addEventListener('click', function () { form.hidden = !form.hidden; linkBox.hidden = true; if (!form.hidden) few.focus(); });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var link = location.origin + '/letter#' + C.seal({ strokes: strokes.map(function (l) { return l.s; }), seed: seed, when: when, words: few.value });
+    var link = SHORT + '#' + C.seal({ strokes: strokes.map(function (l) { return l.s; }), seed: seed, when: when, words: few.value });
     if (link.length > 8000) { tell('That is more lines than a link can carry. Undo a few and try again.'); return; }
     var sent = byShare ? navigator.share({ url: link }) : navigator.clipboard ? navigator.clipboard.writeText(link).then(function () { tell('Copied. Whoever opens it sees your lines first, then the painting.'); }) : Promise.reject(new Error('no clipboard'));
     sent.then(function () { form.hidden = true; send.focus(); }).catch(function (err) {

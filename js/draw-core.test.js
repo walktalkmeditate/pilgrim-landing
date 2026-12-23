@@ -77,7 +77,7 @@ ok(JSON.stringify(got) === JSON.stringify(sent), 'opens as exactly what was seal
 ok(/^[A-Za-z0-9_-]+$/.test(link) && link.length < 900, 'and is a short, plain piece of a link  (' + link.length + ' characters)');
 ok(drawn.every((s, i) => C.kindOf(s) === ['ridge', 'lake', 'moon', 'tree'][i]), 'tidying a line does not change what it is');
 const far = (q, s) => Math.min(...s.slice(1).map((b, i) => { const a = s[i], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); }));
-ok(Math.max(...peak.map((q) => far(q, drawn[0]))) < 4, 'nor where it runs');
+ok(Math.max(...peak.map((q) => far(q, drawn[0]))) < 5, 'nor where it runs');
 ok(drawn[0].length < peak.length, 'only how much there is to carry');
 ok([...Array(link.length).keys()].every((n) => C.open(link.slice(0, n)) === null), 'a link cut short anywhere is known to be');
 let odd = 0; for (let i = 0; i < link.length; i++) { const x = link.slice(0, i) + (link[i] === 'A' ? 'B' : 'A') + link.slice(i + 1); let r = null; try { r = C.open(x); } catch (e) { odd++; } if (r && r.strokes.some((s) => s.some(([a, b]) => !(a >= 0 && a <= 1000 && b >= 0 && b <= 1500)))) odd++; }
