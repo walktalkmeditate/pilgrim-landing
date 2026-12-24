@@ -82,6 +82,14 @@ eq(C.placementPct(HOST, [{ left: 0, right: 400, top: 1200, bottom: 1290 }], 50, 
   'content at the preferred spot: walk to the nearest clear band');
 eq(C.placementPct(HOST, [{ left: 500, right: 900, top: 1200, bottom: 1290 }], 50, 148, COL[0], COL[1]), 50,
   'content outside the patch column is no obstacle');
+eq(C.placementPct(HOST, [{ left: 0, right: 400, top: 1160, bottom: 1190 }], 50, 148, COL[0], COL[1]), 50,
+  'fog may graze a line of words');
+ok(C.placementPct(HOST, [{ left: 0, right: 400, top: 1240, bottom: 1258 }], 50, 148, COL[0], COL[1]) !== 50,
+  'but a single short line across its middle is no graze');
+ok(C.placementPct(HOST, [{ left: 0, right: 400, top: 1160, bottom: 1190, link: true }], 50, 148, COL[0], COL[1]) > 50,
+  'but never touches a link');
+ok(C.placementPct(HOST, [{ left: 160, right: 400, top: 1160, bottom: 1290, link: true }], 50, 148, COL[0], COL[1]) !== 50,
+  'not even at its side');
 eq(C.placementPct(HOST, [{ left: 0, right: 400, top: 990, bottom: 1510 }], 50, 148, COL[0], COL[1]), null,
   'a section with no room says so instead of overlapping');
 eq(C.placementPct(HOST, [], 96, 148, COL[0], COL[1]), 86,

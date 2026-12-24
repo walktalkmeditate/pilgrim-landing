@@ -25,37 +25,49 @@
   var PATCH = 148;
   var PATCH_SMALL = 112;
 
-  // Anything that carries text (leaf elements with content) or pixels
-  // (replaced elements) is an obstacle. A tag list here already missed
-  // the season cards once; measure what IS, not what is expected.
-  var REPLACED = { IMG: 1, SVG: 1, CANVAS: 1, INPUT: 1, BUTTON: 1, FIGURE: 1, VIDEO: 1 };
+  // Words, pixels (replaced elements) and links are obstacles. A tag list
+  // missed the season cards once, and asking only elements with nothing
+  // inside them missed every link that has an icon beside its words;
+  // measure the words themselves.
+  var REPLACED = { IMG: 1, SVG: 1, CANVAS: 1, FIGURE: 1, VIDEO: 1 };
+  var LINKS = { A: 1, BUTTON: 1, INPUT: 1, SUMMARY: 1 };
 
   function contentRects(host) {
     var rects = [];
+    function add(list, link) {
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        if (r.width && r.height) rects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, link: link });
+      }
+    }
+    function ours(el) { return el.closest('.clearing-fog') || el.closest('.clearing-status'); }
+
     var els = host.querySelectorAll('*');
     for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (el.closest('.clearing-fog') || el.closest('.clearing-status')) continue;
-      var solid = REPLACED[el.tagName && el.tagName.toUpperCase()] ||
-        (el.children.length === 0 && el.textContent.replace(/\s/g, '') !== '');
-      if (!solid) continue;
-      var r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) continue;
-      rects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+      var tag = els[i].tagName.toUpperCase();
+      if ((REPLACED[tag] || LINKS[tag]) && !ours(els[i])) add(els[i].getClientRects(), !!LINKS[tag]);
+    }
+    var words = document.createTreeWalker(host, NodeFilter.SHOW_TEXT), range = document.createRange(), node;
+    while ((node = words.nextNode())) {
+      if (!node.nodeValue.trim() || ours(node.parentElement)) continue;
+      range.selectNodeContents(node);
+      add(range.getClientRects(), false);
     }
     return rects;
   }
 
-  function columnFor(side, size) {
+  // Where the stylesheet hangs it: from its section's edge, which a
+  // scrollbar keeps short of the window's.
+  function columnFor(side, size, host) {
     var inset = Math.min(Math.max(4, 0.03 * window.innerWidth), 56);
-    var left = side === 'left' ? inset : window.innerWidth - inset - size;
+    var left = side === 'left' ? host.left + inset : host.right - inset - size;
     return { left: left, right: left + size };
   }
 
   // The zone's topPct is a preference; the section as laid out right
   // now has the final say. No room in any section at full size: try
   // small. No room anywhere: the fog settles where it was asked to
-  // and grazes — it is fog.
+  // and grazes, letting every tap through — it is fog.
   function placeFog() {
     var zones = [];
     for (var i = 0; i < C.ZONES.length; i++) {
@@ -69,7 +81,7 @@
         var zone = zones[(start + k) % zones.length];
         var host = document.querySelector(zone.selector);
         var hr = host.getBoundingClientRect();
-        var col = columnFor(zone.side, sizes[s]);
+        var col = columnFor(zone.side, sizes[s], hr);
         var pct = C.placementPct(
           { top: hr.top, height: hr.height },
           contentRects(host), zone.topPct, sizes[s], col.left, col.right
@@ -78,7 +90,7 @@
       }
     }
     var z0 = zones[start];
-    return { zone: z0, host: document.querySelector(z0.selector), pct: z0.topPct, size: PATCH };
+    return { zone: z0, host: document.querySelector(z0.selector), pct: z0.topPct, size: PATCH, grazing: true };
   }
 
   // Placement measures the laid-out page, so nothing happens before
@@ -96,7 +108,8 @@
     var fog = document.createElement('button');
     fog.type = 'button';
     fog.className = 'clearing-fog clearing-fog--' + spot.zone.side +
-      (spot.size === PATCH_SMALL ? ' clearing-fog--small' : '');
+      (spot.size === PATCH_SMALL ? ' clearing-fog--small' : '') +
+      (spot.grazing ? ' clearing-fog--grazing' : '');
     fog.style.top = spot.pct + '%';
     fog.setAttribute('aria-label', 'Something waits in the fog');
     fog.innerHTML =

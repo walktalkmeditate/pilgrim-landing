@@ -75,6 +75,10 @@ function el(name, docTop) {
   };
 }
 
+// No words in these sections; what the placement does with words is held in clearing-wiring.test.js.
+const NO_WORDS = { createTreeWalker: function () { return { nextNode: function () { return null; } }; }, createRange: function () { return {}; } };
+const NodeFilter = { SHOW_TEXT: 4 };
+
 const door = el('door', 6000);
 const host = el('zone', 14000);
 let created = [];
@@ -83,6 +87,7 @@ FakeIO.prototype.observe = function (t) { this.targets.push(t); };
 FakeIO.prototype.disconnect = function () { this.targets = []; };
 
 const doc = {
+  ...NO_WORDS,
   readyState: 'complete',
   body: Object.assign(el('body'), { classList: classList('body') }),
   querySelector: function (sel) {
@@ -125,7 +130,7 @@ function doorAt(passed) {
 function reads(entries, what) { return entries.filter(function (e) { return e.kind === 'read' && (!what || e.what === what); }).length; }
 
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'clearing.js'), 'utf8'), {
-  window: win, document: doc, IntersectionObserver: FakeIO,
+  window: win, document: doc, NodeFilter: NodeFilter, IntersectionObserver: FakeIO,
   setTimeout: function () { return 1; }, clearTimeout: function () {}
 });
 const rider = created.filter(function (e) { return e.name === 'rider'; })[0];
@@ -212,7 +217,8 @@ function fakeEl(tagName, rect, kids) {
     appendChild: function (c) { return c; },
     querySelector: function () { return null; },
     querySelectorAll: function () { return kids || []; },
-    getBoundingClientRect: function () { return rect; }
+    getBoundingClientRect: function () { return rect; },
+    getClientRects: function () { return [rect]; }
   };
 }
 
@@ -222,12 +228,13 @@ const SVG_OBSTACLE_RECT = { top: 425, bottom: 455, left: 0, right: 500, width: 5
 // A host with one zone, sized so the obstacle blocks the preferred
 // 30% band but a clear one exists at 20%: the same walk-outward search
 // clearing-core.test.js's placementPct table proves in isolation.
-function placedPctWithSvgTag(tagName) {
-  const svg = fakeEl(tagName, SVG_OBSTACLE_RECT, ['path']);
+function placedPctWithSvgTag(tagName, rect, side) {
+  const svg = fakeEl(tagName, rect || SVG_OBSTACLE_RECT, ['path']);
   const svgHost = fakeEl('SECTION', SVG_HOST_RECT, [svg]);
   const svgDoor = fakeEl('FORM', { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 });
   let fogRef = null;
   const svgDoc = {
+    ...NO_WORDS,
     readyState: 'complete',
     querySelector: function (sel) {
       if (sel === '[data-seek-door]') return svgDoor;
@@ -241,15 +248,15 @@ function placedPctWithSvgTag(tagName) {
     }
   };
   const svgWin = {
-    ClearingCore: Object.assign({}, core, { ZONES: [{ selector: '.story.section', side: 'left', topPct: 30 }] }),
+    ClearingCore: Object.assign({}, core, { ZONES: [{ selector: '.story.section', side: side || 'left', topPct: 30 }] }),
     matchMedia: function () { return { matches: true }; },
-    innerWidth: 1000,
+    innerWidth: 1015,
     innerHeight: 800,
     addEventListener: function () {},
     removeEventListener: function () {}
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'clearing.js'), 'utf8'),
-    { window: svgWin, document: svgDoc, setTimeout: function () { return 1; }, clearTimeout: function () {} });
+    { window: svgWin, document: svgDoc, NodeFilter: NodeFilter, setTimeout: function () { return 1; }, clearTimeout: function () {} });
   return fogRef.style.top;
 }
 
@@ -257,6 +264,10 @@ eq(placedPctWithSvgTag('SVG'), '20%',
   'sanity: an upper-case SVG tag with pins is already an obstacle the search walks around');
 eq(placedPctWithSvgTag('svg'), '20%',
   'a real inline <svg> (lowercase tagName) with pins is an obstacle too, not a content-free band');
+// The window here is a 15px scrollbar wider than the section. The fog's own
+// left edge is at 822: 25px of this stands under it, though it would seem to be 10.
+eq(placedPctWithSvgTag('SVG', { top: 425, bottom: 455, left: 700, right: 847, width: 147, height: 30 }, 'right'), '20%',
+  'the column is measured from the section\'s edge, not from under the scrollbar');
 
 console.log('\n---');
 if (failed) {
