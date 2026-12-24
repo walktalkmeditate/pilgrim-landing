@@ -30,7 +30,7 @@
       link,
       make('span', 'when', it.moon.name + (over ? ' ' + it.moon.year : ', night ' + n.night + ' of ' + n.of)),
       far,
-      make('span', 'next', over ? 'The next has just begun.' : 'It grows overnight.'),
+      make('span', 'next', over ? 'The next has just begun.' : C.lanternNight(it.moon, now, new Date(now).getTimezoneOffset()) === 'open' ? 'Tonight there are lanterns on the water.' : 'It grows overnight.'),
     ];
   }
 

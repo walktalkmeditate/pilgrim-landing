@@ -333,7 +333,7 @@ const BASELINE_KB = {
   // The moon we all walked. Its brush (js/moon-worker.js, js/moon-paint.js, js/brush/) loads beside the page.
   // +2.71 (14.25): js/sheet.js now holds the paper too, which this page does not use.
   // +0.78 (15.03): and it is kept here too (js/units.js, js/moon-page.js).
-  'moon.html':                                  15.71,
+  'moon.html':                                  18.90,
   // The year scroll. Its twelve paintings (740 KB) are pictures and load as they near the screen.
   'year.html':                                   6.81,
   // +2.67: the lantern, hour-specific prompts, and the pocket view.

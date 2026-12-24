@@ -1,6 +1,6 @@
 /* Paints the moon we all walked with the app's own brush (js/brush/). js/moon-core.js decides
  * where everything stands; this only draws it, farthest first. `bare` leaves the walker and the
- * seal to the page, and the picture then says how high the ground is, every 20 across.
+ * seal to the page. The picture says how high the ground under the walker is, every 20 across.
  */
 function moonPaint(moon, notes, now, bare) {
   const { W, H, PIG: P, ss, mix, rng } = Emaki, X = Scenes.kit, K = Compose.kit;
@@ -41,11 +41,15 @@ function moonPaint(moon, notes, now, bare) {
   let ground = null;
   if (plan.walker !== null) {
     const top = hill({ cx: plan.flip ? 380 : 620, w: 800, h: 84, base: 1488, seed: moon.k + 71, tone: 1, sharp: 0.1, rough: 2, mist: 0.6 });
-    if (bare) ground = Array.from({ length: 51 }, (_, i) => Math.round(top(Math.min(999, i * 20))) + 5);
-    else X.pilgrim(p, plan.walker, top(Math.round(plan.walker)) + 5, 104, 1);
+    ground = Array.from({ length: 51 }, (_, i) => Math.round(top(Math.min(999, i * 20))) + 5);
+    if (!bare) X.pilgrim(p, plan.walker, top(Math.round(plan.walker)) + 5, 104, 1);
   }
   if (snow && notes.length) for (let i = 0, f = rng(moon.k * 13); i < 150; i++) K.dot(p, f() * W, f() * H, 1.3 + f() * f() * 4.5, 0.5 + f() * 0.4, [0.99, 0.985, 0.97]);
   const picture = p.render();
+  if (plan.lanterns.length) {
+    const g = picture.getContext('2d'), on = self.MoonCore.afloat(water);
+    plan.lanterns.map(([u, v]) => on.at(u, v)).sort((a, b) => a.y - b.y).forEach((l) => self.MoonCore.paperLantern(g, l.x, l.y, l.s * 1.1));
+  }
   if (plan.sealed && !bare) {
     const g = picture.getContext('2d'), s = plan.seal;
     g.save(); g.translate(s.x, s.y); g.scale(s.wide / 100, s.wide / 100);

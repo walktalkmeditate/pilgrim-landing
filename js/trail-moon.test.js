@@ -29,7 +29,7 @@ async function arrive(o) {
   };
   let clock = 0;
   vm.runInNewContext(read('js/units.js') + script, {
-    CustomEvent: function () {}, window, Promise, Array, Math, console: { warn(m, e) { if (!o.down) throw e; } }, Date: { now: () => o.now },
+    CustomEvent: function () {}, window, Promise, Array, Math, console: { warn(m, e) { if (!o.down) throw e; } }, Date: class extends Date { static now() { return o.now; } },
     requestAnimationFrame: (f) => { if (clock < 9000) setImmediate(() => f((clock += 700))); },
     IntersectionObserver: function (f) { this.observe = (el) => { eyes.push({ el, look: () => f([{ isIntersecting: true }], this) }); }; this.disconnect = () => {}; },
     fetch: () => (o.down ? Promise.reject(new Error('down')) : Promise.resolve({ ok: true, json: () => Promise.resolve({ notes: o.notes }) })),
@@ -59,6 +59,8 @@ async function arrive(o) {
   seen.box.kids.find((k) => k.className === 'trail-moon-sum').click();
   ok(seen.say()[2] === '15 walks and 31 mi so far.', 'a tap on the distance gives miles');
   ok((await arrive({ notes: nights(moon, 5), now: moon.start + 9.5 * DAY, unit: 'mi' })).text[2] === '15 walks and 31 mi so far.', 'and miles chosen before are miles now');
+  const full = C.fullMoon(moon.k), midnight = [...Array(72)].map((_, i) => full - 18 * 36e5 + i * 18e5).filter((t) => C.lanternNight(moon, t, new Date(t).getTimezoneOffset()) === 'open')[12];
+  ok((await arrive({ notes: nights(moon, 6), now: midnight })).text[3] === 'Tonight there are lanterns on the water.', 'on the night of the full moon it says there are lanterns');
   const few = await arrive({ notes: nights(moon, 2), now: moon.start + 5 * DAY });
   ok(few.box.kids === null && !few.box.classes.length, 'two nights are not enough: the plain link stays');
   ok((await arrive({ notes: [], now: moon.start })).loaded.length === 0, 'and with no walks nothing is loaded at all');
