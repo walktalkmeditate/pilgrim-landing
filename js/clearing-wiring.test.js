@@ -115,6 +115,29 @@ const clearingSrc = fs.readFileSync(path.join(ROOT, 'js', 'clearing.js'), 'utf8'
 ok(clearingSrc.indexOf("querySelector('[data-seek-door]')") !== -1,
   'clearing.js finds the door by data-seek-door, not the retired .seek-door section');
 
+console.log('\n=== it never stands in the way of a link ===\n');
+
+// On every phone it used to land on the links under the story, and went on
+// catching their taps after the tree was there.
+ok(/\.clearing-fog\.is-revealed\s*\{[^}]*pointer-events:\s*none/.test(html), 'the tree, once there, lets every tap through');
+ok(/\.clearing-fog--grazing\s*\{[^}]*pointer-events:\s*none/.test(html) && /clearing-fog--grazing/.test(clearingSrc), 'fog that found no empty place lets every tap through too');
+
+// contentRects over a few hand-made nodes, run as shipped.
+const seen = (function () {
+  const src = (clearingSrc.match(/  var REPLACED = [\s\S]*?\n  \}\n(?=\n  \/\/ Where the stylesheet hangs it)/) || [''])[0];
+  const box = (left, top) => ({ left: left, top: top, right: left + 60, bottom: top + 20, width: 60, height: 20 });
+  const el = (tagName, rect) => ({ tagName: tagName, closest: () => null, getClientRects: () => [rect], getBoundingClientRect: () => rect });
+  const text = (value, rect) => ({ nodeValue: value, parentElement: { closest: () => null }, rect: rect });
+  const texts = [text('  \n ', box(0, 0)), text('iOS source on GitHub ', box(20, 100))];
+  const host = { querySelectorAll: () => [el('A', box(20, 100)), el('svg', box(300, 40)), el('DIV', box(0, 900))] };
+  const doc = { createTreeWalker: () => ({ nextNode: () => texts.shift() || null }), createRange: () => ({ selectNodeContents(n) { this.n = n; }, getClientRects() { return [this.n.rect]; } }) };
+  return new Function('document', 'NodeFilter', src + '; return contentRects;')(doc, { SHOW_TEXT: 4 })(host);
+})();
+const at = (left, top) => seen.filter((r) => r.left <= left && r.right > left && r.top <= top && r.bottom > top);
+ok(at(30, 110).length > 0, 'words that share a link with an icon are seen');
+ok(at(30, 110).some((r) => r.link), 'and known to be a link');
+ok(at(310, 50).length === 1 && at(10, 10).length === 0 && at(10, 910).length === 0, 'a drawing is seen; blank space and bare boxes are not');
+
 console.log('\n=== the rider reads no layout while the story moves ===\n');
 
 // The door sits on the walk story's pinned stage, which writes every

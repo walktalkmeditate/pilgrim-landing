@@ -52,15 +52,17 @@
   // Where exactly the patch sits is measured, not trusted: content
   // reflows with viewport width and future copy edits, so the zone's
   // topPct is only a preference. From it, walk outward two points at
-  // a time to the nearest band where the patch column overlaps no
-  // content rect by more than a 20px graze. null means this section
+  // a time to the nearest band where content reaches no further than
+  // 20px into the patch from its edge, a graze, and a link comes no
+  // nearer than 8px to it: a finger has to reach those. null means this section
   // has no room at this width; the caller tries the next zone.
   function placementPct(host, rects, preferredPct, patchSize, colLeft, colRight) {
     var half = patchSize / 2;
     var relevant = [];
+    function graze(r) { return r.link ? -8 : 20; }
     for (var i = 0; i < rects.length; i++) {
       var r = rects[i];
-      if (Math.min(colRight, r.right) - Math.max(colLeft, r.left) > 20) {
+      if (r.right > colLeft + graze(r) && r.left < colRight - graze(r)) {
         relevant.push(r);
       }
     }
@@ -69,8 +71,8 @@
       if (cy - half < host.top - 10) return false;
       if (cy + half > host.top + host.height + 10) return false;
       for (var j = 0; j < relevant.length; j++) {
-        var oy = Math.min(cy + half, relevant[j].bottom) - Math.max(cy - half, relevant[j].top);
-        if (oy > 20) return false;
+        var o = relevant[j], reach = half - graze(o);
+        if (o.bottom > cy - reach && o.top < cy + reach) return false;
       }
       return true;
     }

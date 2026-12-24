@@ -1143,7 +1143,10 @@
 
     .clearing-glyph svg { width: 64px; height: 64px; }
 
-    .clearing-fog.is-revealed { cursor: default; }
+    /* Once the tree is there it is a picture, and fog that found no
+       empty place must not cover a link: stillness still reveals it. */
+    .clearing-fog.is-revealed { pointer-events: none; }
+    .clearing-fog--grazing { pointer-events: none; }
     .clearing-fog.is-revealed::before { opacity: 0.12; }
     .clearing-fog.is-revealed:focus-visible { outline: none; }
     .clearing-fog.is-revealed .clearing-glyph {
