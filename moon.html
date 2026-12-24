@@ -63,13 +63,17 @@
 
   <main>
     <div class="wall">
-      <canvas id="painting" width="1000" height="1500" role="img" aria-label="A sheet of paper, not painted yet"></canvas>
+      <div class="frame">
+        <canvas id="painting" width="1000" height="1500" role="img" aria-label="A sheet of paper, not painted yet"></canvas>
+        <canvas id="lake" aria-hidden="true" hidden></canvas>
+      </div>
       <div class="words">
         <h1>The moon we all walked</h1>
         <p class="now"><span id="moon-name">&nbsp;</span> <span id="moon-night"></span></p>
         <ul id="said"></ul>
-        <p id="hint" role="status"></p>
+        <p id="hint" role="status" tabindex="-1"></p>
         <div class="tools">
+          <button type="button" id="light" hidden>Set down a lantern</button>
           <button type="button" id="grow" hidden data-umami-event="moon-grow">Watch it grow</button>
           <button type="button" id="save" hidden data-umami-event="moon-save">Save</button>
         </div>
@@ -86,6 +90,7 @@
       <h2>Nobody can tell which hill is theirs.</h2>
       <p>People who turn on Walk with the collective in Pilgrim add their walks to one shared count: how far, how long they sat, how long they talked. It never says who, or where.</p>
       <p>Once a night, if at least three more walks have come in, they go into the painting together. The moon in it is as full as the real one, and the walker reaches the far side when the moon is over. Then a new sheet begins.</p>
+      <p>On the night it is full, from six to six, anyone here can set one lantern on the water. By morning they are gone, all but a few.</p>
       <p>Your own moon is painted too, from your walks alone. That one stays on your phone.</p>
       <p>See <a href="/year">a whole year of them</a>, or <a href="/draw">draw a walk here</a>.</p>
       <p class="stores"><a href="https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056" data-umami-event="click-app-store" data-umami-event-placement="moon-end">App Store</a><a href="https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim" data-umami-event="click-google-play" data-umami-event-placement="moon-end">Google Play</a></p>

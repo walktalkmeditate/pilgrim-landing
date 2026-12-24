@@ -22,8 +22,11 @@ ok(read('sitemap.xml').includes('https://pilgrimapp.org/moon<') && read('llms.tx
 ok(/href="\/moon"/.test(home), 'the homepage leads here');
 
 console.log('\n=== nobody in particular ===\n');
-ok((script.match(/https?:\/\/[^'"]+/g) || []).join() === 'https://walk.pilgrimapp.org/api/moon', 'it asks one place, for the notes');
-ok(!/localStorage|geolocation|sendBeacon|POST/.test(script + read('js/moon-core.js') + read('js/moon-paint.js')), 'and tells no one anything');
+ok((script.match(/https?:\/\/[^'"]+/g) || []).join() === 'https://walk.pilgrimapp.org/api/moon,https://walk.pilgrimapp.org/api/lanterns', 'it asks one place, for the notes and the lanterns');
+const lanterns = read('js/lanterns.js');
+ok(!/geolocation|sendBeacon|XMLHttp/.test(script + lanterns) && !/fetch|localStorage|POST/.test(lanterns + read('js/moon-core.js') + read('js/moon-paint.js')), 'and nothing else speaks to anyone');
+ok((script.match(/body: [^}]+\}\)/g) || []).join() === 'body: JSON.stringify({ u: own.u, v: own.v })', 'a lantern is sent as a place on the water and nothing more');
+ok(/one lantern/.test(page) && /lantern/.test(read('privacy.html')), 'the page and the policy both speak of the lanterns');
 ok(/at least three/.test(page) && /at least three walks/.test(read('privacy.html')), 'the page and the policy both say how many walks it waits for');
 
 console.log('\n=== for everyone ===\n');
@@ -33,6 +36,12 @@ ok(/prefers-reduced-motion/.test(script) && /prefers-reduced-motion/.test(read('
 ok(/<noscript>/.test(page), 'and no script is answered');
 ok(!/—/.test(page.replace(/<script[\s\S]*?<\/script>/g, '')) && !/—/.test(script), 'no em dash in the words');
 ok(!/innerHTML/.test(script), 'what the counter says is only ever words');
+
+console.log('\n=== the night of lanterns ===\n');
+ok(/s\.src = '\/js\/lanterns\.js'/.test(script) && !/lanterns\.js/.test(page), 'nothing of it is loaded on any other night');
+ok(/<button type="button" id="light" hidden>/.test(page) && /light\.onclick/.test(script) && /id="lake" aria-hidden="true" hidden/.test(page), 'a lantern can be set down without touching the water');
+ok(/prefers-reduced-motion/.test(lanterns) && /if \(!still\.matches\) requestAnimationFrame\(step\)/.test(lanterns), 'with less motion the lanterns lie still');
+ok(!/—/.test(lanterns) && !/\.length \+ ' lantern|lanterns so far/i.test(script), 'and nobody counts them');
 
 console.log('\npassed: ' + passed + '\nfailed: ' + failed);
 process.exit(failed ? 1 : 0);

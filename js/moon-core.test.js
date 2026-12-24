@@ -55,6 +55,22 @@ ok(grown[grown.length - 1].now === jan.start + 26 * DAY, 'and it ends tonight');
 ok(C.stages(jan, [], jan.start + DAY).length === 1, 'nothing to watch, one picture');
 ok(C.stages(jan, nights(jan, 2), jan.end + 90 * DAY).pop().now === jan.end, 'a moon that is over ends when it ended');
 
+console.log('\n=== the night of lanterns ===\n');
+const min = (a, b) => Math.abs(a - b) / 6e4;
+ok(min(C.fullMoon(jan.k), Date.UTC(2027, 0, 22, 12, 17)) < 3 && min(C.fullMoon(feb.k), Date.UTC(2027, 1, 20, 23, 24)) < 3, 'the full moon is where the almanac has it');
+const full = C.fullMoon(jan.k), at = (iso, offset) => C.lanternNight(jan, Date.parse(iso), offset);
+ok(at('2027-01-22T00:30Z', 360) === 'open' && at('2027-01-22T12:30Z', 360) === null && at('2027-01-21T20:00Z', 360) === 'soon', 'in Chicago it is the night before the full moon');
+ok(at('2027-01-22T09:30Z', -540) === 'open' && at('2027-01-22T03:00Z', -540) === 'soon' && at('2027-01-21T12:00Z', -540) === null, 'in Tokyo the night after');
+ok(Array.from({ length: 27 }, (_, i) => -840 + i * 60).every((o) => [...Array(96)].map((_, h) => jan.start + 12.5 * DAY + h * 36e5).filter((t) => C.lanternNight(jan, t, o) === 'open').every((t) => Math.abs(t - full) <= 18 * 36e5)), 'nobody\'s night is more than 18 hours from it, which is how long the server waits');
+const moonIn = (i) => C.moonAt(jan.start + (i * 29.6 + 3) * DAY), waters = [0, 1, 2, 3, 4].map((i) => C.plan(Object.assign(moonIn(i), { lit: true }), [], moonIn(i).start + 14 * DAY).water);
+ok(waters.every(Boolean) && C.plan(moonIn(0), [], jan.end).water === null, 'there is water that night even if nobody sat still');
+ok(waters.every((w) => { const f = C.afloat(w); return [[0, 0], [-0.7, 0.4], [1, -1], [0.3, 0.9]].every(([u, v]) => { const p = f.at(u, v), b = f.from(p.x, p.y); return Math.abs(b[0] - u) < 1e-6 && Math.abs(b[1] - v) < 1e-6; }); }), 'a lantern is set down where the water was touched');
+ok(waters.every((w) => { const f = C.afloat(w); return [[0, 0], [1000, 1500], [500, 200]].every(([x, y]) => f.from(x, y).every((n) => n >= -1 && n <= 1)); }), 'and a touch beside the water finds its nearest edge');
+ok(waters.every((w) => { const f = C.afloat(w); return [-1, 0, 1].every((u) => [-1, 0, 1].every((v) => { const p = f.at(u, v); return p.x > 20 && p.x < 980 && p.y > 900 && p.y < 1400; })); }), 'no lantern leaves the sheet');
+const lampy = C.moonsOf(nights(jan, 4), jan.end + DAY, { [jan.k]: [[-60, 30], [20, 0]] })[1];
+ok(same(lampy.moon.lanterns, [[-0.6, 0.3], [0.2, 0]]) && C.plan(lampy.moon, lampy.notes, jan.end).lanterns.length === 2 && C.plan(lampy.moon, lampy.notes, jan.start + 5 * DAY).lanterns.length === 0, 'the few that stay are in its painting from that night on');
+ok(/lanterns/.test(C.said(lampy.moon, lampy.notes, jan.end).join(' ')) && /lanterns/.test(C.describe(lampy.moon, lampy.notes, jan.end)) && !/0 minutes/.test(C.said(lampy.moon, lampy.notes, jan.end).join(' ')), 'and are spoken of');
+
 console.log('\n=== in words ===\n');
 const said = C.said(jan, nights(jan, 3, { walks: 5, km: 20, meditation: 9, talk: 14 }), jan.start + 9 * DAY).join(' ');
 ok(/60 km/.test(said) && /15 walks/.test(said) && /27 minutes/.test(said) && /42 minutes/.test(said), 'every number is what was walked');

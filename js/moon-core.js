@@ -7,15 +7,23 @@
   var DAY = 864e5, RAD = Math.PI / 180;
   var NAMES = ['Wolf', 'Snow', 'Worm', 'Pink', 'Flower', 'Strawberry', 'Buck', 'Sturgeon', 'Harvest', "Hunter's", 'Beaver', 'Cold'];
 
-  // The k-th new moon since January 2000 (Meeus, Astronomical Algorithms, ch. 49, largest terms), within minutes.
-  function newMoon(k) {
+  // The k-th new moon since January 2000 and the full moon after it (Meeus, Astronomical Algorithms, ch. 49, largest terms), within minutes.
+  function phase(k, c) {
     var T = k / 1236.85, s = function (d) { return Math.sin(d * RAD); }, E = 1 - 0.002516 * T;
     var M = 2.5534 + 29.1053567 * k, m = 201.5643 + 385.81693528 * k, F = 160.7108 + 390.67050284 * k, O = 124.7746 - 1.56375588 * k;
     var jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T
-      - 0.4072 * s(m) + 0.17241 * E * s(M) + 0.01608 * s(2 * m) + 0.01039 * s(2 * F) + 0.00739 * E * s(m - M)
-      - 0.00514 * E * s(m + M) + 0.00208 * E * E * s(2 * M) - 0.00111 * s(m - 2 * F) - 0.00057 * s(m + 2 * F)
+      + c[0] * s(m) + c[1] * E * s(M) + c[2] * s(2 * m) + c[3] * s(2 * F) + c[4] * E * s(m - M)
+      + c[5] * E * s(m + M) + c[6] * E * E * s(2 * M) - 0.00111 * s(m - 2 * F) - 0.00057 * s(m + 2 * F)
       + 0.00056 * E * s(2 * m + M) - 0.00042 * s(3 * m) + 0.00042 * E * s(M + 2 * F) + 0.00038 * E * s(M - 2 * F) - 0.00017 * s(O);
     return (jde - 2440587.5) * DAY - 69e3;
+  }
+  function newMoon(k) { return phase(k, [-0.4072, 0.17241, 0.01608, 0.01039, 0.00739, -0.00514, 0.00208]); }
+  function fullMoon(k) { return phase(k + 0.5, [-0.40614, 0.17302, 0.01614, 0.01043, 0.00734, -0.00515, 0.00209]); }
+  /* The night of lanterns. Everyone has the one night of their own, six to six, whose midnight is nearest the full
+   * moon: 'soon' during the day before it, 'open' while it lasts. `offset` is Date's getTimezoneOffset, in minutes. */
+  function lanternNight(moon, now, offset) {
+    var off = offset * 6e4, midnight = Math.round((fullMoon(moon.k) - off) / DAY) * DAY + off, h = (now - midnight) / 36e5;
+    return h >= -6 && h < 6 ? 'open' : h >= -18 && h < -6 ? 'soon' : null;
   }
   // The moon a moment falls under: from its new moon to the next one.
   function moonAt(time) {
@@ -41,13 +49,15 @@
     return { night: Math.max(1, Math.min(of, Math.floor((now - moon.start) / DAY) + 1)), of: of };
   }
   // Tonight's moon, then every earlier one that someone walked.
-  function moonsOf(notes, now) {
+  function moonsOf(notes, now, kept) {
+    function own(m) { m.lanterns = ((kept && kept[m.k]) || []).map(function (l) { return [l[0] / 100, l[1] / 100]; }); return m; }
     var tonight = moonAt(now), list = [{ moon: tonight, notes: notesOf(notes, tonight) }], seen = {};
     seen[tonight.k] = true;
     notes.slice().reverse().forEach(function (n) {
       var m = moonAt(timeOf(n) - 1);
       if (!seen[m.k]) { seen[m.k] = true; list.push({ moon: m, notes: notesOf(notes, m) }); }
     });
+    list.forEach(function (it) { own(it.moon); });
     return list.sort(function (a, b) { return b.moon.k - a.moon.k; });
   }
   // The moments worth watching: the empty sky, a few nights in between, and how it is now.
@@ -66,8 +76,9 @@
     if (!notes.length) return out;
     out.push((distance ? distance(s.km) : s.km.toLocaleString('en-US') + ' km') + ' of road raised the hills.');
     out.push(count(s.walks, 'walk') + ' planted the pines.');
-    if (p.water) out.push(count(s.meditation, 'minute') + ' of sitting still filled the ' + p.water.kind + '.');
+    if (s.meditation) out.push(count(s.meditation, 'minute') + ' of sitting still filled the ' + p.water.kind + '.');
     if (p.flocks.length) out.push(count(s.talk, 'minute') + ' of talking became the birds.');
+    if (p.lanterns.length) out.push('A few lanterns from its full night stayed on the water.');
     return out;
   }
   function describe(moon, notes, now) {
@@ -76,6 +87,7 @@
     if (p.groves.length) has.push('pines');
     if (p.water) has.push('a ' + p.water.kind);
     if (p.flocks.length) has.push('birds');
+    if (p.lanterns.length) has.push('lanterns on the water');
     if (p.walker !== null) has.push('a walker in a red hat');
     return 'An ink painting of the ' + moon.name + ': ' + (has.length > 1 ? has.slice(0, -1).join(', ') + ' and ' + has[has.length - 1] : has[0]) + '.';
   }
@@ -120,6 +132,8 @@
     var r = rng(moon.k * 7919 + 13), flip = r() < 0.5, side = function (x) { return flip ? 1000 - x : x; };
     var age = Math.max(0, Math.min(1, (now - moon.start) / (moon.end - moon.start))), sum = totals(notes);
     var hills = [], groves = [], flocks = [], slots = [], W = land.at;
+    // Lanterns need water to stand on, whether anyone sat still that month or not. The page sets moon.lit on their night.
+    var kept = now > fullMoon(moon.k) ? moon.lanterns || [] : [], lit = moon.lit || kept.length > 0;
     land.rows.forEach(function (row) {
       row.hills.forEach(function (h, i) {
         slots.push({ cx: side(h[0] + (r() - 0.5) * 90), base: row.base + h[1], w: h[2] * (0.9 + r() * 0.2), h: h[3] * (0.85 + r() * 0.3), tone: row.tone + i * 0.03, seed: (moon.k % 97) + slots.length * 5.83 });
@@ -136,11 +150,47 @@
       age: age, sum: sum, land: land.name, hills: hills, groves: groves, flocks: flocks, flip: flip,
       moon: { x: flip ? 1 - land.moon[0] : land.moon[0], y: land.moon[1], r: land.moon[2] },
       sky: some(notes.length, 3.2), sun: -7 + r() * 15, glow: Math.floor(r() * 5),
-      water: sum.meditation ? { kind: land.water, x: side(W[0]), y: W[1], wide: W[2] + W[3] * some(sum.meditation, 38), tilt: W[4], seed: moon.k } : null,
+      water: sum.meditation || lit ? { kind: land.water, x: side(W[0]), y: W[1], wide: W[2] + W[3] * Math.max(lit ? 0.45 : 0, some(sum.meditation, 38)), tilt: W[4], seed: moon.k } : null,
+      lanterns: kept,
       walker: notes.length ? 120 + 760 * age : null,
       // A moon that is over is finished, so it is sealed, in the corner of the sky the moon is not in.
       sealed: age === 1 && notes.length > 0, seal: { x: (flip ? 1 - land.moon[0] : land.moon[0]) < 0.5 ? 834 : 56, y: 60, wide: 110 },
     };
+  }
+
+  /* Where a lantern floats. It is kept as a place on the water from -1 to 1 each way, so it stays on it when the water
+   * grows. at(u, v) gives that place in the painting and how large things are there; from(x, y) is the nearest one. */
+  function afloat(water) {
+    function hold(n) { return Math.max(-1, Math.min(1, n)); }
+    function big(y) { return 0.62 + 0.5 * Math.max(0, Math.min(1, (y - 1000) / 400)); }
+    if (water.kind === 'river') {
+      var a = rng(water.seed)() * 6, y0 = water.y;
+      var way = function (v) { var t = 0.56 + 0.22 * v; return { x: water.x + Math.sin(t * 7.5 + a) * (30 + 130 * t) * (1 - 0.35 * t), y: y0 + t * (1540 - y0), w: (3 + (water.wide - 3) * Math.pow(t, 1.6)) * 0.62 }; };
+      return {
+        at: function (u, v) { var p = way(v); return { x: p.x + u * p.w, y: p.y, s: big(p.y) }; },
+        from: function (x, y) { var v = hold(((y - y0) / (1540 - y0) - 0.56) / 0.22), p = way(v); return [hold((x - p.x) / p.w), v]; },
+      };
+    }
+    // A sea runs past the edges of the sheet, and its islands stand in the far half of it.
+    var sea = water.kind === 'sea', rx = Math.min(water.wide / 2, 430) * 1.04, ry = (water.wide / 2) * water.tilt * (sea ? 0.36 : 0.74), cy = water.y + (sea ? ry * 1.2 : 0);
+    function across(v) { return rx * Math.sqrt(1 - 0.8 * v * v); }
+    return {
+      at: function (u, v) { var y = cy + v * ry; return { x: water.x + u * across(v), y: y, s: big(y) }; },
+      from: function (x, y) { var v = hold((y - cy) / ry); return [hold((x - water.x) / across(v)), v]; },
+    };
+  }
+
+  // A paper lantern by day, in ink and a little ochre, standing on (x, y).
+  function paperLantern(g, x, y, s) {
+    g.save(); g.translate(x, y); g.scale(s, s); g.lineCap = g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(58, 74, 104, 0.35)'; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(-17, 5); g.quadraticCurveTo(0, 9, 18, 4); g.moveTo(-9, 10); g.quadraticCurveTo(1, 12, 10, 10); g.stroke();
+    g.fillStyle = 'rgba(214, 142, 62, 0.22)'; g.fillRect(-8, 6, 16, 16);
+    g.fillStyle = '#F2D8A0'; g.beginPath(); g.moveTo(-10, -27); g.lineTo(10, -28); g.lineTo(11.5, -2); g.lineTo(-11, -1); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(206, 104, 44, 0.5)'; g.beginPath(); g.ellipse(0.5, -11, 6.5, 8, 0, 0, 7); g.fill();
+    g.strokeStyle = '#33302E'; g.lineWidth = 1.7; g.beginPath(); g.moveTo(-10, -27); g.lineTo(10, -28); g.lineTo(11.5, -2); g.lineTo(-11, -1); g.closePath(); g.moveTo(0, -27.5); g.lineTo(0.5, -2); g.stroke();
+    g.lineWidth = 3; g.beginPath(); g.moveTo(-15, 1); g.lineTo(15, 0); g.stroke();
+    g.restore();
   }
 
   // The seal, cut in a stone 100 wide: the walker inside a full moon. `moon` is the paper showing through.
@@ -150,6 +200,6 @@
     + 'M37 47C31 56 28 66 28 76L39 76L41 69L49 69L51 76L62 76C62 66 59 56 53 47Z'
     + 'M73 30L77 30L77 75L73 75ZM58 53L73 57L73 61L60 57.5Z';
 
-  var api = { newMoon: newMoon, moonAt: moonAt, nightOf: nightOf, notesOf: notesOf, timeOf: timeOf, totals: totals, moonsOf: moonsOf, stages: stages, said: said, describe: describe, plan: plan, SEAL: SEAL };
+  var api = { newMoon: newMoon, fullMoon: fullMoon, lanternNight: lanternNight, afloat: afloat, paperLantern: paperLantern, moonAt: moonAt, nightOf: nightOf, notesOf: notesOf, timeOf: timeOf, totals: totals, moonsOf: moonsOf, stages: stages, said: said, describe: describe, plan: plan, SEAL: SEAL };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MoonCore = api;
 })(typeof self !== 'undefined' ? self : this);
