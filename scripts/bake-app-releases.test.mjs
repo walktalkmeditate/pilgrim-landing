@@ -14,10 +14,10 @@
 //   the same twice over, and stops where a spot is missing;
 // - the committed page is the committed releases' render.
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fromRelease, newsOf, newsHtml, render, compareVersions, APPS } from './bake-app-releases.mjs';
+import { fromRelease, newsOf, newsHtml, render, APPS } from './bake-app-releases.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 let passed = 0, failed = 0;
@@ -49,11 +49,11 @@ console.log('\n=== the news line ===\n');
 const r = (a, v, t) => ({ repo: APPS[a], version: v, title: t, url: 'https://github.com/' + APPS[a] + '/releases/tag/v' + v, published: '2026-10-31' });
 let news = newsOf({ ios: r('ios', '2.1.0', 'A pilgrimage, one tap away'), android: r('android', '2.1.0', null) });
 ok(news.app === 'ios' && news.version === '2.1' && news.title === 'A pilgrimage, one tap away', 'the same version: the one with a title  (' + news.version + ', ' + news.app + ')');
-news = newsOf({ ios: r('ios', '2.1.0', 'A pilgrimage, one tap away'), android: r('android', '2.2.0', null) });
-ok(news.app === 'android' && news.version === '2.2' && news.title === null, 'a newer version wins, title or not');
-news = newsOf({ ios: r('ios', '2.10.0', 'Ten'), android: r('android', '2.9.0', 'Nine') });
-eq(news.version, '2.10', 'versions compare by number, not by letter');
-ok(compareVersions('2.10.0', '2.9.9') > 0 && compareVersions('2.1.0', '2.1.0') === 0, 'and the comparison holds');
+news = newsOf({ ios: r('ios', '2.2.0', null), android: r('android', '2.2.1', 'Lanterns') });
+ok(news.app === 'android' && news.title === 'Lanterns', 'a later fix to one of them is still the same version');
+const apart = { ios: r('ios', '2.1.0', 'A pilgrimage, one tap away'), android: r('android', '2.2.0', null) };
+eq(newsOf(apart), null, 'nothing is said while only one of the two has the new version, since the line is under both stores');
+eq(newsOf({ ios: r('ios', '2.1.0', 'One'), android: r('android', '2.10.0', 'Ten') }), null, 'and 2.10 is not 2.1');
 eq(newsHtml({ version: '2.2', title: null, url: 'https://github.com/x/releases/tag/v2.2.0' }),
   '<a href="https://github.com/x/releases/tag/v2.2.0" target="_blank" rel="noopener noreferrer" data-umami-event="click-release-notes">New in 2.2 &rarr;</a>',
   'without a title, it still says what is new');
@@ -70,8 +70,15 @@ ok(out.indexOf('data-app-release="ios">2.1.0</span>') !== -1 && out.indexOf('dat
 ok(/<p class="store-news" data-app-release="news"><a href="https:\/\/github.com\/walktalkmeditate\/pilgrim-ios\/releases\/tag\/v2.1.0"[^>]*>New in 2.1 — <em>A pilgrimage, one tap away<\/em> &rarr;<\/a><\/p><p>else<\/p>$/.test(out),
   'the news line, and nothing after it touched');
 eq(render(out, both), out, 'written twice, the same');
+const early = render(out, apart);
+ok(early.indexOf('data-app-release="android">2.2.0</span>') !== -1 && early.indexOf('data-app-release="ios">2.1.0</span>') !== -1 && early.indexOf('New in 2.1 — <em>A pilgrimage, one tap away</em>') !== -1, 'an app that is ahead shows its own version, and the news line stays until the other has it too');
 throws(() => render(page.replace('data-app-release="android"', ''), both), /0 android version spots/, 'a missing spot stops it');
 throws(() => render(page + page, both), /2 ios version spots/, 'and so does a doubled one');
+
+console.log('\n=== the jobs that run by themselves ===\n');
+
+const jobs = readdirSync(resolve(ROOT, '.github/workflows')).map((f) => readFileSync(resolve(ROOT, '.github/workflows', f), 'utf8')).filter((y) => y.includes('page-weight.test.js'));
+ok(jobs.length === 3 && jobs.every((y) => /^ +DRIFT_KB=3 node js\/page-weight\.test\.js$/m.test(y)), 'each has room on the page for a day\'s data, so it is not stopped by the last few bytes of someone\'s edit');
 
 console.log('\n=== the committed page ===\n');
 

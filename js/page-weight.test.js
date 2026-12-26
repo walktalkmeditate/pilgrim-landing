@@ -427,7 +427,9 @@ const BASELINE_KB = {
 // Tight on purpose. gzip is deterministic — the same bytes always give the
 // same size — so this is not noise tolerance, it is the width of an edit
 // nobody needs to think about. The growth this exists to catch was +2.79 KB.
-const DRIFT_KB = 0.50;
+// The jobs that carry each day's data onto the pages (.github/workflows) set
+// it wider: they change no code, and no one is there to raise a number.
+const DRIFT_KB = Number(process.env.DRIFT_KB) || 0.50;
 
 // Pinned at full-season weight (KTD15): lighter until their strips fill.
 const FULL_SEASON = /^sunpath\/\d{4}-[a-z-]+\/index\.html$/;

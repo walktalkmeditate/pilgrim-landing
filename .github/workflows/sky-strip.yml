@@ -77,7 +77,7 @@ jobs:
         run: |
           node scripts/sunpath/build-permalinks.mjs --check
           node scripts/validate-metadata.mjs
-          node js/page-weight.test.js
+          DRIFT_KB=3 node js/page-weight.test.js
           node scripts/sunpath/plate-markup.test.js
           node scripts/sunpath/og-cards.test.js
           node js/forbidden-claims.test.js

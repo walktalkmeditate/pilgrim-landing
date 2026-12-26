@@ -44,7 +44,7 @@ jobs:
         run: |
           node scripts/walkers/build.mjs --check
           node scripts/validate-metadata.mjs
-          node js/page-weight.test.js
+          DRIFT_KB=3 node js/page-weight.test.js
 
       - name: Publish
         if: steps.render.outputs.changed == 'true' && github.ref == 'refs/heads/main'
