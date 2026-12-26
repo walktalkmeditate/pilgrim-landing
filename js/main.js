@@ -321,41 +321,33 @@
     });
   }
 
-  // --- Page Walker + Cairn ---
-  // The walker figure lives in the left margin and descends the page
-  // as the reader scrolls. It walks (bobs) only while scroll is active.
-  // On reaching the footer for the first time this session it bows,
-  // drops a fresh stone onto the footer cairn, and — if the visit
-  // crossed a tier threshold — whispers "Your cairn has grown."
-  // Persistence is via localStorage; one stone per day max.
-  // The tier system mirrors CairnTier.swift in the iOS app.
-  function initPageWalker() {
-    if (window.innerWidth < 640) return;
-
-    var walker = document.getElementById('page-walker');
-    var walkerWrapper = document.getElementById('page-walker-figure-wrapper');
-    var walkerFigure = document.getElementById('page-walker-figure');
-    var walkerWhisperTitle = document.getElementById('page-walker-whisper-title');
-    var trailWalked = document.getElementById('page-walker-trail-walked');
+  // --- Page Cairn ---
+  // The last thing on the page. Reaching it on a new day lays one stone,
+  // and if that crossed a tier it says "Your cairn has grown." Touching
+  // it plays a whisper. Persistence is via localStorage; one stone per
+  // day max. The tier system mirrors CairnTier.swift in the iOS app.
+  function initPageCairn() {
     var cairn = document.querySelector('.page-cairn');
+    var cairnButton = document.getElementById('page-cairn-button');
     var cairnStones = document.getElementById('page-cairn-stones');
     var cairnLabel = document.getElementById('page-cairn-label');
     var cairnWhisper = document.getElementById('page-cairn-whisper');
 
-    if (!walker || !walkerWrapper || !walkerFigure || !walkerWhisperTitle ||
-        !trailWalked || !cairn || !cairnStones || !cairnLabel || !cairnWhisper) return;
+    if (!cairn || !cairnButton || !cairnStones || !cairnLabel || !cairnWhisper) return;
 
-    // Match the moon's top offset (--padding-lg = 1.5rem) so the walker
-    // starts at the same Y as the moon-phase theme toggle on the right.
-    // Recomputed on every position update via currentTopOffset() so
-    // changes to root font size (user zoom, responsive adjustments)
-    // stay in sync with the actual moon position.
-    function currentTopOffset() {
-      return parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.5;
+    var sayTimer = null;
+    function say(text) {
+      clearTimeout(sayTimer);
+      cairnWhisper.textContent = text;
+      cairnWhisper.classList.add('visible');
+    }
+    function hush(after) {
+      clearTimeout(sayTimer);
+      sayTimer = setTimeout(function () { cairnWhisper.classList.remove('visible'); }, after);
     }
 
     // --- Whisper catalog (mirrored from iOS WhisperCatalog.swift) ---
-    // 21 curated audio gifts, seven energies. Clicking the walker plays
+    // 21 curated audio gifts, seven energies. Touching the cairn plays
     // a random one from the CDN. Kept in sync with the iOS app
     // catalog by hand — if you add a whisper there, copy it here too.
     var WHISPER_CDN_BASE = 'https://cdn.pilgrimapp.org/audio/whisper/';
@@ -406,38 +398,29 @@
       audio.volume = 0.85;
       currentAudio = audio;
 
-      walkerWhisperTitle.textContent = '"' + w.title + '"';
-      walkerWhisperTitle.classList.add('visible');
-      walker.classList.add('whispering');
+      say('"' + w.title + '"');
+      cairn.classList.add('whispering');
 
       var cleanup = function() {
         if (currentAudio === audio) {
           currentAudio = null;
-          walker.classList.remove('whispering');
-          setTimeout(function() {
-            if (!currentAudio) walkerWhisperTitle.classList.remove('visible');
-          }, 600);
+          cairn.classList.remove('whispering');
+          hush(600);
         }
       };
       audio.addEventListener('ended', cleanup);
       audio.addEventListener('error', function() {
-        console.warn('[page-walker] whisper playback failed for', w.file);
+        console.warn('[page-cairn] whisper playback failed for', w.file);
         cleanup();
       });
 
       audio.play().catch(function(err) {
-        console.warn('[page-walker] whisper play() rejected:', err);
+        console.warn('[page-cairn] whisper play() rejected:', err);
         cleanup();
       });
     }
 
-    walkerFigure.addEventListener('click', playRandomWhisper);
-    walkerFigure.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        playRandomWhisper();
-      }
-    });
+    cairnButton.addEventListener('click', playRandomWhisper);
 
     var prefersReducedMotion = window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -539,152 +522,27 @@
     }
 
     // Initial render: if this is a new visit, show the PREVIOUS state
-    // so the walker can drop the new stone on arrival. Otherwise show
-    // the full current state right away.
+    // so the new stone can drop on arrival. Otherwise show the full
+    // current state right away.
     var initialStones = isNewVisit
       ? stonesForVisits(storedVisits)
       : stonesForVisits(currentVisits);
     renderCairn(initialStones, false);
     cairn.classList.add('visible');
 
-    // --- Walker scroll logic ---
-    var walkerRevealed = !isFirstVisit;
-    var hasArrived = false;
-    var scrollCount = 0;
-    var idleTimer = null;
-    var plantTimer = null;
-
-    // Velocity-driven gait. Each scroll event measures px/ms and eases it
-    // (EMA) into --walk-lift / --walk-sway (amplitude) and --walk-lean
-    // (forward bias scrolling down, backward scrolling up). GAIT_VMAX is
-    // the speed mapped to a full stride; above it the gait just saturates.
-    var lastScrollY = window.scrollY || 0;
-    var lastScrollT = performance.now();
-    var gaitPace = 0;
-    var gaitLean = 0;
-    var GAIT_VMAX = 2.0;
-    var GAIT_MAX_LEAN = 6;
-
-    if (!isFirstVisit) {
-      walker.classList.add('visible');
-      walker.classList.add('meditating');  // start at rest
-    }
-
-    function enterWalking() {
-      if (prefersReducedMotion) return;
-      walker.classList.remove('meditating');
-      walker.classList.add('walking');
-    }
-
-    function enterMeditating() {
-      walker.classList.remove('walking');
-      walker.classList.add('meditating');
-      if (prefersReducedMotion) return;
-      walker.classList.add('planting');
-      if (plantTimer) clearTimeout(plantTimer);
-      plantTimer = setTimeout(function () {
-        walker.classList.remove('planting');
-      }, 600);
-    }
-
-    function updateGait() {
-      var y = window.scrollY || document.documentElement.scrollTop || 0;
-      var now = performance.now();
-      var dt = Math.max(now - lastScrollT, 1);
-      var dy = y - lastScrollY;
-      lastScrollY = y;
-      lastScrollT = now;
-
-      var pace = Math.min(1, (Math.abs(dy) / dt) / GAIT_VMAX);
-      var dir = dy < 0 ? -1 : 1;
-
-      gaitPace += (pace - gaitPace) * 0.35;
-      gaitLean += (dir * pace * GAIT_MAX_LEAN - gaitLean) * 0.35;
-
-      walker.style.setProperty('--walk-lift', (1 + gaitPace * 4).toFixed(2) + 'px');
-      walker.style.setProperty('--walk-sway', (1 + gaitPace * 3).toFixed(2) + 'deg');
-      walker.style.setProperty('--walk-lean', gaitLean.toFixed(2) + 'deg');
-    }
-
-    function updateWalkerPosition() {
-      var scrollTop = window.scrollY || document.documentElement.scrollTop;
-      var docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight <= 0) return 0;
-
-      var percent = Math.min(1, Math.max(0, scrollTop / docHeight));
-      var viewportH = window.innerHeight;
-
-      // Walker starts at the moon's Y (topOffset from top) and
-      // descends to near the bottom of the viewport as scroll
-      // progresses. Same padding on both ends so the range is centered.
-      // Recomputed every call so runtime zoom/font-size changes stay
-      // aligned with the moon toggle.
-      var topOffset = currentTopOffset();
-      var walkerY = topOffset + percent * (viewportH - topOffset * 2);
-      walkerWrapper.style.top = walkerY + 'px';
-      trailWalked.style.height = walkerY + 'px';
-      return percent;
-    }
-
-    function onScrollOrResize() {
-      // The walk story's ink line is the companion while it is pinned.
-      if (document.body.classList.contains('walk-story-pinned')) return;
-      var percent = updateWalkerPosition();
-
-      // Scroll-gated walking: enter walking state on every scroll
-      // event, set an idle timer that transitions to meditating
-      // after ~1.5s of stillness. Scroll again → cancel timer,
-      // back to walking.
-      enterWalking();
-      if (!prefersReducedMotion) updateGait();
-      if (idleTimer) clearTimeout(idleTimer);
-      idleTimer = setTimeout(enterMeditating, 1500);
-
-      // First-visit reveal: fade the walker in after the reader has
-      // actually begun scrolling (roughly 15 scroll events in). Avoids
-      // popping them into a just-loaded page and mirrors the app's
-      // tone of "joining a walk already in progress". Only .visible
-      // is added here — .walking was already added by enterWalking()
-      // above, and the idle timer will flip to .meditating naturally
-      // when the reader pauses. Adding .meditating here would leave
-      // the walker in both states at once until the timer fired.
-      if (isFirstVisit && !walkerRevealed) {
-        scrollCount++;
-        if (scrollCount >= 15) {
-          walker.classList.add('visible');
-          walkerRevealed = true;
-        }
-      }
-
-      // Arrival: when the walker reaches the bottom for the first time
-      // this session, bow and plant a new stone if it's a new visit.
-      if (!hasArrived && percent >= 0.95) {
-        hasArrived = true;
-        walker.classList.add('bowing');
-        setTimeout(function() {
-          walker.classList.remove('bowing');
-        }, 900);
-
-        if (isNewVisit) {
-          // Drop the new stone (the Nth stone where N = stonesForVisits(currentVisits))
-          renderCairn(stonesForVisits(currentVisits), true);
-
-          if (tierChanged && !isFirstVisit) {
-            cairnWhisper.textContent = 'Your cairn has grown.';
-            cairnWhisper.classList.add('visible');
-            setTimeout(function() {
-              cairnWhisper.classList.remove('visible');
-            }, 4200);
-          }
-        }
+    // --- Arrival ---
+    if (!isNewVisit) return;
+    function arrive() {
+      var end = document.documentElement.scrollHeight - window.innerHeight;
+      if (document.body.classList.contains('walk-story-pinned') || end <= 0 || (window.scrollY || 0) / end < 0.95) return;
+      window.removeEventListener('scroll', arrive);
+      renderCairn(stonesForVisits(currentVisits), true);
+      if (tierChanged && !isFirstVisit && !currentAudio) {
+        say('Your cairn has grown.');
+        hush(4200);
       }
     }
-
-    // Initial position (don't trigger the walking state machine —
-    // the reader hasn't actually scrolled yet).
-    updateWalkerPosition();
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    window.addEventListener('scroll', arrive, { passive: true });
   }
 
   // --- Init ---
@@ -716,7 +574,7 @@
     initParallax();
     initFootprints();
     initCursorTrail();
-    initPageWalker();
+    initPageCairn();
 
     var moonToggle = document.getElementById('moon-toggle');
     if (moonToggle) {

@@ -528,14 +528,10 @@ ok(cairnSrc.indexOf("closest('.walk-story--pinned')") !== -1,
   'the cairn\'s own observer stands down inside the pinned story, where it would fire unseen');
 const mainSrc = fs.readFileSync(path.join(ROOT, 'js', 'main.js'), 'utf8');
 eq((mainSrc.match(/classList\.contains\('walk-story-pinned'\)/g) || []).length, 2,
-  'the scroll tracker and the page walker both rest while the story is pinned');
+  'the scroll tracker and the cairn at the page\'s end both rest while the story is pinned');
 const storyCss = fs.readFileSync(path.join(ROOT, 'css', 'walk-story.css'), 'utf8');
-ok(/body\.walk-story-pinned \.page-walker,\s*body\.walk-story-pinned \.scroll-tracker\s*\{[^}]*opacity:\s*0/.test(storyCss),
-  'the walker and the tracker fade while the ink line is the companion');
-// css/styles.css gives the figure pointer-events: auto, which beats the
-// none it would inherit from the faded walker.
-ok(/body\.walk-story-pinned \.page-walker-figure\s*\{[^}]*pointer-events:\s*none/.test(storyCss),
-  'the faded walker\'s figure takes no clicks while the story is pinned');
+ok(/body\.walk-story-pinned \.scroll-tracker\s*\{[^}]*opacity:\s*0/.test(storyCss),
+  'the tracker fades while the ink line is the companion');
 
 console.log('\n=== the page claims only what the policy says ===\n');
 

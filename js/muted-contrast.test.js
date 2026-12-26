@@ -189,8 +189,8 @@ test('--fog is no longer used as a text colour anywhere', function () {
     while ((m = re.exec(src)) !== null) {
       const sel = m[2].trim();
       if (!/color:\s*var\(--fog\)/.test(m[3])) { continue; }
-      // decoration keeps --fog: the walker, the cairn's stones, a card icon
-      if (/page-walker|page-cairn-stones|traces-card-icon/.test(sel)) { continue; }
+      // decoration keeps --fog: the cairn's stones, a card icon
+      if (/page-cairn-stones|traces-card-icon/.test(sel)) { continue; }
       offenders.push(sel);
     }
     assert.strictEqual(

@@ -100,7 +100,6 @@ function boot(opts) {
   const hint = el('div', { getBoundingClientRect: onPage(804, 808, 892, 851) });
   const cols = [el('div', { getBoundingClientRect: onPage(488, 1075, 1208, 1615) }), el('div', { getBoundingClientRect: onPage(488, 1663, 1208, 2048) })];
   const main = el('main', { querySelectorAll: function (sel) { return sel === '.section-inner' ? cols : []; } });
-  const walker = el('div', { getBoundingClientRect: function () { return rect(20, 0, 48, H); }, display: opts.walker === false ? 'none' : 'block' });
   const body = el('body');
 
   const sandbox = {
@@ -120,7 +119,7 @@ function boot(opts) {
     document: {
       body: body,
       createElementNS: function (_, tag) { return el(tag); },
-      getElementById: function (id) { return id === 'page-walker' ? walker : null; },
+      getElementById: function () { return null; },
       querySelector: function (sel) {
         if (sel === '.hero .scroll-hint') return hint;
         if (sel === '.walk-story') return opts.noStory ? null : story;

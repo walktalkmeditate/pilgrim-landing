@@ -1093,16 +1093,13 @@ body.constellation .ws-photo-km { paint-order: stroke; stroke: var(--ws-star-gro
 }
 
 /* The walk story's ink line is the page's companion while it is pinned;
-   the walker and the distance counter rest until it ends. js/walk-story.js
-   sets the class, and js/main.js skips their updates under it. */
-body.walk-story-pinned .page-walker,
+   the distance counter rests until it ends. js/walk-story.js sets the
+   class, and js/main.js skips its updates under it. */
 body.walk-story-pinned .scroll-tracker {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.4s ease;
 }
-/* css/styles.css sets the figure's own pointer-events: auto. */
-body.walk-story-pinned .page-walker-figure { pointer-events: none; }
 
 /* The door to /walk: the horizon-duck carries across the load into the
    duck tabi opening, which names the other end in css/walk.css. Only

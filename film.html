@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function () {
+      var p = location.pathname;
+      if (p.endsWith('.html') && p !== '/404.html') {
+        history.replaceState(null, '',
+          p.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+          + location.search + location.hash);
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One walk, in 30 seconds · Pilgrim</title>
+  <meta name="description" content="A short ink film. Someone walks, talks and sits still, and the walk becomes a painting. Then you can draw your own.">
+  <link rel="canonical" href="https://pilgrimapp.org/film">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="One walk, in 30 seconds">
+  <meta property="og:description" content="A short ink film. Someone walks, talks and sits still, and the walk becomes a painting.">
+  <meta property="og:url" content="https://pilgrimapp.org/film">
+  <meta property="og:site_name" content="Pilgrim">
+  <meta property="og:image" content="https://pilgrimapp.org/assets/og-film.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="An ink painting of a night lake. A walker in a red hat stands in front of a great moon that says: Your walks become a painting. Beside them, a phone shows a painting the app made.">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="One walk, in 30 seconds">
+  <meta name="twitter:description" content="A short ink film. Someone walks, talks and sits still, and the walk becomes a painting.">
+  <meta name="twitter:image" content="https://pilgrimapp.org/assets/og-film.png">
+
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/pilgrim-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "One walk, in 30 seconds",
+    "description": "A short ink film. Someone walks, talks and sits still beside the Pilgrim app, and the walk becomes a painting.",
+    "thumbnailUrl": "https://pilgrimapp.org/assets/og-film.png",
+    "contentUrl": "https://pilgrimapp.org/assets/film/walk-wide.mp4",
+    "uploadDate": "2026-12-26T12:00:00-06:00",
+    "duration": "PT30S",
+    "publisher": { "@type": "Organization", "name": "Pilgrim", "url": "https://pilgrimapp.org" }
+  }
+  </script>
+
+  <script defer src="https://analytics.walktalkmeditate.org/script.js" data-website-id="29086588-fb14-43db-84b6-2528fa3f47fa"></script>
+
+  <link rel="stylesheet" href="/css/film.css">
+  <style>
+    /* The page is the film's own bare paper, so it does not change with the site's theme. */
+    :root { color-scheme: light; --ink: #221e18; --font-display: 'Cormorant Garamond', Georgia, serif; --font-body: 'Cormorant Garamond', Georgia, serif; --font-ui: 'Lato', 'Helvetica Neue', sans-serif; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; min-height: 100svh; margin: 0; padding: clamp(1.5rem, 5vw, 4rem); display: grid; grid-template-rows: auto 1fr auto; gap: 2rem; background: #F1EFE9; color: var(--ink); font: 400 1.1875rem/1.5 var(--font-body); }
+    a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    main { align-self: center; max-width: 34rem; }
+    h1 { margin: 0 0 clamp(1.5rem, 5vh, 3rem); font: 300 clamp(2.6rem, 7vw, 4.6rem)/1.02 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+    body .film-door { --door: clamp(5rem, 12vw, 7rem); font-size: 1.375rem; }
+    main p { margin: clamp(1.5rem, 5vh, 3rem) 0 0; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; }
+    nav a { padding: 0.4rem 0; }
+    noscript video { display: block; width: 100%; margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Pilgrim"><a href="/">Pilgrim</a></nav>
+  <main>
+    <h1>One walk, in 30 seconds</h1>
+    <a class="film-door" href="/assets/film/walk-wide.mp4" data-umami-event="film-open"><img class="film-walker" src="/assets/film/walker.webp" width="240" height="288" alt=""><span class="film-words">Watch the walk</span></a>
+    <p>Someone crosses bare paper, and mountains rise behind them. They talk, and their words leave as birds. They sit still, and a lake appears. Then the moon comes up, and the walk has become a painting. Beside them is the app, doing the same. No one speaks: there are footsteps, wings, water and one bell.</p>
+    <noscript><video src="/assets/film/walk-wide.mp4" poster="/assets/og-film.png" controls playsinline preload="none"></video></noscript>
+  </main>
+  <nav aria-label="More"><a href="/draw">Draw a walk of your own</a><a href="/moon">The moon we all walked</a><a href="/#get-pilgrim">Get the app</a></nav>
+  <script src="/js/film.js" defer></script>
+</body>
+</html>

@@ -22,7 +22,6 @@
   var NS = 'http://www.w3.org/2000/svg';
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var portrait = window.matchMedia('(max-width: 720px)');
-  var walker = document.getElementById('page-walker');
 
   function make(tag, parent, attrs) {
     var el = parent.appendChild(document.createElementNS(NS, tag));
@@ -75,7 +74,6 @@
     }).map(pageBox);
     if (!cols.length) return;
     var hb = pageBox(hint);
-    var rail = walker && getComputedStyle(walker).display !== 'none' ? walker.getBoundingClientRect().right + 4 : 0;
 
     H = window.innerHeight;
     route = C.route({
@@ -83,8 +81,7 @@
       colLeft: Math.min.apply(null, cols.map(function (c) { return c.left; })),
       clearY: cols[0].top,
       textBottom: Math.max.apply(null, cols.map(function (c) { return c.bottom; })),
-      laneMin: rail,
-      sceneLaneMin: pinned ? 0 : rail,
+      laneMin: 0,
       sceneTop: sceneTop,
       copyLeft: cb.left + window.scrollX,
       copyBottom: cb.bottom - sb.top + sceneTop,
