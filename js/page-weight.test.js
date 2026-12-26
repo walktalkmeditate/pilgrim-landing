@@ -355,7 +355,8 @@ const BASELINE_KB = {
   // +14.53 (30.12): touching a place, a road that grows, snow, two people, the wander, and what can be kept.
   // +3.08 (44.65): the patterns and the buttons are drawn, most patterns from their own curves.
   // +0.92 (47.73): the nine roads named in words, and what the page is told to machines.
-  'within.html':                                48.65,
+  // +1.39 (48.65): a film has its bells.
+  'within.html':                                50.04,
   // The film's own page: its paper, js/film.js and css/film.css. The films (5 MB each) come only when asked for.
   'film.html':                                 6.93,
   // The year scroll. Its twelve paintings (740 KB) are pictures and load as they near the screen.

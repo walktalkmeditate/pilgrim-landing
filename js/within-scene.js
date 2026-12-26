@@ -10,6 +10,12 @@
   const FEW = 30, DEEP = 160; // laps: how many a road grows by at least, and how many more wind in behind it
   const thin = (s, from, to) => Math.max(0, Math.min(1, (s - from) / (to - from)));
 
+  // The bells of a place, each [seconds from now, note, soft]. Marking a place rings high, talking twice, sitting still low and
+  // long, a pause in between. A temple rings its province.
+  Scene.bells = function (q) {
+    if (q.stop.tint === undefined) return [[0, q.part + q.stop.i, true]];
+    return [[[0, 4, false]], [[0, 2, true], [0.19, 3, true]], [[0, 0, true]], [[0, 1, true]]][q.stop.tint];
+  };
   function Scene() {
     const self = { road: null, t: 0.4, first: undefined, roll: 0 };
     let look = { name: 'shell', P: null }, going = null, growing = null, doors = [], last = [];
@@ -62,6 +68,11 @@
     self.passing = function () { const j = 4 * Math.floor(self.t); return growing && self.road.ends && !(self.road.sides && self.name === 'whirlpool') && j > -self.road.many.length ? self.road.walkOf(j) : null; };
     // Where nothing moves, a flake is shown whole.
     self.ripen = function () { const c = self.t * LAP / FLAKE, e = c - Math.floor(c); if (self.name === 'snow' && (e < 0.56 || e > 0.8)) self.t = (Math.floor(c) + 0.62) * FLAKE / LAP; };
+    // Where the k-th of the four walkers is. With two people in the whirlpool, two walk for each.
+    self.walker = function (k) {
+      const two = self.road.sides && self.name === 'whirlpool', at = two ? (k % 2) * 2 : k, n = Math.floor(self.t + at / 4), walk = (two ? self.road.sides[k >> 1] : self.road.walkOf)(4 * n - at), u = self.t + at / 4 - n;
+      return { walk: walk, u: u, q: walk.at(u) };
+    };
     self.walkNow = function () { return self.road.walkOf(4 * Math.floor(self.t)); };
 
     // ---- the fall ----
@@ -195,6 +206,21 @@
       const laps = 0.5, P = C.fold(name, self.road);
       s.first = undefined;
       return { scene: s, seconds: 14, at: (e) => { s.t = t0 + laps * e; s.roll = -P.petal * laps * 4 * e; } };
+    };
+    // What is heard while a loop plays, in seconds from its start: the first walker's bells, as on the page; and while walks are
+    // still being added, one as each comes, for what was done on it.
+    self.chimes = function (loop) {
+      const s = loop.scene, grows = self.road.mixed && C.PAPER_FOLDS.includes(self.name), all = [], frames = Math.round(loop.seconds * 60); let was = grows ? null : undefined, last = -1;
+      for (let i = 0; i <= frames; i++) {
+        loop.at(i / frames);
+        const coming = grows && s.t < 0, q = s.walker(0).q, now = coming ? s.walkNow() : q.small ? q.stop : null, at = i / 60;
+        if (now && now !== was && was !== undefined && at - last >= (coming ? 0.28 : 0.45)) {
+          const stop = coming ? now.stops[0] : now;
+          Scene.bells({ part: coming ? now.partOf(stop.at) : q.part, stop: stop }).forEach(function (b) { all.push([at + b[0], b[1], b[2]]); }); last = at;
+        }
+        was = now;
+      }
+      return all;
     };
     return self;
   }

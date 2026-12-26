@@ -74,7 +74,7 @@
   function who() {
     const rows = $('who').children, road = scene.road;
     for (let k = 0; k < 4; k++) {
-      const w = walker(k), q = w.q, b = rows[k].firstElementChild, i = b.children[0], s = b.children[1], c = tone.css[q.part];
+      const w = scene.walker(k), q = w.q, b = rows[k].firstElementChild, i = b.children[0], s = b.children[1], c = tone.css[q.part];
       const where = w.walk.when ? DAY.format(w.walk.when) : road.id === 'all' ? '' : w.walk.parts[q.part][1] || (road.id === 'own' ? 'Pause ' + (q.stop.i + 1) : w.u < 0.5 || road.loop ? 'Going' : 'Home');
       const name = road.id === 'all' ? w.walk.name + ', ' + q.stop.name.replace(/^\d+ /, '') : q.stop.name;
       if (i.textContent !== where) i.textContent = where;
@@ -85,15 +85,9 @@
     const added = road.many.length > 8 && scene.passing(), when = added ? MONTH.format(added.when) : '';
     if ($('when').textContent !== when) $('when').textContent = when;
   }
-  function walker(k) {
-    const two = scene.road.sides && scene.name === 'whirlpool', at = two ? (k % 2) * 2 : k, n = Math.floor(scene.t + at / 4), walkOf = two ? scene.road.sides[k >> 1] : scene.road.walkOf, walk = walkOf(4 * n - at), u = scene.t + at / 4 - n;
-    return { walk: walk, u: u, q: walk.at(u) };
-  }
-  // Marking a place rings high, talking twice, sitting still low and long, a pause in between. A temple rings its province.
   function ring(q) {
     const S = window.WalkSound; if (!S || !S.on) return;
-    if (q.stop.tint === undefined) S.bell(q.part + q.stop.i, true);
-    else if (q.stop.tint === 1) { S.bell(2, true); setTimeout(function () { S.bell(3, true); }, 190); } else S.bell([4, 0, 0, 1][q.stop.tint], q.stop.tint !== 0);
+    window.WithinScene.bells(q).forEach(function (b) { if (b[0]) setTimeout(function () { S.bell(b[1], b[2]); }, b[0] * 1000); else S.bell(b[1], b[2]); });
   }
 
   // ---- choosing ----
@@ -266,7 +260,7 @@
     if (raw >= 1) { if (h.back) { held = null; stale = true; } } else stale = true;
   }
   function touchWalker(k) {
-    const w = walker(k), d = dots(); if (held) letGo(true);
+    const w = scene.walker(k), d = dots(); if (held) letGo(true);
     let hit = null; const L = scene.layers(inkCanvas.width, inkCanvas.height, performance.now())[scene.road.sides && scene.name === 'whirlpool' ? k >> 1 : 0];
     if (L && L.P) { const at = scene.road.sides && scene.name === 'whirlpool' ? (k % 2) * 2 : k, n = Math.floor(scene.t + at / 4), rel = n - at / 4 - scene.t, face = C.facing(L.P, 4 * n - at); hit = { where: function (f) { const z = C.put(L.P, w.walk.on(f), Math.max(0, -(rel + w.walk.clock(f))), face, f, w.walk.round); return [z[0] * L.unit + L.mid[0], z[1] * L.unit + L.mid[1]]; } }; } else hit = { where: function () { return [0, 0]; } };
     touch(Object.assign(hit, { walk: w.walk, stop: w.q.stop, f: w.q.f }), true); return d;

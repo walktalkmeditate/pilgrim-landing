@@ -41,25 +41,45 @@
     return null;
   }
 
-  const KINDS = [['video/mp4;codecs=avc1.640028', 'mp4'], ['video/mp4', 'mp4'], ['video/webm;codecs=vp9', 'webm'], ['video/webm', 'webm']];
-  function kind() { return window.MediaRecorder && HTMLCanvasElement.prototype.captureStream ? KINDS.find(function (k) { return MediaRecorder.isTypeSupported(k[0]); }) : undefined; }
+  const KINDS = [['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.640028,mp4a.40.2', 'mp4'], ['video/mp4', 'video/mp4', 'mp4'], ['video/webm;codecs=vp9', 'video/webm;codecs=vp9,opus', 'webm'], ['video/webm', 'video/webm', 'webm']];
+  // What this browser can record, silent (0) or with sound (1).
+  function kind(heard) { return window.MediaRecorder && HTMLCanvasElement.prototype.captureStream ? KINDS.find(function (k) { return MediaRecorder.isTypeSupported(k[heard]); }) : undefined; }
+
+  const RATE = 48000, RING = 5.5; // RING: seconds, as long as a bell is heard
+  // A film's bells, made before it is drawn and heard only in it. Where it goes round, what still rings at its end is heard
+  // over its beginning. Where it does not, it dies away.
+  async function bells(ctx, scene, loop) {
+    const off = new OfflineAudioContext(1, Math.ceil((loop.seconds + RING) * RATE), RATE), n = Math.round(loop.seconds * RATE), round = !scene.road.mixed || scene.name === 'snow';
+    scene.chimes(loop).forEach(function (b) { window.WalkSound.strike(off, b[1], b[2], b[0]); });
+    const all = (await off.startRendering()).getChannelData(0), song = ctx.createBuffer(1, n, RATE), out = song.getChannelData(0);
+    let most = 0; for (let i = 0; i < n; i++) { out[i] = round ? all[i] + (all[i + n] || 0) : all[i] * Math.min(1, (n - i) / RATE); most = Math.max(most, Math.abs(out[i])); }
+    const loud = most ? Math.min(6, 0.5 / most) : 0; for (let i = 0; i < n; i++) out[i] *= loud;
+    const src = ctx.createBufferSource(), to = ctx.createMediaStreamDestination(); src.buffer = song; src.connect(to);
+    return { src: src, track: to.stream.getAudioTracks()[0] };
+  }
   // It is recorded as it plays, so it takes as long to make as it does to watch. ended() says when to give up.
   async function moving(scene, tone, words, on, ended) {
-    await hand(); const W = 1080, H = 1350, k = kind(), sheet = k && studio(W, H - foot(W), scene.road, tone); if (!sheet) return null;
-    const c = page(W, H), loop = scene.loop(), draw = function (e) { loop.at(e); window.WithinPaint(sheet, loop.scene, tone, 0, W / 900); mount(c, sheet, tone, words); };
+    // A browser lets a page make sound only as it is pressed, so this comes before any waiting.
+    const Ctx = window.AudioContext || window.webkitAudioContext, ctx = Ctx && window.OfflineAudioContext && window.WalkSound && kind(1) ? new Ctx() : null, awake = ctx && ctx.resume().catch(function () {}), hush = function () { if (ctx) ctx.close(); };
+    await hand(); const W = 1080, H = 1350, sheet = kind(0) && studio(W, H - foot(W), scene.road, tone); if (!sheet) { hush(); return null; }
+    const c = page(W, H), loop = scene.loop(); let song = null;
+    if (ctx) { await Promise.race([awake, new Promise(function (r) { setTimeout(r, 800); })]); if (ctx.state === 'running') song = await bells(ctx, scene, loop).catch(function (e) { console.error(e); return null; }); }
+    const k = kind(song ? 1 : 0), type = k[song ? 1 : 0], stream = c.captureStream(30), draw = function (e) { loop.at(e); window.WithinPaint(sheet, loop.scene, tone, 0, W / 900); mount(c, sheet, tone, words); };
+    if (song) stream.addTrack(song.track);
     draw(0);
     return new Promise(function (done, fail) {
-      const parts = [], rec = new MediaRecorder(c.captureStream(30), { mimeType: k[0], videoBitsPerSecond: 11e6 }); let was = 0, gone = 0;
-      const over = function (v) { document.removeEventListener('visibilitychange', away); sheet.free(); done(v); };
+      const parts = [], rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 11e6, audioBitsPerSecond: 128e3 }); let was = 0, gone = 0, began = 0;
+      const over = function (v) { document.removeEventListener('visibilitychange', away); sheet.free(); hush(); done(v); };
       // Nothing is drawn while the page is out of sight, so nothing is recorded either.
-      const away = function () { if (document.hidden && rec.state === 'recording') rec.pause(); else if (!document.hidden && rec.state === 'paused') { was = 0; rec.resume(); } };
+      const away = function () { if (document.hidden && rec.state === 'recording') { rec.pause(); if (song) ctx.suspend(); } else if (!document.hidden && rec.state === 'paused') { was = 0; rec.resume(); if (song) ctx.resume(); } };
       rec.ondataavailable = function (e) { if (e.data.size) parts.push(e.data); };
-      rec.onerror = function (e) { document.removeEventListener('visibilitychange', away); sheet.free(); fail(e.error || new Error('not recorded')); };
-      rec.onstop = function () { over(ended() ? null : { blob: new Blob(parts, { type: k[0].split(';')[0] }), ext: k[1], seconds: loop.seconds }); };
-      document.addEventListener('visibilitychange', away); rec.start(1000); away();
+      rec.onerror = function (e) { document.removeEventListener('visibilitychange', away); sheet.free(); hush(); fail(e.error || new Error('not recorded')); };
+      rec.onstop = function () { over(ended() ? null : { blob: new Blob(parts, { type: type.split(';')[0] }), ext: k[2], seconds: loop.seconds }); };
+      document.addEventListener('visibilitychange', away); rec.start(1000); if (song) { song.src.start(); began = ctx.currentTime; } away();
       requestAnimationFrame(function go(now) {
         if (ended()) { rec.stop(); return; }
-        gone += was ? Math.min(0.1, (now - was) / 1000) : 0; was = now;
+        // Where there is sound the drawing keeps time with it.
+        gone = song ? ctx.currentTime - began : gone + (was ? Math.min(0.1, (now - was) / 1000) : 0); was = now;
         const e = gone / loop.seconds; if (e >= 1) { rec.stop(); return; }
         draw(e); on(e); requestAnimationFrame(go);
       });
@@ -72,5 +92,5 @@
     function down() { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); }
     down(); return Promise.resolve();
   }
-  window.WithinKeep = { picture: picture, print: print, moving: moving, canMove: function () { return !!kind(); }, give: give };
+  window.WithinKeep = { picture: picture, print: print, moving: moving, canMove: function () { return !!kind(0); }, give: give };
 })();

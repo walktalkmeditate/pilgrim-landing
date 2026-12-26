@@ -42,6 +42,15 @@ for (const road of [shikoku, everyRoad]) for (const name of ['shell', 'bloom', '
   ok(far > 300 && far < 450, 'the ' + name + ' of ' + road.name + ' fills its sheet and stays on it (' + Math.round(far) + ' of 450)');
 }
 
+console.log('\n=== and is heard ===\n');
+for (const road of [shikoku, norte]) for (const name of C.FOLDS) {
+  const s = on(road, name); s.t = 0.4; const l = s.loop(), rung = s.chimes(l), at = rung.map((b) => b[0]);
+  ok(rung.length >= 3 && at.every((t, i) => t >= 0 && t <= l.seconds + 0.2 && (!i || t >= at[i - 1])) && rung.every((b) => b[1] >= 0 && typeof b[2] === 'boolean'), 'a film of the ' + name + ' on ' + road.id + ' has its bells (' + rung.length + ')');
+  ok(rung.length <= l.seconds * 2.4 + 2, 'and never a clatter of them');
+}
+const talk = Scene.bells({ part: 1, stop: { i: 3, tint: 1 } }), sit = Scene.bells({ part: 1, stop: { i: 3, tint: 2 } }), mark = Scene.bells({ part: 1, stop: { i: 3, tint: 0 } }), temple = Scene.bells({ part: 2, stop: { i: 5 } });
+ok(talk.length === 2 && talk[1][0] > 0 && sit[0][1] === 0 && mark[0][2] === false && temple.length === 1 && temple[0][1] === 7, 'talking rings twice, sitting still low, a marked place high, and a temple its own');
+
 console.log('\n=== growing ===\n');
 const s = on(shikoku, 'shell'), whole = marks(on(shikoku, 'shell'), [0.3]).length; s.grow(5); s.tick(1000, 0); const begun = marks(s).length; s.tick(3500, 0); const half = marks(s).length; s.tick(6100, 0);
 ok(begun < 4 && half > begun && marks(s).length > half && !s.growing, 'from nothing, lap by lap, until it is here');
@@ -69,6 +78,9 @@ for (const name of ['shell', 'bloom']) {
   for (let n = 0; n > -4; n--) for (let k = 0; k < 4; k++) for (let i = 1; i < 20; i++) { const j = 4 * n - k, w = m.road.walkOf(j), f = i / 20, z = C.put(L.P, w.on(f), -(n - k / 4 - 0.85 + w.clock(f)), C.facing(L.P, j), f, w.round); if (-(n - k / 4 - 0.85 + w.clock(f)) < 0) continue; const x = z[0] * L.unit + L.mid[0], y = z[1] * L.unit + L.mid[1], hit = m.near(x, y, 18); tried++; if (!hit || (hit.walk !== w && hit.off > 1)) wrong++; }
   ok(tried > 200 && !wrong, 'the walk whose line is touched is the one that opens, in the ' + name + ' (' + wrong + ' of ' + tried + ' wrong)');
 }
+
+const year = on(walked(48), 'shell'), film = year.loop(), told = year.chimes(film).filter((b, i, a) => !i || b[0] - a[i - 1][0] > 0.2).map((b) => b[0]);
+ok(told.length > 10 && told[0] < 1 && told[4] - told[0] < told[told.length - 1] - told[told.length - 5], 'a year is heard growing, quickly at first and then at a walk');
 
 console.log('\n=== standing still ===\n');
 for (const t of [0.4, 0.33, 0.01]) { const m = on(shikoku, 'snow'); m.t = t; m.ripen(); const L = m.layers(900, 900, 0)[0]; ok(L.fade > 0.99 && L.copies.length > 700, 'a flake chosen while everything is still is a whole one (' + L.copies.length + ')'); }
