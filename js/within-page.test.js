@@ -9,11 +9,11 @@ const ROOT = path.join(__dirname, '..'), read = (p) => fs.readFileSync(path.join
 let passed = 0, failed = 0;
 const ok = (c, l) => { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; console.log('  ✗ ' + l); } };
 const page = read('within.html'), script = read('js/within.js'), css = read('css/within.css'), core = require('./within-core.js');
-const roads = [...page.matchAll(/<option value="([^"]+)">([^<]+)</g)].map((m) => [m[1], m[2]]).filter((r) => r[0] !== 'own');
+const roads = [...page.matchAll(/<option value="([^"]+)">([^<]+)</g)].map((m) => [m[1], m[2]]).filter((r) => !['own', 'all'].includes(r[0]));
 
 console.log('\n=== nothing leaves ===\n');
-ok(![script, read('js/within-core.js'), read('js/within-gl.js'), read('js/pilgrim-file.js')].some((s) => /XMLHttpRequest|sendBeacon|WebSocket|umami|geolocation|localStorage|indexedDB|FormData|document\.cookie/.test(s)) && (script.match(/fetch\(/g) || []).length === 1 && /fetch\('\/assets\/within\//.test(script), 'the one thing fetched is a road of ours');
-ok(!/fetch\(/.test(read('js/pilgrim-file.js') + read('js/within-core.js') + read('js/within-gl.js')), 'and what reads a file cannot fetch at all');
+ok(![script, read('js/within-core.js'), read('js/within-gl.js'), read('js/within-scene.js'), read('js/within-keep.js'), read('js/pilgrim-file.js')].some((s) => /XMLHttpRequest|sendBeacon|WebSocket|umami|geolocation|localStorage|indexedDB|FormData|document\.cookie/.test(s)) && (script.match(/fetch\(/g) || []).length === (script.match(/fetch\('\/assets\/within\//g) || []).length, 'nothing is fetched but our own roads and our own made-up year');
+ok(!/fetch\(/.test(['pilgrim-file', 'within-core', 'within-gl', 'within-scene', 'within-keep'].map((n) => read('js/' + n + '.js')).join()), 'and what reads a file cannot fetch at all');
 ok(/Drop your \.pilgrim file/.test(page) && (page.match(/Nothing is uploaded/g) || []).length >= 2 && /data-exclude-hash="true"/.test(page), 'the page says so where a file is asked for, and again where it is let go');
 ok(!/<input[^>]*accept=/.test(page), 'a phone that does not know what a .pilgrim is can still choose one');
 ok(!/innerHTML/.test(script), 'a file’s words are never markup');
@@ -27,6 +27,11 @@ for (const [id, name] of roads) {
 const folds = [...page.matchAll(/data-fold="([^"]+)"/g)].map((m) => m[1]);
 ok(folds.join() === core.FOLDS.join() && folds.every((f) => new RegExp('\\b' + f + ': [\'"]').test(script)), 'each pattern has a button and a line about it');
 
+ok(/value="all"/.test(page) && /\ball: '/.test(script), 'and all nine can be wound together');
+ok(/anyone who has the file can/.test(page) && /id="file-two"/.test(page), 'whoever is asked for a second file is told what else is in it');
+const year = require('../scripts/bake-a-year.js').make();
+ok(year.equals(fs.readFileSync(path.join(ROOT, 'assets/within/a-year.pilgrim'))) && /made-up year/.test(page) && /A made-up year: /.test(script), 'the year for those who have none is made up, and says so');
+
 console.log('\n=== everything is there ===\n');
 ok([...page.matchAll(/(?:src|href)="\/((?:js|css|assets)\/[^"]+)"/g)].every((m) => has(m[1])), 'the page finds its files');
 ok([...script.matchAll(/\$\('([^']+)'\)/g)].every((m) => page.includes(`id="${m[1]}"`)), 'the script finds its page');
@@ -35,7 +40,7 @@ ok(read('sitemap.xml').includes('https://pilgrimapp.org/within<') && read('llms.
 ok(/href="\/within"/.test(read('index.html')), 'and the homepage leads here');
 ok(css.includes(core.PAPER.light) && css.includes(core.PAPER.dark), 'the page and the drawing are on the same paper');
 
-ok(/webglcontextrestored/.test(script) && /mine === wanted/.test(script), 'the ink comes back when a phone has let it go, and the last road asked for is the one drawn');
+ok(/webglcontextrestored/.test(script) && /now === wanted/.test(script), 'the ink comes back when a phone has let it go, and the last road asked for is the one drawn');
 
 console.log('\n=== for everyone ===\n');
 ok(/id="stage"[^>]*role="img"[^>]*aria-label=/.test(page) && /id="tell" role="status"/.test(page), 'the drawing is described, and trouble is announced');

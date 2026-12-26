@@ -33,7 +33,7 @@ ok(inside.stop === stop && inside.small && far(inside.p, shikoku.on(stop.at)) > 
 ok(far(shikoku.at(stop.from).p, shikoku.on(stop.at)) < 0.002, 'starting from the temple itself');
 
 console.log('\n=== the ways the paper moves ===\n');
-for (const name of W.FOLDS.filter((n) => n !== 'fall')) for (const r of [shikoku, frances]) {
+for (const name of W.FOLDS.filter((n) => W.PAPER_FOLDS.includes(n))) for (const r of [shikoku, frances]) {
   const P = W.fold(name, r), t = 3.37;
   let jump = 0;
   for (let k = 0; k < 4; k++) for (let i = 1; i < 3000; i++) {
@@ -70,6 +70,34 @@ for (const r of [shikoku, frances]) {
   ok(far(through, q) < 1e-9, 'and ends with the small one exactly where the whole one was');
 }
 
+console.log('\n=== what a place says ===\n');
+const temple = shikoku.stops[23];
+ok(temple.name === '24 Hotsumisaki-ji' && temple.ja === '最御崎寺' && /\?$/.test(temple.ask) && /Cape Muroto/.test(temple.note), 'a temple has its name in both scripts, a question and what is told of it');
+ok(frances.stops[0].ask === frances.stops[frances.stops.length - 1].ask, 'a place asks the same on the way home');
+for (const r of [shikoku, frances]) ok([0.03, 0.2, 0.41, 0.77].every((f) => far(r.at(r.clock(f)).p, r.on(f)) < 0.01), 'the hour a walker passes a place can be found (' + r.id + ')');
+ok(!/—|metre|colour/.test(files.map((f) => fs.readFileSync(path.join(ROOT, 'assets/within', f), 'utf8')).join()), 'in our own spelling');
+
+console.log('\n=== growing ===\n');
+const G = W.fold('shell', shikoku), count = (o) => Object.values(o.laps).reduce((a, l) => a + l.length / 6, 0);
+ok(count(W.laps(G, shikoku, 0.1, 800, 800, 1, { first: -5 })) === 6 && count(W.laps(G, shikoku, 0.1, 800, 800, 1)) > 60, 'a shell can hold only the laps walked since it began');
+ok(count(W.laps(G, shikoku, 3.1, 800, 800, 1, { first: -5 })) === 18, 'and gains one for each that is begun');
+
+console.log('\n=== snow ===\n');
+for (const r of [shikoku, frances, byId('kumano-kohechi')]) {
+  const a = W.flake(r, 7, 1), b = W.flake(r, 7, 1), c = W.flake(r, 8, 1), key = (q) => [q.m.a, q.m.b].flat().map((v) => v.toFixed(6)).join();
+  const where = new Set(a.map((q) => W.size(q.m.b).toFixed(4) + W.size(q.m.a).toFixed(4)));
+  ok(a.length === b.length && a.every((q, i) => key(q) === key(b[i])) && a.map(key).join() !== c.map(key).join(), 'every flake is its own, and always the same one (' + r.id + ')');
+  ok(a.length % 12 === 0 && where.size <= a.length / 12 + 1, 'and is the same six ways round, and in a mirror');
+  ok(a.length <= 2400, 'and is not too much to draw (' + a.length + ')');
+  const half = W.flake(r, 7, 0.5); ok(half.every((q) => q.upTo >= 0 && q.upTo <= 1) && half.length < a.length && W.flake(r, 7, 0).length === 0, 'it grows from its middle, and its branches after it');
+}
+
+console.log('\n=== nine roads at once ===\n');
+const all = W.together(roads);
+ok(all.many.length === 9 && new Set(all.many.map((r) => r.at(0.001).part)).size === 9, 'each in its own ink');
+ok(all.many.every((r) => W.size(r.on(0)) < 1e-9) && all.many.some((r) => r.stops.length === 88), 'all leaving from one place, with every stop they have');
+ok(all.walkOf(0) !== all.walkOf(1) && all.walkOf(0) === all.walkOf(9), 'one after another');
+
 console.log('\n=== a walk of your own ===\n');
 const ring = Array.from({ length: 200 }, (_, i) => { const a = (i / 199) * 6.283; return [Math.cos(a) * 300 + 400, Math.sin(a) * 200 + 400, i * 16]; });
 const lingered = ring.map((p, i) => [p[0], p[1], p[2] + (i > 60 ? 900 : 0) + (i > 140 ? 900 : 0)]), quick = lingered.filter((_, i) => i % 2 === 0);
@@ -103,7 +131,7 @@ const lum = (c) => { const [r, g, b] = c.map((v) => (v <= 0.04045 ? v / 12.92 : 
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 const paper = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 let worst = 99;
-for (const id of files.map((f) => f.slice(0, -5)).concat('own')) for (const dark of [true, false]) for (const c of W.inks(id, dark)) worst = Math.min(worst, contrast(c, paper(W.PAPER[dark ? 'dark' : 'light'])));
+for (const id of files.map((f) => f.slice(0, -5)).concat('own', 'all')) for (const dark of [true, false]) for (const c of W.inks(id, dark)) worst = Math.min(worst, contrast(c, paper(W.PAPER[dark ? 'dark' : 'light'])));
 ok(worst >= 4.5, 'every ink can be read as a word on its paper (worst ' + worst.toFixed(2) + ':1)');
 
 console.log(`\n${passed} passed, ${failed} failed\n`);

@@ -3,7 +3,9 @@
  *   assets/within/<road>.json   { id, name, km, loop, parts, line, stops }
  * line is x0, y0 and then steps, in whole numbers, on a map 8000 wide with its
  * middle at 0, 0. stops are the temples, the oji or the nights' rests, each
- * [how far along the line from 0 to 1, name]. km is the route's own figure, the
+ * [how far along the line from 0 to 1, name, question, Japanese name, a line about it], the
+ * last ones only where there are any. The questions are the ones the collective trail asks
+ * on each day of the road (assets/trail-roads.json), so bake that first. km is the route's own figure, the
  * one the rest of the site gives, and a line that does not measure close to it
  * is refused: it has a side road or a jump in it. Deterministic: a second run
  * changes nothing. Run it when the routes change: node scripts/bake-within.js
@@ -74,7 +76,7 @@ function walked(line, rests) {
   return out.map((n) => nodes[n]);
 }
 
-function bake(road, routes) {
+function bake(road, routes, questions) {
   const read = (dir, file) => JSON.parse(fs.readFileSync(path.join(routes, dir, file), 'utf8'));
   const has = (dir, file) => fs.existsSync(path.join(routes, dir, file));
   const raw = [], starts = [], marks = [];
@@ -90,8 +92,8 @@ function bake(road, routes) {
     } else {
       for (const f of read(dir, 'waypoints.geojson').features) {
         const p = f.properties, temple = p.subtype === 'temple' && p.templeNumber;
-        if (road.stops === 'temples' && temple && !marks.some((m) => m.n === temple)) marks.push({ n: temple, name: temple + ' ' + p.name, near: f.geometry.coordinates });
-        if (road.stops === 'sacred' && p.type === 'sacred_site' && p.kmFromStart !== undefined) marks.push({ name: p.name, near: f.geometry.coordinates, hint: p.kmFromStart / sum });
+        if (road.stops === 'temples' && temple && !marks.some((m) => m.n === temple)) marks.push({ n: temple, name: temple + ' ' + p.name, near: f.geometry.coordinates, ja: (p.nameLocalized || {}).ja, note: p.description });
+        if (road.stops === 'sacred' && p.type === 'sacred_site' && p.kmFromStart !== undefined) marks.push({ name: p.name, near: f.geometry.coordinates, hint: p.kmFromStart / sum, ja: (p.nameLocalized || {}).ja, note: p.description });
       }
     }
   }
@@ -107,6 +109,11 @@ function bake(road, routes) {
   const half = Math.max(box[1] - box[0], box[3] - box[2]) / 2;
   const whole = line.map((p) => p.map((v, i) => Math.round(((v - c[i]) / half) * HALF)));
 
+  const plain = (v) => (v || '').replace(/\s*—\s*/g, ', ').replace(/(kilo|centi|\b)metre/g, '$1meter').replace(/colour/g, 'color');
+  // The question of the day that reaches a place, or that passes it.
+  const days = questions || [], length = days.reduce((a, d) => a + d.km, 0);
+  function asks(f) { let km = 0; for (const d of days) { km += d.km; if (km / length >= f - 0.004) return plain(d.q); } return days.length ? plain(days[days.length - 1].q) : ''; }
+
   let from = 0, worst = 0;
   const steps = road.loop ? POINTS : POINTS - 1;
   const stops = marks.map((m, i) => {
@@ -118,8 +125,8 @@ function bake(road, routes) {
       if (d < far) { far = d; best = j; }
     }
     from = best; worst = Math.max(worst, gap(line[best], at));
-    return [+(best / steps).toFixed(5), m.name];
-  });
+    return [+(best / steps).toFixed(5), m.name, asks(best / steps), plain(m.ja), plain(m.note)];
+  }).map((s) => { while (!s[s.length - 1]) s.pop(); return s; });
   if (Math.abs(total / declared - 1) > 0.06) throw new Error(road.id + ': the line measures ' + Math.round(total) + ' km and the route says ' + Math.round(declared));
   const out = { id: road.id, name: road.name, km: Math.round(declared), loop: !!road.loop };
   if (road.parts) out.parts = road.parts.map((n, i) => [+(s[starts[i]] / total).toFixed(5), n]);
@@ -131,10 +138,11 @@ function bake(road, routes) {
 function main() {
   const routes = path.join(process.env.OPEN_PILGRIMAGES || path.join(ROOT, '..', 'open-pilgrimages'), 'routes');
   if (!fs.existsSync(routes)) { console.error('bake-within: no routes at ' + routes + '. Set OPEN_PILGRIMAGES to a checkout.'); process.exit(1); }
-  const dir = path.join(ROOT, 'assets', 'within');
+  const dir = path.join(ROOT, 'assets', 'within'), trail = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'trail-roads.json'), 'utf8')).roads;
+  const ON_TRAIL = { 'kumano-nakahechi': 'kumano-kodo', 'st-olav': 'st-olav-ways' };
   fs.mkdirSync(dir, { recursive: true });
   for (const road of ROADS) {
-    const { out, worst, total } = bake(road, routes), text = JSON.stringify(out) + '\n';
+    const { out, worst, total } = bake(road, routes, (trail[ON_TRAIL[road.id] || road.id] || {}).stages), text = JSON.stringify(out) + '\n';
     fs.writeFileSync(path.join(dir, road.id + '.json'), text);
     console.log(road.id.padEnd(18), String(out.km).padStart(5) + ' km', '(drawn ' + Math.round(total) + ')', String(out.stops.length).padStart(3) + ' stops', (text.length / 1024).toFixed(1) + ' KB', 'farthest stop from the line ' + worst.toFixed(1) + ' km');
   }

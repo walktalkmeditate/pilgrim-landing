@@ -18,7 +18,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The walk inside the walk · Pilgrim</title>
-  <meta name="description" content="Nine real pilgrim roads, drawn without end. At every place a pilgrim stops, the whole road is walked again, small. Or draw a walk of your own and watch it wind into a shell.">
+  <meta name="description" content="Nine real pilgrim roads, drawn without end. At every place a pilgrim stops, the whole road is walked again, small. Touch a temple and it asks you something. Or bring your own walks.">
   <link rel="canonical" href="https://pilgrimapp.org/within">
 
   <meta property="og:type" content="website">
@@ -66,10 +66,18 @@
   <a href="/" class="walkers-back">&larr; pilgrimapp.org</a>
 
   <main>
-    <div class="stage" id="stage" tabindex="0" role="img" aria-label="Four walkers drawing one road again and again. Each finished lap grows smaller.">
+    <div class="stage" id="stage" tabindex="0" role="img" aria-label="Four walkers drawing one road again and again. Each finished lap grows smaller. Press Enter to touch the place where the first of them is.">
       <canvas id="ink" aria-hidden="true"></canvas>
       <canvas id="hands" aria-hidden="true"></canvas>
       <p id="ask" hidden>Draw a walk, in one line.<br>Linger wherever you would stop.<br><small>Or drop your .pilgrim file here.</small></p>
+      <p id="when" aria-hidden="true"></p>
+      <p id="where" aria-hidden="true"></p>
+      <div class="card" id="card" role="group" aria-live="polite" hidden>
+        <h2><span id="card-name"></span> <span id="card-ja" lang="ja"></span></h2>
+        <p id="card-said"></p>
+        <p id="card-ask"></p>
+        <p class="tools"><button type="button" id="card-fall">Fall in here</button><button type="button" id="card-back">Fold it back</button></p>
+      </div>
     </div>
     <p class="over" aria-hidden="true">Let go.<br><small>It opens here, in your browser. Nothing is uploaded.</small></p>
 
@@ -84,6 +92,7 @@
         <button type="button" data-fold="bloom" aria-pressed="false">Bloom</button>
         <button type="button" data-fold="fern" aria-pressed="false">Fern</button>
         <button type="button" data-fold="ripple" aria-pressed="false">Ripple</button>
+        <button type="button" data-fold="snow" aria-pressed="false">Snow</button>
         <button type="button" data-fold="fall" aria-pressed="false">The fall</button>
       </div>
 
@@ -98,29 +107,47 @@
           <option value="kumano-nakahechi">Kumano Kodō, Nakahechi</option>
           <option value="kumano-kohechi">Kumano Kodō, Kohechi</option>
           <option value="st-olav">St. Olav’s Way</option>
+          <option value="all">All nine roads</option>
           <option value="own">Your own walks</option>
         </select>
       </label>
-      <ol id="who" aria-label="Where the four walkers are"><li><i></i><span></span></li><li><i></i><span></span></li><li><i></i><span></span></li><li><i></i><span></span></li></ol>
+      <div class="years" id="years" role="group" aria-label="Which year"></div>
+
+      <p class="hint">Touch the drawing, or a walker here, and it will open.</p>
+      <ol id="who" aria-label="Where the four walkers are"><li><button type="button"><i></i><span></span></button></li><li><button type="button"><i></i><span></span></button></li><li><button type="button"><i></i><span></span></button></li><li><button type="button"><i></i><span></span></button></li></ol>
 
       <div class="tools">
-        <button type="button" id="keep">Keep a picture</button>
+        <button type="button" id="again">Watch it grow</button>
         <button type="button" id="sound" class="two" aria-pressed="false"><span>Listen</span><span>Quiet</span></button>
         <button type="button" id="still" class="two"><span>Pause</span><span>Walk on</span></button>
+        <button type="button" id="wander">Let it wander</button>
+      </div>
+      <div class="tools keep" role="group" aria-label="Keep it"><span>Keep</span>
+        <button type="button" data-keep="picture">a picture</button>
+        <button type="button" data-keep="moving">a moving one</button>
+        <button type="button" data-keep="print">a print</button>
       </div>
       <p id="tell" role="status"></p>
       <noscript><p>The drawing needs JavaScript. The <a href="/year">year of paintings</a> does not.</p></noscript>
 
       <div class="bring">
         <h2>Wind your own walks</h2>
-        <p>Drop your .pilgrim file anywhere on this page. Every walk you have taken becomes one shell, with the newest at the rim.</p>
-        <p class="tools"><label class="open" for="file">Open a file<input type="file" id="file"></label><button type="button" id="redraw">Draw a walk</button></p>
+        <p>Drop your .pilgrim file anywhere on this page. Every walk you have taken becomes one shell, growing from the first to the newest at the rim.</p>
+        <p class="tools"><label class="open" for="file">Open a file<input type="file" id="file" multiple></label><button type="button" id="made">See a made-up year</button><button type="button" id="redraw">Draw a walk</button></p>
         <p>Everything happens in your browser. Nothing is uploaded.</p>
         <p class="small">Nothing is saved either, and it is gone when you close the page. Turn off your Wi-Fi first if you like, and it still works. The file comes from the app: Settings, Export &amp; Import, Export My Data. A .gpx from anywhere else opens too.</p>
+        <div id="own" hidden>
+          <h2>Walk with someone</h2>
+          <p>Add their file beside yours, and the whirlpool gives each of you an eye of your own. You meet in the middle, at today.</p>
+          <p class="tools"><label class="open" for="file-two">Add their file<input type="file" id="file-two"></label></p>
+          <p class="small">A .pilgrim file also holds voice transcripts and whatever was written after a walk. This page never reads those, but anyone who has the file can. Pass it only between people who trust each other.</p>
+        </div>
       </div>
 
       <div class="after">
         <p>Pilgrims really do this. In 1827 a temple in Kyoto brought sand home from all 88 temples of Shikoku and laid the whole circuit out again on the hill behind it, 3&nbsp;km long. You can walk it in two hours.</p>
+        <p>Every shell here began with one walk. Pilgrim keeps yours on your phone: the way you went, where you talked, where you sat still.</p>
+        <p class="stores"><a href="https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056" data-umami-event="click-app-store" data-umami-event-placement="within-end">App Store</a><a href="https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim" data-umami-event="click-google-play" data-umami-event-placement="within-end">Google Play</a></p>
         <p class="small">Drag sideways or scroll over the drawing to walk back. The roads are real, from <a href="https://github.com/walktalkmeditate/open-pilgrimages">open-pilgrimages</a>, © OpenStreetMap contributors, under the ODbL.</p>
       </div>
     </section>
@@ -128,6 +155,8 @@
 
   <script defer src="/js/within-core.js"></script>
   <script defer src="/js/within-gl.js"></script>
+  <script defer src="/js/within-scene.js"></script>
+  <script defer src="/js/within-keep.js"></script>
   <script defer src="/js/pilgrim-file.js"></script>
   <script defer src="/js/walk-sound.js"></script>
   <script defer src="/js/within.js"></script>

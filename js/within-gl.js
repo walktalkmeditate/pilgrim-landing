@@ -15,7 +15,7 @@
     layout(location=0) in vec4 lap; layout(location=1) in vec2 more;
     uniform sampler2D points; uniform int first; uniform bool falling, bead;
     uniform vec2 res, mid, hub, from, away; uniform float big, shrink, turn, unit, width, now, fade, whole, plain, ring, edge;
-    uniform vec3 ink[4], wet, paper, seal;
+    uniform vec3 ink[12], wet, paper, seal;
     out vec2 q; out float len, thick, strength; out vec3 col;
     const vec2 CORNER[6] = vec2[6](vec2(0,-1), vec2(1,-1), vec2(0,1), vec2(0,1), vec2(1,-1), vec2(1,1));
     vec4 point(int i){ return texelFetch(points, ivec2(i % ${WIDE}, i / ${WIDE}), 0); }
@@ -23,7 +23,8 @@
     vec2 polar(float r, float a){ return r * vec2(cos(a), sin(a)); }
     // The same steps as place() in within-core.js. scale is how large the paper is there, 1 under the walkers.
     vec2 place(vec4 p, out float age, out float scale){
-      if (falling) { age = fract(now - p.z); scale = lap.z / whole; return lap.xy + mul(p.xy, polar(lap.z, lap.w)); }
+      // In the fall and in snow a copy stands where it is told: in a mirror if its size is below 0, and only as far along as more.y.
+      if (falling) { float left = more.y - p.z; age = more.y > 2. ? fract(now - p.z) : left < 0. ? -1. : left * 3.; scale = abs(lap.z) / whole; return lap.xy + mul(lap.z < 0. ? vec2(p.x, -p.y) : p.xy, polar(abs(lap.z), lap.w)); }
       float s = step(.5, fract(p.w)), f = (fract(p.w) - .5 * s) / .49;
       age = -(lap.x + mix(p.z, f, plain)); // where only the road is drawn, no one stops on it
       vec2 at = mix(p.xy - from, polar(.8, edge + more.y * f * 6.2831853), ring * (1. - exp(-.9 * max(age, 0.))));
@@ -47,7 +48,7 @@
       float pad = thick + 1.; q = vec2(mix(-pad, len + pad, corner.x), corner.y * pad);
       col = bead ? seal : mix(ink[int(a.w)], wet, exp(-age * (falling ? 15. : 24.)) * .75);
       if (ahead) col = mix(paper, ink[int(a.w)], .42);
-      bool gone = strength < .004 || (!falling && ahead != (age < 0.));
+      bool gone = strength < .004 || ahead != (age < 0.);
       gl_Position = gone ? vec4(2, 2, 2, 1) : vec4((A + t * q.x + n * q.y + mid) / res * 2., 0, 1);
     }`;
   const FRAGMENT = `#version 300 es
@@ -58,10 +59,10 @@
     void main(){ gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0, 1); }`;
   // By night the ink gives off a little light. By day it seeps a little into the paper.
   const DRY = `#version 300 es
-    precision highp float; uniform sampler2D ink; uniform vec2 res; uniform vec3 paper; uniform bool night, clear; out vec4 o;
+    precision highp float; uniform sampler2D ink; uniform vec2 res; uniform vec3 paper; uniform bool night, clear; uniform float larger; out vec4 o;
     vec3 soft(vec2 uv, float l){ vec2 s = exp2(l) / res; vec3 c = textureLod(ink, uv, l).rgb * 2.; for (int i = 0; i < 12; i++) { float a = float(i) * 2.39996, r = .55 * sqrt(float(i) + 1.); c += textureLod(ink, uv + vec2(cos(a), sin(a)) * r * s, l).rgb; } return c / 14.; }
     void main(){
-      vec2 uv = gl_FragCoord.xy / res; vec3 c = texture(ink, uv).rgb, near = soft(uv, 2.6), wide = soft(uv, 4.6);
+      vec2 uv = gl_FragCoord.xy / res; vec3 c = texture(ink, uv).rgb, near = soft(uv, 2.6 + larger), wide = soft(uv, 4.6 + larger);
       if (night) c += max(near - paper, 0.) * .16 + max(wide - paper, 0.) * .34 * vec3(1., .93, .82);
       else c *= mix(vec3(1), clamp(near / paper, 0., 1.), .3) * mix(vec3(1), clamp(wide / paper, 0., 1.), .75);
       if (clear) { float a = night ? max(c.r, max(c.g, c.b)) : 1. - min(c.r, min(c.g, c.b)); o = night ? vec4(c, a) : vec4(c - (1. - a), a); return; }
@@ -124,7 +125,7 @@
       gl.drawArraysInstanced(gl.TRIANGLES, 0, part.segments * 6, list.length / 6);
     }
 
-    // scene: { layers, width }, each layer as WithinCore.laps() gives it. In the fall there is no P, but whole: how large the whole road is.
+    // scene: { layers, width, larger }: larger is how many times the sheet has been doubled, so the glow is doubled with it. Each layer as WithinCore.laps() gives it. In the fall there is no P, but whole: how large the whole road is.
     function draw(scene) {
       paperSize();
       gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, w, h);
@@ -145,7 +146,7 @@
         L.beads.forEach(function (list, i) { stroke(shelf[i][L.falling ? 'still' : 'beads'], list, true); });
       });
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sheet); gl.generateMipmap(gl.TEXTURE_2D);
-      gl.useProgram(dry.p); gl.bindVertexArray(none); gl.uniform1i(dry.u.ink, 1); gl.uniform2f(dry.u.res, w, h); gl.uniform3fv(dry.u.paper, tone.paper); gl.uniform1i(dry.u.night, tone.night ? 1 : 0); gl.uniform1i(dry.u.clear, clear ? 1 : 0);
+      gl.useProgram(dry.p); gl.bindVertexArray(none); gl.uniform1i(dry.u.ink, 1); gl.uniform2f(dry.u.res, w, h); gl.uniform3fv(dry.u.paper, tone.paper); gl.uniform1i(dry.u.night, tone.night ? 1 : 0); gl.uniform1i(dry.u.clear, clear ? 1 : 0); gl.uniform1f(dry.u.larger, scene.larger || 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     return { gl: gl, road: road, draw: draw, wash: function (t) { tone = t; } };
@@ -158,7 +159,7 @@
     pen.lineWidth = 0.9 * d; pen.strokeStyle = 'rgba(' + tone.line + ',' + 0.36 * L.fade + ')'; pen.fillStyle = 'rgba(' + tone.line + ',' + L.fade + ')';
     pen.beginPath(); pen.moveTo(o[0], o[1]); pen.lineTo(hub[0], hub[1]); pen.stroke(); dot(hub[0], hub[1], 2);
     for (let k = 0; k < 4; k++) {
-      const n = Math.floor(t + k / 4), j = 4 * n - k, walk = r.walkOf(j), q = C.stand(P, walk, t + k / 4 - n), tip = to(C.place(P, q.p, 0, j, q.f, walk.round)), arm = to(C.place(P, q.arm, 0, j, q.f, walk.round)), g = (t + k / 4) * Math.PI * 560;
+      const n = Math.floor(t + k / 4), j = 4 * n - k, walk = (L.walkOf || r.walkOf)(j), q = C.stand(P, walk, t + k / 4 - n), tip = to(C.place(P, q.p, 0, j, q.f, walk.round)), arm = to(C.place(P, q.arm, 0, j, q.f, walk.round)), g = (t + k / 4) * Math.PI * 560;
       pen.beginPath(); pen.moveTo(hub[0], hub[1]); pen.lineTo(arm[0], arm[1]); pen.lineTo(tip[0], tip[1]); pen.stroke();
       dot(tip[0] + Math.cos(g) * 3 * d, tip[1] + Math.sin(g) * 2.4 * d, 1.8); dot(tip[0] - Math.cos(g) * 3 * d, tip[1] - Math.sin(g) * 2.4 * d, 1.8);
     }

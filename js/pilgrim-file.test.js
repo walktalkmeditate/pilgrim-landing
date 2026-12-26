@@ -60,6 +60,23 @@ const manifest = JSON.stringify({ schemaVersion: '1.0', walkCount: 2, preference
     for (let k = 0; k < 4; k++) for (let i = 1; i < 6000; i++) jump = Math.max(jump, Math.hypot(...W.pen(P, J, 9.3 - i / 1500, 9.3, k).map((v, q) => v - W.pen(P, J, 9.3 - (i - 1) / 1500, 9.3, k)[q])));
     ok(jump < 0.09, name + ' goes from one walk to the next without lifting (' + jump.toFixed(3) + ')');
   }
+  const one = J.many[3], flat = one.north([one.tip[0], one.tip[1]]), east = one.north(one.on(0.25));
+  ok(flat[0] > 0 && Math.abs(flat[1]) < Math.abs(flat[0]) && east[0] > 0, 'a walk remembers which way north was');
+  ok(one.tally.talked === 1 && one.tally.sat === 1 && one.tally.paused === 1 && one.marks.join() === 'Grateful', 'and what was done on it');
+  const years = W.years((await F.open(zip([['manifest.json', manifest], ...Array.from({ length: 5 }, (_, i) => ['walks/' + i + '.json', walk({ at: START + i * 86400 * 150 })])]))).walks);
+  ok(years.length === 3 && years[0] > years[1], 'the years walked can be told apart, the latest first');
+
+  console.log('\n=== two people ===\n');
+  const theirs = W.journal((await F.open(zip([['manifest.json', manifest], ...Array.from({ length: 4 }, (_, i) => ['walks/' + i + '.json', walk({ at: START + 1000 + i * 86400 * 55, long: 2 })])]))).walks), two = W.pair(J, theirs), V = W.fold('whirlpool', two);
+  ok(two.many.length === 11 && two.sides[0](0) === J.many[6] && two.sides[1](0) === theirs.many[3], 'each keeps their own, the newest at the middle');
+  const L0 = W.laps(V, two, 0.5, 900, 900, 1), L1 = W.laps(V, two, 0.5, 900, 900, 1, { side: 1 });
+  const eye = (L, z) => [z[0] * L.unit + L.mid[0], z[1] * L.unit + L.mid[1]], hub = W.bend(V, V.hub), a0 = eye(L0, hub), a1 = eye(L1, hub), e0 = eye(L0, [0, 0]), e1 = eye(L1, [0, 0]);
+  ok(Math.hypot(a0[0] - a1[0], a0[1] - a1[1]) < 1e-6 && Math.abs(a0[0] - (e0[0] + e1[0]) / 2) < 1e-6 && Math.hypot(e0[0] - e1[0], e0[1] - e1[1]) > 100, 'they meet at today, and each winds into an eye of their own');
+  ok(Math.hypot(...a0) < 1 && Math.hypot(e0[0] - e1[0], e0[1] - e1[1]) > 160, 'in the middle of the sheet, and not in a corner of it');
+  ok(Object.keys(L0.laps).every((k) => (k >> 2) < 7) && Object.keys(L1.laps).every((k) => (k >> 2) >= 7), 'and neither walks on the other’s side');
+  const mixed = Array.from({ length: 11 }, (_, i) => two.walkOf(-i).when); ok(mixed.every((v, i) => !i || v <= mixed[i - 1]), 'elsewhere the two are woven together by date');
+
+  console.log('\n=== the inks and the stops ===\n');
   const inks = J.many[0].stops.slice(0, 4).map((s) => J.many[0].at(s.from + J.many[0].each / 2).part);
   ok(inks.join() === '0,3,1,2' && J.many[0].at(0.001).part === W.season(J.many[0].when, 34), 'a road is in the ink of its season, and each stop in the ink of what was done there');
   const R = W.fold('ripple', J); let step = 0; for (let i = 1; i < 3000; i++) step = Math.max(step, Math.abs(W.size(W.pen(R, J, 5.02 + (i - 1) / 3200, 8, 0)) - W.size(W.pen(R, J, 5.02 + i / 3200, 8, 0))));

@@ -348,10 +348,12 @@ const BASELINE_KB = {
   // +2.71 (14.25): js/sheet.js now holds the paper too, which this page does not use.
   // +0.78 (15.03): and it is kept here too (js/units.js, js/moon-page.js).
   'moon.html':                                  18.90,
-  // The walk inside the walk: the roads' math (js/within-core.js 8.85), the brush on the graphics card (js/within-gl.js 4.91),
-  // the reader of .pilgrim files (js/pilgrim-file.js 1.98), the page (js/within.js 7.78, css/within.css 2.07) and /walk's bells.
-  // A road is another 4 to 5 KB, one at a time.
-  'within.html':                                30.12,
+  // The walk inside the walk: the roads' math (js/within-core.js 10.58), what is on the paper (js/within-scene.js 4.85), the brush on
+  // the graphics card (js/within-gl.js 5.11), pictures, prints and films to keep (js/within-keep.js 2.30), the reader of .pilgrim files
+  // (js/pilgrim-file.js 1.98), the page (js/within.js 10.50, css/within.css 2.69) and /walk's bells.
+  // A road is another 2 to 8 KB, one at a time, and a made-up year 100 KB, only if asked for.
+  // +13.08 (30.12): touching a place, a road that grows, snow, two people, the wander, and what can be kept.
+  'within.html':                                43.20,
   // The film's own page: its paper, js/film.js and css/film.css. The films (5 MB each) come only when asked for.
   'film.html':                                 6.93,
   // The year scroll. Its twelve paintings (740 KB) are pictures and load as they near the screen.
