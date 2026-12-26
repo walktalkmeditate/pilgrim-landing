@@ -33,6 +33,8 @@ ok(read('sitemap.xml').includes('https://pilgrimapp.org/within<') && read('llms.
 ok(/href="\/within"/.test(read('index.html')), 'and the homepage leads here');
 ok(css.includes(core.PAPER.light) && css.includes(core.PAPER.dark), 'the page and the drawing are on the same paper');
 
+ok(/webglcontextrestored/.test(script) && /mine === wanted/.test(script), 'the ink comes back when a phone has let it go, and the last road asked for is the one drawn');
+
 console.log('\n=== for everyone ===\n');
 ok(/id="stage"[^>]*role="img"[^>]*aria-label=/.test(page) && /id="tell" role="status"/.test(page), 'the drawing is described, and trouble is announced');
 ok(/prefers-reduced-motion/.test(script) && /prefers-reduced-motion/.test(css), 'less motion is honored');

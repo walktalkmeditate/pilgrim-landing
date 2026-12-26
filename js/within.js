@@ -28,12 +28,12 @@
     own: 'A walk of your own. Wherever you lingered,' + small,
   };
 
-  const brush = C && window.WithinBrush && window.WithinBrush(inkCanvas);
+  let brush = C && window.WithinBrush && window.WithinBrush(inkCanvas);
   if (!brush) { tell.textContent = 'The drawing needs WebGL 2, which this browser does not have or has turned off.'; $('folds').hidden = true; return; }
 
   let road = null, fold = 'shell', P = null, going = null, seen = 1, tone = null;
   let t = 0.1, last = 0, pull = 0, still = matchMedia('(prefers-reduced-motion: reduce)').matches, stale = true, inSight = true, fine = 1, slow = 0;
-  let line = null, asking = false, hold = null, rang = -1;
+  let line = null, asking = false, wanted = 0, lost = false, hold = null, rang = -1;
   const fall = { way: [], i: 0, x: 0 };
 
   // ---- paper ----
@@ -62,10 +62,11 @@
     ask(false); remember();
   }
   function load(id) {
+    const mine = ++wanted; // only the last road asked for is laid down
     tell.textContent = '';
     if (id === 'own') { ask(true); return; }
-    fetch('/assets/within/' + id + '.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(setRoad)
-      .catch(function (e) { tell.textContent = 'That road could not be opened. Try once more.'; console.error(e); });
+    fetch('/assets/within/' + id + '.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { if (mine === wanted) setRoad(d); })
+      .catch(function (e) { if (mine === wanted) tell.textContent = 'That road could not be opened. Try once more.'; console.error(e); });
   }
   function setFold(name) {
     if (!road) { fold = name; return; }
@@ -202,7 +203,7 @@
   function take(points, linger, sorry) {
     const data = points.length > 1 && C.own(points, linger);
     if (!data) { tell.textContent = sorry; ask(true); return; }
-    tell.textContent = ''; setRoad(data);
+    wanted++; tell.textContent = ''; setRoad(data);
   }
   function open(file) {
     if (!file) return;
@@ -262,12 +263,16 @@
     }, 'image/png');
   });
 
+  // A phone may take the graphics back while the page is away. The road is still here, so it is laid down again.
+  inkCanvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); lost = true; });
+  inkCanvas.addEventListener('webglcontextrestored', function () { lost = false; brush = window.WithinBrush(inkCanvas); if (road) brush.road(road); dye(); });
+
   // ---- time ----
 
   function step(now) {
     requestAnimationFrame(step);
     const gone = (now - last) / 1000, dt = Math.min(0.05, gone); last = now;
-    if (!inSight) return;
+    if (!inSight || lost) return;
     const by = asking ? 0 : dt * ((still ? 0 : 1 / LAP) + pull);
     if (Math.abs(pull) < 0.0005) pull = 0; else pull *= Math.exp(-dt * 4);
     if (!by && !stale && !going) return;
@@ -285,5 +290,5 @@
   new IntersectionObserver(function (e) { inSight = e[e.length - 1].isIntersecting; stale = true; }).observe(stage);
   load(ABOUT[asked[1]] && asked[1] !== 'own' ? asked[1] : 'shikoku-88');
   requestAnimationFrame(step);
-  window.Within = { at: function (v) { t = v; stale = true; draw(performance.now()); }, fall: function (way, i, x) { fall.i = i; fall.way = way.map(door); fall.x = x; draw(performance.now()); }, settle: function () { settle(); stale = true; }, fold: setFold, load: load, take: take, get road() { return road; }, get size() { return [inkCanvas.width, inkCanvas.height, fine]; }, gl: brush.gl };
+  window.Within = { at: function (v) { t = v; stale = true; draw(performance.now()); }, fall: function (way, i, x) { fall.i = i; fall.way = way.map(door); fall.x = x; draw(performance.now()); }, settle: function () { settle(); stale = true; }, fold: setFold, load: load, take: take, get road() { return road; }, get size() { return [inkCanvas.width, inkCanvas.height, fine]; }, get gl() { return brush.gl; } };
 })();
