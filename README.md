@@ -54,6 +54,10 @@ The script refuses to publish when the working artifact differs from a fresh bak
 
 Bucket cache status is `DYNAMIC`, so an upload is live immediately and needs no purge. The published object carries `access-control-allow-origin: https://pilgrimapp.org`; from any other origin (a local server, a preview host) the CDN fetch fails and the pages fall back to the committed copy. That is the fallback working, not a bug.
 
+## The roads in /within
+
+`assets/within/` holds nine pilgrimage roads as one line each, with the temples, oji or nights' rests along them. Run `node scripts/bake-within.js` when the sibling `../open-pilgrimages` geometry changes (set `OPEN_PILGRIMAGES` to use another checkout). Output is deterministic, so a second run leaves `git diff assets/within/` clean. The distances in `js/within.js` are the baked ones; `js/within-page.test.js` holds them together.
+
 ## Darkness data
 
 `assets/darkness/` holds per-kilometre sky-darkness values along each
