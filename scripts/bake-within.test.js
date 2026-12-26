@@ -27,6 +27,10 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-within-')), put = (km) =
 put(24.8);
 const { out } = bake({ id: 'r', name: 'R', from: ['r'], stops: 'nights' }, dir);
 ok(out.km === 25 && out.stops.length === 1 && out.stops[0][0] === 1 && out.line.length === 4000, 'a road is baked with its rests and its own figure');
+const two = { stages: [{ distanceKm: 8, start: { coordinates: road[0] }, end: { name: { en: 'First' }, coordinates: road[60] } }, { distanceKm: 16.8, start: { coordinates: road[60] }, end: { name: { en: 'Second' }, coordinates: road[200] } }] };
+fs.writeFileSync(path.join(dir, 'r/stages.json'), JSON.stringify(two));
+const asked = bake({ id: 'r', name: 'R', from: ['r'], stops: 'nights' }, dir, [{ km: 6, q: 'One?' }, { km: 20, q: 'Two?' }]).out.stops.map((s) => s[2]);
+ok(asked.join() === 'One?,Two?', 'a night’s rest asks the question of the day that led to it');
 put(40);
 let said = ''; try { bake({ id: 'r', name: 'R', from: ['r'], stops: 'nights' }, dir); } catch (e) { said = e.message; }
 ok(/measures 25 km and the route says 40/.test(said), 'a line that is not as long as its route is refused');

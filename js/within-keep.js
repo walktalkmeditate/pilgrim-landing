@@ -31,7 +31,7 @@
   async function still(w, h, scene, tone, words) {
     await hand(); const sheet = studio(w, h - foot(w), scene.road, tone); if (!sheet) return null;
     let c;
-    try { c = page(w, h); const s = scene.copy(); window.WithinPaint(sheet, s, tone, 0, w / 900); mount(c, sheet, tone, words); } finally { sheet.free(); }
+    try { c = page(w, h); const s = scene.copy(); s.ripen(); window.WithinPaint(sheet, s, tone, 0, w / 900); mount(c, sheet, tone, words); } finally { sheet.free(); }
     return new Promise(function (done) { try { c.toBlob(function (b) { c.width = 1; done(b); }, 'image/png'); } catch (e) { done(null); } });
   }
   function picture(scene, tone, words) { return still(1600, 2000, scene, tone, words); }
@@ -50,11 +50,13 @@
     draw(0);
     return new Promise(function (done, fail) {
       const parts = [], rec = new MediaRecorder(c.captureStream(30), { mimeType: k[0], videoBitsPerSecond: 11e6 }); let was = 0, gone = 0;
-      const over = function (v) { sheet.free(); done(v); };
+      const over = function (v) { document.removeEventListener('visibilitychange', away); sheet.free(); done(v); };
+      // Nothing is drawn while the page is out of sight, so nothing is recorded either.
+      const away = function () { if (document.hidden && rec.state === 'recording') rec.pause(); else if (!document.hidden && rec.state === 'paused') { was = 0; rec.resume(); } };
       rec.ondataavailable = function (e) { if (e.data.size) parts.push(e.data); };
-      rec.onerror = function (e) { sheet.free(); fail(e.error || new Error('not recorded')); };
+      rec.onerror = function (e) { document.removeEventListener('visibilitychange', away); sheet.free(); fail(e.error || new Error('not recorded')); };
       rec.onstop = function () { over(ended() ? null : { blob: new Blob(parts, { type: k[0].split(';')[0] }), ext: k[1], seconds: loop.seconds }); };
-      rec.start(1000);
+      document.addEventListener('visibilitychange', away); rec.start(1000);
       requestAnimationFrame(function go(now) {
         if (ended()) { rec.stop(); return; }
         gone += was ? Math.min(0.1, (now - was) / 1000) : 0; was = now;

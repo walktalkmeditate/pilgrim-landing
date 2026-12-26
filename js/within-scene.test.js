@@ -21,6 +21,8 @@ function marks(s, dots) {
   });
   return all;
 }
+// Which walks have a lap on the paper that anyone could see.
+const marksBy = (s) => s.layers(900, 900, 0).flatMap((L) => L.laps.flatMap((list, key) => (list && list.some((v, i) => i % 6 === 4 && v > 0.02) ? [key >> 2] : [])));
 const apart = (a, b) => Math.max(...a.map((p) => Math.min(...b.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1])))));
 
 console.log('\n=== a moving picture ends as it began ===\n');
@@ -41,9 +43,26 @@ for (const road of [shikoku, everyRoad]) for (const name of ['shell', 'bloom', '
 }
 
 console.log('\n=== growing ===\n');
-const s = on(shikoku, 'shell'); s.grow(20, 5); s.tick(1000, 0); const begun = marks(s).length; s.tick(3500, 0); const half = marks(s).length; s.tick(6100, 0);
+const s = on(shikoku, 'shell'), whole = marks(on(shikoku, 'shell'), [0.3]).length; s.grow(5); s.tick(1000, 0); const begun = marks(s).length; s.tick(3500, 0); const half = marks(s).length; s.tick(6100, 0);
 ok(begun < 4 && half > begun && marks(s).length > half && !s.growing, 'from nothing, lap by lap, until it is here');
 s.tick(6200, 0.25); ok(s.t > 0.85, 'and then it walks on');
+ok(marks(s, [0.3]).length >= whole, 'wound all the way in, as if it had always been there (' + marks(s, [0.3]).length + ' laps)');
+s.move(-6); ok(marks(s, [0.3]).length >= whole, 'and however far back one of our roads is walked, there is more of it');
+for (const name of ['snow', 'fall']) {
+  const m = on(shikoku, 'shell'); m.grow(6); m.tick(0, 0.0002); m.tick(400, 0.0002); const early = marks(m).length; m.fold(name); m.layers(900, 900, 400); const t0 = m.t; let from = JSON.stringify(marks(m)); for (let i = 1; i < 60; i++) m.tick(400 + i * 16, 0.0002);
+  ok(m.t - t0 < 0.02 && !m.growing && early < whole, name + ' chosen while a road is growing keeps its own time'); m.layers(900, 900, 5000); m.tick(5000, 0.01); ok(JSON.stringify(marks(m)) !== from, 'and moves');
+}
+
+console.log('\n=== walks of your own ===\n');
+const DAY = 864e5, walked = (n) => C.journal(Array.from({ length: n }, (_, i) => ({ points: Array.from({ length: 30 }, (_, k) => [k / 10, Math.sin(k / 4 + i) / 3, 0]), stops: [{ at: 0.5, name: 'Talked', kind: 1 }], done: { talked: 1, sat: 0, paused: 0 }, when: Date.UTC(2026, 0, 5) + i * DAY * 300 / n, km: 3, lat: 40 })));
+const passes = (n) => { const m = on(walked(n), 'shell'), seen = []; m.grow(8); for (let k = 0; k <= 500; k++) { m.tick(k * 20, 0.0002); const w = m.growing && m.passing(); if (w) seen.push(w.when); } return seen; };
+ok([12, 40].every((n) => { const w = passes(n); return w.length > 20 && w.every((v, i) => !i || v >= w[i - 1]); }), 'the months go by once, from the first to the last, however few the walks');
+const mine = on(walked(40), 'shell'), all40 = () => new Set(marksBy(mine)).size; mine.t = 0.85; const count = all40(); mine.move(-50);
+ok(count === 40 && all40() <= 2 && all40() > 0, 'walked back, they end at the first walk, and not at an empty sheet');
+const fold2 = C.pair(walked(40), walked(35)), both = on(fold2, 'whirlpool'); both.t = 0.85; const each = both.layers(1400, 1400, 0).map((L) => new Set(Object.keys(L.laps).filter((k) => L.laps[k]).map((k) => k >> 2)).size); ok(each.every((v) => v > 20), 'two people each have their own walks behind them');
+
+console.log('\n=== standing still ===\n');
+for (const t of [0.4, 0.33, 0.01]) { const m = on(shikoku, 'snow'); m.t = t; m.ripen(); const L = m.layers(900, 900, 0)[0]; ok(L.fade > 0.99 && L.copies.length > 700, 'a flake chosen while everything is still is a whole one (' + L.copies.length + ')'); }
 
 console.log('\n=== from one pattern to another ===\n');
 for (const [a, b] of [['shell', 'fern'], ['fern', 'snow'], ['snow', 'fall'], ['fall', 'ripple']]) { const q = on(shikoku, a); q.fold(b); q.layers(900, 900, 0); const mid = q.layers(900, 900, 1300); q.layers(900, 900, 3000); ok(mid.length >= 1 && !q.busy && q.name === b && q.layers(900, 900, 3100).length === 1, a + ' to ' + b); }
@@ -54,8 +73,14 @@ for (const name of ['shell', 'whirlpool', 'bloom', 'fern', 'ripple', 'fall', 'sn
   const s2 = on(shikoku, name); s2.t = 0.5; s2.layers(900, 900, 0); let found = null;
   for (let r = 40; r < 420 && !found; r += 20) for (let a = 0; a < 6.3 && !found; a += 0.3) found = s2.near(r * Math.cos(a), r * Math.sin(a), 20);
   const p = found && found.where(found.f);
-  ok(found && found.stop && found.walk === shikoku && p.every(Number.isFinite) && Math.abs(found.stop.at - found.f) < 0.06, 'a place on the ' + name + ' can be touched');
+  ok(found && found.stop && found.walk === shikoku && p.every(Number.isFinite) && Math.hypot(found.where(found.stop.at)[0] - p[0], found.where(found.stop.at)[1] - p[1]) < 60, 'a place on the ' + name + ' can be touched');
 }
+const s3 = on(shikoku, 'shell'); s3.t = 0.85; const lap = s3.layers(1400, 1400, 0)[0], face = C.facing(lap.P, -4);
+const right = shikoku.stops.filter((stop) => { const z = C.put(lap.P, shikoku.on(stop.at), -(-1 + shikoku.clock(stop.at) - 0.85), face, stop.at, shikoku.round), hit = s3.near(z[0] * lap.unit + lap.mid[0], z[1] * lap.unit + lap.mid[1], 18); return hit && hit.stop === stop; }).length;
+ok(right >= 85, 'a temple that is touched is the one that opens (' + right + ' of 88)');
+const f3 = on(shikoku, 'fall'); f3.fallBy([10, 10, 10], 1, 0.1); const main = f3.layers(900, 900, 0)[0].copies.reduce((a, c) => (Math.abs(c.s - 405) < Math.abs(a.s - 405) ? c : a)); let missed = 0, tried = 0;
+for (let i = 0; i < 500; i++) { const z = C.apply(main.m, shikoku.on(i / 500)), x = z[0] * 405, y = z[1] * 405; if (Math.max(Math.abs(x), Math.abs(y)) > 440) continue; tried++; if (!f3.near(x, y, 6)) missed++; }
+ok(tried > 80 && !missed, 'and the line can be touched anywhere along it (' + missed + ' of ' + tried + ' missed)');
 ok(on(shikoku, 'shell').near(5000, 5000, 20) === null, 'and nothing where there is nothing');
 
 console.log(`\n${passed} passed, ${failed} failed\n`);

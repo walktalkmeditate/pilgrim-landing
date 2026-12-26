@@ -110,9 +110,11 @@ function bake(road, routes, questions) {
   const whole = line.map((p) => p.map((v, i) => Math.round(((v - c[i]) / half) * HALF)));
 
   const plain = (v) => (v || '').replace(/\s*—\s*/g, ', ').replace(/(kilo|centi|\b)metre/g, '$1meter').replace(/colour/g, 'color');
-  // The question of the day that reaches a place, or that passes it.
+  // The question of the day that led to a night's rest, or that reaches any other place, or passes it.
   const days = questions || [], length = days.reduce((a, d) => a + d.km, 0);
-  function asks(f) { let km = 0; for (const d of days) { km += d.km; if (km / length >= f - 0.004) return plain(d.q); } return days.length ? plain(days[days.length - 1].q) : ''; }
+  function asks(f, i) { if (road.stops === 'nights' && days.length) return plain(days[i].q); let km = 0; for (const d of days) { km += d.km; if (km / length >= f - 0.004) return plain(d.q); } return days.length ? plain(days[days.length - 1].q) : ''; }
+
+  if (road.stops === 'nights' && days.length && days.length !== marks.length) throw new Error(road.id + ': ' + marks.length + ' nights and ' + days.length + ' questions');
 
   let from = 0, worst = 0;
   const steps = road.loop ? POINTS : POINTS - 1;
@@ -125,7 +127,7 @@ function bake(road, routes, questions) {
       if (d < far) { far = d; best = j; }
     }
     from = best; worst = Math.max(worst, gap(line[best], at));
-    return [+(best / steps).toFixed(5), m.name, asks(best / steps), plain(m.ja), plain(m.note)];
+    return [+(best / steps).toFixed(5), m.name, asks(best / steps, i), plain(m.ja), plain(m.note)];
   }).map((s) => { while (!s[s.length - 1]) s.pop(); return s; });
   if (Math.abs(total / declared - 1) > 0.06) throw new Error(road.id + ': the line measures ' + Math.round(total) + ' km and the route says ' + Math.round(declared));
   const out = { id: road.id, name: road.name, km: Math.round(declared), loop: !!road.loop };

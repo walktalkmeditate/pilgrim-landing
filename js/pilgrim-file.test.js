@@ -63,6 +63,9 @@ const manifest = JSON.stringify({ schemaVersion: '1.0', walkCount: 2, preference
   const one = J.many[3], flat = one.north([one.tip[0], one.tip[1]]), east = one.north(one.on(0.25));
   ok(flat[0] > 0 && Math.abs(flat[1]) < Math.abs(flat[0]) && east[0] > 0, 'a walk remembers which way north was');
   ok(one.tally.talked === 1 && one.tally.sat === 1 && one.tally.paused === 1 && one.marks.join() === 'Grateful', 'and what was done on it');
+  const bench = JSON.parse(walk()); bench.voiceRecordings = [-20, -8, 0].map((s) => ({ startDate: bench.voiceRecordings[0].startDate + s, endDate: bench.voiceRecordings[0].startDate + s + 5 }));
+  const sat = W.journal((await F.open(zip([['manifest.json', manifest], ['walks/a.json', JSON.stringify(bench)]]))).walks).many[0];
+  ok(sat.tally.talked === 3 && sat.stops.length === one.stops.length, 'three recordings on one bench are one stop, and still three times');
   const years = W.years((await F.open(zip([['manifest.json', manifest], ...Array.from({ length: 5 }, (_, i) => ['walks/' + i + '.json', walk({ at: START + i * 86400 * 150 })])]))).walks);
   ok(years.length === 3 && years[0] > years[1], 'the years walked can be told apart, the latest first');
 

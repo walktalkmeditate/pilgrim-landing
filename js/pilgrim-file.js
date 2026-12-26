@@ -48,13 +48,13 @@
     (raw.activities || []).filter((a) => a.type === 'meditation').forEach((a) => mark(a.startDate, 'Sat still', 2));
     (raw.voiceRecordings || []).forEach((v) => mark(v.startDate, 'Talked', 1));
     features.filter((f) => f.geometry && f.geometry.type === 'Point' && f.properties && f.properties.markerType === 'waypoint').forEach((f) => mark(f.properties.timestamp, String(f.properties.label || 'Marked').slice(0, 40), 0));
-    const stops = [];
+    const done = function (kind) { return marks.filter((m) => m.kind === kind).length; }, stops = [];
     marks.sort((a, b) => a.ms - b.ms).forEach((m) => {
       let i = points.findIndex((p) => p[2] >= m.ms); if (i < 0) i = points.length - 1;
       const at = Math.min(0.99, Math.max(0.01, s[i] / km)), last = stops[stops.length - 1];
       if (stops.length < 88 && !(last && at - last.at < 0.004 && last.name === m.name)) stops.push({ at: last ? Math.max(at, last.at) : at, name: m.name, kind: m.kind });
     });
-    return { points: points, stops: stops, when: (raw.startDate || 0) * 1000, km: km, lat: lat };
+    return { points: points, stops: stops, done: { talked: done(1), sat: done(2), paused: done(3) }, when: (raw.startDate || 0) * 1000, km: km, lat: lat };
   }
 
   async function open(file) {

@@ -66,13 +66,13 @@
   <a href="/" class="walkers-back">&larr; pilgrimapp.org</a>
 
   <main>
-    <div class="stage" id="stage" tabindex="0" role="img" aria-label="Four walkers drawing one road again and again. Each finished lap grows smaller. Press Enter to touch the place where the first of them is.">
-      <canvas id="ink" aria-hidden="true"></canvas>
+    <div class="stage" id="stage" tabindex="0" role="group" aria-label="The drawing. Press Enter to touch the place where the first walker is, or the arrow keys to walk back and on.">
+      <canvas id="ink" role="img" aria-label="Four walkers drawing one road again and again. Each finished lap grows smaller."></canvas>
       <canvas id="hands" aria-hidden="true"></canvas>
       <p id="ask" hidden>Draw a walk, in one line.<br>Linger wherever you would stop.<br><small>Or drop your .pilgrim file here.</small></p>
       <p id="when" aria-hidden="true"></p>
       <p id="where" aria-hidden="true"></p>
-      <div class="card" id="card" role="group" aria-live="polite" hidden>
+      <div class="card" id="card" role="group" aria-labelledby="card-name" aria-describedby="card-said card-ask" hidden>
         <h2><span id="card-name"></span> <span id="card-ja" lang="ja"></span></h2>
         <p id="card-said"></p>
         <p id="card-ask"></p>

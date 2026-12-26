@@ -82,7 +82,7 @@
       if (rows[k].dataset.c !== c) { rows[k].dataset.c = c; rows[k].style.setProperty('--c', c); }
       if (!k) { if (q.small && q.stop !== rang && rang !== undefined && !scene.growing) ring(q); rang = q.small ? q.stop : null; }
     }
-    const when = scene.growing && mine && scene.road.many.length > 8 ? MONTH.format(scene.walkNow().when) : '';
+    const added = road.many.length > 8 && scene.passing(), when = added ? MONTH.format(added.when) : '';
     if ($('when').textContent !== when) $('when').textContent = when;
   }
   function walker(k) {
@@ -101,23 +101,25 @@
   function lay(road, grow) {
     letGo(true); scene.lay(road); brush.road(road); dye(); rang = undefined; say(); ask(false);
     $('road').value = road.id; remember();
-    if (grow && !still) scene.grow(Math.max(30, road.mixed && mine ? road.many.length : 30), road.mixed && mine ? Math.min(24, 7 + road.many.length * 0.12) : grow);
-    else if (road.mixed) scene.t = 0.85;
+    if (road.mixed) scene.t = 0.85;
+    if (still) scene.ripen(); else if (grow) scene.grow(road.ends ? Math.min(24, 7 + road.many.length * 0.12) : grow);
     $('own').hidden = !mine; $('again').hidden = still || !C.PAPER_FOLDS.includes(scene.name);
     if (!mine) $('years').replaceChildren();
     stale = true;
   }
   const kilometers = function (km) { const miles = mine && mine.unit === 'mi', n = miles ? km * 0.621371 : km, said = n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 1 : 0 }); return said + (miles ? said === '1' ? ' mile' : ' miles' : ' km'); };
+  // A year in which only the second of two people walked.
+  const theirsAlone = function () { const r = scene.road; return !!(mine && theirs && r.ends && !r.sides && r.many[0].whose); };
   function say() {
-    const road = scene.road, own = road && mine && road.mixed && road.id === 'own', two = own && road.sides, made = own && mine.made;
+    const road = scene.road, own = road && mine && road.mixed && road.id === 'own', two = own && road.sides, alone = theirsAlone(), made = own && !alone && mine.made;
     $('how').textContent = own && scene.name === 'fall' ? 'At every stop stands another of ' + (two ? 'the' : made ? 'the' : 'your') + ' walks, and on it another. There is no last one.'
       : own && scene.name === 'snow' ? 'Each walk leaves the middle six ways at once, and makes a flake that is only its own.'
       : two && scene.name === 'whirlpool' ? 'You meet in the middle, where today is. Each of you winds back into an eye of your own, to the first walk you have here.' : HOW[scene.name];
     if (!road) return;
     if (!own) { $('about').textContent = ABOUT[road.id]; return; }
-    const they = made ? 'they' : 'you', many = (road.latest ? 'Your latest ' + road.name : road.name) + ', ' + kilometers(road.km);
+    const they = made || alone ? 'they' : 'you', many = (road.latest ? 'Your latest ' + road.name : road.name) + ', ' + kilometers(road.km);
     $('about').textContent = two ? 'Two people, ' + road.parts[0].name + ' and ' + road.parts[1].name + '. Each road is in the ink of its season, and each stop in the ink of what was done there.'
-      : (made ? 'A made-up year: ' : '') + many + (road.many.length > 1 ? ', the newest at the rim' : '') + '. Wherever ' + they + ' paused, talked or sat still, ' + they + ' walk it again, small. Each road is in the ink of its season, and each stop in the ink of what ' + they + ' did there.';
+      : (made ? 'A made-up year: ' : alone ? 'Theirs alone: ' : '') + many + (road.many.length > 1 ? ', the newest at the rim' : '') + '. Wherever ' + they + ' paused, talked or sat still, ' + they + ' walk it again, small. Each road is in the ink of its season, and each stop in the ink of what ' + they + ' did there.';
   }
   async function get(id) { const r = await fetch('/assets/within/' + id + '.json'); if (!r.ok) throw new Error(r.status); return r.json(); }
   async function load(id, grow) {
@@ -132,7 +134,7 @@
   function setFold(name) {
     letGo(true); scene.fold(name);
     document.querySelectorAll('#folds button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.fold === name)); });
-    say(); if (still) scene.settle();
+    say(); if (still) { scene.settle(); scene.ripen(); }
     $('again').hidden = still || !C.PAPER_FOLDS.includes(name);
     stale = true; remember();
   }
@@ -152,8 +154,8 @@
   }
   function take(points, linger, sorry) {
     const data = points.length > 1 && C.own(points, linger);
-    if (!data) { tell.textContent = sorry; if (asking) ask(true); return; }
-    wanted++; tell.textContent = ''; mine = theirs = null; lay(C.road(data), NEW_ROAD);
+    if (!data) { tell.textContent = sorry; if (asking) ask(true); return false; }
+    wanted++; tell.textContent = ''; mine = theirs = null; lay(C.road(data), NEW_ROAD); return true;
   }
   // The walks of one file, or of two, of every year or of one.
   function windUp(year) {
@@ -162,33 +164,47 @@
     const row = $('years'), years = C.years(theirs ? mine.walks.concat(theirs.walks) : mine.walks);
     row.replaceChildren.apply(row, years.length < 2 ? [] : [0].concat(years).map(function (y) { const e = document.createElement('button'); e.type = 'button'; e.textContent = y || 'Everything'; e.setAttribute('aria-pressed', String(y === mine.year)); e.addEventListener('click', function () { windUp(y); }); return e; }));
     if (!a && !b) return;
+    if (b) b.many.forEach(function (w) { w.whose = 1; });
     lay(a && b ? C.pair(a, b) : a || b, true);
   }
 
   // Opened and read right here. This script asks the network for our own roads and our own made-up year, and nothing else.
+  // It answers whether the file is now on the paper.
   async function openFile(file, made) {
-    if (!file) return;
+    if (!file) return false;
     // It takes the paper only once it has been read, and not from a road or a file chosen since.
     const at = wanted, now = ++files, late = function () { return at !== wanted || now !== files; }, second = adding && !!mine && !made;
     adding = false; tell.textContent = made ? '' : 'Opening it here, in your browser.';
     try {
-      if ((await file.slice(0, 2).text()) !== 'PK') { const points = C.gpx(await file.text()); if (!late()) take(points, { near: 0.03, ms: 120000 }, 'That is not a .pilgrim or .gpx file, or there is no walk in it.'); return; }
-      if (!window.DecompressionStream) { tell.textContent = 'This browser is too old to open a .pilgrim file. A newer one can.'; return; }
+      if ((await file.slice(0, 2).text()) !== 'PK') {
+        if (late()) return false;
+        if (second) { tell.textContent = 'To walk with someone, open the .pilgrim file from their app. Yours is still here.'; return false; }
+        const points = C.gpx(await file.text()); if (late()) return false;
+        return take(points, { near: 0.03, ms: 120000 }, 'That is not a .pilgrim or .gpx file, or there is no walk in it.');
+      }
+      if (!window.DecompressionStream) { tell.textContent = 'This browser is too old to open a .pilgrim file. A newer one can.'; return false; }
       const found = await window.PilgrimFile.open(file);
-      if (late()) return;
+      if (late()) return false;
       if (!C.journal(found.walks)) throw new Error('no walks');
       wanted++; tell.textContent = '';
       if (second) { theirs = found; if (scene.name !== 'whirlpool') setFold('whirlpool'); scene.settle(); } else { mine = found; mine.made = !!made; theirs = null; if (!C.PAPER_FOLDS.includes(scene.name)) { setFold('shell'); scene.settle(); } }
       windUp();
       if (innerWidth <= 900) window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+      return true;
     } catch (e) {
-      if (late()) return;
+      if (late()) return false;
       tell.textContent = e.message === 'no walks' ? 'There are no walks in that file yet.' : 'That file could not be read. Is it the .pilgrim file from the app?';
+      return false;
     }
   }
-  async function openTwo(list) { await openFile(list[0]); if (mine && list[1]) { adding = true; await openFile(list[1]); } }
+  async function openTwo(list) { if (await openFile(list[0]) && mine && list[1]) { adding = true; await openFile(list[1]); } }
   async function madeUp() {
-    try { const r = await fetch('/assets/within/a-year.pilgrim'); if (!r.ok) throw new Error(r.status); await openFile(await r.blob(), true); } catch (e) { console.error(e); tell.textContent = 'The year could not be opened. Try once more.'; }
+    const at = wanted, now = files, late = function () { return at !== wanted || now !== files; }; // something else may be chosen while it comes
+    tell.textContent = 'Opening a made-up year.';
+    try {
+      const r = await fetch('/assets/within/a-year.pilgrim'); if (!r.ok) throw new Error(r.status);
+      const year = await r.blob(); if (!late()) await openFile(year, true);
+    } catch (e) { console.error(e); if (!late()) tell.textContent = 'The year could not be opened. Try once more.'; }
   }
 
   // ---- touching a place ----
@@ -319,7 +335,7 @@
   // What is written under it. Never how many, or how far.
   function title() {
     const r = scene.road; if (!mine) return r.id === 'own' ? 'A walk' : r.name;
-    const y = C.years(r.many.map(function (w) { return { when: w.when }; })); return (r.sides ? 'Two people, ' : mine.made ? 'A made-up year, ' : '') + (y.length > 1 ? y[y.length - 1] + ' to ' + y[0] : y[0]);
+    const y = C.years(r.many.map(function (w) { return { when: w.when }; })); return (r.sides ? 'Two people, ' : mine.made && !theirsAlone() ? 'A made-up year, ' : '') + (y.length > 1 ? y[y.length - 1] + ' to ' + y[0] : y[0]);
   }
   async function keep(what) {
     if (!scene.road || asking) return;
@@ -346,7 +362,7 @@
   function stroll(on) {
     if (on === !!wander) return;
     document.body.classList.toggle('is-wandering', on); clearInterval(wander); wander = 0;
-    if (!on) { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); if (awake) awake.release().catch(function () {}); awake = null; $('where').textContent = ''; $('wander').focus({ preventScroll: true }); size(); return; }
+    if (!on) { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); if (awake) awake.release().catch(function () {}); awake = null; if (scene.road) wanted++; $('where').textContent = ''; $('wander').focus({ preventScroll: true }); size(); return; }
     letGo(true); if (asking) load('shikoku-88'); if (still) pause(false);
     if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
     if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { if (wander) awake = l; else l.release(); }).catch(function () {});
@@ -356,12 +372,12 @@
       const others = C.FOLDS.filter(function (f) { return f !== scene.name; });
       if (++turns % 3 || mine || !scene.road || scene.road.id === 'own') { setFold(others[Math.floor(Math.random() * others.length)]); return; }
       const roads = NINE.concat('all').filter(function (r) { return r !== scene.road.id; }); stage.classList.add('is-changing');
-      setTimeout(async function () { if (!wander) { stage.classList.remove('is-changing'); return; } await load(roads[Math.floor(Math.random() * roads.length)], OPENING); name(); stage.classList.remove('is-changing'); }, 900);
+      setTimeout(async function () { if (!wander) { stage.classList.remove('is-changing'); return; } await load(roads[Math.floor(Math.random() * roads.length)], OPENING); if (wander) name(); stage.classList.remove('is-changing'); }, 900);
     }, WANDER);
     size();
   }
   $('wander').addEventListener('click', function () { stroll(true); });
-  ['keydown', 'pointerup'].forEach(function (n) { document.addEventListener(n, function (e) { if (!wander || (n === 'keydown' && /^(Arrow|Shift|Control|Alt|Meta)/.test(e.key))) return; if (n === 'pointerup' && went >= 8) return; e.stopPropagation(); hand = hold = null; stroll(false); }, true); });
+  ['keydown', 'pointerup'].forEach(function (n) { document.addEventListener(n, function (e) { if (!wander || (n === 'keydown' && /^(Arrow|Shift|Control|Alt|Meta)/.test(e.key))) return; if (n === 'pointerup' && went >= 8) return; e.stopPropagation(); if (e.key === 'Enter' || e.key === ' ') e.preventDefault(); hand = hold = null; stroll(false); }, true); });
   document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && wander && document.fullscreenEnabled) stroll(false); });
 
   // A phone may take the graphics back while the page is away. The road is still here, so it is laid down again.

@@ -97,14 +97,14 @@
       const s = shape(w.points, w.stops.map((m) => [m.at, m.name, m.kind])); if (!s) return;
       if (!s.stops.length) { const o = w.points[0]; let far = 0, go = 0, at = 0; w.points.forEach((p, i) => { if (i) go += size(sub(p, w.points[i - 1])); if (size(sub(p, o)) > far) { far = size(sub(p, o)); at = go; } }); s.stops = [[s.loop ? at / go * s.open : at / go, 'The far end']]; }
       const r = road(Object.assign(s, { id: 'own', name: 'Your walks', km: w.km, when: w.when }), REACH * Math.max(0.55, Math.pow(w.km / long, 0.28)), season(w.when, w.lat));
-      const done = (kind) => w.stops.filter((m) => m.kind === kind).length;
-      r.tally = { talked: done(1), sat: done(2), paused: done(3) }; r.marks = w.stops.filter((m) => m.kind === 0).map((m) => m.name);
+      r.tally = Object.assign({ talked: 0, sat: 0, paused: 0 }, w.done); r.marks = w.stops.filter((m) => m.kind === 0).map((m) => m.name);
       many.push(r);
     });
     if (!many.length) return null;
-    return wind(many, { id: 'own', name: many.length === 1 ? 'One walk' : many.length + ' walks', latest: walks.length > MOST });
+    return wind(many, { id: 'own', ends: true, name: many.length === 1 ? 'One walk' : many.length + ' walks', latest: walks.length > MOST });
   }
   const REACH = 1.5, turnOf = (many) => (j) => many[(((j - 1) % many.length) + many.length) % many.length];
+  // ends: they begin with someone's first walk, where a road of ours is gone round for ever.
   // What walks wound together have in common with one road, so that they can be folded like one.
   function wind(many, more) {
     return Object.assign({ mixed: true, loop: true, many: many, km: many.reduce((a, r) => a + r.km, 0), start: [0, 0], heart: [REACH / 2, 0], middle: [REACH / 2, 0], reach: 0, axis: 0, small: Math.max(...many.map((r) => r.small)) * REACH, walkOf: turnOf(many) }, more);
@@ -114,7 +114,7 @@
   function pair(a, b) {
     b.many.forEach((r) => { r.whose = 1; });
     const both = a.many.concat(b.many), woven = both.slice().sort((p, q) => p.when - q.when);
-    return wind(both, { id: 'own', name: a.name + ' and ' + b.name, latest: a.latest || b.latest, sides: [turnOf(a.many), turnOf(b.many)], walkOf: turnOf(woven), parts: [a, b] });
+    return wind(both, { id: 'own', ends: true, name: a.name + ' and ' + b.name, latest: a.latest || b.latest, counts: [a.many.length, b.many.length], sides: [turnOf(a.many), turnOf(b.many)], walkOf: turnOf(woven), parts: [a, b] });
   }
   // Our own nine roads, one after another, each in one ink.
   function together(roads) {

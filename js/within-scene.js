@@ -6,7 +6,8 @@
 (function (root) {
   'use strict';
   const C = typeof module !== 'undefined' && module.exports ? require('./within-core.js') : root.WithinCore;
-  const LAP = 84, TURNING = 2600, FALL = 15, FLAKE = 30, TAU = Math.PI * 2, PLAIN = 9; // seconds, but for TURNING
+  const LAP = 84, TURNING = 2600, FALL = 15, FLAKE = 30, TAU = Math.PI * 2, PLAIN = 9, END = 0.85; // seconds, but for TURNING
+  const FEW = 30, DEEP = 160; // laps: how many a road grows by at least, and how many more wind in behind it
   const thin = (s, from, to) => Math.max(0, Math.min(1, (s - from) / (to - from)));
 
   function Scene() {
@@ -19,31 +20,44 @@
 
     const lookOf = (name) => ({ name: name, P: C.PAPER_FOLDS.includes(name) ? C.fold(name, self.road) : null });
     self.lay = function (road) { const name = self.name; self.road = road; self.first = undefined; going = growing = null; doors = []; look = lookOf(name); startFall(); };
+    // How many laps there are of someone's own walks. In the whirlpool of two people it is the longer of the two.
+    const long = () => (self.road.sides && self.name === 'whirlpool' ? Math.max.apply(null, self.road.counts) : self.road.many.length);
     self.fold = function (name) {
       if (!self.road) { look = { name: name, P: null }; return; }
       if (name === self.name) return;
       if (name === 'fall') startFall();
-      const b = lookOf(name), a = going ? (going.now ? { name: going.b.name, P: going.now } : going.b) : look;
+      const b = lookOf(name); let a = going ? (going.now ? { name: going.b.name, P: going.now } : going.b) : look;
+      // What was still growing is left as it is while it fades, and what comes has the hour to itself.
+      if (growing && !b.P) { a = Object.assign({}, a, { t: self.t, first: self.first }); grown(); }
       // Two people stand on their own sides only in the whirlpool, so there the drawing cannot simply turn into it.
       going = { a: a, b: b, since: null, now: null, whole: !!(a.P && b.P) && !(self.road.sides && (a.name === 'whirlpool' || name === 'whirlpool')) };
     };
-    self.settle = function () { if (going) { look = going.b; going = null; } if (growing) { self.t = growing.end; growing = null; } };
+    function grown() { self.t = END; self.first = undefined; growing = null; }
+    self.settle = function () { if (going) { look = going.b; going = null; } if (growing) grown(); };
 
     // ---- the hour ----
 
-    self.move = function (by) { self.t += by; if (self.name === 'fall') sink(by * LAP / FALL); };
-    // From the first of n laps to this one, quickly and then at a walk.
-    self.grow = function (n, seconds) {
-      if (!C.PAPER_FOLDS.includes(self.name)) return;
-      growing = { since: null, n: n, seconds: seconds, end: 0.85 }; self.first = 1 - n; self.t = 0.85 - n / 4;
+    self.move = function (by) {
+      self.t += by; if (self.name === 'fall') sink(by * LAP / FALL);
+      if (by < 0 && self.road.ends && long() >= FEW) self.t = Math.max(self.t, (1 - long()) / 4 + 0.3); // no further back than the first walk
     };
-    self.grownTo = function (e, n) { self.first = 1 - n; self.t = 0.85 - n / 4 * Math.pow(1 - e, 2.4); };
+    // From the first lap to this one, quickly and then at a walk.
+    self.grow = function (seconds) {
+      if (!C.PAPER_FOLDS.includes(self.name)) return;
+      growing = { since: null, n: Math.max(FEW, long()), seconds: seconds }; self.grownTo(0, growing.n);
+    };
+    // The newest lap comes nearer, and behind the first of them the road winds on inward.
+    self.grownTo = function (e, n) { self.first = 1 - n - DEEP * Math.pow(thin(e, 0.35, 1), 1.5); self.t = END - n / 4 * Math.pow(1 - e, 2.4); };
     self.tick = function (now, by) {
       if (!growing) { if (by) self.move(by); return; }
       if (growing.since === null) growing.since = now;
       const e = Math.min(1, (now - growing.since) / 1000 / growing.seconds); self.grownTo(e, growing.n);
-      if (e >= 1) growing = null;
+      if (e >= 1) grown();
     };
+    // The walk that is being added, while someone's walks are growing. Where they are gone round more than once, only the last time.
+    self.passing = function () { const j = 4 * Math.floor(self.t); return growing && self.road.ends && !(self.road.sides && self.name === 'whirlpool') && j > -self.road.many.length ? self.road.walkOf(j) : null; };
+    // Where nothing moves, a flake is shown whole.
+    self.ripen = function () { const c = self.t * LAP / FLAKE, e = c - Math.floor(c); if (self.name === 'snow' && (e < 0.56 || e > 0.8)) self.t = (Math.floor(c) + 0.62) * FLAKE / LAP; };
     self.walkNow = function () { return self.road.walkOf(4 * Math.floor(self.t)); };
 
     // ---- the fall ----
@@ -113,9 +127,11 @@
       if (fade < 0.004) return [];
       if (k.name === 'fall') return [fallOf(w, h, fade)];
       if (k.name === 'snow') return [flakeOf(w, h, fade, self.t * LAP / FLAKE)];
-      const P = self.roll ? Object.assign({}, k.P, { face: k.P.face + self.roll }) : k.P, how = { first: self.first }, all = [C.laps(P, self.road, self.t, w, h, fade, how)];
-      if (P.two) all.push(C.laps(P, self.road, self.t, w, h, fade, { first: self.first, side: 1 }));
-      return all;
+      const P = self.roll ? Object.assign({}, k.P, { face: k.P.face + self.roll }) : k.P, r = self.road, t = k.t === undefined ? self.t : k.t, first = k.t === undefined ? self.first : k.first;
+      return (P.two ? [0, 1] : [0]).map(function (side) {
+        const n = P.two ? r.counts[side] : r.many.length;
+        return C.laps(P, r, t, w, h, fade, { side: side, first: Math.max(first === undefined ? -Infinity : first, r.ends && n >= FEW ? 1 - n : -Infinity) });
+      });
     }
     self.layers = function (w, h, now) {
       if (going) {
@@ -129,25 +145,38 @@
       return (last = show(look, w, h, 1));
     };
 
-    // What is nearest to a place on the paper (from its middle, up being up): which walk, how far along it, and where every part of it shows.
+    // What is nearest to a place on the paper (from its middle, up being up): which walk, how far along it, which of its stops,
+    // and where every part of it shows.
     self.near = function (x, y, reach) {
-      let best = null, least = reach;
-      const see = function (walk, where, from, to, step) {
-        for (let f = from; f <= to; f += step) { const p = where(f), d = Math.hypot(p[0] - x, p[1] - y); if (d < least) { least = d; best = { walk: walk, f: f, where: where }; } }
+      const hits = [], from = (p) => Math.hypot(p[0] - x, p[1] - y);
+      // wide: how large the walk is drawn, so that a line can be touched anywhere and not only where it was measured.
+      const see = function (walk, where, end, wide) {
+        const n = Math.round(Math.max(40, Math.min(700, wide * 1.75))); let a = where(0), least = reach, hit = null;
+        for (let i = 1; i <= n; i++) {
+          const b = where(i / n * end), dx = b[0] - a[0], dy = b[1] - a[1], g = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))), d = from([a[0] + dx * g, a[1] + dy * g]);
+          if (d < least) { least = d; hit = { walk: walk, f: (i - 1 + g) / n * end, where: where, off: d }; }
+          a = b;
+        }
+        if (!hit) return;
+        walk.stops.forEach(function (s) { const d = s.at <= end ? from(where(s.at)) : Infinity; if (d < (hit.stop ? hit.mark : reach)) { hit.mark = d; hit.stop = s; } });
+        hits.push(hit);
       };
       last.forEach(function (L) {
-        if (L.falling) { L.copies.forEach(function (c) { if (c.heavy * L.fade < 0.2) return; see(c.walk, (f) => { const p = c.walk.on(f), z = C.apply(c.m, c.flip ? [p[0], -p[1]] : p); return [z[0] * L.whole, z[1] * L.whole]; }, 0, Math.min(1, c.upTo), 1 / 60); }); return; }
+        if (L.falling) { L.copies.forEach(function (c) { if (c.heavy * L.fade < 0.2) return; see(c.walk, (f) => { const p = c.walk.on(f), z = C.apply(c.m, c.flip ? [p[0], -p[1]] : p); return [z[0] * L.whole, z[1] * L.whole]; }, Math.min(1, c.upTo), c.s); }); return; }
         const P = L.P, many = self.road.many;
         L.laps.forEach(function (list, key) {
           const walk = many[key >> 2];
           for (let i = 0; i < list.length; i += 6) {
-            const rel = list[i], face = list[i + 1];
-            if (list[i + 4] < 0.15 || Math.abs(P.big * L.unit * Math.exp(P.shrink * Math.min(0, rel + 1))) < 9) continue;
-            see(walk, (f) => { const u = P.plain > 0.5 ? f : walk.clock(f), z = C.put(P, walk.on(f), Math.max(0, -(rel + u)), face, f, walk.round); return [z[0] * L.unit + L.mid[0], z[1] * L.unit + L.mid[1]]; }, 0, Math.min(1, -rel), 1 / 80);
+            const rel = list[i], face = list[i + 1], wide = Math.abs(P.big * L.unit * Math.exp(-P.shrink * Math.max(0, -rel - 1)));
+            if (list[i + 4] < 0.15 || wide < 9) continue;
+            see(walk, (f) => { const u = P.plain > 0.5 ? f : walk.clock(f), z = C.put(P, walk.on(f), Math.max(0, -(rel + u)), face, f, walk.round); return [z[0] * L.unit + L.mid[0], z[1] * L.unit + L.mid[1]]; }, Math.min(1, -rel), wide);
           }
         });
       });
-      if (best) best.stop = best.walk.stops.reduce((a, s) => (Math.abs(s.at - best.f) < Math.abs(a.at - best.f) ? s : a), best.walk.stops[0]);
+      if (!hits.length) return null;
+      // A stop's own mark under the finger comes first, on whichever lap it is. Where there is none, the nearest along the road.
+      const marked = hits.filter((h) => h.stop), best = (marked.length ? marked : hits).reduce((a, h) => ((marked.length ? h.mark < a.mark : h.off < a.off) ? h : a));
+      if (!best.stop) best.stop = best.walk.stops.reduce((a, s) => (Math.abs(s.at - best.f) < Math.abs(a.at - best.f) ? s : a));
       return best;
     };
 
@@ -158,7 +187,7 @@
       const s = self.copy(), t0 = s.t, one = !self.road.mixed, name = self.name;
       if (name === 'snow') { const c = s.seed = Math.floor(t0 * LAP / FLAKE); return { scene: s, seconds: 16, at: (e) => { s.t = (c + 0.62 + e) * FLAKE / LAP; } }; }
       if (name === 'fall') { const w = s.road.many.indexOf(s.walkNow()), i = nextDoor(w).i, way = s.road.mixed ? null : [i, i, i]; return { scene: s, seconds: 14, at: (e) => { if (way) { s.t = t0 + e; s.fallBy(way, 1, e * 0.99999, w); } else { s.t = t0 + e * 0.17; s.fallBy([i, 0, 0], 0, e * 0.99999, w); } } }; }
-      if (!one) { const n = Math.max(28, self.road.many.length), grow = Math.min(18, 8 + n * 0.09); return { scene: s, seconds: grow + 2.5, at: (e) => { const g = e * (grow + 2.5) / grow; s.grownTo(Math.min(1, g), n); if (g > 1) s.t += (g - 1) * grow / LAP; } }; }
+      if (!one) { const n = Math.max(FEW, long()), grow = Math.min(18, 8 + n * 0.09); return { scene: s, seconds: grow + 2.5, at: (e) => { const g = e * (grow + 2.5) / grow; s.grownTo(Math.min(1, g), n); if (g > 1) s.t += (g - 1) * grow / LAP; } }; }
       const laps = 0.5, P = C.fold(name, self.road);
       s.first = undefined;
       return { scene: s, seconds: 14, at: (e) => { s.t = t0 + laps * e; s.roll = -P.petal * laps * 4 * e; } };
@@ -172,7 +201,7 @@
     sheet.brush.draw({ width: Math.max(1.15 * d, Math.min(2.6 * d, Math.min(w, h) / 400)), layers: layers, larger: sheet.larger });
     pen.clearRect(0, 0, w, h);
     layers.forEach(function (L) {
-      if (!L.falling) { root.WithinHands(pen, L, scene.road, scene.t, d, tone); return; }
+      if (!L.falling) { root.WithinHands(pen, L, scene.road, L.now, d, tone); return; }
       L.copies.forEach(function (c) {
         const snow = c.upTo < 2, end = c.walk.loop ? 1 : 0.5;
         if (snow && (c.upTo >= end || c.s < L.whole * 0.2)) return;

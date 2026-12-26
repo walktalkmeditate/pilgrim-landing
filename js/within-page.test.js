@@ -43,7 +43,8 @@ ok(css.includes(core.PAPER.light) && css.includes(core.PAPER.dark), 'the page an
 ok(/webglcontextrestored/.test(script) && /now === wanted/.test(script), 'the ink comes back when a phone has let it go, and the last road asked for is the one drawn');
 
 console.log('\n=== for everyone ===\n');
-ok(/id="stage"[^>]*role="img"[^>]*aria-label=/.test(page) && /id="tell" role="status"/.test(page), 'the drawing is described, and trouble is announced');
+ok(/<canvas id="ink" role="img" aria-label=/.test(page) && /id="tell" role="status"/.test(page), 'the drawing is described, and trouble is announced');
+ok(/id="stage" tabindex="0" role="group"/.test(page) && /id="card"[^>]*aria-labelledby="card-name"[^>]*aria-describedby="card-said card-ask"/.test(page), 'and a place that opens is not inside a picture, where no one could hear it');
 ok(/prefers-reduced-motion/.test(script) && /prefers-reduced-motion/.test(css), 'less motion is honored');
 ok(/ArrowLeft/.test(script) && /tabindex="0"/.test(page), 'it can be walked back with the keys');
 ok(/\.two \{ display: inline-grid/.test(css) && /\.two span \{ grid-area: 1 \/ 1; \}/.test(css), 'Pause and Walk on share one place, so nothing moves');
