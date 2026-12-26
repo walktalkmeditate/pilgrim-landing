@@ -87,6 +87,17 @@ const rec = W.own(W.gpx(trk), { near: 0.03, ms: 120000 });
 ok(W.gpx(trk).length === 120 && rec.loop && rec.stops.length === 1 && Math.abs(rec.stops[0][0] - 50 / 119) < 0.03, 'a recorded walk opens, with the rest that was taken on it');
 ok(W.gpx('not a walk').length === 0, 'and something else does not');
 
+const track = (n, each, time) => '<gpx><trk><trkseg>' + Array.from({ length: n }, (_, i) => `<trkpt lat="${34 + 0.02 * Math.sin((i / n) * 6.2)}" lon="${135 + 0.02 * Math.cos((i / n) * 6.2)}">${time(i) ? `<time>${new Date(1.7e12 + i * each).toISOString()}</time>` : ''}</trkpt>`).join('') + '</trkseg></trk></gpx>';
+const far30 = { near: 0.03, ms: 120000 }, seven = (w) => w.stops.length === 7 && Math.abs(w.stops[0][0] - 0.07) < 0.02;
+ok(seven(W.own(W.gpx(track(70, 150000, () => true)), far30)), 'a tracker that wakes every 150 seconds does not turn a steady walk into rests');
+ok(seven(W.own(W.gpx(track(300, 20000, (i) => i % 50 !== 7)), far30)), 'a point with no time is not a rest');
+ok(seven(W.own(W.gpx(track(300, 20000, () => false)), far30)), 'and neither is a whole track without them');
+const plan = '<rte>' + Array.from({ length: 50 }, (_, i) => `<rtept lat="${34 + i / 1000}" lon="135"/>`).join('') + '</rte>';
+ok(W.gpx(track(40, 20000, () => true).replace('<trk>', plan + '<trk>')).length === 40 && W.gpx('<gpx>' + plan + '</gpx>').length === 50, 'what was walked is read before what was planned');
+const many = []; for (let i = 0, ms = 0; i < 1300; i++) { many.push([Math.cos(i / 210) * 5, Math.sin(i / 210) * 5, ms]); ms += 20000 + (i % 13 === 6 ? (i > 650 ? 900000 : 200000) : 0); }
+const kept = W.own(many, far30).stops; ok(kept.length === 88 && kept.filter((s) => s[0] > 0.5).length >= 49, 'of too many rests the longest are kept');
+const bead = W.beads(shikoku, false); ok(shikoku.stops.every((s, i) => Math.abs((bead[i * 8 + 3] % 0.5) / 0.49 - s.at) < 1e-6), 'a stop knows its place on the ring');
+
 console.log('\n=== the inks ===\n');
 const lum = (c) => { const [r, g, b] = c.map((v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };

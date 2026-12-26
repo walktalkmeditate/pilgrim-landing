@@ -89,7 +89,7 @@
   }
   function beads(r, still) {
     const out = [];
-    r.stops.forEach((s) => { const p = r.on(s.at); out.push(p[0], p[1], still ? s.at : s.from, 0, p[0], p[1], still ? s.at : s.from, 0); });
+    r.stops.forEach((s) => { const p = r.on(s.at); const u = still ? s.at : s.from, w = pack(0, false, s.at); out.push(p[0], p[1], u, w, p[0], p[1], u, w); });
     return out;
   }
 
@@ -176,14 +176,22 @@
 
   // A recorded walk, in kilometers. Read on this device, and only here.
   function gpx(text) {
-    const found = text.match(/<(trkpt|rtept)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g) || [], step = Math.max(1, Math.floor(found.length / 6000)), out = [];
+    const all = (tag) => text.match(new RegExp('<' + tag + '\\b[^>]*?(/>|>[\\s\\S]*?</' + tag + '>)', 'g')) || [];
+    const walked = all('trkpt'), found = walked.length > 1 ? walked : all('rtept'), step = Math.max(1, Math.floor(found.length / 6000)), out = [];
     let k = 0;
     for (let i = 0; i < found.length; i += step) {
       const lat = parseFloat((found[i].match(/\blat=["']([^"']+)/) || [])[1]), lon = parseFloat((found[i].match(/\blon=["']([^"']+)/) || [])[1]);
       if (!isFinite(lat) || !isFinite(lon)) continue;
       k = k || Math.cos(lat * Math.PI / 180);
-      out.push([lon * k * 111.32, lat * 111.32, Date.parse((found[i].match(/<time>([^<]+)/) || [])[1]) || 0]);
+      out.push([lon * k * 111.32, lat * 111.32, Date.parse((found[i].match(/<time>([^<]+)/) || [])[1])]);
     }
+    // A point without a time gets one between its neighbors'.
+    const known = out.map((p, i) => i).filter((i) => isFinite(out[i][2]));
+    out.forEach((p, i) => {
+      if (isFinite(p[2])) return;
+      const b = known.find((n) => n > i), a = known[(b === undefined ? known.length : known.indexOf(b)) - 1];
+      p[2] = a === undefined || b === undefined ? (known.length ? out[a === undefined ? b : a][2] : 0) : lerp(out[a][2], out[b][2], (i - a) / (b - a));
+    });
     return out;
   }
 
@@ -193,13 +201,16 @@
     const total = s[s.length - 1], half = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2;
     if (!(total > linger.near * 4) || !half) return null;
     const loop = size(sub(points[0], points[points.length - 1])) < total * 0.14;
+    // The last step out of a place is part rest and part walking. The usual pace says how much is walking.
+    const paces = points.slice(1).map((p, i) => (s[i + 1] - s[i]) / (p[2] - points[i][2])).filter((v) => v > 0 && isFinite(v)).sort((a, b) => a - b), pace = paces[paces.length >> 1] || Infinity;
     let stops = [];
     for (let i = 0; i < points.length - 1; i++) {
       let j = i;
       while (j + 1 < points.length && size(sub(points[j + 1], points[i])) < linger.near) j++;
-      if (points[Math.min(j + 1, points.length - 1)][2] - points[i][2] >= linger.ms) { stops.push(s[i] / total); i = j; }
+      const out = Math.min(j + 1, points.length - 1), rest = points[j][2] - points[i][2] + Math.max(0, points[out][2] - points[j][2] - (s[out] - s[j]) / pace);
+      if (rest >= linger.ms) { stops.push([s[i] / total, rest]); i = j; }
     }
-    stops = stops.filter((v) => v > 0.004 && v < 0.996).slice(0, 88);
+    stops = stops.filter((v) => v[0] > 0.004 && v[0] < 0.996).sort((a, b) => b[1] - a[1]).slice(0, 88).map((v) => v[0]).sort((a, b) => a - b);
     if (!stops.length) stops = [0.07, 0.21, 0.34, 0.45, 0.58, 0.72, 0.88];
     const c = [(Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2], closed = loop ? points.concat([points[0]]) : points;
     const S = loop ? s.concat(total + size(sub(points[0], points[points.length - 1]))) : s, end = S[S.length - 1], N = 1200, line = [];

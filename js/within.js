@@ -32,8 +32,9 @@
   if (!brush) { tell.textContent = 'The drawing needs WebGL 2, which this browser does not have or has turned off.'; $('folds').hidden = true; return; }
 
   let road = null, fold = 'shell', P = null, going = null, seen = 1, tone = null;
-  let t = 0.1, last = 0, pull = 0, still = matchMedia('(prefers-reduced-motion: reduce)').matches, stale = true, inSight = true, fine = 1, slow = 0;
-  let line = null, asking = false, wanted = 0, lost = false, hold = null, rang = -1;
+  let t = 0.1, last = 0, pull = 0, still = matchMedia('(prefers-reduced-motion: reduce)').matches, stale = true, inSight = true, fine = 1;
+  const pace = { sum: 0, n: 0, was: 0, done: false };
+  let line = null, hand = null, asking = false, wanted = 0, lost = false, hold = null, rang = -1;
   const fall = { way: [], i: 0, x: 0 };
 
   // ---- paper ----
@@ -47,8 +48,10 @@
   }
   function size() {
     const d = Math.min(2, window.devicePixelRatio || 1) * fine, w = Math.max(1, Math.round(stage.clientWidth * d)), h = Math.max(1, Math.round(stage.clientHeight * d));
-    if (inkCanvas.width !== w || inkCanvas.height !== h) [inkCanvas, hands].forEach(function (c) { c.width = w; c.height = h; });
     stale = true;
+    if (inkCanvas.width === w && inkCanvas.height === h) return;
+    [inkCanvas, hands].forEach(function (c) { c.width = w; c.height = h; });
+    if (!lost) draw(performance.now()); // a new size is a blank sheet, and it would be seen
   }
 
   // ---- choosing ----
@@ -56,6 +59,7 @@
   function setRoad(data) {
     road = C.road(data); brush.road(road); dye();
     P = fold === 'fall' ? null : C.fold(fold, road); going = null; seen = 1; rang = -1;
+    doors = road.stops.map(function (_, i) { const d = C.child(road, i); d.size = C.size(d.a); d.i = i; return d; });
     startFall();
     $('about').textContent = ABOUT[road.id];
     $('road').value = road.id; $('mine').hidden = road.id !== 'own';
@@ -66,14 +70,13 @@
     tell.textContent = '';
     if (id === 'own') { ask(true); return; }
     fetch('/assets/within/' + id + '.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { if (mine === wanted) setRoad(d); })
-      .catch(function (e) { if (mine === wanted) tell.textContent = 'That road could not be opened. Try once more.'; console.error(e); });
+      .catch(function (e) { console.error(e); if (mine !== wanted) return; tell.textContent = 'That road could not be opened. Try once more.'; $('road').value = asking || !road ? '' : road.id; });
   }
   function setFold(name) {
-    if (!road) { fold = name; return; }
     const before = fold; fold = name;
     document.querySelectorAll('#folds button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.fold === name)); });
     $('how').textContent = HOW[name];
-    if (before !== name) {
+    if (road && before !== name) {
       if (name === 'fall') { startFall(); going = { since: null, from: P, to: null }; }
       else if (before === 'fall') { P = C.fold(name, road); going = { since: null, from: null, to: P }; }
       else going = { since: null, from: P, to: C.fold(name, road) };
@@ -107,18 +110,17 @@
   }
 
   // Which stop to fall into next: the one the first walker is coming to, so it is never the same way down.
-  function nextDoor() { return door(road.at(t).stop.i); }
-  function door(i) { const d = C.child(road, i); d.i = i; return d; }
+  function nextDoor() { return doors[road.at(t).stop.i]; }
   function startFall() { fall.way = [nextDoor()]; fall.i = 0; fall.x = 0; }
   function sink(by) {
     fall.x += by;
     while (fall.x >= 1) { fall.x -= 1; fall.i++; if (!fall.way[fall.i]) fall.way.push(nextDoor()); if (fall.i > 40) { fall.way.shift(); fall.i--; } }
     while (fall.x < 0) { if (!fall.i) { fall.x = 0; break; } fall.x += 1; fall.i--; }
   }
-  let copies = [];
+  let copies = [], doors = [];
   function fallOf(fade) {
     const w = inkCanvas.width, h = inkCanvas.height, S = Math.min(w, h) * 0.45, away = Math.hypot(w, h) / 2, into = fall.way[fall.i], f = fall.x - Math.sin(fall.x * TAU) / TAU * 0.94;
-    const sizes = [[], [], [], []], beads = [], doors = road.stops.map(function (_, i) { return C.child(road, i); });
+    const sizes = [[], [], [], []], beads = [];
     copies = [];
     // The neighbors of the stop you are falling into step back as you arrive, so it is met alone.
     const alone = 1 - 0.75 * thin(f, 0.45, 0.95), before = fall.i ? fall.way[fall.i - 1] : null, first = before ? -1 : 0;
@@ -132,7 +134,13 @@
         for (let q = 0; q < 5; q++) list.push(one[q]);
         if (s > S * 0.12) { for (let q = 0; q < 5; q++) beads.push(one[q]); copies.push([m, heavy, s]); }
       }
-      if (deep < 4) for (let i = 0; i < doors.length; i++) sow(C.then(m, doors[i]), deep + 1, deep === -1 && i !== before.i ? 0.25 : deep === 0 && i !== into.i && shy === 1 ? alone : shy);
+      const next = s * doors[0].size, a = m.a[0], b = m.a[1], room = away + next * 1.45;
+      if (deep > 3 || next < least) return;
+      for (let i = 0; i < doors.length; i++) {
+        const d = doors[i], shyer = deep === -1 && i !== before.i ? 0.25 : deep === 0 && i !== into.i && shy === 1 ? alone : shy;
+        const cx = (a * d.b[0] - b * d.b[1] + m.b[0]) * S, cy = (a * d.b[1] + b * d.b[0] + m.b[1]) * S;
+        if (cx * cx + cy * cy < room * room && (shyer === shy || next >= S * 0.07 || shyer === 1)) sow(C.then(m, d), deep + 1, shyer);
+      }
     })(before ? C.then(C.falling(into, f), C.back(before)) : C.falling(into, f), first, 1);
     return { falling: true, fade: fade, now: t, unit: 1, whole: S, mid: [0, 0], sizes: sizes, beads: beads };
   }
@@ -216,22 +224,24 @@
 
   const push = function (v) { pull = Math.max(-0.6, Math.min(0.6, pull + v)); stale = true; };
   stage.addEventListener('pointerdown', function (e) {
-    if (e.button) return;
-    stage.setPointerCapture(e.pointerId);
+    if (e.button || hand !== null) return;
+    hand = e.pointerId; stage.setPointerCapture(hand);
     if (asking) { line = [[e.offsetX, e.offsetY, e.timeStamp]]; stage.classList.add('has-line'); stale = true; } else hold = e.clientX;
   });
   stage.addEventListener('pointermove', function (e) {
+    if (e.pointerId !== hand) return;
     if (asking && line) { const b = stage.getBoundingClientRect(); line.push([e.clientX - b.left, e.clientY - b.top, e.timeStamp]); stale = true; return; }
     if (hold !== null) { push((e.clientX - hold) * 0.0014); hold = e.clientX; }
   });
   stage.addEventListener('pointerup', function (e) {
-    hold = null;
+    if (e.pointerId !== hand) return;
+    hand = hold = null;
     if (!asking || !line) return;
     line.push([line[line.length - 1][0], line[line.length - 1][1], e.timeStamp]);
     // Up on the page is up on the map.
     take(line.map(function (p) { return [p[0], -p[1], p[2]]; }), { near: 9, ms: 320 }, 'A little longer. One line, any way you like.');
   });
-  stage.addEventListener('pointercancel', function () { hold = null; if (asking) ask(true); });
+  stage.addEventListener('pointercancel', function (e) { if (e.pointerId !== hand) return; hand = hold = null; if (asking) ask(true); });
   stage.addEventListener('wheel', function (e) { if (asking || e.ctrlKey || innerWidth <= 900) return; e.preventDefault(); push(-(e.deltaY + e.deltaX) * 0.0003); }, { passive: false });
   stage.addEventListener('keydown', function (e) { const v = e.key === 'ArrowLeft' ? -0.08 : e.key === 'ArrowRight' ? 0.08 : 0; if (v) { push(v); e.preventDefault(); } });
   stage.addEventListener('dragover', function (e) { e.preventDefault(); });
@@ -246,11 +256,12 @@
   $('sound').addEventListener('click', function () { const on = window.WalkSound.toggle(); this.classList.toggle('is-on', on); this.setAttribute('aria-pressed', String(on)); });
 
   function picture() {
+    const was = fine; fine = 1; size(); draw(performance.now()); // on the fine paper, whatever the screen is given
     const c = document.createElement('canvas'), g = c.getContext('2d'), w = inkCanvas.width, h = inkCanvas.height, foot = Math.round(Math.min(w, h) * 0.06);
-    draw(performance.now());
     c.width = w; c.height = h + foot;
     g.fillStyle = C.PAPER[tone.night ? 'dark' : 'light']; g.fillRect(0, 0, w, h + foot); g.drawImage(inkCanvas, 0, 0); g.drawImage(hands, 0, 0);
     g.fillStyle = 'rgba(' + tone.line + ',.7)'; g.font = Math.round(foot * 0.42) + 'px "Cormorant Garamond", Georgia, serif'; g.textAlign = 'center'; g.fillText(road.name + '  ·  pilgrimapp.org/within', w / 2, h + foot * 0.45);
+    fine = was; size();
     return c;
   }
   $('keep').addEventListener('click', function () {
@@ -269,6 +280,18 @@
 
   // ---- time ----
 
+  // A slow machine is given coarser paper, twice at most. If that does not help, the paper was never what held it
+  // (a phone saving its battery shows 30 frames a second however little there is to draw), and it gets the fine one back.
+  function keepPace(gone) {
+    if (pace.done || gone > 0.2) return;
+    pace.sum += gone; if (++pace.n < 50) return;
+    const now = pace.sum / pace.n; pace.sum = pace.n = 0;
+    if (pace.was && now > pace.was * 0.85) { fine = 1; pace.done = true; size(); return; }
+    if (now < 0.024) { pace.was = 0; return; }
+    if (fine < 0.6) { pace.done = true; return; }
+    pace.was = now; fine *= 0.75; size();
+  }
+
   function step(now) {
     requestAnimationFrame(step);
     const gone = (now - last) / 1000, dt = Math.min(0.05, gone); last = now;
@@ -278,9 +301,7 @@
     if (!by && !stale && !going) return;
     t += by; if (road && fold === 'fall') sink(by * LAP / FALL);
     stale = false; draw(now);
-    // A slow machine is given coarser paper, once or twice, and keeps the pace.
-    slow = gone > 0.027 && gone < 0.2 ? slow + 1 : Math.max(0, slow - 2);
-    if (slow > 45 && fine > 0.5) { fine *= 0.75; slow = 0; size(); }
+    keepPace(gone);
   }
 
   const asked = (location.hash.slice(1).match(/^([a-z]+)-(.+)$/) || []).slice(1);
@@ -290,5 +311,5 @@
   new IntersectionObserver(function (e) { inSight = e[e.length - 1].isIntersecting; stale = true; }).observe(stage);
   load(ABOUT[asked[1]] && asked[1] !== 'own' ? asked[1] : 'shikoku-88');
   requestAnimationFrame(step);
-  window.Within = { at: function (v) { t = v; stale = true; draw(performance.now()); }, fall: function (way, i, x) { fall.i = i; fall.way = way.map(door); fall.x = x; draw(performance.now()); }, settle: function () { settle(); stale = true; }, fold: setFold, load: load, take: take, get road() { return road; }, get size() { return [inkCanvas.width, inkCanvas.height, fine]; }, get gl() { return brush.gl; } };
+  window.Within = { at: function (v) { t = v; stale = true; draw(performance.now()); }, fall: function (way, i, x) { fall.i = i; fall.way = way.map(function (n) { return doors[n]; }); fall.x = x; draw(performance.now()); }, settle: function () { settle(); stale = true; }, fold: setFold, load: load, take: take, get road() { return road; }, get size() { return [inkCanvas.width, inkCanvas.height, fine]; }, get gl() { return brush.gl; } };
 })();
