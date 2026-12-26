@@ -17,9 +17,10 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The walk inside the walk · Pilgrim</title>
-  <meta name="description" content="Nine real pilgrim roads, drawn without end. At every place a pilgrim stops, the whole road is walked again, small. Touch a temple and it asks you something. Or bring your own walks.">
+  <title>The walk inside the walk: pilgrim roads as fractals · Pilgrim</title>
+  <meta name="description" content="Nine pilgrim roads, from the Camino to Shikoku’s 88 temples, drawn as endless fractals. Turn your own walks into one too, with nothing uploaded.">
   <link rel="canonical" href="https://pilgrimapp.org/within">
+  <meta name="robots" content="max-image-preview:large">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="The walk inside the walk">
@@ -29,13 +30,13 @@
   <meta property="og:image" content="https://pilgrimapp.org/assets/og-within.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The road around Shikoku drawn over and over in colored ink, each lap smaller than the last, winding into a shell.">
+  <meta property="og:image:alt" content="A drawing of the pilgrim road around Shikoku in colored ink, walked over and over, each lap smaller than the last, winding into a shell. Beside it: The walk inside the walk. A real road past 88 temples. At each one, the whole road again, small.">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="The walk inside the walk">
   <meta name="twitter:description" content="Nine real pilgrim roads, drawn without end. At every place a pilgrim stops, the whole road is walked again, small.">
   <meta name="twitter:image" content="https://pilgrimapp.org/assets/og-within.png">
-  <meta name="twitter:image:alt" content="The road around Shikoku drawn over and over in colored ink, each lap smaller than the last, winding into a shell.">
+  <meta name="twitter:image:alt" content="A drawing of the pilgrim road around Shikoku in colored ink, walked over and over, each lap smaller than the last, winding into a shell. Beside it: The walk inside the walk. A real road past 88 temples. At each one, the whole road again, small.">
 
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/pilgrim-logo.png">
@@ -47,12 +48,13 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "The walk inside the walk",
-    "url": "https://pilgrimapp.org/within",
-    "description": "Nine real pilgrim roads, drawn without end. At every place a pilgrim stops, the whole road is walked again, small.",
-    "image": "https://pilgrimapp.org/assets/og-within.png",
-    "isPartOf": { "@type": "WebSite", "name": "Pilgrim", "url": "https://pilgrimapp.org" }
+    "@graph": [
+      {"@type": "WebSite", "@id": "https://pilgrimapp.org#website", "url": "https://pilgrimapp.org", "name": "Pilgrim"},
+      {"@type": "Organization", "@id": "https://pilgrimapp.org#org", "name": "Walk Talk Meditate", "url": "https://walktalkmeditate.org"},
+      {"@type": "WebPage", "@id": "https://pilgrimapp.org/within#page", "url": "https://pilgrimapp.org/within", "name": "The walk inside the walk", "description": "Nine pilgrim roads, from the Camino to Shikoku’s 88 temples, drawn as endless fractals. Turn your own walks into one too, with nothing uploaded.", "inLanguage": "en", "isPartOf": {"@id": "https://pilgrimapp.org#website"}, "publisher": {"@id": "https://pilgrimapp.org#org"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://pilgrimapp.org/assets/og-within.png", "width": 1200, "height": 630}, "about": [{"@type": "Thing", "name": "Shikoku Pilgrimage", "sameAs": "https://en.wikipedia.org/wiki/Shikoku_Pilgrimage"}, {"@type": "Thing", "name": "Camino de Santiago", "sameAs": "https://en.wikipedia.org/wiki/Camino_de_Santiago"}, {"@type": "Thing", "name": "Kumano Kodō", "sameAs": "https://en.wikipedia.org/wiki/Kumano_Kod%C5%8D"}, {"@type": "Thing", "name": "St. Olav’s Way", "sameAs": "https://en.wikipedia.org/wiki/St._Olav%27s_Way"}, {"@type": "Thing", "name": "Fractal art", "sameAs": "https://en.wikipedia.org/wiki/Fractal_art"}], "mainEntity": {"@id": "https://pilgrimapp.org/within#app"}},
+      {"@type": "WebApplication", "@id": "https://pilgrimapp.org/within#app", "name": "The walk inside the walk", "url": "https://pilgrimapp.org/within", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "browserRequirements": "WebGL 2", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["Nine pilgrim roads in seven fractal patterns", "Draws your own walks from a .pilgrim or .gpx file, in the browser", "Saves a picture, a print or a short film"], "publisher": {"@id": "https://pilgrimapp.org#org"}},
+      {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Pilgrim", "item": "https://pilgrimapp.org"}, {"@type": "ListItem", "position": 2, "name": "The walk inside the walk"}]}
+    ]
   }
   </script>
 
@@ -145,7 +147,8 @@
       </div>
 
       <div class="after">
-        <p>Pilgrims really do this. In 1827 a temple in Kyoto brought sand home from all 88 temples of Shikoku and laid the whole circuit out again on the hill behind it, 3&nbsp;km long. You can walk it in two hours.</p>
+        <p>A shape that holds itself, smaller and smaller, is called a fractal. Pilgrims have walked one. In 1827 a temple in Kyoto brought sand home from all 88 temples of Shikoku and laid the whole circuit out again on the hill behind it, 3&nbsp;km long. You can walk it in two hours.</p>
+        <p>The nine roads here are the Shikoku 88 and two roads of the Kumano Kodō, the Nakahechi and the Kohechi, in Japan; five Caminos toward Santiago, the Francés, the Norte, the Primitivo, the Portugués and the Inglés; and St. Olav’s Way, across Norway to Trondheim.</p>
         <p>Every shell here began with one walk. Pilgrim keeps yours on your phone: the way you went, where you talked, where you sat still.</p>
         <p class="stores"><a href="https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056" data-umami-event="click-app-store" data-umami-event-placement="within-end">App Store</a><a href="https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim" data-umami-event="click-google-play" data-umami-event-placement="within-end">Google Play</a></p>
         <p class="small">Drag sideways or scroll over the drawing to walk back. The roads are real, from <a href="https://github.com/walktalkmeditate/open-pilgrimages">open-pilgrimages</a>, © OpenStreetMap contributors, under the ODbL.</p>

@@ -68,7 +68,9 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 404px; min-height: 1
 .two span { grid-area: 1 / 1; }
 .two span:last-child, .two.is-on span:first-child { visibility: hidden; }
 .two.is-on span:last-child { visibility: visible; }
-#tell:empty { display: none; }
+/* Its line is always there, so nothing below it moves when something is said. */
+#tell { min-height: 1.42em; }
+.keep button { font-variant-numeric: lining-nums tabular-nums; }
 .marks { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 0; }
 .keep > span { place-self: center; color: var(--soft); font-style: italic; }
 
