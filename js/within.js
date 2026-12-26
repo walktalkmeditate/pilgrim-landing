@@ -16,15 +16,15 @@
   };
   const small = ' they walk the whole road again, small.';
   const ABOUT = {
-    'shikoku-88': '1,143 km around an island, past 88 temples. At each one the walkers stop and walk the whole island again, small.',
-    'camino-frances': '767 km from Saint-Jean-Pied-de-Port to Santiago, and home again. At each night’s rest' + small,
-    'camino-norte': '802 km along the coast from Irún to Arzúa, and home again. At each night’s rest' + small,
-    'camino-primitivo': '412 km over the mountains from Oviedo to Santiago, and home again. At each night’s rest' + small,
-    'camino-portugues': '398 km from Porto to Santiago, and home again. At each night’s rest' + small,
-    'camino-ingles': '192 km from the harbor at Ferrol to Santiago, and home again. At each night’s rest' + small,
+    'shikoku-88': '1,141 km around an island, past 88 temples. At each one the walkers stop and walk the whole island again, small.',
+    'camino-frances': '764 km from Saint-Jean-Pied-de-Port to Santiago, and home again. At each night’s rest' + small,
+    'camino-norte': '788 km along the coast from Irún to Arzúa, and home again. At each night’s rest' + small,
+    'camino-primitivo': '263 km over the mountains from Oviedo to Melide, and home again. At each night’s rest' + small,
+    'camino-portugues': '243 km from Porto to Santiago, and home again. At each night’s rest' + small,
+    'camino-ingles': '112 km from the harbor at Ferrol to Santiago, and home again. At each night’s rest' + small,
     'kumano-nakahechi': '36 km through the forest to Kumano Hongū, and home again. At each oji, a small shrine beside the road,' + small,
-    'kumano-kohechi': '64 km over the passes from Kōyasan to Kumano Hongū, and home again. At each night’s rest' + small,
-    'st-olav': '644 km from Oslo to the cathedral in Trondheim, and home again. At each night’s rest' + small,
+    'kumano-kohechi': '63 km over the passes from Kōyasan to Kumano Hongū, and home again. At each night’s rest' + small,
+    'st-olav': '643 km from Oslo to the cathedral in Trondheim, and home again. At each night’s rest' + small,
     own: 'A walk of your own. Wherever you lingered,' + small,
   };
 

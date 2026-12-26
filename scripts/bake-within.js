@@ -3,7 +3,9 @@
  *   assets/within/<road>.json   { id, name, km, loop, parts, line, stops }
  * line is x0, y0 and then steps, in whole numbers, on a map 8000 wide with its
  * middle at 0, 0. stops are the temples, the oji or the nights' rests, each
- * [how far along the line from 0 to 1, name]. Deterministic: a second run
+ * [how far along the line from 0 to 1, name]. km is the route's own figure, the
+ * one the rest of the site gives, and a line that does not measure close to it
+ * is refused: it has a side road or a jump in it. Deterministic: a second run
  * changes nothing. Run it when the routes change: node scripts/bake-within.js
  */
 'use strict';
@@ -40,15 +42,48 @@ function even(points, n, closed) {
   return out;
 }
 
+// A route with no route.main.geojson is every way that goes there, one after another. The road
+// walked is the shortest line over those ways that passes each night's rest in turn.
+function walked(line, rests) {
+  const k = Math.cos((line[0][1] * Math.PI) / 180), dist = (a, b) => Math.hypot((a[0] - b[0]) * k, a[1] - b[1]) * 111.32;
+  const at = new Map(), nodes = [], ways = [];
+  const node = (c) => { const key = c[0].toFixed(5) + ',' + c[1].toFixed(5); if (!at.has(key)) { at.set(key, nodes.length); nodes.push(c); ways.push([]); } return at.get(key); };
+  const join = (a, b, cost) => { ways[a].push([b, cost]); ways[b].push([a, cost]); };
+  for (let i = 1; i < line.length; i++) {
+    const a = node(line[i - 1]), b = node(line[i]), d = dist(line[i - 1], line[i]);
+    if (a !== b) join(a, b, d < 0.3 ? d : d * 20); // a long step is a leap from one way to another
+  }
+  // Ways that pass within a few steps of each other meet, though they share no point.
+  const cells = new Map(), cell = (c, i, j) => Math.round((c[0] * k * 111.32) / 0.03) + i + ',' + (Math.round((c[1] * 111.32) / 0.03) + j);
+  nodes.forEach((c, n) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const o of cells.get(cell(c, i, j)) || []) if (dist(c, nodes[o]) < 0.03) join(n, o, dist(c, nodes[o]) * 3 + 0.01); const key = cell(c, 0, 0); cells.set(key, (cells.get(key) || []).concat(n)); });
+  function between(from, to) {
+    const cost = new Float64Array(nodes.length).fill(Infinity), came = new Int32Array(nodes.length).fill(-1), heap = [[0, from]]; cost[from] = 0;
+    const lower = (i) => { while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+    while (heap.length) {
+      const [c, n] = heap[0], last = heap.pop();
+      if (heap.length) { heap[0] = last; for (let i = 0; ;) { let m = i; for (const j of [2 * i + 1, 2 * i + 2]) if (j < heap.length && heap[j][0] < heap[m][0]) m = j; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } }
+      if (n === to) break;
+      if (c > cost[n]) continue;
+      for (const [o, d] of ways[n]) if (c + d < cost[o]) { cost[o] = c + d; came[o] = n; heap.push([c + d, o]); lower(heap.length - 1); }
+    }
+    const back = []; for (let n = to; n !== -1; n = came[n]) back.push(n);
+    return back.reverse();
+  }
+  const near = rests.map((r) => nodes.reduce((best, c, i) => (dist(c, r) < dist(nodes[best], r) ? i : best), 0)), out = [near[0]];
+  for (let i = 1; i < near.length; i++) out.push(...between(near[i - 1], near[i]).slice(1));
+  return out.map((n) => nodes[n]);
+}
+
 function bake(road, routes) {
   const read = (dir, file) => JSON.parse(fs.readFileSync(path.join(routes, dir, file), 'utf8'));
   const has = (dir, file) => fs.existsSync(path.join(routes, dir, file));
   const raw = [], starts = [], marks = [];
-  let before = 0;
+  let declared = 0;
   for (const dir of road.from) {
-    starts.push(raw.length);
-    raw.push(...read(dir, has(dir, 'route.main.geojson') ? 'route.main.geojson' : 'route.geojson').features[0].geometry.coordinates);
     const stages = read(dir, 'stages.json'), list = stages.stages || stages, sum = list.reduce((a, s) => a + s.distanceKm, 0);
+    starts.push(raw.length); declared += sum;
+    raw.push(...(has(dir, 'route.main.geojson') ? read(dir, 'route.main.geojson').features[0].geometry.coordinates
+      : walked(read(dir, 'route.geojson').features[0].geometry.coordinates, [list[0].start.coordinates, ...list.map((s) => s.end.coordinates)])));
     if (road.stops === 'nights') {
       let km = 0;
       for (const s of list) { km += s.distanceKm; marks.push({ name: s.end.name.en, near: s.end.coordinates, hint: km / sum }); }
@@ -59,7 +94,6 @@ function bake(road, routes) {
         if (road.stops === 'sacred' && p.type === 'sacred_site' && p.kmFromStart !== undefined) marks.push({ name: p.name, near: f.geometry.coordinates, hint: p.kmFromStart / sum });
       }
     }
-    before += sum;
   }
   marks.sort((a, b) => (a.n || 0) - (b.n || 0) || (a.hint || 0) - (b.hint || 0));
 
@@ -86,11 +120,12 @@ function bake(road, routes) {
     from = best; worst = Math.max(worst, gap(line[best], at));
     return [+(best / steps).toFixed(5), m.name];
   });
-  const out = { id: road.id, name: road.name, km: Math.round(total), loop: !!road.loop };
+  if (Math.abs(total / declared - 1) > 0.06) throw new Error(road.id + ': the line measures ' + Math.round(total) + ' km and the route says ' + Math.round(declared));
+  const out = { id: road.id, name: road.name, km: Math.round(declared), loop: !!road.loop };
   if (road.parts) out.parts = road.parts.map((n, i) => [+(s[starts[i]] / total).toFixed(5), n]);
   out.line = whole.flatMap((p, i) => (i ? [p[0] - whole[i - 1][0], p[1] - whole[i - 1][1]] : p));
   out.stops = stops;
-  return { out, worst };
+  return { out, worst, total };
 }
 
 function main() {
@@ -99,11 +134,11 @@ function main() {
   const dir = path.join(ROOT, 'assets', 'within');
   fs.mkdirSync(dir, { recursive: true });
   for (const road of ROADS) {
-    const { out, worst } = bake(road, routes), text = JSON.stringify(out) + '\n';
+    const { out, worst, total } = bake(road, routes), text = JSON.stringify(out) + '\n';
     fs.writeFileSync(path.join(dir, road.id + '.json'), text);
-    console.log(road.id.padEnd(18), String(out.km).padStart(5) + ' km', String(out.stops.length).padStart(3) + ' stops', (text.length / 1024).toFixed(1) + ' KB', 'farthest stop from the line ' + worst.toFixed(1) + ' km');
+    console.log(road.id.padEnd(18), String(out.km).padStart(5) + ' km', '(drawn ' + Math.round(total) + ')', String(out.stops.length).padStart(3) + ' stops', (text.length / 1024).toFixed(1) + ' KB', 'farthest stop from the line ' + worst.toFixed(1) + ' km');
   }
 }
 
-module.exports = { ROADS, bake, even };
+module.exports = { ROADS, bake, even, walked };
 if (require.main === module) main();
