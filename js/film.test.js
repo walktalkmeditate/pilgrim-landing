@@ -50,6 +50,16 @@ ok(/No one speaks/.test(page), 'the page says in words what is seen and heard');
 ok(/href = '\/draw'/.test(script) && /Now draw yours/.test(script), 'it ends with an invitation to draw');
 ok(!/—/.test(page.replace(/<script[\s\S]*?<\/script>/g, '')) && !/—/.test(script), 'no em dash in the words');
 
+console.log('\n=== opening and closing it ===\n');
+// Umami follows a link that carries its attribute even when the page has already answered the click.
+ok(![home, page].some((h) => /<a class="film-door"[^>]*data-umami-event/.test(h)) && /data-film="/.test(home) && /umami\.track\(door\.dataset\.film/.test(script), 'the visitor counter cannot lead anyone off the film');
+ok(/const begin = \(\) => \{ if \([^)]*is-closing/.test(script), 'closing it early does not start it');
+ok(/is-resting \.film-hands[^{]*\{[^}]*pointer-events: none/.test(css), 'buttons that cannot be seen cannot be pressed');
+ok(/'role', 'alert'/.test(script) && /is-ink[^}]*background/.test(css), 'if it does not arrive, that can be read and heard');
+ok(/film:open/.test(script) && /film:open/.test(read('js/hero-field.js')) && /contains\('film-open'\)\) return;/.test(read('js/universe.js')), 'the field and the stars behind it rest');
+ok(/var t = Math\.max\(0, lastFrameTime - r\.tStart\)/.test(read('js/universe.js')), 'the click that opens it draws no ripple smaller than nothing');
+ok(/\.film-door[^{]*\{[^}]*border-bottom: 0/.test(css), 'the site\'s link underline stays off it');
+
 console.log('\n=== one walker ===\n');
 ok(!/page-walker/.test(home + read('css/styles.css') + read('css/walk-story.css') + read('js/main.js') + read('js/path-line.js')), 'the walker in the margin has gone home');
 ok(/<button[^>]*class="page-cairn-stones-button"[^>]*aria-label="Play a whisper from the Pilgrim collection"/.test(home), 'the cairn keeps their whispers');

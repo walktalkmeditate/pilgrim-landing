@@ -85,19 +85,19 @@ const BASELINE_KB = {
   // +3.23 to +3.24 each at full season for the sky chart, local star guide,
   // and links between the four globe views. The catalogue is fetched by the chart.
   // +0.19 to +0.20 each for entry points into the on-demand local horizon.
-  // -4.03 to -4.08 each: the walker in the margin went home, and left css/styles.css and js/main.js lighter.
-  'sunpath/2026-spring-equinox/index.html':    120.37,
-  'sunpath/2026-summer-solstice/index.html':   124.66,
-  'sunpath/2026-autumn-equinox/index.html':    124.42,
-  'sunpath/2026-winter-solstice/index.html':   121.70,
-  'sunpath/2027-spring-equinox/index.html':    121.60,
-  'sunpath/2027-summer-solstice/index.html':   124.77,
-  'sunpath/2027-autumn-equinox/index.html':    124.21,
-  'sunpath/2027-winter-solstice/index.html':   122.00,
-  'sunpath/2028-spring-equinox/index.html':    121.77,
-  'sunpath/2028-summer-solstice/index.html':   124.84,
-  'sunpath/2028-autumn-equinox/index.html':    124.00,
-  'sunpath/2028-winter-solstice/index.html':   121.85,
+  // -3.96 to -4.01 each: the walker in the margin went home, and left css/styles.css and js/main.js lighter.
+  'sunpath/2026-spring-equinox/index.html':    120.44,
+  'sunpath/2026-summer-solstice/index.html':   124.73,
+  'sunpath/2026-autumn-equinox/index.html':    124.49,
+  'sunpath/2026-winter-solstice/index.html':   121.77,
+  'sunpath/2027-spring-equinox/index.html':    121.67,
+  'sunpath/2027-summer-solstice/index.html':   124.84,
+  'sunpath/2027-autumn-equinox/index.html':    124.28,
+  'sunpath/2027-winter-solstice/index.html':   122.07,
+  'sunpath/2028-spring-equinox/index.html':    121.84,
+  'sunpath/2028-summer-solstice/index.html':   124.91,
+  'sunpath/2028-autumn-equinox/index.html':    124.07,
+  'sunpath/2028-winter-solstice/index.html':   121.92,
   // +0.05 (68.75): the same series (js/sunpath-math.js +0.05).
   // -3.27 (65.48): the shared css/styles.css lost the Reliquary's rules (-3.24).
   // -5.20 (60.28): the walker in the margin went home, and left css/styles.css and js/main.js lighter; with 1.15 of earlier drift.
@@ -277,8 +277,8 @@ const BASELINE_KB = {
   // +1.48 (189.26): the finished painting asks for a line back (js/walk-story-draw.js, css/walk-story.css); the paper and the brush (js/draw-core.js, js/sheet.js, js/home-sheet.js) load only once it is touched
   // +1.95 (191.21): the moon we all walked hangs under the collective trail once a few nights of walks are in it (js/trail-moon.js, index.html); its brush loads only then, near the screen
   // +0.73 (191.94): kilometers or miles is one choice for the trail's numbers and the moon's, kept for the next visit (js/units.js)
-  // -0.54 (193.05): the film and the walker who opens it (js/film.js, css/film.css), less the walker in the margin.
-  'index.html':                                 193.05,
+  // +0.24 (193.83): the film and the walker who opens it (js/film.js, css/film.css), less the walker in the margin.
+  'index.html':                                 193.83,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).
@@ -346,7 +346,7 @@ const BASELINE_KB = {
   // +0.78 (15.03): and it is kept here too (js/units.js, js/moon-page.js).
   'moon.html':                                  18.90,
   // The film's own page: its paper, js/film.js and css/film.css. The films (5 MB each) come only when asked for.
-  'film.html':                                 6.66,
+  'film.html':                                 6.93,
   // The year scroll. Its twelve paintings (740 KB) are pictures and load as they near the screen.
   'year.html':                                   6.81,
   // +2.67: the lantern, hour-specific prompts, and the pocket view.

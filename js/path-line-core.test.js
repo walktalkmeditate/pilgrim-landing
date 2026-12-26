@@ -8,7 +8,7 @@
    measured from the real page:
 
    - It never crosses the words: not the first section's, not the story
-     scene's, and never the page walker's rail.
+     scene's.
    - Every point descends, so how far it is drawn is one height on the
      page; and it ends exactly where the story's line begins, arriving
      along it.
@@ -29,8 +29,7 @@ function ok(cond, label) {
   else { failed++; failures.push(label); console.log('  ✗ ' + label); }
 }
 
-// Measured on index.html: a 1696 × 915 laptop, the page walker's rail at
-// 20–48px; and a 390 × 844 phone, where the rail is hidden.
+// Measured on index.html: a 1696 × 915 laptop and a 390 × 844 phone.
 const LAPTOP = {
   H: 915,
   g: {
@@ -58,11 +57,6 @@ function each(r, fn) {
   for (let i = 0; i < r.x.length; i++) if (!fn(r.x[i], r.y[i], i)) return false;
   return true;
 }
-
-// Within this far above the story, the story is on screen whenever the
-// line is (its tip stands at most 0.7 down a screen of 560px or more), and
-// a pinned story has put the page walker away.
-const HIDDEN = 0.3 * 560;
 
 [['laptop', LAPTOP], ['small laptop', SMALL], ['phone', PHONE]].forEach(function (pair) {
   const name = pair[0], g = pair[1].g;

@@ -38,7 +38,7 @@
   function bez(a, b, c, d, t) { var u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; }
 
   // Where the margin line runs: GAP short of the words, or half the margin
-  // if that is less, and clear of the page walker's rail.
+  // if that is less, and never left of laneMin.
   function marginLane(colLeft, laneMin) {
     var lane = colLeft - Math.min(GAP, colLeft / 2);
     return Math.max(lane, Math.min(laneMin + CLEAR, colLeft - 2 * CLEAR));

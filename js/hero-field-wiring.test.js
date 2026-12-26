@@ -173,7 +173,7 @@ function boot(opts) {
   const echoText = { textContent: '' };
   const byId = { 'turning-echo': echo, 'turning-echo-kanji': echoKanji, 'turning-echo-text': echoText };
 
-  const html = { attrs: { 'data-theme': opts.theme || 'light' }, getAttribute: function (k) { return this.attrs[k] || null; } };
+  const html = { attrs: { 'data-theme': opts.theme || 'light' }, classList: { contains: function () { return false; } }, getAttribute: function (k) { return this.attrs[k] || null; } };
 
   const sandbox = {
     HeroFieldCore: Core,

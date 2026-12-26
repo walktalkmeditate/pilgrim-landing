@@ -623,13 +623,13 @@ a:focus-visible {
 .page-cairn-stones-button:focus-visible { outline: 2px solid var(--ink-fog); outline-offset: 2px; border-radius: 6px; }
 
 .page-cairn-stones {
-  color: var(--fog);
+  color: var(--ink-fog);
   overflow: visible;
 }
 
 .page-cairn-stones .stone {
   fill: currentColor;
-  opacity: 0.55;
+  opacity: 0.8;
   transform-origin: center;
 }
 
@@ -639,8 +639,8 @@ a:focus-visible {
 
 @keyframes page-cairn-stone-drop {
   0%   { transform: translateY(-24px); opacity: 0; }
-  60%  { transform: translateY(2px);   opacity: 0.55; }
-  100% { transform: translateY(0);     opacity: 0.55; }
+  60%  { transform: translateY(2px);   opacity: 0.8; }
+  100% { transform: translateY(0);     opacity: 0.8; }
 }
 
 .page-cairn.eternal .page-cairn-stones .stone {
@@ -668,8 +668,8 @@ a:focus-visible {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 300;
-  font-size: 0.72rem;
-  color: var(--stone);
+  font-size: 0.85rem;
+  color: var(--ink-fog);
   margin: 4px 0 0 0;
   min-height: 1em;
   opacity: 0;
@@ -677,7 +677,7 @@ a:focus-visible {
 }
 
 .page-cairn-whisper.visible {
-  opacity: 0.8;
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -687,7 +687,7 @@ a:focus-visible {
   }
   .page-cairn-stones .stone.dropping {
     transform: none;
-    opacity: 0.55;
+    opacity: 0.8;
   }
 }
 

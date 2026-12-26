@@ -39,25 +39,28 @@
     const label = () => { hold.textContent = picture.ended ? 'Watch again' : picture.paused && begun ? 'Play' : 'Pause'; hush.textContent = picture.muted ? 'Sound on' : 'Sound off'; };
     // A browser may refuse sound. Then the walk goes on without it, and the button says so.
     const play = () => picture.play().catch((e) => { if (e.name !== 'NotAllowedError' || picture.muted) return; picture.muted = true; return picture.play(); }).then(label, label);
-    const begin = () => { if (begun || !arrived || picture.readyState < 3) return; begun = true; picture.currentTime = 0; play(); wake(); };
+    const begin = () => { if (stage.classList.contains('is-closing') || begun || !arrived || picture.readyState < 3) return; begun = true; picture.currentTime = 0; play(); wake(); };
     const close = () => {
       if (stage.classList.contains('is-closing')) return;
       stage.classList.add('is-closing'); picture.pause(); clearTimeout(rest); root.removeEventListener('resize', place);
-      setTimeout(() => { stage.close(); picture.removeAttribute('src'); picture.load(); stage.remove(); document.documentElement.classList.remove('film-open'); door.focus(); }, calm.matches ? 0 : 500);
+      setTimeout(() => { stage.close(); picture.removeAttribute('src'); picture.load(); stage.remove(); document.documentElement.classList.remove('film-open'); document.dispatchEvent(new Event('film:close')); door.focus(); }, calm.matches ? 0 : 500);
     };
 
-    stage.showModal(); document.documentElement.classList.add('film-open'); place(); root.addEventListener('resize', place);
+    // The stage takes the focus, not its first button, so that nobody who tapped sees a ring around Pause.
+    stage.tabIndex = -1; stage.showModal(); stage.focus(); document.documentElement.classList.add('film-open'); document.dispatchEvent(new Event('film:open'));
+    if (root.umami) root.umami.track(door.dataset.film);
+    place(); root.addEventListener('resize', place);
     // Safari lets a video speak later only if it was started by the tap itself.
     picture.play().then(() => { if (!begun) picture.pause(); }, () => {});
     picture.addEventListener('canplay', begin);
     for (const e of ['play', 'pause', 'volumechange']) picture.addEventListener(e, () => { label(); if (begun) wake(); });
     picture.addEventListener('timeupdate', () => stage.classList.toggle('is-night', picture.currentTime > NIGHT));
     picture.addEventListener('ended', () => { last.hidden = false; label(); wake(); });
-    picture.addEventListener('error', () => { if (stage.classList.contains('is-closing')) return; last.hidden = false; last.classList.add('is-ink'); last.textContent = 'The film did not arrive. Please try again in a moment.'; });
+    picture.addEventListener('error', () => { if (stage.classList.contains('is-closing')) return; last.hidden = false; hold.hidden = hush.hidden = true; last.classList.add('is-ink'); last.setAttribute('role', 'alert'); last.textContent = 'The film did not arrive. Please try again in a moment.'; });
     hold.onclick = () => { if (!begun) return; if (!picture.paused) return picture.pause(); last.hidden = true; play(); };
     hush.onclick = () => { picture.muted = !picture.muted; };
-    leave.onclick = close; picture.onclick = () => hold.click(); stage.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
-    for (const e of ['pointermove', 'keydown', 'focusin']) stage.addEventListener(e, wake);
+    leave.onclick = close; picture.onclick = () => { if (!stage.classList.contains('is-resting')) hold.click(); }; stage.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    for (const e of ['pointermove', 'click', 'keydown', 'focusin']) stage.addEventListener(e, wake);
 
     const there = () => { arrived = true; stage.classList.add('is-there'); begin(); };
     if (calm.matches) { there(); return; }
