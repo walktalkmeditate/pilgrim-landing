@@ -49,7 +49,7 @@ jobs:
           node scripts/bake-app-releases.mjs --check
           node scripts/validate-metadata.mjs
           node js/emoji-safe.test.js
-          node js/page-weight.test.js
+          DRIFT_KB=3 node js/page-weight.test.js
 
       # A push made with this job's own token may not start the Pages
       # deploy, so the build is requested outright. The sky strip may have

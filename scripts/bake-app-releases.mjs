@@ -8,14 +8,15 @@
 // Reads each app's latest published GitHub release into
 // assets/app-releases.json, then writes the homepage's marked spots from
 // it: each source link's version (<span data-app-release="ios">) and,
-// under the footer's store badges, the newest release by its name
+// under the footer's store badges, their newest release by its name
 // (<p data-app-release="news">): "New in 2.1 — A pilgrimage, one tap
 // away →", linking to its notes. .github/workflows/app-releases.yml runs
 // it every morning, so a release reaches the page with no one typing it.
 //
 // A release's name may carry a title after an em dash ("Pilgrim 2.1.0 —
-// A pilgrimage, one tap away"); the line names the newest version, and
-// of releases at that version prefers one with a title, iOS first.
+// A pilgrimage, one tap away"); the line prefers one with a title, iOS
+// first. It stands under both stores, so it changes only when both apps
+// have the new version.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -54,21 +55,14 @@ export function fromRelease(app, release) {
   return { repo, version: m[1], title, url, published };
 }
 
-export function compareVersions(a, b) {
-  const x = a.split('.').map(Number), y = b.split('.').map(Number);
-  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
-  return 0;
-}
+const minor = (r) => r.version.split('.').slice(0, 2).join('.');
 
-/* The release the news line names: the newest version; at that version,
-   one with a title, iOS first. */
+/* The release the news line names, once both apps have the version: one
+   with a title, iOS first. Null while one of them is still waiting for it. */
 export function newsOf(releases) {
-  const apps = ORDER.filter((a) => releases[a]);
-  const newest = apps.reduce((v, a) => (compareVersions(releases[a].version, v) > 0 ? releases[a].version : v), '0.0.0');
-  const at = apps.filter((a) => releases[a].version === newest);
-  const pick = at.find((a) => releases[a].title) || at[0];
-  const r = releases[pick];
-  return { app: pick, version: r.version.split('.').slice(0, 2).join('.'), title: r.title, url: r.url };
+  if (new Set(ORDER.map((a) => minor(releases[a]))).size > 1) return null;
+  const app = ORDER.find((a) => releases[a].title) || ORDER[0], r = releases[app];
+  return { app, version: minor(r), title: r.title, url: r.url };
 }
 
 function escapeHtml(s) {
@@ -94,8 +88,8 @@ export function render(html, releases) {
     out = replaceOnce(out, new RegExp('(<span class="link-version" data-app-release="' + app + '">)[^<]*(</span>)'),
       '$1' + escapeHtml(releases[app].version) + '$2', app + ' version spots');
   });
-  const news = newsHtml(newsOf(releases));
-  return replaceOnce(out, /(<p class="store-news" data-app-release="news">)[\s\S]*?(<\/p>)/, (_, a, b) => a + news + b, 'news lines');
+  const news = newsOf(releases);
+  return replaceOnce(out, /(<p class="store-news" data-app-release="news">)([\s\S]*?)(<\/p>)/, (_, a, was, b) => a + (news ? newsHtml(news) : was) + b, 'news lines');
 }
 
 async function latest(app) {
@@ -131,7 +125,7 @@ async function main() {
     writeFileSync(JSON_PATH, serialize(releases));
     writeFileSync(PAGE_PATH, render(page, releases));
     const news = newsOf(releases);
-    process.stdout.write('  ' + ORDER.map((a) => a + ' ' + releases[a].version).join(', ') + '; news: ' + news.version + (news.title ? ' — ' + news.title : '') + '\n');
+    process.stdout.write('  ' + ORDER.map((a) => a + ' ' + releases[a].version).join(', ') + '; news: ' + (news ? news.version + (news.title ? ' — ' + news.title : '') : 'as it was, until both have the version') + '\n');
   } catch (e) {
     if (e instanceof BakeError) die(e.message);
     throw e;
