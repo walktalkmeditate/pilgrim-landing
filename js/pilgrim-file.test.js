@@ -69,6 +69,11 @@ const manifest = JSON.stringify({ schemaVersion: '1.0', walkCount: 2, preference
   const c = W.child(J.many[2], 1, J.many[3]), q = [0.2, 0.1], end = W.apply(W.falling(c, 1), W.apply(c, q));
   ok(Math.hypot(end[0] - q[0], end[1] - q[1]) < 1e-9, 'and one can fall from a walk into another');
 
+  const busy = W.journal(Array.from({ length: 3 }, (_, i) => ({ points: w.points, stops: Array.from({ length: 88 }, (_, n) => ({ at: 0.01 + n * 0.011, name: 'Talked', kind: 1 })), when: w.when, km: 1 + i * 5, lat: 34 })));
+  const kids = (J, r) => r.stops.map((_, i) => W.size(W.child(r, i, J.many[0]).a)), of = busy.many[2], calm = kids(J, J.many[6]);
+  ok(of.stops.length === 176 && kids(busy, of).every((a) => of.stops.length * a * a < 0.8), 'the more stops a walk has, the smaller what stands at them, so the fall never fills the page with thousands');
+  ok(calm.every((a) => a > 0.15 && a < 0.241), 'and a walk with few has them large enough to see');
+
   const samples = path.join(__dirname, '../../pilgrim-viewer/samples');
   if (fs.existsSync(samples)) for (const name of fs.readdirSync(samples).filter((n) => n.endsWith('.pilgrim'))) {
     const s = await F.open(new Blob([fs.readFileSync(path.join(samples, name))])), j = W.journal(s.walks);

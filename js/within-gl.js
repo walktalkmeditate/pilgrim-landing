@@ -91,8 +91,10 @@
     let shelf = [], tone = null, w = 0, h = 0;
 
     function road(r) {
-      const C = window.WithinCore, all = [], ease = matchMedia('(pointer: coarse)').matches ? 0.6 : 1, crowd = r.many.length > 1 ? 0.45 : 1;
-      const put = function (list, step) { const e = { first: all.length / 4, segments: step ? list.length / 8 : list.length / 4 - 1 }; for (let i = 0; i < list.length; i++) all.push(list[i]); return e; };
+      const C = window.WithinCore, all = [], many = r.many.length; let size = 0;
+      // The more walks, the less of each can be told apart, and the less of each is kept.
+      const ease = matchMedia('(pointer: coarse)').matches ? 0.6 : 1, crowd = many > 1 ? 0.45 * Math.min(1, Math.sqrt(40 / many)) : 1;
+      const put = function (list, step) { const e = { first: size / 4, segments: step ? list.length / 8 : list.length / 4 - 1 }; all.push(list); size += list.length; return e; };
       shelf = r.many.map(function (w) {
         const few = Math.max(1, Math.min(6, Math.round(88 / w.stops.length))) * crowd;
         return {
@@ -101,7 +103,8 @@
           beads: put(C.beads(w, false), 2), still: put(C.beads(w, true), 2),
         };
       });
-      const rows = Math.ceil(all.length / 4 / WIDE), data = new Float32Array(WIDE * rows * 4); data.set(all);
+      const rows = Math.ceil(size / 4 / WIDE), data = new Float32Array(WIDE * rows * 4); let at = 0;
+      all.forEach(function (list) { data.set(list, at); at += list.length; });
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, points);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, WIDE, rows, 0, gl.RGBA, gl.FLOAT, data);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);

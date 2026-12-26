@@ -9,7 +9,7 @@
   // The trail's name for a road, where /within has another. A day that leads around the Earth, or to the Moon or the Sun, has no road.
   const SAME = { 'kumano-kodo': 'kumano-nakahechi', 'st-olav-ways': 'st-olav' }, ROUND = 'shikoku-88';
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let C = null, brush = null, hands = null, road = null, P = null, tone = null, t = 0.4, last = 0, wind = 0, seen = false, near = false, id = '';
+  let C = null, brush = null, hands = null, road = null, P = null, tone = null, t = 0.4, last = 0, wind = 0, seen = false, near = false, lost = false, walking = false, id = '';
 
   function script(src) { return new Promise(function (done, fail) { const s = document.createElement('script'); s.src = src; s.onload = done; s.onerror = fail; document.head.appendChild(s); }); }
   function draw() {
@@ -17,13 +17,13 @@
     brush.draw({ width: Math.max(1.1 * d, canvas.width / 420), layers: [L] });
     hands.clearRect(0, 0, canvas.width, canvas.height); window.WithinHands(hands, L, road, t, d, tone);
   }
-  function dye() { if (!road) return; tone = C.tone(road.id, document.documentElement.getAttribute('data-theme') !== 'light', true); brush.wash(tone); draw(); }
+  function dye() { if (!road || lost) return; tone = C.tone(road.id, document.documentElement.getAttribute('data-theme') !== 'light', true); brush.wash(tone); draw(); }
   function step(now) {
-    if (!seen || still) return;
+    if (!seen || still || lost) { walking = false; return; }
     requestAnimationFrame(step);
     const dt = Math.min(0.05, (now - last) / 1000); last = now; wind *= Math.exp(-dt * 3); t += dt / LAP + wind * dt; draw();
   }
-  function begin() { if (road && seen && !still) { last = performance.now(); requestAnimationFrame(step); } }
+  function begin() { if (road && seen && !still && !lost && !walking) { walking = true; last = performance.now(); requestAnimationFrame(step); } }
 
   async function lay() {
     const today = SAME[window.PilgrimRoad] || window.PilgrimRoad;
@@ -34,17 +34,17 @@
       if (!C) { await Promise.all([script('/js/within-core.js'), script('/js/within-gl.js')]); C = window.WithinCore; }
       if (!brush) {
         const d = Math.min(2, window.devicePixelRatio || 1), size = Math.round(canvas.clientWidth * d); canvas.width = canvas.height = size;
-        brush = window.WithinBrush(canvas, true); if (!brush) { canvas.hidden = true; return; }
+        brush = window.WithinBrush(canvas, true); if (!brush) { link.classList.add('is-bare'); return; }
         const over = canvas.cloneNode(); over.removeAttribute('id'); canvas.after(over); hands = over.getContext('2d');
-        canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); seen = false; });
-        canvas.addEventListener('webglcontextrestored', function () { brush = window.WithinBrush(canvas, true); brush.road(road); dye(); });
+        canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); lost = true; });
+        canvas.addEventListener('webglcontextrestored', function () { lost = false; brush = window.WithinBrush(canvas, true); if (!road) return; brush.road(road); dye(); begin(); });
       }
       const r = await fetch('/assets/within/' + next + '.json'); if (!r.ok) throw new Error(r.status);
       const data = await r.json(); if (id !== next) return;
-      const first = !road; road = C.road(data); brush.road(road); P = C.fold('shell', road); dye();
+      road = C.road(data); P = C.fold('shell', road); if (!lost) { brush.road(road); dye(); }
       link.href = '/within#shell-' + next; words.textContent = road.name + ', walked inside itself'; link.classList.add('is-drawn');
-      if (first) begin();
-    } catch (e) { id = ''; console.warn('The spiral could not be drawn.', e); }
+      link.classList.remove('is-bare'); begin();
+    } catch (e) { if (id === next) id = ''; if (!road) link.classList.add('is-bare'); console.warn('The spiral could not be drawn.', e); }
   }
 
   new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { near = true; lay(); } }, { rootMargin: '900px 0px' }).observe(link);

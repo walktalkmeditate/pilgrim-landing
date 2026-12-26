@@ -221,7 +221,8 @@
   // What stands at stop i of a road: the road itself, or in a journal another walk, begun where the stop is.
   function child(r, i, kid) {
     const s = r.stops[i], c = r.on(s.at);
-    if (kid) { const m = { a: polar(0.24, r.loop ? angle(sub(c, r.heart)) : s.lean + r.reach), b: c }; return then(then(r.hang, m), back(kid.hang)); }
+    // The more stops a walk has, the smaller what stands at each, so that together they never outgrow the page.
+    if (kid) { const big = 0.24 * Math.min(1, Math.sqrt(9 / r.stops.length)) * size(kid.hang.a) / size(r.hang.a), m = { a: polar(big, r.loop ? angle(sub(c, r.heart)) : s.lean + r.reach), b: c }; return then(then(r.hang, m), back(kid.hang)); }
     if (r.loop) return { a: [r.stops.length > 40 ? 0.1 : 0.15, 0], b: c };
     const a = polar(r.stops.length > 40 ? 0.17 : 0.2, s.lean);
     return { a: a, b: sub(c, mul(a, r.start)) };

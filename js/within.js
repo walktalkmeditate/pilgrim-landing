@@ -30,12 +30,17 @@
   };
 
   let brush = C && window.WithinBrush && window.WithinBrush(inkCanvas);
-  if (!brush) { tell.textContent = 'The drawing needs WebGL 2, which this browser does not have or has turned off.'; $('folds').hidden = true; return; }
+  if (!brush) {
+    tell.textContent = 'The drawing needs WebGL 2, which this browser does not have or has turned off.';
+    document.body.classList.add('is-bare');
+    ['dragover', 'drop'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
+    return;
+  }
 
   let road = null, fold = 'shell', P = null, going = null, seen = 1, tone = null;
   let t = 0.1, last = 0, pull = 0, still = matchMedia('(prefers-reduced-motion: reduce)').matches, stale = true, inSight = true, fine = 1;
   const pace = { sum: 0, n: 0, was: 0, done: false };
-  let miles = false, line = null, hand = null, asking = false, wanted = 0, lost = false, hold = null, rang = -1;
+  let miles = false, line = null, hand = null, asking = false, wanted = 0, files = 0, lost = false, hold = null, rang = -1;
   const fall = { way: [], i: 0, x: 0 };
 
   // ---- paper ----
@@ -114,7 +119,7 @@
   function fallOf(fade) {
     const w = inkCanvas.width, h = inkCanvas.height, S = Math.min(w, h) * 0.45, away = Math.hypot(w, h) / 2, into = fall.way[fall.i], f = fall.x - Math.sin(fall.x * TAU) / TAU * 0.94;
     const laps = [], beads = [];
-    copies = [];
+    copies = []; let drawn = 0;
     // The neighbors of the stop you are falling into step back as you arrive, so it is met alone.
     const alone = 1 - 0.75 * thin(f, 0.45, 0.95), before = fall.i ? fall.way[fall.i - 1] : null, first = before ? -1 : 0;
     (function sow(m, deep, shy, which) {
@@ -123,6 +128,7 @@
       if (s < least || Math.hypot(m.b[0], m.b[1]) * S - s * 1.45 > away) return;
       const heavy = shy * thin(s, least, least * 2.8) * (1 - thin(s, S * 2.6, S * 9));
       if (heavy > 0.004) {
+        if (++drawn > 12000) return;
         const walk = road.many[which], hung = C.then(m, walk.hang), one = [hung.b[0] * S, hung.b[1] * S, C.size(hung.a) * S, C.angle(hung.a), heavy, 1], key = which * 4 + (s > S * 2.4 ? 0 : s > S * 0.5 ? 1 : s > S * 0.09 ? 2 : 3);
         (laps[key] = laps[key] || []).push.apply(laps[key], one);
         if (s > S * 0.12) { (beads[which] = beads[which] || []).push.apply(beads[which], one); copies.push([hung, heavy, s, walk]); }
@@ -198,17 +204,18 @@
   // Opened and read right here. This script asks the network for our own nine roads and nothing else.
   async function openFile(file) {
     if (!file) return;
-    const mine = ++wanted;
+    // It takes the paper only once it has been read, and not from a road or a file chosen since.
+    const at = wanted, mine = ++files, late = function () { return at !== wanted || mine !== files; };
     tell.textContent = 'Opening it here, in your browser.';
     try {
-      if ((await file.slice(0, 2).text()) !== 'PK') { const points = C.gpx(await file.text()); if (mine === wanted) take(points, { near: 0.03, ms: 120000 }, 'That is not a .pilgrim or .gpx file, or there is no walk in it.'); return; }
+      if ((await file.slice(0, 2).text()) !== 'PK') { const points = C.gpx(await file.text()); if (!late()) take(points, { near: 0.03, ms: 120000 }, 'That is not a .pilgrim or .gpx file, or there is no walk in it.'); return; }
       if (!window.DecompressionStream) { tell.textContent = 'This browser is too old to open a .pilgrim file. A newer one can.'; return; }
       const found = await window.PilgrimFile.open(file), journal = C.journal(found.walks);
-      if (mine !== wanted) return;
+      if (late()) return;
       if (!journal) throw new Error('no walks');
-      miles = found.unit === 'mi'; tell.textContent = ''; t = 0.8; lay(journal);
+      wanted++; miles = found.unit === 'mi'; tell.textContent = ''; t = 0.8; lay(journal);
     } catch (e) {
-      if (mine !== wanted) return;
+      if (late()) return;
       tell.textContent = e.message === 'no walks' ? 'There are no walks in that file yet.' : 'That file could not be read. Is it the .pilgrim file from the app?';
     }
   }
@@ -245,7 +252,7 @@
 
   $('folds').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) setFold(b.dataset.fold); });
   $('road').addEventListener('change', function (e) { load(e.target.value); });
-  $('redraw').addEventListener('click', function () { ask(true); });
+  $('redraw').addEventListener('click', function () { load('own'); });
   $('file').addEventListener('change', function (e) { openFile(e.target.files[0]); e.target.value = ''; });
   function pause(v) { still = v; $('still').classList.toggle('is-on', v); $('still').setAttribute('aria-label', v ? 'Walk on' : 'Pause'); if (v) settle(); stale = true; }
   $('still').addEventListener('click', function () { pause(!still); });
