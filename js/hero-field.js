@@ -1089,7 +1089,7 @@
   }
 
   function start() {
-    if (running || reduced || !visible || document.hidden) return;
+    if (running || reduced || !visible || document.hidden || document.documentElement.classList.contains('film-open')) return;
     running = true;
     lastNow = 0;
     raf = requestAnimationFrame(frame);
@@ -1231,6 +1231,9 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) stop(); else start();
   });
+  // js/film.js covers the page while its film plays.
+  document.addEventListener('film:open', stop);
+  document.addEventListener('film:close', start);
 
   var lastWidth = W;
   window.addEventListener('resize', function () {

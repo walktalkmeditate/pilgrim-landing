@@ -57,6 +57,10 @@
       max-width: 560px;
     }
 
+    .press-film { margin: 0 0 var(--padding-xl); }
+    .press-film video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); background: #F1EFE9; }
+    .press-film figcaption { margin-top: 0.6rem; font: 400 1rem/1.5 var(--font-body); color: var(--ink); }
+
     .press-facts {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -249,6 +253,10 @@
 
       <section class="legal-section">
         <h2>Video previews</h2>
+        <figure class="press-film">
+          <video src="/assets/film/walk-wide.mp4" poster="/assets/og-film.png" controls playsinline preload="none"></video>
+          <figcaption>One walk, in 30 seconds. Yours to use when you write about Pilgrim: <a href="/assets/film/walk-wide.mp4" download="pilgrim-film-wide.mp4">wide, 1080p</a> or <a href="/assets/film/walk-tall.mp4" download="pilgrim-film-tall.mp4">tall, for phones</a>.</figcaption>
+        </figure>
         <div class="press-previews">
           <div class="press-preview">
             <video src="assets/previews/01_app_preview.mp4" controls playsinline muted></video>

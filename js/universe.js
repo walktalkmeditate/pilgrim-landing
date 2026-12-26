@@ -151,7 +151,8 @@
     if (!ripples.length) return;
     for (var i = ripples.length - 1; i >= 0; i--) {
       var r = ripples[i];
-      var t = lastFrameTime - r.tStart;
+      // A click can come after the frame's own time.
+      var t = Math.max(0, lastFrameTime - r.tStart);
       if (t >= r.duration) {
         ripples.splice(i, 1);
         continue;
@@ -354,6 +355,7 @@
     rafId = requestAnimationFrame(loop);
     var dt = lastFrameTime ? Math.min(t - lastFrameTime, 100) : 16;
     lastFrameTime = t;
+    if (document.documentElement.classList.contains('film-open')) return;
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     drawStars();
     if (!reducedMotion && !shootingStar && t >= nextShootingStarAt) {

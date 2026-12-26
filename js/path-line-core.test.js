@@ -8,7 +8,7 @@
    measured from the real page:
 
    - It never crosses the words: not the first section's, not the story
-     scene's, and never the page walker's rail.
+     scene's.
    - Every point descends, so how far it is drawn is one height on the
      page; and it ends exactly where the story's line begins, arriving
      along it.
@@ -29,8 +29,7 @@ function ok(cond, label) {
   else { failed++; failures.push(label); console.log('  ✗ ' + label); }
 }
 
-// Measured on index.html: a 1696 × 915 laptop, the page walker's rail at
-// 20–48px; and a 390 × 844 phone, where the rail is hidden.
+// Measured on index.html: a 1696 × 915 laptop and a 390 × 844 phone.
 const LAPTOP = {
   H: 915,
   g: {
@@ -38,13 +37,11 @@ const LAPTOP = {
     sceneTop: 2213, copyLeft: 193, copyBottom: 2848, trail: [177, 3057], heading: [60, -4]
   }
 };
-// A 1024 × 700 laptop, where the rail and the story's words leave the
-// scene no room for both: pinned, the walker is put away while the story
-// is on screen, so the scene's part may pass where the rail stood.
+// A 1024 × 700 laptop, where the story's words leave little room.
 const SMALL = {
   H: 700,
   g: {
-    mouth: [512, 686], colLeft: 152, clearY: 860, textBottom: 1834, laneMin: 52, sceneLaneMin: 0,
+    mouth: [512, 686], colLeft: 152, clearY: 860, textBottom: 1834, laneMin: 0,
     sceneTop: 1998, copyLeft: 61.4, copyBottom: 2460, trail: [89.6, 2653], heading: [2.55, -0.17]
   }
 };
@@ -60,11 +57,6 @@ function each(r, fn) {
   for (let i = 0; i < r.x.length; i++) if (!fn(r.x[i], r.y[i], i)) return false;
   return true;
 }
-
-// Within this far above the story, the story is on screen whenever the
-// line is (its tip stands at most 0.7 down a screen of 560px or more), and
-// a pinned story has put the page walker away.
-const HIDDEN = 0.3 * 560;
 
 [['laptop', LAPTOP], ['small laptop', SMALL], ['phone', PHONE]].forEach(function (pair) {
   const name = pair[0], g = pair[1].g;
@@ -85,8 +77,8 @@ const HIDDEN = 0.3 * 560;
   ok(each(r, function (x, y) { return y < g.sceneTop || y > g.copyBottom || x <= g.copyLeft - Math.min(16, g.copyLeft / 3); }),
     name + ': in the story\'s first scene it passes beside its words, a clear gutter from them');
   ok(each(r, function (x) { return x >= C.CLEAR; }), name + ': it never runs off the page\'s edge');
-  ok(each(r, function (x, y) { return x >= g.laneMin || ('sceneLaneMin' in g && y >= g.sceneTop - HIDDEN); }),
-    name + ': it keeps off the page walker\'s rail while the walker can be seen');
+  ok(each(r, function (x, y) { return x >= g.laneMin; }),
+    name + ': it keeps to the right of the least it was given');
 
   const lane = r.x.filter(function (x, i) { return r.y[i] > g.clearY && r.y[i] < g.textBottom - 400; });
   ok(lane.length > 20 && Math.max.apply(null, lane) - Math.min.apply(null, lane) > 2,

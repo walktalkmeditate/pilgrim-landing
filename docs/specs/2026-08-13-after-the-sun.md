@@ -413,7 +413,7 @@ gates were written for.
 |---|---|
 | `/sunpath` at `b270938` (spec only, no code) | 90.63 KB |
 | **after §A** | **103.51 KB — +7.64 KB** |
-| **with star chart and horizon entry points** | **107.59 KB — +11.72 KB** |
+| **with star chart and horizon entry points** | **103.54 KB — +7.67 KB** |
 | budget | 12.00 KB, plus 0.10 KB for each archive year after 2027 (12.10 KB with 2028) |
 | §B, had it shipped | +10.50 KB → 22.36 KB total, over |
 

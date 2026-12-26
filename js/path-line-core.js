@@ -38,7 +38,7 @@
   function bez(a, b, c, d, t) { var u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; }
 
   // Where the margin line runs: GAP short of the words, or half the margin
-  // if that is less, and clear of the page walker's rail.
+  // if that is less, and never left of laneMin.
   function marginLane(colLeft, laneMin) {
     var lane = colLeft - Math.min(GAP, colLeft / 2);
     return Math.max(lane, Math.min(laneMin + CLEAR, colLeft - 2 * CLEAR));
@@ -79,8 +79,7 @@
    *   mouth     [x, y] where the line leaves the hero
    *   colLeft   the words' left edge; clearY, the height they start at;
    *             textBottom, where the last of them ends
-   *   laneMin   the leftmost the line may run (the page walker's rail),
-   *             and sceneLaneMin, the leftmost in the story's scene
+   *   laneMin   the leftmost the line may run
    *   sceneTop  the story's first scene's top, before the pin
    *   copyLeft, copyBottom  that scene's words
    *   trail     [x, y] where the story's line begins, and heading [dx, dy]
@@ -94,11 +93,8 @@
 
     var laneP = marginLane(g.colLeft, g.laneMin);
     // In the scene, a little short of the trailhead, at least halfway into
-    // the gutter its words leave and clear of them by up to 16px. A pinned
-    // story puts the page walker away while it is on screen, so the scene
-    // need keep clear of the rail only when the story is stacked.
-    var sceneMin = 'sceneLaneMin' in g ? g.sceneLaneMin : g.laneMin;
-    var laneS = Math.min(g.copyLeft - Math.min(16, g.copyLeft / 3), Math.max(g.trail[0] - 90, sceneMin + CLEAR, g.copyLeft / 2));
+    // the gutter its words leave and clear of them by up to 16px.
+    var laneS = Math.min(g.copyLeft - Math.min(16, g.copyLeft / 3), Math.max(g.trail[0] - 90, g.laneMin + CLEAR, g.copyLeft / 2));
     var y1 = swing(g.mouth, laneP, g.colLeft, g.clearY);
 
     var c = swingCurve(g.mouth, laneP, y1);
