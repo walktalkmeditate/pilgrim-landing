@@ -33,11 +33,10 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 356px; min-height: 1
 .road span { color: var(--soft); }
 .road select { width: 100%; min-height: 52px; appearance: none; -webkit-appearance: none; text-align: right; text-align-last: right; padding-right: 20px; background: linear-gradient(45deg, transparent 50%, currentColor 50%) right 6px center / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 50%) right 0 center / 6px 6px no-repeat; }
 .road option { color: #2C241E; background: #F5F0E8; }
-.mine { display: flex; gap: 26px; }
 .open { position: relative; display: inline-flex; align-items: center; }
 .open input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
-.mine button, .open, .tools button { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line); text-underline-offset: 6px; }
-.mine button:hover, .open:hover, .tools button:hover { text-decoration-color: currentColor; }
+.open, .tools button { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line); text-underline-offset: 6px; }
+.open:hover, .tools button:hover { text-decoration-color: currentColor; }
 
 #who { list-style: none; margin: 16px 0 10px; padding: 0; line-height: 1.5; }
 #who li { display: grid; grid-template-columns: 74px 1fr; height: 1.5em; }
@@ -51,6 +50,13 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 356px; min-height: 1
 .two span:last-child, .two.is-on span:first-child { visibility: hidden; }
 .two.is-on span:last-child { visibility: visible; }
 #tell:empty { display: none; }
+
+.bring { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.bring h2 { margin: 0 0 10px; font-weight: 400; font-size: 28px; line-height: 1.1; }
+#ask small, .over small { font-size: .62em; color: var(--soft); }
+/* A file held over the page. */
+.over { position: fixed; inset: 0; z-index: 40; display: grid; place-content: center; margin: 0; padding: 24px; text-align: center; font-size: clamp(34px, 5vw, 56px); line-height: 1.15; background: color-mix(in srgb, var(--paper) 88%, transparent); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; pointer-events: none; }
+.is-over .over { opacity: 1; visibility: visible; }
 
 .after { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
 .small { font-size: 16px; color: var(--soft); }

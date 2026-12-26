@@ -12,8 +12,10 @@ const page = read('within.html'), script = read('js/within.js'), css = read('css
 const roads = [...page.matchAll(/<option value="([^"]+)">([^<]+)</g)].map((m) => [m[1], m[2]]).filter((r) => r[0] !== 'own');
 
 console.log('\n=== nothing leaves ===\n');
-ok(![script, read('js/within-core.js'), read('js/within-gl.js')].some((s) => /XMLHttpRequest|sendBeacon|WebSocket|umami|geolocation/.test(s)) && (script.match(/fetch\(/g) || []).length === 1 && /fetch\('\/assets\/within\//.test(script), 'the one thing fetched is a road of ours');
-ok(/stays on your device/.test(page) && /data-exclude-hash="true"/.test(page), 'and the page says a walk of yours stays');
+ok(![script, read('js/within-core.js'), read('js/within-gl.js'), read('js/pilgrim-file.js')].some((s) => /XMLHttpRequest|sendBeacon|WebSocket|umami|geolocation|localStorage|indexedDB|FormData|document\.cookie/.test(s)) && (script.match(/fetch\(/g) || []).length === 1 && /fetch\('\/assets\/within\//.test(script), 'the one thing fetched is a road of ours');
+ok(!/fetch\(/.test(read('js/pilgrim-file.js') + read('js/within-core.js') + read('js/within-gl.js')), 'and what reads a file cannot fetch at all');
+ok(/Drop your \.pilgrim file/.test(page) && (page.match(/Nothing is uploaded/g) || []).length >= 2 && /data-exclude-hash="true"/.test(page), 'the page says so where a file is asked for, and again where it is let go');
+ok(!/<input[^>]*accept=/.test(page), 'a phone that does not know what a .pilgrim is can still choose one');
 ok(!/innerHTML/.test(script), 'a file’s words are never markup');
 
 console.log('\n=== every road, every pattern ===\n');

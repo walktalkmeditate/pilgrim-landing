@@ -160,6 +160,7 @@ var STATS = { total_walks: 494, total_distance_km: 1253.8, total_meditation_min:
   var today = Routes.chooseEntry(new Date(), ROUTES);
   var m = Routes.select(1253.8, new Date(), ROUTES);
   eq(text(p.ids['trail-milestone']), m.label, "today's milestone");
+  eq(p.win.PilgrimRoad, today.id, 'and which road shows, for the spiral below it');
   if (today.kind === 'cosmic') {
     eq(p.ids['trail-place'].textContent, today.companyLine, 'and, toward a horizon, who has gone that far');
   } else {

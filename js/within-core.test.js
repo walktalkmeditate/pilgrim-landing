@@ -54,9 +54,9 @@ const heart = shikoku.heart, nearest = Math.min(...Array.from({ length: 2000 }, 
 let round = 0; for (let i = 0; i < 2000; i++) { const a = shikoku.on(i / 2000), b = shikoku.on((i + 1) / 2000), d = Math.atan2(b[1] - heart[1], b[0] - heart[0]) - Math.atan2(a[1] - heart[1], a[0] - heart[0]); round += Math.atan2(Math.sin(d), Math.cos(d)); }
 ok(Math.abs(Math.abs(round) - 2 * Math.PI) < 0.01 && nearest > 0.15, 'the ripple starts from a place well inside the island (' + nearest.toFixed(2) + ' from the road)');
 for (const r of [shikoku, frances]) {
-  const P = W.fold('ripple', r), rim = Array.from({ length: 300 }, (_, i) => W.size(W.place(P, r.on(i / 300), 6, 0, i / 300))), grown = rim.reduce((a, b) => a + b) / 300;
+  const P = W.fold('ripple', r), rim = Array.from({ length: 300 }, (_, i) => W.size(W.place(P, r.on(i / 300), 6, 0, i / 300, r.round))), grown = rim.reduce((a, b) => a + b) / 300;
   ok(rim.every((v) => Math.abs(v / grown - 1) < 0.02), 'an old ripple is a circle, whatever the road was (' + r.id + ')');
-  ok(far(W.place(P, r.on(0.3), 0, 0, 0.3), W.mul(W.polar(P.big, P.face), [r.on(0.3)[0] - r.heart[0], r.on(0.3)[1] - r.heart[1]])) < 1e-9, 'and a new one is still the road');
+  ok(far(W.place(P, r.on(0.3), 0, 0, 0.3, r.round), W.mul(W.polar(P.big, P.face), [r.on(0.3)[0] - r.heart[0], r.on(0.3)[1] - r.heart[1]])) < 1e-9, 'and a new one is still the road');
 }
 const half = W.mix(W.fold('shell', frances), W.fold('fern', frances), 0.5);
 ok(Object.values(half).flat().every((v) => typeof v !== 'number' || Number.isFinite(v)), 'one can turn into another');

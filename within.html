@@ -69,8 +69,9 @@
     <div class="stage" id="stage" tabindex="0" role="img" aria-label="Four walkers drawing one road again and again. Each finished lap grows smaller.">
       <canvas id="ink" aria-hidden="true"></canvas>
       <canvas id="hands" aria-hidden="true"></canvas>
-      <p id="ask" hidden>Draw a walk, in one line.<br>Linger wherever you would stop.</p>
+      <p id="ask" hidden>Draw a walk, in one line.<br>Linger wherever you would stop.<br><small>Or drop your .pilgrim file here.</small></p>
     </div>
+    <p class="over" aria-hidden="true">Let go.<br><small>It opens here, in your browser. Nothing is uploaded.</small></p>
 
     <section class="words">
       <h1>The walk inside the&nbsp;walk</h1>
@@ -97,11 +98,9 @@
           <option value="kumano-nakahechi">Kumano Kodō, Nakahechi</option>
           <option value="kumano-kohechi">Kumano Kodō, Kohechi</option>
           <option value="st-olav">St. Olav’s Way</option>
-          <option value="own">A walk of your own</option>
+          <option value="own">Your own walks</option>
         </select>
       </label>
-      <p class="mine" id="mine" hidden><button type="button" id="redraw">Draw again</button><label class="open" for="file">Open a .gpx<input type="file" id="file" accept=".gpx,application/gpx+xml"></label></p>
-
       <ol id="who" aria-label="Where the four walkers are"><li><i></i><span></span></li><li><i></i><span></span></li><li><i></i><span></span></li><li><i></i><span></span></li></ol>
 
       <div class="tools">
@@ -112,15 +111,24 @@
       <p id="tell" role="status"></p>
       <noscript><p>The drawing needs JavaScript. The <a href="/year">year of paintings</a> does not.</p></noscript>
 
+      <div class="bring">
+        <h2>Wind your own walks</h2>
+        <p>Drop your .pilgrim file anywhere on this page. Every walk you have taken becomes one shell, with the newest at the rim.</p>
+        <p class="tools"><label class="open" for="file">Open a file<input type="file" id="file"></label><button type="button" id="redraw">Draw a walk</button></p>
+        <p>Everything happens in your browser. Nothing is uploaded.</p>
+        <p class="small">Nothing is saved either, and it is gone when you close the page. Turn off your Wi-Fi first if you like, and it still works. The file comes from the app: Settings, Export &amp; Import, Export My Data. A .gpx from anywhere else opens too.</p>
+      </div>
+
       <div class="after">
         <p>Pilgrims really do this. In 1827 a temple in Kyoto brought sand home from all 88 temples of Shikoku and laid the whole circuit out again on the hill behind it, 3&nbsp;km long. You can walk it in two hours.</p>
-        <p class="small">Drag sideways or scroll over the drawing to walk back. The roads are real, from <a href="https://github.com/walktalkmeditate/open-pilgrimages">open-pilgrimages</a>, © OpenStreetMap contributors, under the ODbL. A walk you draw or open stays on your device.</p>
+        <p class="small">Drag sideways or scroll over the drawing to walk back. The roads are real, from <a href="https://github.com/walktalkmeditate/open-pilgrimages">open-pilgrimages</a>, © OpenStreetMap contributors, under the ODbL.</p>
       </div>
     </section>
   </main>
 
   <script defer src="/js/within-core.js"></script>
   <script defer src="/js/within-gl.js"></script>
+  <script defer src="/js/pilgrim-file.js"></script>
   <script defer src="/js/walk-sound.js"></script>
   <script defer src="/js/within.js"></script>
 </body>

@@ -278,8 +278,9 @@ const BASELINE_KB = {
   // +1.95 (191.21): the moon we all walked hangs under the collective trail once a few nights of walks are in it (js/trail-moon.js, index.html); its brush loads only then, near the screen
   // +0.73 (191.94): kilometers or miles is one choice for the trail's numbers and the moon's, kept for the next visit (js/units.js)
   // +0.24 (193.83): the film and the walker who opens it (js/film.js, css/film.css), less the walker in the margin.
-  // +0.07 (193.90): one line under the collective trail that leads to /within.
-  'index.html':                                 193.90,
+  // -1.18 (192.65): the little Sun Path globe went (js/home-sunpath-teaser.js, css/styles.css) and today's road as a fractal came
+  // (js/home-spiral.js 1.77). What draws it, 13.6 KB with /within's core and brush, and its road, 5 KB, load only as it nears.
+  'index.html':                                 192.65,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).
@@ -346,9 +347,10 @@ const BASELINE_KB = {
   // +2.71 (14.25): js/sheet.js now holds the paper too, which this page does not use.
   // +0.78 (15.03): and it is kept here too (js/units.js, js/moon-page.js).
   'moon.html':                                  18.90,
-  // The walk inside the walk: the roads' math (js/within-core.js 6.33), the brush on the graphics card (js/within-gl.js 4.13),
-  // the page (js/within.js 7.52, css/within.css 1.88) and /walk's bells. A road is another 4 to 5 KB, one at a time.
-  'within.html':                                24.15,
+  // The walk inside the walk: the roads' math (js/within-core.js 8.77), the brush on the graphics card (js/within-gl.js 4.83),
+  // the reader of .pilgrim files (js/pilgrim-file.js 1.98), the page (js/within.js 7.64, css/within.css 2.02) and /walk's bells.
+  // A road is another 4 to 5 KB, one at a time.
+  'within.html':                                29.77,
   // The film's own page: its paper, js/film.js and css/film.css. The films (5 MB each) come only when asked for.
   'film.html':                                 6.93,
   // The year scroll. Its twelve paintings (740 KB) are pictures and load as they near the screen.

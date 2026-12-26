@@ -14,6 +14,7 @@
     ripple: 'Each lap spreads outward like a ring on water, until the road is forgotten and only the circle is left.',
     fall: 'At every stop stands the whole road, and on it every stop again. There is no last one.',
   };
+  const DAY = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
   const small = ' they walk the whole road again, small.';
   const ABOUT = {
     'shikoku-88': '1,141 km around an island, past 88 temples. At each one the walkers stop and walk the whole island again, small.',
@@ -34,16 +35,13 @@
   let road = null, fold = 'shell', P = null, going = null, seen = 1, tone = null;
   let t = 0.1, last = 0, pull = 0, still = matchMedia('(prefers-reduced-motion: reduce)').matches, stale = true, inSight = true, fine = 1;
   const pace = { sum: 0, n: 0, was: 0, done: false };
-  let line = null, hand = null, asking = false, wanted = 0, lost = false, hold = null, rang = -1;
+  let miles = false, line = null, hand = null, asking = false, wanted = 0, lost = false, hold = null, rang = -1;
   const fall = { way: [], i: 0, x: 0 };
 
   // ---- paper ----
 
   function dye() {
-    const night = document.documentElement.getAttribute('data-theme') !== 'light', hex = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16) / 255; }); };
-    const four = C.inks(road ? road.id : 'shikoku-88', night);
-    tone = { night: night, paper: hex(C.PAPER[night ? 'dark' : 'light']), wet: hex(night ? '#FFF6E4' : '#2C241E'), seal: hex(night ? '#E0694A' : '#B8412A'), ink: four.flat() };
-    tone.line = night ? '255,246,228' : '44,36,30'; tone.css = four.map(function (c) { return 'rgb(' + c.map(function (v) { return Math.round(v * 255); }) + ')'; });
+    tone = C.tone(road ? road.id : 'shikoku-88', document.documentElement.getAttribute('data-theme') !== 'light');
     brush.wash(tone); stale = true;
   }
   function size() {
@@ -56,15 +54,20 @@
 
   // ---- choosing ----
 
-  function setRoad(data) {
-    road = C.road(data); brush.road(road); dye();
-    P = fold === 'fall' ? null : C.fold(fold, road); going = null; seen = 1; rang = -1;
-    doors = road.stops.map(function (_, i) { const d = C.child(road, i); d.size = C.size(d.a); d.i = i; return d; });
-    startFall();
-    $('about').textContent = ABOUT[road.id];
-    $('road').value = road.id; $('mine').hidden = road.id !== 'own';
+  function lay(r) {
+    road = r; brush.road(road); dye();
+    P = fold === 'fall' ? null : C.fold(fold, road); going = null; seen = 1; rang = -1; doors = [];
+    startFall(); say();
+    $('road').value = road.id;
     ask(false); remember();
   }
+  function setRoad(data) { lay(C.road(data)); }
+  function say() {
+    const many = road && road.latest !== undefined;
+    $('how').textContent = many && fold === 'fall' ? 'At every stop stands another of your walks, and on it another. There is no last one.' : HOW[fold];
+    if (road) $('about').textContent = many ? (road.latest ? 'Your latest ' + road.name : road.name) + ', ' + far(road.km) + (road.many.length > 1 ? ', the newest at the rim' : '') + '. Wherever you paused, talked or sat still, you walk it again, small. Each road is in the ink of its season, and each stop in the ink of what you did there.' : ABOUT[road.id];
+  }
+  const far = function (km) { const n = miles ? km * 0.621371 : km; return n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 1 : 0 }) + (miles ? ' miles' : ' km'); };
   function load(id) {
     const mine = ++wanted; // only the last road asked for is laid down
     tell.textContent = '';
@@ -75,7 +78,7 @@
   function setFold(name) {
     const before = fold; fold = name;
     document.querySelectorAll('#folds button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.fold === name)); });
-    $('how').textContent = HOW[name];
+    say();
     if (road && before !== name) {
       if (name === 'fall') { startFall(); going = { since: null, from: P, to: null }; }
       else if (before === 'fall') { P = C.fold(name, road); going = { since: null, from: null, to: P }; }
@@ -91,58 +94,49 @@
 
   const thin = function (s, from, to) { return Math.max(0, Math.min(1, (s - from) / (to - from))); };
 
-  function lapsOf(P, fade) {
-    const w = inkCanvas.width, h = inkCanvas.height, b = P.box, unit = Math.min(w / (b[2] - b[0]), h / (b[3] - b[1])) * 0.9;
-    const sizes = [[], [], [], []], beads = [], full = P.big * unit;
-    const centered = P.hub[0] * P.hub[0] + P.hub[1] * P.hub[1] < 0.02; // where every lap crosses the same middle, old ones step back
-    for (let k = 0; k < 4; k++) for (let side = -1; side <= (P.ahead > 0.01 ? 1 : 0); side += 2) {
-      const n0 = Math.floor(t + k / 4);
-      for (let i = 0; i < 80; i++) {
-        const n = n0 + (side < 0 ? -i : i), rel = n - k / 4 - t, age = side < 0 ? Math.max(0, -rel - 1) : Math.max(0, rel);
-        const s = full * Math.exp(-P.shrink * age); if (s < 1.5 || s > w + h) break;
-        const px = P.bend > 0.01 && age < 7 ? full * 2 : s, one = [rel, C.facing(P, 4 * n - k), 0, 0, (side < 0 ? 1 : -P.ahead) * thin(s, 1.5, 5) * (P.shrink < 0 ? Math.pow(1 - thin(s, full, (w + h) * 0.42), 1.4) : centered ? Math.pow(s / full, 0.55) : 1)];
-        const list = sizes[px > 95 ? 0 : px > 38 ? 1 : px > 14 ? 2 : 3];
-        for (let q = 0; q < 5; q++) list.push(one[q]);
-        if (s * (P.bend > 0.5 ? 0.3 : 1) > 26 && side < 0 && P.plain < 0.5) for (let q = 0; q < 5; q++) beads.push(one[q]);
-      }
-    }
-    return { P: P, falling: false, fade: fade, now: t, unit: unit, mid: [-(b[0] + b[2]) / 2 * unit, -(b[1] + b[3]) / 2 * unit], sizes: sizes, beads: beads };
+  // What stands at each stop of a walk: the road again, or in a journal another of the walks.
+  let copies = [], doors = [];
+  function doorsOf(w) {
+    if (!doors[w]) doors[w] = road.many[w].stops.map(function (_, i) {
+      const kid = road.latest === undefined ? w : (w + 1 + i) % road.many.length, d = road.latest === undefined ? C.child(road.many[w], i) : C.child(road.many[w], i, road.many[kid]);
+      d.size = C.size(d.a); d.i = i; d.of = w; d.kid = kid; return d;
+    });
+    return doors[w];
   }
-
-  // Which stop to fall into next: the one the first walker is coming to, so it is never the same way down.
-  function nextDoor() { return doors[road.at(t).stop.i]; }
-  function startFall() { fall.way = [nextDoor()]; fall.i = 0; fall.x = 0; }
+  // Which stop to fall into next: the one the walker there is coming to, so it is never the same way down.
+  function nextDoor(w) { return doorsOf(w)[road.many[w].at(t).stop.i]; }
+  function startFall() { fall.way = [nextDoor(road.many.indexOf(road.walkOf(4 * Math.floor(t))))]; fall.i = 0; fall.x = 0; }
   function sink(by) {
     fall.x += by;
-    while (fall.x >= 1) { fall.x -= 1; fall.i++; if (!fall.way[fall.i]) fall.way.push(nextDoor()); if (fall.i > 40) { fall.way.shift(); fall.i--; } }
+    while (fall.x >= 1) { fall.x -= 1; fall.i++; if (!fall.way[fall.i]) fall.way.push(nextDoor(fall.way[fall.i - 1].kid)); if (fall.i > 40) { fall.way.shift(); fall.i--; } }
     while (fall.x < 0) { if (!fall.i) { fall.x = 0; break; } fall.x += 1; fall.i--; }
   }
-  let copies = [], doors = [];
   function fallOf(fade) {
     const w = inkCanvas.width, h = inkCanvas.height, S = Math.min(w, h) * 0.45, away = Math.hypot(w, h) / 2, into = fall.way[fall.i], f = fall.x - Math.sin(fall.x * TAU) / TAU * 0.94;
-    const sizes = [[], [], [], []], beads = [];
+    const laps = [], beads = [];
     copies = [];
     // The neighbors of the stop you are falling into step back as you arrive, so it is met alone.
     const alone = 1 - 0.75 * thin(f, 0.45, 0.95), before = fall.i ? fall.way[fall.i - 1] : null, first = before ? -1 : 0;
-    (function sow(m, deep, shy) {
-      const s = C.size(m.a) * S, x = m.b[0] * S, y = m.b[1] * S;
+    (function sow(m, deep, shy, which) {
+      const s = C.size(m.a) * S;
       const least = S * (shy < 1 ? 0.07 : 0.012); // what is stepping back need not be drawn to its last leaf
-      if (s < least || Math.hypot(x, y) - s * 1.45 > away) return;
+      if (s < least || Math.hypot(m.b[0], m.b[1]) * S - s * 1.45 > away) return;
       const heavy = shy * thin(s, least, least * 2.8) * (1 - thin(s, S * 2.6, S * 9));
       if (heavy > 0.004) {
-        const one = [x, y, s, C.angle(m.a), heavy], list = sizes[s > S * 2.4 ? 0 : s > S * 0.5 ? 1 : s > S * 0.09 ? 2 : 3];
-        for (let q = 0; q < 5; q++) list.push(one[q]);
-        if (s > S * 0.12) { for (let q = 0; q < 5; q++) beads.push(one[q]); copies.push([m, heavy, s]); }
+        const walk = road.many[which], hung = C.then(m, walk.hang), one = [hung.b[0] * S, hung.b[1] * S, C.size(hung.a) * S, C.angle(hung.a), heavy, 1], key = which * 4 + (s > S * 2.4 ? 0 : s > S * 0.5 ? 1 : s > S * 0.09 ? 2 : 3);
+        (laps[key] = laps[key] || []).push.apply(laps[key], one);
+        if (s > S * 0.12) { (beads[which] = beads[which] || []).push.apply(beads[which], one); copies.push([hung, heavy, s, walk]); }
       }
-      const next = s * doors[0].size, a = m.a[0], b = m.a[1], room = away + next * 1.45;
-      if (deep > 3 || next < least) return;
-      for (let i = 0; i < doors.length; i++) {
-        const d = doors[i], shyer = deep === -1 && i !== before.i ? 0.25 : deep === 0 && i !== into.i && shy === 1 ? alone : shy;
+      if (deep > 3) return;
+      const a = m.a[0], b = m.a[1], list = doorsOf(which);
+      for (let i = 0; i < list.length; i++) {
+        const d = list[i], next = s * d.size; if (next < least) continue;
+        const shyer = deep === -1 && i !== before.i ? 0.25 : deep === 0 && i !== into.i && shy === 1 ? alone : shy, room = away + next * 1.45;
         const cx = (a * d.b[0] - b * d.b[1] + m.b[0]) * S, cy = (a * d.b[1] + b * d.b[0] + m.b[1]) * S;
-        if (cx * cx + cy * cy < room * room && (shyer === shy || next >= S * 0.07 || shyer === 1)) sow(C.then(m, d), deep + 1, shyer);
+        if (cx * cx + cy * cy < room * room && (shyer === shy || next >= S * 0.07 || shyer === 1)) sow(C.then(m, d), deep + 1, shyer, d.kid);
       }
-    })(before ? C.then(C.falling(into, f), C.back(before)) : C.falling(into, f), first, 1);
-    return { falling: true, fade: fade, now: t, unit: 1, whole: S, mid: [0, 0], sizes: sizes, beads: beads };
+    })(before ? C.then(C.falling(into, f), C.back(before)) : C.falling(into, f), first, 1, before ? before.of : into.of);
+    return { falling: true, fade: fade, now: t, unit: 1, whole: S, mid: [0, 0], laps: laps, beads: beads };
   }
 
   function draw(now) {
@@ -157,38 +151,26 @@
       if (e >= 1) settle();
     }
     const falling = fold === 'fall' ? (going ? 1 - seen : 1) : going && !going.from ? 1 - seen : 0;
-    if (P && falling < 1) layers.push(lapsOf(P, 1 - falling));
+    if (P && falling < 1) layers.push(C.laps(P, road, t, ink.width, ink.height, 1 - falling));
     if (falling > 0) layers.push(fallOf(falling)); 
     brush.draw({ width: Math.max(1.15 * d, Math.min(2.6 * d, Math.min(ink.width, ink.height) / 400)), layers: layers });
     walkers(layers, d);
   }
 
-  function dot(x, y, r) { pen.beginPath(); pen.arc(x, y, r, 0, TAU); pen.fill(); }
-  function feet(x, y, d, g, r) { dot(x + Math.cos(g) * 3 * d * r, y + Math.sin(g) * 2.4 * d * r, 1.8 * d * r); dot(x - Math.cos(g) * 3 * d * r, y - Math.sin(g) * 2.4 * d * r, 1.8 * d * r); }
   function walkers(layers, d) {
     const w = hands.width, h = hands.height, rows = $('who').children;
-    pen.clearRect(0, 0, w, h); pen.lineWidth = 0.9 * d;
+    pen.clearRect(0, 0, w, h);
     layers.forEach(function (L) {
-      if (L.falling) {
-        const p = road.on(t);
-        copies.forEach(function (c) { const z = C.apply(c[0], p); pen.fillStyle = 'rgba(' + tone.line + ',' + c[1] * L.fade + ')'; feet(w / 2 + z[0] * L.whole, h / 2 - z[1] * L.whole, d, t * TAU * 280, Math.min(1, c[2] / (L.whole * 0.4))); });
-        return;
-      }
-      const P = L.P, to = function (z) { return [w / 2 + L.mid[0] + z[0] * L.unit, h / 2 - L.mid[1] - z[1] * L.unit]; };
-      const o = to([0, 0]), hub = to(C.bend(P, P.hub));
-      pen.strokeStyle = 'rgba(' + tone.line + ',' + 0.36 * L.fade + ')';
-      pen.beginPath(); pen.moveTo(o[0], o[1]); pen.lineTo(hub[0], hub[1]); pen.stroke();
-      for (let k = 0; k < 4; k++) {
-        const n = Math.floor(t + k / 4), q = road.at(t + k / 4 - n), j = 4 * n - k, tip = to(C.place(P, q.p, 0, j, q.f)), arm = to(C.place(P, q.arm, 0, j, q.f));
-        pen.beginPath(); pen.moveTo(hub[0], hub[1]); pen.lineTo(arm[0], arm[1]); pen.lineTo(tip[0], tip[1]); pen.stroke();
-        pen.fillStyle = 'rgba(' + tone.line + ',' + L.fade + ')'; feet(tip[0], tip[1], d, (t + k / 4) * TAU * 280, 1);
-      }
-      dot(hub[0], hub[1], 2 * d);
-      pen.fillStyle = 'rgba(' + tone.seal.map(function (v) { return Math.round(v * 255); }) + ',' + L.fade + ')'; dot(o[0], o[1], 2.6 * d);
+      if (!L.falling) { window.WithinHands(pen, L, road, t, d, tone); return; }
+      copies.forEach(function (c) {
+        const z = C.apply(c[0], c[3].on(t)), r = Math.min(1, c[2] / (L.whole * 0.4)) * d, g = t * TAU * 280, x = w / 2 + z[0] * L.whole, y = h / 2 - z[1] * L.whole;
+        pen.fillStyle = 'rgba(' + tone.line + ',' + c[1] * L.fade + ')';
+        [1, -1].forEach(function (foot) { pen.beginPath(); pen.arc(x + Math.cos(g) * 3 * r * foot, y + Math.sin(g) * 2.4 * r * foot, 1.8 * r, 0, TAU); pen.fill(); });
+      });
     });
     for (let k = 0; k < 4; k++) {
-      const u = t + k / 4 - Math.floor(t + k / 4), q = road.at(u), i = rows[k].children[0], s = rows[k].children[1], c = tone.css[q.part];
-      const where = road.parts[q.part][1] || (road.id === 'own' ? 'Pause ' + (q.stop.i + 1) : u < 0.5 || road.loop ? 'Going' : 'Home');
+      const n = Math.floor(t + k / 4), u = t + k / 4 - n, walk = road.walkOf(4 * n - k), q = walk.at(u), i = rows[k].children[0], s = rows[k].children[1], c = tone.css[q.part];
+      const where = walk.when ? DAY.format(walk.when) : walk.parts[q.part][1] || (road.id === 'own' ? 'Pause ' + (q.stop.i + 1) : u < 0.5 || road.loop ? 'Going' : 'Home');
       if (i.textContent !== where) i.textContent = where;
       if (s.textContent !== q.stop.name) s.textContent = q.stop.name;
       if (rows[k].dataset.c !== c) { rows[k].dataset.c = c; rows[k].style.setProperty('--c', c); }
@@ -201,7 +183,7 @@
   function ask(v) {
     asking = v; line = null; stale = true;
     stage.classList.toggle('is-drawing', v); stage.classList.remove('has-line'); $('ask').hidden = !v; $('who').hidden = v;
-    if (v) { $('mine').hidden = false; $('about').textContent = 'Draw it on the paper, or open one you recorded. It stays on this device.'; $('road').value = 'own'; }
+    if (v) { $('about').textContent = 'Draw it on the paper, or open a file. Everything happens in your browser, and nothing is uploaded.'; $('road').value = 'own'; }
   }
   function drawLine(d) {
     if (!line) return;
@@ -210,15 +192,26 @@
   }
   function take(points, linger, sorry) {
     const data = points.length > 1 && C.own(points, linger);
-    if (!data) { tell.textContent = sorry; ask(true); return; }
+    if (!data) { tell.textContent = sorry; if (asking) ask(true); return; }
     wanted++; tell.textContent = ''; setRoad(data);
   }
-  function open(file) {
+  // Opened and read right here. This script asks the network for our own nine roads and nothing else.
+  async function openFile(file) {
     if (!file) return;
-    file.text().then(function (text) { take(C.gpx(text), { near: 0.03, ms: 120000 }, 'No walk was found in that file.'); })
-      .catch(function (e) { tell.textContent = 'That file could not be read.'; console.error(e); });
+    const mine = ++wanted;
+    tell.textContent = 'Opening it here, in your browser.';
+    try {
+      if ((await file.slice(0, 2).text()) !== 'PK') { const points = C.gpx(await file.text()); if (mine === wanted) take(points, { near: 0.03, ms: 120000 }, 'That is not a .pilgrim or .gpx file, or there is no walk in it.'); return; }
+      if (!window.DecompressionStream) { tell.textContent = 'This browser is too old to open a .pilgrim file. A newer one can.'; return; }
+      const found = await window.PilgrimFile.open(file), journal = C.journal(found.walks);
+      if (mine !== wanted) return;
+      if (!journal) throw new Error('no walks');
+      miles = found.unit === 'mi'; tell.textContent = ''; t = 0.8; lay(journal);
+    } catch (e) {
+      if (mine !== wanted) return;
+      tell.textContent = e.message === 'no walks' ? 'There are no walks in that file yet.' : 'That file could not be read. Is it the .pilgrim file from the app?';
+    }
   }
-  const spot = function (e) { const b = stage.getBoundingClientRect(); return [e.clientX - b.left, b.top - e.clientY + 0, e.timeStamp, e.clientY - b.top]; };
 
   // ---- hands on the paper ----
 
@@ -244,13 +237,16 @@
   stage.addEventListener('pointercancel', function (e) { if (e.pointerId !== hand) return; hand = hold = null; if (asking) ask(true); });
   stage.addEventListener('wheel', function (e) { if (asking || e.ctrlKey || innerWidth <= 900) return; e.preventDefault(); push(-(e.deltaY + e.deltaX) * 0.0003); }, { passive: false });
   stage.addEventListener('keydown', function (e) { const v = e.key === 'ArrowLeft' ? -0.08 : e.key === 'ArrowRight' ? 0.08 : 0; if (v) { push(v); e.preventDefault(); } });
-  stage.addEventListener('dragover', function (e) { e.preventDefault(); });
-  stage.addEventListener('drop', function (e) { e.preventDefault(); open(e.dataTransfer.files[0]); });
+  // A file can be let go anywhere on the page, and the browser never leaves for it.
+  const carries = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types, 'Files') !== -1; };
+  document.addEventListener('dragover', function (e) { if (!carries(e)) return; e.preventDefault(); document.body.classList.add('is-over'); });
+  document.addEventListener('dragleave', function (e) { if (!e.relatedTarget) document.body.classList.remove('is-over'); });
+  document.addEventListener('drop', function (e) { document.body.classList.remove('is-over'); if (!carries(e)) return; e.preventDefault(); openFile(e.dataTransfer.files[0]); });
 
   $('folds').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) setFold(b.dataset.fold); });
   $('road').addEventListener('change', function (e) { load(e.target.value); });
   $('redraw').addEventListener('click', function () { ask(true); });
-  $('file').addEventListener('change', function (e) { open(e.target.files[0]); e.target.value = ''; });
+  $('file').addEventListener('change', function (e) { openFile(e.target.files[0]); e.target.value = ''; });
   function pause(v) { still = v; $('still').classList.toggle('is-on', v); $('still').setAttribute('aria-label', v ? 'Walk on' : 'Pause'); if (v) settle(); stale = true; }
   $('still').addEventListener('click', function () { pause(!still); });
   $('sound').addEventListener('click', function () { const on = window.WalkSound.toggle(); this.classList.toggle('is-on', on); this.setAttribute('aria-pressed', String(on)); });
@@ -305,11 +301,11 @@
   }
 
   const asked = (location.hash.slice(1).match(/^([a-z]+)-(.+)$/) || []).slice(1);
-  if (C.FOLDS.indexOf(asked[0]) !== -1) { fold = asked[0]; document.querySelectorAll('#folds button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.fold === fold)); }); $('how').textContent = HOW[fold]; }
+  if (C.FOLDS.indexOf(asked[0]) !== -1) { fold = asked[0]; document.querySelectorAll('#folds button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.fold === fold)); }); say(); }
   dye(); size(); pause(still);
   new ResizeObserver(size).observe(stage);
   new IntersectionObserver(function (e) { inSight = e[e.length - 1].isIntersecting; stale = true; }).observe(stage);
   load(ABOUT[asked[1]] && asked[1] !== 'own' ? asked[1] : 'shikoku-88');
   requestAnimationFrame(step);
-  window.Within = { at: function (v) { t = v; stale = true; draw(performance.now()); }, fall: function (way, i, x) { fall.i = i; fall.way = way.map(function (n) { return doors[n]; }); fall.x = x; draw(performance.now()); }, settle: function () { settle(); stale = true; }, fold: setFold, load: load, take: take, get road() { return road; }, get size() { return [inkCanvas.width, inkCanvas.height, fine]; }, get gl() { return brush.gl; } };
+  window.Within = { at: function (v) { t = v; stale = true; draw(performance.now()); }, fall: function (way, i, x) { fall.i = i; let w = 0; fall.way = way.map(function (n) { const d = doorsOf(w)[n]; w = d.kid; return d; }); fall.x = x; draw(performance.now()); }, settle: function () { settle(); stale = true; }, fold: setFold, load: load, take: take, open: openFile, get road() { return road; }, get size() { return [inkCanvas.width, inkCanvas.height, fine]; }, get gl() { return brush.gl; } };
 })();
