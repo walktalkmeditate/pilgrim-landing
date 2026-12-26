@@ -44,7 +44,8 @@ const BASELINE_KB = {
   // NOAA one (js/sunpath-math.js +0.05).
   // -2.97 (109.56): the shared css/styles.css lost the Reliquary's rules (-3.24); net of +0.27 of earlier drift.
   // -5.20 (104.36): the walker in the margin went home, and left css/styles.css and js/main.js lighter; with 1.15 of earlier drift.
-  'daylight/index.html':                       104.36,
+  // -0.62, and -0.69 for each turning page: css/styles.css lost the little Sun Path globe the homepage wore (2026-12-26).
+  'daylight/index.html':                       103.74,
   // The turning pages. +0.07 each: the same series, and the subsolar
   // caption printing the equator as 0.0° (js/sunpath-math.js +0.05,
   // js/sunpath.js +0.02); 2028's were added by scripts/sunpath/year.mjs on
@@ -86,22 +87,22 @@ const BASELINE_KB = {
   // and links between the four globe views. The catalogue is fetched by the chart.
   // +0.19 to +0.20 each for entry points into the on-demand local horizon.
   // -3.96 to -4.01 each: the walker in the margin went home, and left css/styles.css and js/main.js lighter.
-  'sunpath/2026-spring-equinox/index.html':    120.44,
-  'sunpath/2026-summer-solstice/index.html':   124.73,
-  'sunpath/2026-autumn-equinox/index.html':    124.49,
-  'sunpath/2026-winter-solstice/index.html':   121.77,
-  'sunpath/2027-spring-equinox/index.html':    121.67,
-  'sunpath/2027-summer-solstice/index.html':   124.84,
-  'sunpath/2027-autumn-equinox/index.html':    124.28,
-  'sunpath/2027-winter-solstice/index.html':   122.07,
-  'sunpath/2028-spring-equinox/index.html':    121.84,
-  'sunpath/2028-summer-solstice/index.html':   124.91,
-  'sunpath/2028-autumn-equinox/index.html':    124.07,
-  'sunpath/2028-winter-solstice/index.html':   121.92,
+  'sunpath/2026-spring-equinox/index.html':    119.75,
+  'sunpath/2026-summer-solstice/index.html':   124.04,
+  'sunpath/2026-autumn-equinox/index.html':    123.80,
+  'sunpath/2026-winter-solstice/index.html':   121.08,
+  'sunpath/2027-spring-equinox/index.html':    120.98,
+  'sunpath/2027-summer-solstice/index.html':   124.15,
+  'sunpath/2027-autumn-equinox/index.html':    123.59,
+  'sunpath/2027-winter-solstice/index.html':   121.38,
+  'sunpath/2028-spring-equinox/index.html':    121.14,
+  'sunpath/2028-summer-solstice/index.html':   124.22,
+  'sunpath/2028-autumn-equinox/index.html':    123.38,
+  'sunpath/2028-winter-solstice/index.html':   121.23,
   // +0.05 (68.75): the same series (js/sunpath-math.js +0.05).
   // -3.27 (65.48): the shared css/styles.css lost the Reliquary's rules (-3.24).
   // -5.20 (60.28): the walker in the margin went home, and left css/styles.css and js/main.js lighter; with 1.15 of earlier drift.
-  'moonpath/index.html':                        60.28,
+  'moonpath/index.html':                        59.66,
   // +9.39: traces real glyphs. css/traces-glyphs.css (2.71), js/traces-cairn.js
   // (3.74), js/traces-glyphs.js (2.18) and the inline wisp (1.35), less the
   // rules this removed from styles.css. The seven cairn paintings (20.1 KB
@@ -278,7 +279,9 @@ const BASELINE_KB = {
   // +1.95 (191.21): the moon we all walked hangs under the collective trail once a few nights of walks are in it (js/trail-moon.js, index.html); its brush loads only then, near the screen
   // +0.73 (191.94): kilometers or miles is one choice for the trail's numbers and the moon's, kept for the next visit (js/units.js)
   // +0.24 (193.83): the film and the walker who opens it (js/film.js, css/film.css), less the walker in the margin.
-  'index.html':                                 193.83,
+  // -1.18 (192.65): the little Sun Path globe went (js/home-sunpath-teaser.js, css/styles.css) and today's road as a fractal came
+  // (js/home-spiral.js 1.77). What draws it, 13.6 KB with /within's core and brush, and its road, 5 KB, load only as it nears.
+  'index.html':                                 192.65,
   // +1.35 (49.08): the walk's pure core — rest folding, header copy, seals, kanji (js/walk-core.js +1.70, js/walk.js -0.29).
   // +1.03 (50.11): a long rest is one still place — the stillness card, its turning lines and the inked ring (js/walk.js +0.77, css/walk.css +0.26).
   // +1.18 (51.29): finished pilgrimages close into seals that unfold their path (js/walk.js +0.95, css/walk.css +0.23).
@@ -311,10 +314,10 @@ const BASELINE_KB = {
   // +0.66 (104.03): the alive round's deferred pass — what passed between days read in the list, a season's kanji standing off a sacred place's name, the wash lifting past the road's foot, the falls' hiss fading without a click, Listen offered only once it can sound, a shower named in the moon's label, the still sky repainted on a theme switch (js/walk-road.js +0.34, js/walk-sound.js +0.11, js/walk-opening.js +0.07, css/walk-road.css +0.06, js/walk-road-core.js +0.03, js/walk-sky-life.js +0.02, walk.html +0.01).
   // -3.16 (100.87): the shared css/styles.css lost the Reliquary's rules (-3.24); net of +0.08 of earlier drift.
   // -5.20 (95.66): the walker in the margin went home, and left css/styles.css and js/main.js lighter; with 1.15 of earlier drift.
-  'walk.html':                                  95.66,
+  'walk.html':                                  95.04,
   // -3.16 (31.23): the shared css/styles.css lost the Reliquary's rules (-3.24); net of +0.08 of earlier drift.
   // -5.20 (26.03): the walker in the margin went home, and left css/styles.css and js/main.js lighter; with 1.15 of earlier drift.
-  'guide.html':                                 26.03,
+  'guide.html':                                 25.41,
   // -3.16 (29.09): the shared css/styles.css lost the Reliquary's rules (-3.24); net of +0.08 of earlier drift.
   // -5.20 (23.88): the walker in the margin went home, and left css/styles.css and js/main.js lighter; with 1.15 of earlier drift.
   'compare.html':                               23.88,
@@ -345,6 +348,15 @@ const BASELINE_KB = {
   // +2.71 (14.25): js/sheet.js now holds the paper too, which this page does not use.
   // +0.78 (15.03): and it is kept here too (js/units.js, js/moon-page.js).
   'moon.html':                                  18.90,
+  // The walk inside the walk: the roads' math (js/within-core.js 10.61), what is on the paper (js/within-scene.js 5.75), the brush on
+  // the graphics card (js/within-gl.js 5.09), pictures, prints and films to keep (js/within-keep.js 2.44), the reader of .pilgrim files
+  // (js/pilgrim-file.js 2.03), the page (js/within.js 10.75, css/within.css 3.02) and /walk's bells.
+  // A road is another 2 to 8 KB, one at a time, and a made-up year 100 KB, only if asked for.
+  // +14.53 (30.12): touching a place, a road that grows, snow, two people, the wander, and what can be kept.
+  // +3.08 (44.65): the patterns and the buttons are drawn, most patterns from their own curves.
+  // +0.92 (47.73): the nine roads named in words, and what the page is told to machines.
+  // +1.62 (48.65): a film has its bells.
+  'within.html':                                50.27,
   // The film's own page: its paper, js/film.js and css/film.css. The films (5 MB each) come only when asked for.
   'film.html':                                 6.93,
   // The year scroll. Its twelve paintings (740 KB) are pictures and load as they near the screen.

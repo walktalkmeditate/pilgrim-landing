@@ -12,6 +12,7 @@ Built with plain HTML, CSS, and JS. No build step. No dependencies.
 
 - **The field** — the hero is a living ink painting in raw WebGL: susuki grass combed by gusts, a path that begins under "begin walking", and the real moon (and the sun's warmth) roughly where they stand at your local hour. Your movement is wind (a flick is a gust, a still cursor still air, a scroll a gust up the path), a tap sends a ring of wind out, and scrolling walks you up the path. In daylight, a break in the clouds sends a pool of light over the plumes and across the bend once. The field is the season's — snow and bowed stalks in winter, petals in spring, fireflies on summer nights, plumes in autumn — and a lantern walks the far path for each person walking right now. Your path wears in a little each day you return (counted on your device only), and on the real nights of the year's meteor showers an occasional meteor crosses the sky. A still painting under `prefers-reduced-motion`; the plain hero without WebGL
 - **The film** — a walker in a red hat stands under the hero's words. Tapping them washes the page to bare paper and they walk on into a 30-second ink film (`js/film.js`, also at `/film`), which ends by inviting you to draw. The films are made in pilgrim-ios, `docs/app-store/header`
+- **Today's road as a fractal** — under the collective trail, the road it shows is wound into a shell (`js/home-spiral.js`), which leads to `/within`: nine pilgrim roads in seven patterns, each place on them open to a touch; your own walks from the app's `.pilgrim` export, growing year by year, or two people's in one whirlpool; and a picture, a print or a short film with its bells to keep. All of it happens in the browser, with nothing uploaded
 - **Page cairn** — one stone for each day you come back, laid when you reach the page's end (kept on your device only). Touching it plays a whisper
 - **Seasonal color engine** — colors shift based on the current season and time of day
 - **Moon phase** — computed from the synodic month cycle, rendered as canvas
@@ -53,6 +54,12 @@ The script refuses to publish when the working artifact differs from a fresh bak
 **The `--remote` flag on `wrangler r2 object put` is load-bearing.** Without it wrangler writes to its local emulator, prints the same success line, and nothing reaches the CDN. The script always passes it — if you ever run the upload by hand, pass it too.
 
 Bucket cache status is `DYNAMIC`, so an upload is live immediately and needs no purge. The published object carries `access-control-allow-origin: https://pilgrimapp.org`; from any other origin (a local server, a preview host) the CDN fetch fails and the pages fall back to the committed copy. That is the fallback working, not a bug.
+
+## The roads in /within
+
+`assets/within/` holds nine pilgrimage roads as one line each, with the temples, oji or nights' rests along them. Run `node scripts/bake-within.js` when the sibling `../open-pilgrimages` geometry changes (set `OPEN_PILGRIMAGES` to use another checkout). Output is deterministic, so a second run leaves `git diff assets/within/` clean. The distances in `js/within.js` are the baked ones; `js/within-page.test.js` holds them together.
+
+`assets/within/a-year.pilgrim` is a made-up year of walks for visitors who have none, set in the open Atlantic so it is nobody's. `node scripts/bake-a-year.js` writes it, the same bytes every time.
 
 ## Darkness data
 

@@ -1,0 +1,134 @@
+/* The walk inside the walk. Loaded after walkers-base.css by within.html alone.
+   --paper and the four inks are set in js/within-core.js too, for the canvas. */
+
+:root { --paper: #F5F0E8; --ink: #2C241E; --soft: #5E5953; --line: rgba(44, 36, 30, .28); color-scheme: light; }
+:root[data-theme="dark"] { --paper: #13110E; --ink: #F0EBE1; --soft: #B9B0A3; --line: rgba(240, 235, 225, .28); color-scheme: dark; }
+
+body.within { margin: 0; background: var(--paper); color: var(--ink); font: 400 20px/1.42 'Cormorant Garamond', Georgia, serif; --fog: var(--soft); --stone: var(--ink); }
+body.within *, body.within *::before, body.within *::after { box-sizing: border-box; min-width: 0; }
+body.within [hidden] { display: none; }
+body.within .walkers-back { position: absolute; }
+/* Without WebGL 2 only the words are left. */
+.is-bare :is(.stage, .folds, .road, .hint, #who, .tools, .bring) { display: none; }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 404px; min-height: 100vh; min-height: 100svh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.stage:active { cursor: grabbing; }
+.stage.is-drawing { cursor: crosshair; touch-action: none; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The drawing goes out softly where the words begin. */
+.stage::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 72px; background: linear-gradient(to left, var(--paper), transparent); pointer-events: none; }
+#ask { position: absolute; inset: 0; margin: auto; height: max-content; padding: 0 24px; text-align: center; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.25; pointer-events: none; transition: opacity .5s; }
+.has-line #ask { opacity: 0; }
+
+.words { align-self: center; padding: 72px 40px 40px 48px; }
+.words h1 { margin: 0 0 18px; font-weight: 400; font-size: 42px; line-height: 1.04; text-wrap: balance; }
+.words p { margin: 0 0 12px; }
+#about, #how { min-height: 4.26em; }
+
+.within button, .within select, .open { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; margin: 0; padding: 0; min-height: 44px; cursor: pointer; }
+.within :is(button, select, a, .stage):focus-visible, .open:focus-within { outline: 2px solid var(--soft); outline-offset: 3px; }
+.folds { display: grid; grid-template-columns: repeat(7, auto); justify-content: space-between; margin: 14px 0; }
+/* A drawing with its word beneath it. */
+:is(.folds, .marks) button, .marks .two span { display: grid; justify-items: center; align-content: center; gap: 5px; }
+.within :is(.folds, .marks) button { min-height: 66px; color: var(--soft); font-size: 15px; line-height: 1.1; text-decoration: none; white-space: nowrap; transition: color .3s; }
+.within :is(.folds, .marks) button:is(:hover, .is-on, [aria-pressed="true"]) { color: var(--ink); }
+.within .marks button:disabled { opacity: .35; color: var(--soft); cursor: default; }
+.words svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.folds svg { width: 35px; height: 35px; stroke-width: 1.4; }
+.within .folds button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+/* The one that is chosen is drawn as you watch. */
+@media (prefers-reduced-motion: no-preference) { .folds [aria-pressed="true"] path { animation: draw 1.8s ease-out; } }
+@keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+
+.road { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px; border-block: 1px solid var(--line); }
+.road span { color: var(--soft); }
+.road select { width: 100%; min-height: 52px; appearance: none; -webkit-appearance: none; text-align: right; text-align-last: right; padding-right: 20px; background: linear-gradient(45deg, transparent 50%, currentColor 50%) right 6px center / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 50%) right 0 center / 6px 6px no-repeat; }
+.road option { color: #2C241E; background: #F5F0E8; }
+.open { position: relative; display: inline-flex; align-items: center; }
+.open input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.open, .tools button { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line); text-underline-offset: 6px; }
+.open:hover, .tools button:hover { text-decoration-color: currentColor; }
+
+.years { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.years button { color: var(--soft); }
+.years button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 7px; }
+.hint { margin: 14px 0 0 !important; font-size: 17px; color: var(--soft); }
+#who { list-style: none; margin: 4px 0 6px; padding: 0; }
+#who button { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; width: 100%; min-height: 32px; align-items: center; text-align: left; line-height: 1.3; }
+#who i { min-width: 60px; color: var(--c); }
+#who i:empty { display: none; }
+#who i:empty + span { grid-column: 1 / -1; color: var(--c); }
+#who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#who button:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line); text-underline-offset: 5px; }
+
+.tools { display: flex; flex-wrap: wrap; column-gap: 24px; }
+/* Both words are always laid out, so the row never moves when one takes the other's place. */
+.two { display: inline-grid; align-items: center; text-align: left; }
+.two span { grid-area: 1 / 1; }
+.two span:last-child, .two.is-on span:first-child { visibility: hidden; }
+.two.is-on span:last-child { visibility: visible; }
+/* Its line is always there, so nothing below it moves when something is said. */
+#tell { min-height: 1.42em; }
+.keep button { font-variant-numeric: lining-nums tabular-nums; }
+.marks { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 0; }
+.keep > span { place-self: center; color: var(--soft); font-style: italic; }
+
+/* A place that was touched, over the drawing. */
+#ink, #hands { transition: opacity .7s ease; }
+.is-held #ink { opacity: .1; }
+.is-changing :is(#ink, #hands) { opacity: 0; }
+.card { position: absolute; inset: auto 0 0; padding: 0 24px max(26px, env(safe-area-inset-bottom)); text-align: center; animation: rise .8s ease both .25s; }
+.card h2 { margin: 0 0 4px; font-weight: 400; font-size: 32px; line-height: 1.12; text-wrap: balance; }
+.card [lang=ja] { font-size: .72em; color: var(--soft); white-space: nowrap; }
+.card p { max-width: 32em; margin: 0 auto 6px; text-wrap: balance; }
+.card :is(p, span):empty { display: none; }
+#card-said { color: var(--soft); }
+#card-ask { font-style: italic; font-size: 23px; line-height: 1.3; margin-top: 10px; }
+.card .tools { justify-content: center; margin: 0 auto; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+#when, #where { position: absolute; inset: auto 0 28px; margin: 0; text-align: center; font-size: 26px; pointer-events: none; }
+#where { font-size: 20px; color: var(--soft); }
+.is-held :is(#when, #where) { opacity: 0; }
+
+/* Left to itself, it has the whole screen. */
+.is-wandering { overflow: hidden; cursor: none; }
+.is-wandering main { display: block; }
+.is-wandering .stage { position: fixed; inset: 0; z-index: 50; height: 100%; cursor: none; background: var(--paper); }
+.is-wandering :is(.words, .walkers-back) { visibility: hidden; }
+.is-wandering .stage::after { display: none; }
+
+#own { margin-top: 26px; }
+.stores a { display: inline-block; margin-right: 24px; line-height: 44px; }
+.bring { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.bring h2 { margin: 0 0 10px; font-weight: 400; font-size: 28px; line-height: 1.1; }
+#ask small, .over small { font-size: .62em; color: var(--soft); }
+/* A file held over the page. */
+.over { position: fixed; inset: 0; z-index: 40; display: grid; place-content: center; margin: 0; padding: 24px; text-align: center; font-size: clamp(34px, 5vw, 56px); line-height: 1.15; background: color-mix(in srgb, var(--paper) 88%, transparent); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; pointer-events: none; }
+.is-over .over { opacity: 1; visibility: visible; }
+
+.after { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.small { font-size: 16px; color: var(--soft); }
+body.within .words a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+@media (max-width: 900px) {
+  main { display: block; }
+  /* The drawing stays in sight while the words go by beneath it, so a choice is seen as it is made. */
+  .stage { z-index: 1; height: min(100vw, 56svh); background: var(--paper); }
+  .stage::after { inset: 100% 0 auto; width: auto; height: 22px; background: linear-gradient(var(--paper), transparent); }
+  body.within .walkers-back { z-index: 2; }
+  .words { max-width: 34rem; margin: 0 auto; padding: 14px 24px 48px; }
+  .words h1 { font-size: 34px; margin-bottom: 14px; }
+  .card { padding-bottom: 6px; }
+  .card h2 { font-size: 25px; }
+  .card p { font-size: 17px; line-height: 1.3; margin-bottom: 2px; }
+  #card-ask { font-size: 18px; margin-top: 3px; }
+  /* While a place is open it has more of the screen, and what it says has room. */
+  .stage.is-held { height: 82svh; }
+  .stage { transition: height .5s ease; }
+  #when { bottom: 6px; font-size: 21px; }
+  #about, #how { min-height: 0; }
+}
+@media (max-width: 370px) { .within .folds button { font-size: 13.5px; } .folds svg { width: 30px; height: 30px; } }
+@media (max-width: 900px) and (max-height: 520px) { .stage { position: relative; height: 92svh; } }
+@media (prefers-reduced-motion: reduce) { .within * { transition: none; animation: none; } }

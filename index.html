@@ -989,16 +989,17 @@
       font-size: 1.125rem;
     }
 
-    .trail-credit {
-      margin-top: var(--padding-xl);
-      text-align: center;
-      font-family: var(--font-ui);
-      font-size: 0.6875rem;
-      color: var(--ink-fog);
-      opacity: 0.7;
-    }
-
-    .trail-credit a { color: inherit; }
+    /* The road above as a fractal, and the way to /within. */
+    .home-spiral { margin: calc(var(--padding-xl) * -0.9) 0 0; padding: 0 1.25rem; text-align: center; }
+    .home-spiral a { position: relative; display: inline-block; width: min(84vw, 23rem); border-bottom: 0; color: var(--ink); text-decoration: none; }
+    .home-spiral a:hover { border-bottom: 0; }
+    .home-spiral canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; opacity: 0; transition: opacity 2.4s ease; }
+    .home-spiral canvas + canvas { position: absolute; inset: 0 0 auto; }
+    .home-spiral .is-drawn canvas { opacity: 1; }
+    .home-spiral .is-bare canvas { display: none; } /* nothing to draw with, or nothing to draw: the words are enough */
+    .home-spiral span { display: inline-block; margin-top: 0.4rem; padding-bottom: 1px; border-bottom: 1px solid var(--stone); font-family: var(--font-display); font-size: 1.125rem; transition: var(--transition-colors); }
+    .home-spiral a:hover span, .home-spiral a:focus-visible span { border-bottom-color: var(--ink); }
+    @media (prefers-reduced-motion: reduce) { .home-spiral canvas { transition: none; } }
 
     @media (max-width: 760px) {
       .trail {
@@ -2066,19 +2067,18 @@
       <div class="trail-passport trail-info" id="trail-passport" role="group" aria-label="Every road, and how often we have walked it together"></div>
       <p class="trail-tomorrow trail-info" id="trail-tomorrow"></p>
       <p class="trail-moon trail-info"><a href="/moon" data-umami-event="trail-open-moon">See this moon, painted from everyone's walks</a></p>
-      <p class="trail-credit trail-info"><em>route data: <a href="https://github.com/walktalkmeditate/open-pilgrimages" target="_blank" rel="noopener noreferrer">open-pilgrimages</a> &middot; ODbL &middot; skies: <a href="https://ig.fz.ax/" target="_blank" rel="noopener noreferrer">ig.fz.ax</a> &middot; CC0</em></p>
     </section>
 
     <!-- ==========================================
-         10b. The almanac — the live Sun Path globe, then all three
-              instruments as a quiet index. The walk's last stop.
+         10b. Today's road as a fractal, which leads to /within, and the
+              almanac: all three instruments as a quiet index. The
+              walk's last stop.
          ========================================== -->
+    <p class="home-spiral">
+      <a href="/within" data-umami-event="click-within-spiral"><canvas id="home-spiral" width="640" height="640" aria-hidden="true"></canvas><span id="home-spiral-words">A road, walked inside itself</span></a>
+    </p>
+
     <aside class="home-almanac" aria-label="The almanac">
-      <div class="home-sunpath">
-        <a href="/sunpath" class="home-sunpath-link" aria-label="Sun Path — where light meets land, right now" data-umami-event="click-sunpath-teaser">
-          <span class="home-sunpath-globe" id="home-sunpath-globe" aria-hidden="true"></span>
-        </a>
-      </div>
       <p class="home-almanac-lede">The almanac: quiet instruments for the sky you walk under.</p>
       <ul class="home-almanac-index">
         <li>
@@ -2182,7 +2182,7 @@
   <script src="js/turnings.js"></script>
   <script src="js/universe.js"></script>
   <script src="js/main.js"></script>
-  <script src="js/home-sunpath-teaser.js" defer></script>
+  <script src="js/home-spiral.js" defer></script>
   <script src="js/collective-routes.js"></script>
   <script src="js/units.js"></script>
   <script src="js/collective-trail.js"></script>

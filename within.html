@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function () {
+      var p = location.pathname;
+      if (p.endsWith('.html') && p !== '/404.html') {
+        history.replaceState(null, '',
+          p.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+          + location.search + location.hash);
+      }
+      var m = document.cookie.match(/(?:^|;\s*)theme=(light|dark|star)\b/), t = m && m[1];
+      try { t = t || localStorage.getItem('theme'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The walk inside the walk: pilgrim roads as fractals · Pilgrim</title>
+  <meta name="description" content="Nine pilgrim roads, from the Camino to Shikoku’s 88 temples, drawn as endless fractals. Turn your own walks into one too, with nothing uploaded.">
+  <link rel="canonical" href="https://pilgrimapp.org/within">
+  <meta name="robots" content="max-image-preview:large">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The walk inside the walk">
+  <meta property="og:description" content="Nine real pilgrim roads, drawn without end. At every place a pilgrim stops, the whole road is walked again, small.">
+  <meta property="og:url" content="https://pilgrimapp.org/within">
+  <meta property="og:site_name" content="Pilgrim">
+  <meta property="og:image" content="https://pilgrimapp.org/assets/og-within.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A drawing of the pilgrim road around Shikoku in colored ink, walked over and over, each lap smaller than the last, winding into a shell. Beside it: The walk inside the walk. A real road past 88 temples. At each one, the whole road again, small.">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The walk inside the walk">
+  <meta name="twitter:description" content="Nine real pilgrim roads, drawn without end. At every place a pilgrim stops, the whole road is walked again, small.">
+  <meta name="twitter:image" content="https://pilgrimapp.org/assets/og-within.png">
+  <meta name="twitter:image:alt" content="A drawing of the pilgrim road around Shikoku in colored ink, walked over and over, each lap smaller than the last, winding into a shell. Beside it: The walk inside the walk. A real road past 88 temples. At each one, the whole road again, small.">
+
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/pilgrim-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {"@type": "WebSite", "@id": "https://pilgrimapp.org#website", "url": "https://pilgrimapp.org", "name": "Pilgrim"},
+      {"@type": "Organization", "@id": "https://pilgrimapp.org#org", "name": "Walk Talk Meditate", "url": "https://walktalkmeditate.org"},
+      {"@type": "WebPage", "@id": "https://pilgrimapp.org/within#page", "url": "https://pilgrimapp.org/within", "name": "The walk inside the walk", "description": "Nine pilgrim roads, from the Camino to Shikoku’s 88 temples, drawn as endless fractals. Turn your own walks into one too, with nothing uploaded.", "inLanguage": "en", "isPartOf": {"@id": "https://pilgrimapp.org#website"}, "publisher": {"@id": "https://pilgrimapp.org#org"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://pilgrimapp.org/assets/og-within.png", "width": 1200, "height": 630}, "about": [{"@type": "Thing", "name": "Shikoku Pilgrimage", "sameAs": "https://en.wikipedia.org/wiki/Shikoku_Pilgrimage"}, {"@type": "Thing", "name": "Camino de Santiago", "sameAs": "https://en.wikipedia.org/wiki/Camino_de_Santiago"}, {"@type": "Thing", "name": "Kumano Kodō", "sameAs": "https://en.wikipedia.org/wiki/Kumano_Kod%C5%8D"}, {"@type": "Thing", "name": "St. Olav’s Way", "sameAs": "https://en.wikipedia.org/wiki/St._Olav%27s_Way"}, {"@type": "Thing", "name": "Fractal art", "sameAs": "https://en.wikipedia.org/wiki/Fractal_art"}], "mainEntity": {"@id": "https://pilgrimapp.org/within#app"}},
+      {"@type": "WebApplication", "@id": "https://pilgrimapp.org/within#app", "name": "The walk inside the walk", "url": "https://pilgrimapp.org/within", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "browserRequirements": "WebGL 2", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["Nine pilgrim roads in seven fractal patterns", "Draws your own walks from a .pilgrim or .gpx file, in the browser", "Saves a picture, a print or a short film with bells"], "publisher": {"@id": "https://pilgrimapp.org#org"}},
+      {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Pilgrim", "item": "https://pilgrimapp.org"}, {"@type": "ListItem", "position": 2, "name": "The walk inside the walk"}]}
+    ]
+  }
+  </script>
+
+  <script defer src="https://analytics.walktalkmeditate.org/script.js" data-website-id="29086588-fb14-43db-84b6-2528fa3f47fa" data-exclude-hash="true"></script>
+
+  <link rel="stylesheet" href="/css/walkers-base.css">
+  <link rel="stylesheet" href="/css/within.css">
+</head>
+<body class="walker within">
+
+  <a href="/" class="walkers-back">&larr; pilgrimapp.org</a>
+
+  <main>
+    <div class="stage" id="stage" tabindex="0" role="group" aria-label="The drawing. Press Enter to touch the place where the first walker is, or the arrow keys to walk back and on.">
+      <canvas id="ink" role="img" aria-label="Four walkers drawing one road again and again. Each finished lap grows smaller."></canvas>
+      <canvas id="hands" aria-hidden="true"></canvas>
+      <p id="ask" hidden>Draw a walk, in one line.<br>Linger wherever you would stop.<br><small>Or drop your .pilgrim file here.</small></p>
+      <p id="when" aria-hidden="true"></p>
+      <p id="where" aria-hidden="true"></p>
+      <div class="card" id="card" role="group" aria-labelledby="card-name" aria-describedby="card-said card-ask" hidden>
+        <h2><span id="card-name"></span> <span id="card-ja" lang="ja"></span></h2>
+        <p id="card-said"></p>
+        <p id="card-ask"></p>
+        <p class="tools"><button type="button" id="card-fall">Fall in here</button><button type="button" id="card-back">Fold it back</button></p>
+      </div>
+    </div>
+    <p class="over" aria-hidden="true">Let go.<br><small>It opens here, in your browser. Nothing is uploaded.</small></p>
+
+    <section class="words">
+      <h1>The walk inside the&nbsp;walk</h1>
+      <p id="about">1,141 km around an island, past 88 temples. At each one the walkers stop and walk the whole island again, small.</p>
+      <p id="how">Every lap they finish grows smaller, winding in toward the first step.</p>
+
+      <div class="folds" id="folds" role="group" aria-label="How the paper moves">
+        <button type="button" data-fold="shell" aria-pressed="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M37.5 8.2c-1.9-.8-7.5-4.3-11.2-5-3.7-.6-7.8-.1-11.1 1-3.2 1-6.3 3.2-8.4 5.5-2.1 2.3-3.6 5.4-4.3 8.1-.7 2.8-.5 5.9 .1 8.4 .6 2.5 2.1 4.9 3.7 6.6 1.6 1.7 3.9 3 5.9 3.7 2 .7 4.4 .7 6.3 .4 1.9-.4 3.8-1.4 5.1-2.5 1.4-1.1 2.5-2.7 3.1-4.2 .6-1.5 .8-3.2 .6-4.7-.2-1.4-.8-2.9-1.6-4-.7-1.1-1.9-2-2.9-2.5-1.1-.5-2.4-.8-3.5-.7-1.1 0-2.3 .4-3.1 .9-.9 .6-1.6 1.4-2.1 2.2-.4 .7-.7 1.7-.7 2.5 0 .9 .2 1.7 .6 2.4 .3 .7 .9 1.3 1.4 1.6 .6 .4 1.3 .7 1.9 .7 .7 .1 1.3-.1 1.8-.3 .6-.2 1-.6 1.4-1 .3-.4 .5-.9 .6-1.4 0-.4 0-.9-.2-1.3-.1-.4-.4-.8-.6-1.1-.3-.2-.7-.4-1.1-.5-.3-.1-.7-.1-1 0-.3 .1-.7 .4-.8 .5M36.5 7.4c-.8 1.4-2.3 6.1-4.4 8.1-2.1 2.1-6.9 3.5-8.2 4.1M22.4 2.9c.2 1.4 1.5 5.6 1.1 8.1-.5 2.6-3.3 6.1-3.9 7.3M9.9 6.9c.8 .9 4 3.3 5 5.4 1 2.1 .8 6 .9 7.2M2.9 16.3c1.1 .2 4.6 .3 6.4 1.3 1.8 1 3.7 3.9 4.4 4.7M2.7 26.7c.9-.4 3.5-2.2 5.3-2.4 1.8-.2 4.7 1 5.6 1.2M7.9 34.3c.5-.8 1.4-3.4 2.6-4.4 1.2-1.1 3.9-1.8 4.7-2.1M15.6 37.1c0-.8-.7-3.1-.4-4.6 .4-1.4 2-3.2 2.3-3.9M22.7 35.1c-.5-.5-2.2-1.8-2.7-3-.5-1.2-.3-3.4-.3-4.1M26.7 30.1c-.6-.1-2.5-.3-3.5-.9-.9-.6-1.9-2.2-2.3-2.7M27.1 24.4c-.5 .2-2 1.1-3 1.1-1 .1-2.6-.6-3.1-.7"/></svg>Shell</button>
+        <button type="button" data-fold="whirlpool" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M23.7 15.1c0-.1 .2-.4 .4-.5 .1-.1 .4-.2 .6-.2 .2-.1 .5-.1 .8 0 .2 .1 .5 .3 .7 .5 .1 .2 .3 .5 .4 .8 0 .3 0 .6 0 .9-.1 .3-.3 .6-.5 .9-.2 .2-.5 .4-.8 .5-.2 .2-.6 .2-.9 .2-.3 0-.7 0-1-.1-.3-.2-.6-.3-.9-.6-.3-.2-.6-.5-.9-.9-.2-.4-.4-.8-.6-1.4-.1-.5-.3-1.1-.2-1.8 0-.8 .1-1.6 .5-2.5 .4-.9 1-2.1 2-2.9 .9-.8 2.4-1.8 3.9-2 1.5-.3 3.6-.2 5.1 .5 1.6 .7 3.3 2.2 4.2 3.7 .9 1.6 1.2 3.9 1 5.6-.2 1.7-1.2 3.4-2.1 4.5-.9 1.2-2.4 2-3.5 2.5-1.2 .5-2.5 .6-3.6 .7-1 0-2.1-.3-2.9-.5-.9-.3-1.7-.6-2.4-1-.8-.4-1.4-.9-2.1-1.4-.7-.5-1.3-1-2-1.5-.7-.5-1.4-1-2.3-1.4-.8-.4-1.8-.9-2.9-1.1-1.2-.2-2.6-.4-4-.1-1.4 .4-3.2 1-4.4 2.2-1.2 1.2-2.4 3.1-2.8 4.9-.4 1.7-.1 4 .7 5.5 .7 1.6 2.3 3.1 3.7 3.9 1.4 .9 3.2 1.1 4.5 1 1.4 0 2.7-.5 3.7-1.1 1-.5 1.8-1.3 2.4-2 .6-.7 .9-1.5 1.2-2.2 .3-.7 .4-1.3 .4-1.9 .1-.6 0-1.2-.1-1.6-.1-.5-.2-.9-.4-1.3-.1-.4-.3-.7-.6-1-.2-.3-.5-.6-.7-.8-.3-.2-.6-.3-.9-.4-.4-.1-.7-.1-1-.1-.3 0-.7 .1-.9 .2-.3 .2-.6 .4-.8 .6-.2 .3-.3 .6-.4 .9 0 .3 0 .6 0 .9 .1 .2 .3 .5 .5 .7 .1 .2 .4 .4 .6 .5 .2 .1 .5 .1 .7 .1 .2 0 .4-.1 .6-.2 .2-.1 .4-.3 .4-.4"/></svg>Whirlpool</button>
+        <button type="button" data-fold="bloom" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M20 20C28 19.1 38.2 21.7 36.2 26.7 34.1 31.6 25 26.2 20 20M20 20C26.2 25 31.7 34.1 26.7 36.1 21.8 38.2 19.2 28 20 20M20 20C20.9 28 18.3 38.2 13.3 36.2 8.4 34.1 13.8 25 20 20M20 20C15 26.2 5.9 31.7 3.9 26.7 1.8 21.8 12 19.2 20 20M20 20C12 20.9 1.8 18.3 3.8 13.3 5.9 8.4 15 13.8 20 20M20 20C13.8 15 8.3 5.9 13.3 3.9 18.2 1.8 20.8 12 20 20M20 20C19.1 12 21.7 1.8 26.7 3.8 31.6 5.9 26.2 15 20 20M20 20C25 13.8 34.1 8.3 36.1 13.3 38.2 18.2 28 20.8 20 20"/></svg>Bloom</button>
+        <button type="button" data-fold="fern" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M24.1 37.5c-.6-1.4-2.5-5.9-3.3-8.4-.8-2.6-1.1-4.9-1.4-7-.2-2.1-.1-3.9 0-5.5 .1-1.7 .4-3.1 .7-4.3 .3-1.3 .8-2.3 1.2-3.3 .4-.9 .9-1.6 1.3-2.3 .5-.6 .9-1.1 1.4-1.6 .4-.4 .9-.7 1.3-1 .4-.3 .8-.5 1.1-.6 .4-.2 .7-.3 1-.4 .3 0 .5-.1 .8-.1 .2 0 .4 0 .6 0 .2 .1 .3 .1 .5 .1 .1 .1 .3 .2 .3 .2M22.1 33.1c-1-.1-4.3 0-6.1-.5-1.9-.6-3.9-2.3-4.7-2.7M22.1 33.1c.8-.7 3.3-2.9 4.3-4.5 1-1.6 1.4-4.2 1.7-5.1M20.2 26.8c-.9-.2-4.1-.6-5.8-1.3-1.6-.8-3.3-2.7-4-3.2M20.2 26.8c.8-.6 3.5-2.3 4.7-3.7 1.1-1.3 1.9-3.8 2.3-4.5M19.4 21.5c-.8-.3-3.3-1-4.6-1.8-1.2-.8-2.4-2.5-2.9-3.1M19.4 21.5c.7-.4 3.1-1.5 4.2-2.5 1.1-1 2-2.8 2.4-3.4M19.3 17c-.5-.3-2.5-1.1-3.5-2-.9-.8-1.6-2.3-2-2.8M19.3 17c.7-.2 2.8-.8 3.8-1.5 1-.6 2-2.1 2.4-2.5M19.8 13.4c-.4-.3-1.9-1.3-2.6-2-.6-.8-1.1-2.1-1.3-2.6M19.8 13.4c.6-.1 2.3-.3 3.3-.8 .9-.4 1.8-1.4 2.2-1.7M20.7 10.5c-.4-.3-1.5-1.3-1.9-2-.5-.7-.7-1.8-.8-2.2M20.7 10.5c.4 0 1.9 0 2.7-.2 .8-.3 1.7-1 2-1.2M21.7 8.3c-.3-.4-1.1-1.3-1.3-1.9-.3-.6-.3-1.6-.4-1.9M21.7 8.3c.3 0 1.5 .2 2.2 .1 .7-.1 1.5-.6 1.8-.8M22.8 6.5c-.2-.2-.7-1.1-.9-1.6-.1-.6 0-1.3-.1-1.6M22.8 6.5c.3 .1 1.2 .4 1.8 .4 .5 0 1.3-.3 1.5-.4M23.9 5.3c-.1-.3-.5-1-.5-1.5-.1-.5 .1-1.1 .1-1.3M23.9 5.3c.2 0 .9 .4 1.4 .5 .5 0 1.1-.1 1.3-.2"/></svg>Fern</button>
+        <button type="button" data-fold="ripple" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M23.6 20c.1 .6-.4 1.8-.9 2.2-.6 .5-1.5 .2-2.3 .3-.7 .2-1.6 .8-2.2 .6-.6-.2-1.4-1.3-1.5-1.9-.1-.7 .6-1.4 .9-2.1 .2-.7 .1-1.8 .6-2.2 .5-.4 1.8-.6 2.4-.3 .6 .2 .9 1.2 1.4 1.8 .5 .5 1.4 1 1.6 1.6zM28 20c.2 1.6-.8 4-1.9 5.1-1.2 1.1-3.2 1.3-4.9 1.6-1.7 .3-3.8 .9-5.2 .3-1.5-.7-3-2.7-3.5-4.3-.4-1.5 .5-3.4 1.1-5 .5-1.7 1.1-3.7 2.4-4.7 1.3-.9 3.8-1.2 5.4-.8 1.5 .4 2.7 2.1 3.8 3.4 1.2 1.3 2.7 2.8 2.8 4.4zM32.7 20c0 2.9-1.8 6.8-3.9 8.8-2.1 2-5.8 3.1-8.8 3.2-3 0-7.1-.9-9.1-2.9-2-2-3.1-6.1-3-9.1 0-3 1.4-6.6 3.4-8.7 2-2.1 5.8-4.2 8.7-4.1 2.9 0 6.3 2.2 8.4 4.4 2.1 2.1 4.2 5.5 4.3 8.4zM37.5 20c0 4.1-2.2 9.5-5.1 12.4-2.9 2.9-8.3 5.1-12.4 5.1-4.1 0-9.5-2.2-12.4-5.1-2.9-2.9-5.1-8.3-5.1-12.4 0-4.1 2.2-9.5 5.1-12.4 2.9-2.9 8.3-5.1 12.4-5.1 4.1 0 9.5 2.2 12.4 5.1 2.9 2.9 5.1 8.3 5.1 12.4z"/></svg>Ripple</button>
+        <button type="button" data-fold="snow" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M20 20L20 2.5M20 13L24.3 10.5M20 13L15.7 10.5M20 8.2L23.5 6.2M20 8.2L16.5 6.2M20 20L35.2 11.3M26.1 16.5L30.4 19M26.1 16.5L26.1 11.5M30.2 14.1L33.7 16.1M30.2 14.1L30.2 10.1M20 20L35.2 28.7M26.1 23.5L26.1 28.5M26.1 23.5L30.4 21M30.2 25.9L30.2 29.9M30.2 25.9L33.7 23.9M20 20L20 37.5M20 27L15.7 29.5M20 27L24.3 29.5M20 31.8L16.5 33.8M20 31.8L23.5 33.8M20 20L4.8 28.8M13.9 23.5L9.6 21M13.9 23.5L13.9 28.5M9.8 25.9L6.3 23.9M9.8 25.9L9.8 29.9M20 20L4.8 11.2M13.9 16.5L13.9 11.5M13.9 16.5L9.6 19M9.8 14.1L9.8 10.1M9.8 14.1L6.3 16.1"/></svg>Snow</button>
+        <button type="button" data-fold="fall" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M28.2 35.5L4.5 28.2L11.8 4.5L35.5 11.8zM21.3 32L8 21.3L18.7 8L32 18.7zM17.7 28L12 17.7L22.3 12L28 22.3zM16.5 24.6L15.4 16.5L23.5 15.4L24.6 23.5zM16.6 22L18 16.6L23.4 18L22 23.4z"/></svg>Fall</button>
+      </div>
+
+      <label class="road" for="road"><span>The road</span>
+        <select id="road">
+          <option value="shikoku-88">Shikoku 88</option>
+          <option value="camino-frances">Camino Francés</option>
+          <option value="camino-norte">Camino del Norte</option>
+          <option value="camino-primitivo">Camino Primitivo</option>
+          <option value="camino-portugues">Camino Portugués</option>
+          <option value="camino-ingles">Camino Inglés</option>
+          <option value="kumano-nakahechi">Kumano Kodō, Nakahechi</option>
+          <option value="kumano-kohechi">Kumano Kodō, Kohechi</option>
+          <option value="st-olav">St. Olav’s Way</option>
+          <option value="all">All nine roads</option>
+          <option value="own">Your own walks</option>
+        </select>
+      </label>
+      <div class="years" id="years" role="group" aria-label="Which year"></div>
+
+      <p class="hint">Touch the drawing or a walker to open it.</p>
+      <ol id="who" aria-label="Where the four walkers are"><li><button type="button"><i></i><span></span></button></li><li><button type="button"><i></i><span></span></button></li><li><button type="button"><i></i><span></span></button></li><li><button type="button"><i></i><span></span></button></li></ol>
+
+      <div class="tools marks">
+        <button type="button" id="again" aria-label="Watch it grow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11M12 14.5C12 10.5 9 8.5 4.5 8.5 4.5 12.5 7.5 14.5 12 14.5M12 11C12 6.5 15 4 19.5 4 19.5 8.5 16.5 11 12 11"/></svg>Grow</button>
+        <button type="button" id="sound" class="two" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.500C7.7 15 7.6 12.5 7.9 10 8.3 7.2 9.8 5.5 12 5.500S15.7 7.2 16.1 10C16.4 12.5 16.3 15 18 16.500ZM12 5.500V3.500M10.2 19A2 2 0 0 0 13.8 19"/></svg>Listen</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.500C7.7 15 7.6 12.5 7.9 10 8.3 7.2 9.8 5.5 12 5.500S15.7 7.2 16.1 10C16.4 12.5 16.3 15 18 16.500ZM12 5.500V3.500M10.2 19A2 2 0 0 0 13.8 19M4.5 4L19.5 20"/></svg>Quiet</span></button>
+        <button type="button" id="still" class="two"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.500V18.500M15 5.500V18.5"/></svg>Pause</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.500L18.5 12 8.5 18.500Z"/></svg>Walk on</span></button>
+        <button type="button" id="wander" aria-label="Let it wander"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.500C9 21 12 17 8.5 14.5 5 12 8 7.5 12.5 9.5 17 11.5 19 9 19.5 5M16.8 7.200L19.6 4.5 21.5 7.9"/></svg>Wander</button>
+      </div>
+      <div class="tools marks keep" role="group" aria-label="Keep it"><span>Keep</span>
+        <button type="button" data-keep="picture" aria-label="Keep a picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.500H20V18.500H4ZM4 15.800L8.7 12 12.5 15.3 15.3 13.2 20 16.500M15.3 9.200A1.3 1.3 0 1 0 15.290 9.210"/></svg>Picture</button>
+        <button type="button" data-keep="print" aria-label="Keep a print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4H17V9M7 17H4V9H20V17H17M7 14H17V20.500H7Z"/></svg>Print</button>
+        <button type="button" data-keep="moving" aria-label="Keep a film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.500H20V18.500H4ZM10.2 9.200L15 12 10.2 14.800Z"/></svg>Film</button>
+      </div>
+      <p id="tell" role="status"></p>
+      <noscript><p>The drawing needs JavaScript. The <a href="/year">year of paintings</a> does not.</p></noscript>
+
+      <div class="bring">
+        <h2>Wind your own walks</h2>
+        <p>Drop your .pilgrim file anywhere on this page. Every walk you have taken becomes one shell, growing from the first to the newest at the rim.</p>
+        <p class="tools"><label class="open" for="file">Open a file<input type="file" id="file" multiple></label><button type="button" id="made">See a made-up year</button><button type="button" id="redraw">Draw a walk</button></p>
+        <p>Everything happens in your browser. Nothing is uploaded.</p>
+        <p class="small">Nothing is saved either, and it is gone when you close the page. Turn off your Wi-Fi first if you like, and it still works. The file comes from the app: Settings, Export &amp; Import, Export My Data. A .gpx from anywhere else opens too.</p>
+        <div id="own" hidden>
+          <h2>Walk with someone</h2>
+          <p>Add their file beside yours, and the whirlpool gives each of you an eye of your own. You meet in the middle, at today.</p>
+          <p class="tools"><label class="open" for="file-two">Add their file<input type="file" id="file-two"></label></p>
+          <p class="small">A .pilgrim file also holds voice transcripts and whatever was written after a walk. This page never reads those, but anyone who has the file can. Pass it only between people who trust each other.</p>
+        </div>
+      </div>
+
+      <div class="after">
+        <p>A shape that holds itself, smaller and smaller, is called a fractal. Pilgrims have walked one. In 1827 a temple in Kyoto brought sand home from all 88 temples of Shikoku and laid the whole circuit out again on the hill behind it, 3&nbsp;km long. You can walk it in two hours.</p>
+        <p>The nine roads here are the Shikoku 88 and two roads of the Kumano Kodō, the Nakahechi and the Kohechi, in Japan; five Caminos toward Santiago, the Francés, the Norte, the Primitivo, the Portugués and the Inglés; and St. Olav’s Way, across Norway to Trondheim.</p>
+        <p>Every shell here began with one walk. Pilgrim keeps yours on your phone: the way you went, where you talked, where you sat still.</p>
+        <p class="stores"><a href="https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056" data-umami-event="click-app-store" data-umami-event-placement="within-end">App Store</a><a href="https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim" data-umami-event="click-google-play" data-umami-event-placement="within-end">Google Play</a></p>
+        <p class="small">Drag sideways or scroll over the drawing to walk back. The roads are real, from <a href="https://github.com/walktalkmeditate/open-pilgrimages">open-pilgrimages</a>, © OpenStreetMap contributors, under the ODbL.</p>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="/js/within-core.js"></script>
+  <script defer src="/js/within-gl.js"></script>
+  <script defer src="/js/within-scene.js"></script>
+  <script defer src="/js/within-keep.js"></script>
+  <script defer src="/js/pilgrim-file.js"></script>
+  <script defer src="/js/walk-sound.js"></script>
+  <script defer src="/js/within.js"></script>
+</body>
+</html>

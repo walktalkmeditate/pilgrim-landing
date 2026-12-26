@@ -2,7 +2,7 @@
  * visitor asks. A bell is a few inharmonic partials on a pentatonic note;
  * the falls are filtered noise. No audio file is ever fetched, and no audio
  * context exists before the first press.
- * window.WalkSound → { bell(i, soft), water(want), toggle(), on }
+ * window.WalkSound → { bell(i, soft), strike(context, i, soft, when), water(want), toggle(), on }
  */
 (function () {
   'use strict';
@@ -20,14 +20,13 @@
   var wantWater = false;
   var resting = 0;
 
-  function bell(i, soft) {
-    if (!on || !ctx) return;
-    var f = PENTA[Math.abs(i | 0) % PENTA.length] / (soft ? 2 : 1);
-    var now = ctx.currentTime, out = ctx.createGain();
+  // One bell on any audio context, at any time of its own.
+  function strike(c, i, soft, now) {
+    var f = PENTA[Math.abs(i | 0) % PENTA.length] / (soft ? 2 : 1), out = c.createGain();
     out.gain.value = soft ? LOUD.soft : LOUD.bell;
-    out.connect(ctx.destination);
+    out.connect(c.destination);
     PARTIALS.forEach(function (p) {
-      var osc = ctx.createOscillator(), g = ctx.createGain();
+      var osc = c.createOscillator(), g = c.createGain();
       osc.frequency.value = f * p[0];
       g.gain.setValueAtTime(p[1], now);
       g.gain.exponentialRampToValueAtTime(0.0001, now + p[2]);
@@ -36,6 +35,11 @@
       osc.start(now);
       osc.stop(now + p[2]);
     });
+  }
+
+  function bell(i, soft) {
+    if (!on || !ctx) return;
+    strike(ctx, i, soft, ctx.currentTime);
   }
 
   function startWater() {
@@ -87,5 +91,5 @@
     return on;
   }
 
-  window.WalkSound = { bell: bell, water: water, toggle: toggle, get on() { return on; } };
+  window.WalkSound = { bell: bell, strike: strike, water: water, toggle: toggle, get on() { return on; } };
 })();

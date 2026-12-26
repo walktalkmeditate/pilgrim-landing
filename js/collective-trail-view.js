@@ -514,6 +514,8 @@
     else if (shown.kind === 'cosmic') drawCosmic(shown);
     else clearMap();
     renderPassport(today, shown);
+    // The spiral below (js/home-spiral.js) is wound from the road that shows here.
+    if (window.PilgrimRoad !== shown.id) { window.PilgrimRoad = shown.id; window.dispatchEvent(new CustomEvent('pilgrim:road', { detail: shown.id })); }
     tomorrowEl.textContent = T.tomorrowLine(R.chooseEntry(new Date(Date.now() + 864e5), routes), today);
 
     if (quick && revealed) {

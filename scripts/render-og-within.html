@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- The /within link card, 1200x630: the page itself, with only the drawing and its name showing.
+     Serve the repo root, open this in Chrome with WebGL at 1200x630 and twice the dots, wait for the title to say "ready", take the
+     picture, and shrink it by half to 256 colors. -->
+<html lang="en"><head><meta charset="UTF-8"><title>Render within card</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; } html, body { width: 1200px; height: 630px; overflow: hidden; background: #13110E; }
+  iframe { position: absolute; left: 0; top: 0; width: 1200px; height: 630px; border: 0; }
+  div { position: absolute; left: 64px; bottom: 56px; color: #F0EBE1; font: 400 29px/1.22 'Cormorant Garamond', Georgia, serif; }
+  h1 { font: inherit; font-size: 76px; line-height: 1; margin-bottom: 24px; } p { color: #B9B0A3; }
+</style></head>
+<body>
+<iframe src="/within.html#shell-shikoku-88"></iframe><div><h1>The walk<br>inside<br>the walk</h1><p>A real road past 88 temples.<br>At each one, the whole<br>road again, small.</p></div>
+<script>
+  const frame = document.querySelector('iframe');
+  frame.addEventListener('load', () => {
+    const page = frame.contentDocument, css = page.createElement('style');
+    css.textContent = 'main{display:block!important}.words,.walkers-back{display:none!important}.stage{position:absolute!important;left:386px;top:-14px;width:830px!important;height:664px!important}';
+    page.head.append(css); page.documentElement.setAttribute('data-theme', 'dark');
+    const wait = setInterval(() => { const w = frame.contentWindow.Within; if (!w || !w.road) return; clearInterval(wait); page.getElementById('still').click(); setTimeout(() => { w.at(12.4); document.title = 'ready'; }, 300); }, 100);
+  });
+</script></body></html>
