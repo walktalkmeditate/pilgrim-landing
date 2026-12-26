@@ -103,7 +103,7 @@
     $('road').value = road.id; remember();
     if (road.mixed) scene.t = 0.85;
     if (still) scene.ripen(); else if (grow) scene.grow(road.ends ? Math.min(24, 7 + road.many.length * 0.12) : grow);
-    $('own').hidden = !mine; $('again').hidden = still || !C.PAPER_FOLDS.includes(scene.name);
+    $('own').hidden = !mine; $('again').disabled = still || !C.PAPER_FOLDS.includes(scene.name);
     if (!mine) $('years').replaceChildren();
     stale = true;
   }
@@ -135,7 +135,7 @@
     letGo(true); scene.fold(name);
     document.querySelectorAll('#folds button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.fold === name)); });
     say(); if (still) { scene.settle(); scene.ripen(); }
-    $('again').hidden = still || !C.PAPER_FOLDS.includes(name);
+    $('again').disabled = still || !C.PAPER_FOLDS.includes(name);
     stale = true; remember();
   }
   function remember() { const r = scene.road; if (r) history.replaceState(null, '', location.pathname + location.search + (r.id === 'own' ? '' : '#' + scene.name + '-' + r.id)); }
@@ -326,7 +326,7 @@
   $('file-two').addEventListener('change', function (e) { adding = true; openFile(e.target.files[0]); e.target.value = ''; });
   $('made').addEventListener('click', madeUp);
   $('again').addEventListener('click', function () { if (mine) windUp(mine.year); else lay(scene.road, OPENING); });
-  function pause(v) { still = v; $('still').classList.toggle('is-on', v); $('still').setAttribute('aria-label', v ? 'Walk on' : 'Pause'); if (v) scene.settle(); $('again').hidden = v || !C.PAPER_FOLDS.includes(scene.name); stale = true; }
+  function pause(v) { still = v; $('still').classList.toggle('is-on', v); $('still').setAttribute('aria-label', v ? 'Walk on' : 'Pause'); if (v) scene.settle(); $('again').disabled = v || !C.PAPER_FOLDS.includes(scene.name); stale = true; }
   $('still').addEventListener('click', function () { pause(!still); });
   $('sound').addEventListener('click', function () { const on = window.WalkSound.toggle(); this.classList.toggle('is-on', on); this.setAttribute('aria-pressed', String(on)); });
 
@@ -344,7 +344,7 @@
     try {
       if (what === 'moving') {
         const made = await K.moving(scene, tone, title(), function (e) { tell.textContent = 'Drawing it here, ' + Math.round(e * 100) + '%. Press again to stop.'; }, function () { return keeping !== now; });
-        if (!made) { tell.textContent = keeping === now ? 'This device could not make a moving picture.' : ''; return; }
+        if (!made) { tell.textContent = keeping === now ? 'This device could not make a film.' : ''; return; }
         await K.give(made.blob, name + '.' + made.ext); tell.textContent = '';
       } else if (what === 'print') {
         tell.textContent = 'Drawing it large, here on your device.'; await new Promise(function (r) { setTimeout(r, 60); });

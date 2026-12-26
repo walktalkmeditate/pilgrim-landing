@@ -11,25 +11,35 @@ body.within .walkers-back { position: absolute; }
 /* Without WebGL 2 only the words are left. */
 .is-bare :is(.stage, .folds, .road, .hint, #who, .tools, .bring) { display: none; }
 
-main { display: grid; grid-template-columns: minmax(0, 1fr) 356px; min-height: 100vh; min-height: 100svh; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 404px; min-height: 100vh; min-height: 100svh; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .stage:active { cursor: grabbing; }
 .stage.is-drawing { cursor: crosshair; touch-action: none; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The drawing goes out softly where the words begin. */
+.stage::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 72px; background: linear-gradient(to left, var(--paper), transparent); pointer-events: none; }
 #ask { position: absolute; inset: 0; margin: auto; height: max-content; padding: 0 24px; text-align: center; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.25; pointer-events: none; transition: opacity .5s; }
 .has-line #ask { opacity: 0; }
 
-.words { align-self: center; padding: 72px 40px 40px 0; }
+.words { align-self: center; padding: 72px 40px 40px 48px; }
 .words h1 { margin: 0 0 18px; font-weight: 400; font-size: 42px; line-height: 1.04; text-wrap: balance; }
 .words p { margin: 0 0 12px; }
 #about, #how { min-height: 4.26em; }
 
 .within button, .within select, .open { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; margin: 0; padding: 0; min-height: 44px; cursor: pointer; }
 .within :is(button, select, a, .stage):focus-visible, .open:focus-within { outline: 2px solid var(--soft); outline-offset: 3px; }
-.folds { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; margin: 14px 0 10px; }
-.folds button { text-align: left; color: var(--soft); transition: color .3s; }
-.folds button:hover, .folds button[aria-pressed="true"] { color: var(--ink); }
-.folds button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 7px; }
+.folds { display: grid; grid-template-columns: repeat(7, auto); justify-content: space-between; margin: 14px 0; }
+/* A drawing with its word beneath it. */
+:is(.folds, .marks) button, .marks .two span { display: grid; justify-items: center; align-content: center; gap: 5px; }
+.within :is(.folds, .marks) button { min-height: 66px; color: var(--soft); font-size: 15px; line-height: 1.1; text-decoration: none; white-space: nowrap; transition: color .3s; }
+.within :is(.folds, .marks) button:is(:hover, .is-on, [aria-pressed="true"]) { color: var(--ink); }
+.within .marks button:disabled { opacity: .35; color: var(--soft); cursor: default; }
+.words svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.folds svg { width: 35px; height: 35px; stroke-width: 1.4; }
+.within .folds button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+/* The one that is chosen is drawn as you watch. */
+.folds [aria-pressed="true"] path { animation: draw 1.8s ease-out; }
+@keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
 
 .road { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px; border-block: 1px solid var(--line); }
 .road span { color: var(--soft); }
@@ -59,8 +69,8 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 356px; min-height: 1
 .two span:last-child, .two.is-on span:first-child { visibility: hidden; }
 .two.is-on span:last-child { visibility: visible; }
 #tell:empty { display: none; }
-.keep { align-items: center; }
-.keep > span { color: var(--soft); margin-right: -8px; }
+.marks { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 0; }
+.keep > span { place-self: center; color: var(--soft); font-style: italic; }
 
 /* A place that was touched, over the drawing. */
 #ink, #hands { transition: opacity .7s ease; }
@@ -84,6 +94,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 356px; min-height: 1
 .is-wandering main { display: block; }
 .is-wandering .stage { position: fixed; inset: 0; z-index: 50; height: 100%; cursor: none; background: var(--paper); }
 .is-wandering :is(.words, .walkers-back) { visibility: hidden; }
+.is-wandering .stage::after { display: none; }
 
 #own { margin-top: 26px; }
 .stores a { display: inline-block; margin-right: 24px; line-height: 44px; }
@@ -102,7 +113,7 @@ body.within .words a { color: inherit; text-decoration: underline; text-decorati
   main { display: block; }
   /* The drawing stays in sight while the words go by beneath it, so a choice is seen as it is made. */
   .stage { z-index: 1; height: min(100vw, 56svh); background: var(--paper); }
-  .stage::after { content: ''; position: absolute; inset: 100% 0 auto; height: 22px; background: linear-gradient(var(--paper), transparent); pointer-events: none; }
+  .stage::after { inset: 100% 0 auto; width: auto; height: 22px; background: linear-gradient(var(--paper), transparent); }
   body.within .walkers-back { z-index: 2; }
   .words { max-width: 34rem; margin: 0 auto; padding: 14px 24px 48px; }
   .words h1 { font-size: 34px; margin-bottom: 14px; }
@@ -116,5 +127,6 @@ body.within .words a { color: inherit; text-decoration: underline; text-decorati
   #when { bottom: 6px; font-size: 21px; }
   #about, #how { min-height: 0; }
 }
+@media (max-width: 370px) { .within .folds button { font-size: 13.5px; } .folds svg { width: 30px; height: 30px; } }
 @media (max-width: 900px) and (max-height: 520px) { .stage { position: relative; height: 92svh; } }
 @media (prefers-reduced-motion: reduce) { .within * { transition: none; animation: none; } }

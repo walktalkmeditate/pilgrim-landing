@@ -49,6 +49,10 @@ ok(/prefers-reduced-motion/.test(script) && /prefers-reduced-motion/.test(css), 
 ok(/ArrowLeft/.test(script) && /tabindex="0"/.test(page), 'it can be walked back with the keys');
 ok(/\.two \{ display: inline-grid/.test(css) && /\.two span \{ grid-area: 1 \/ 1; \}/.test(css), 'Pause and Walk on share one place, so nothing moves');
 ok(!/—/.test(page) && !/—/.test(script), 'no em dash in the words');
+const drawn = [...page.matchAll(/<button type="button"[^>]*(data-fold|data-keep|id="(?:again|sound|still|wander)")[^>]*>(.*?)<\/button>/g)].map((m) => m[2]);
+ok(drawn.length === 14 && drawn.every((b) => (b.match(/<svg[^>]*aria-hidden="true"/g) || []).length === (b.match(/<\/svg>[A-Z][a-z ]+/g) || []).length && /<svg/.test(b)), 'every drawing on a button has its word beneath it, since a phone has nowhere to hover');
+ok(['Watch it grow', 'Let it wander', 'Keep a picture', 'Keep a print', 'Keep a film'].every((l) => page.includes(`aria-label="${l}"`)), 'and says in full what it does to whoever cannot see it');
+ok(/again'\)\.disabled/.test(script) && !/again'\)\.hidden/.test(script), 'what cannot be done just now is dimmed, and nothing moves to fill its place');
 
 console.log(`\n${passed} passed, ${failed} failed\n`);
 process.exit(failed ? 1 : 0);
