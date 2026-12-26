@@ -1,0 +1,66 @@
+/* The walk inside the walk. Loaded after walkers-base.css by within.html alone.
+   --paper and the four inks are set in js/within-core.js too, for the canvas. */
+
+:root { --paper: #F5F0E8; --ink: #2C241E; --soft: #5E5953; --line: rgba(44, 36, 30, .28); color-scheme: light; }
+:root[data-theme="dark"] { --paper: #13110E; --ink: #F0EBE1; --soft: #B9B0A3; --line: rgba(240, 235, 225, .28); color-scheme: dark; }
+
+body.within { margin: 0; background: var(--paper); color: var(--ink); font: 400 20px/1.42 'Cormorant Garamond', Georgia, serif; --fog: var(--soft); --stone: var(--ink); }
+body.within *, body.within *::before, body.within *::after { box-sizing: border-box; min-width: 0; }
+body.within [hidden] { display: none; }
+body.within .walkers-back { position: absolute; }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 356px; min-height: 100vh; min-height: 100svh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.stage:active { cursor: grabbing; }
+.stage.is-drawing { cursor: crosshair; touch-action: none; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#ask { position: absolute; inset: 0; margin: auto; height: max-content; padding: 0 24px; text-align: center; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.25; pointer-events: none; transition: opacity .5s; }
+.has-line #ask { opacity: 0; }
+
+.words { align-self: center; padding: 72px 40px 40px 0; }
+.words h1 { margin: 0 0 18px; font-weight: 400; font-size: 42px; line-height: 1.04; text-wrap: balance; }
+.words p { margin: 0 0 12px; }
+#about, #how { min-height: 4.26em; }
+
+.within button, .within select, .open { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; margin: 0; padding: 0; min-height: 44px; cursor: pointer; }
+.within :is(button, select, a, .stage):focus-visible, .open:focus-within { outline: 2px solid var(--soft); outline-offset: 3px; }
+.folds { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; margin: 14px 0 10px; }
+.folds button { text-align: left; color: var(--soft); transition: color .3s; }
+.folds button:hover, .folds button[aria-pressed="true"] { color: var(--ink); }
+.folds button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 7px; }
+
+.road { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px; border-block: 1px solid var(--line); }
+.road span { color: var(--soft); }
+.road select { width: 100%; min-height: 52px; appearance: none; -webkit-appearance: none; text-align: right; text-align-last: right; padding-right: 20px; background: linear-gradient(45deg, transparent 50%, currentColor 50%) right 6px center / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 50%) right 0 center / 6px 6px no-repeat; }
+.road option { color: #2C241E; background: #F5F0E8; }
+.mine { display: flex; gap: 26px; }
+.open { position: relative; display: inline-flex; align-items: center; }
+.open input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.mine button, .open, .tools button { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line); text-underline-offset: 6px; }
+.mine button:hover, .open:hover, .tools button:hover { text-decoration-color: currentColor; }
+
+#who { list-style: none; margin: 16px 0 10px; padding: 0; line-height: 1.5; }
+#who li { display: grid; grid-template-columns: 74px 1fr; height: 1.5em; }
+#who i { color: var(--c); }
+#who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.tools { display: flex; flex-wrap: wrap; column-gap: 24px; }
+/* Both words are always laid out, so the row never moves when one takes the other's place. */
+.two { display: inline-grid; align-items: center; text-align: left; }
+.two span { grid-area: 1 / 1; }
+.two span:last-child, .two.is-on span:first-child { visibility: hidden; }
+.two.is-on span:last-child { visibility: visible; }
+#tell:empty { display: none; }
+
+.after { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.small { font-size: 16px; color: var(--soft); }
+body.within .words a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+@media (max-width: 900px) {
+  main { display: block; }
+  .stage { position: relative; height: min(100vw + 40px, 74svh); }
+  .words { max-width: 34rem; margin: 0 auto; padding: 0 24px 48px; }
+  .words h1 { font-size: 36px; }
+  #about, #how { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .within * { transition: none; } }

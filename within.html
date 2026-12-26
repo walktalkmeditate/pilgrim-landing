@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function () {
+      var p = location.pathname;
+      if (p.endsWith('.html') && p !== '/404.html') {
+        history.replaceState(null, '',
+          p.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+          + location.search + location.hash);
+      }
+      var m = document.cookie.match(/(?:^|;\s*)theme=(light|dark|star)\b/), t = m && m[1];
+      try { t = t || localStorage.getItem('theme'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The walk inside the walk · Pilgrim</title>
+  <meta name="description" content="Nine real pilgrim roads, drawn without end. At every place a pilgrim stops, the whole road is walked again, small. Or draw a walk of your own and watch it wind into a shell.">
+  <link rel="canonical" href="https://pilgrimapp.org/within">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The walk inside the walk">
+  <meta property="og:description" content="Nine real pilgrim roads, drawn without end. At every place a pilgrim stops, the whole road is walked again, small.">
+  <meta property="og:url" content="https://pilgrimapp.org/within">
+  <meta property="og:site_name" content="Pilgrim">
+  <meta property="og:image" content="https://pilgrimapp.org/assets/og-within.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The road around Shikoku drawn over and over in colored ink, each lap smaller than the last, winding into a shell.">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The walk inside the walk">
+  <meta name="twitter:description" content="Nine real pilgrim roads, drawn without end. At every place a pilgrim stops, the whole road is walked again, small.">
+  <meta name="twitter:image" content="https://pilgrimapp.org/assets/og-within.png">
+  <meta name="twitter:image:alt" content="The road around Shikoku drawn over and over in colored ink, each lap smaller than the last, winding into a shell.">
+
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/pilgrim-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "The walk inside the walk",
+    "url": "https://pilgrimapp.org/within",
+    "description": "Nine real pilgrim roads, drawn without end. At every place a pilgrim stops, the whole road is walked again, small.",
+    "image": "https://pilgrimapp.org/assets/og-within.png",
+    "isPartOf": { "@type": "WebSite", "name": "Pilgrim", "url": "https://pilgrimapp.org" }
+  }
+  </script>
+
+  <script defer src="https://analytics.walktalkmeditate.org/script.js" data-website-id="29086588-fb14-43db-84b6-2528fa3f47fa" data-exclude-hash="true"></script>
+
+  <link rel="stylesheet" href="/css/walkers-base.css">
+  <link rel="stylesheet" href="/css/within.css">
+</head>
+<body class="walker within">
+
+  <a href="/" class="walkers-back">&larr; pilgrimapp.org</a>
+
+  <main>
+    <div class="stage" id="stage" tabindex="0" role="img" aria-label="Four walkers drawing one road again and again. Each finished lap grows smaller.">
+      <canvas id="ink" aria-hidden="true"></canvas>
+      <canvas id="hands" aria-hidden="true"></canvas>
+      <p id="ask" hidden>Draw a walk, in one line.<br>Linger wherever you would stop.</p>
+    </div>
+
+    <section class="words">
+      <h1>The walk inside the&nbsp;walk</h1>
+      <p id="about">1,143 km around an island, past 88 temples. At each one the walkers stop and walk the whole island again, small.</p>
+      <p id="how">Every lap they finish grows smaller, winding in toward the first step.</p>
+
+      <div class="folds" id="folds" role="group" aria-label="How the paper moves">
+        <button type="button" data-fold="shell" aria-pressed="true">Shell</button>
+        <button type="button" data-fold="whirlpool" aria-pressed="false">Whirlpool</button>
+        <button type="button" data-fold="bloom" aria-pressed="false">Bloom</button>
+        <button type="button" data-fold="fern" aria-pressed="false">Fern</button>
+        <button type="button" data-fold="ripple" aria-pressed="false">Ripple</button>
+        <button type="button" data-fold="fall" aria-pressed="false">The fall</button>
+      </div>
+
+      <label class="road" for="road"><span>The road</span>
+        <select id="road">
+          <option value="shikoku-88">Shikoku 88</option>
+          <option value="camino-frances">Camino Francés</option>
+          <option value="camino-norte">Camino del Norte</option>
+          <option value="camino-primitivo">Camino Primitivo</option>
+          <option value="camino-portugues">Camino Portugués</option>
+          <option value="camino-ingles">Camino Inglés</option>
+          <option value="kumano-nakahechi">Kumano Kodō, Nakahechi</option>
+          <option value="kumano-kohechi">Kumano Kodō, Kohechi</option>
+          <option value="st-olav">St. Olav’s Way</option>
+          <option value="own">A walk of your own</option>
+        </select>
+      </label>
+      <p class="mine" id="mine" hidden><button type="button" id="redraw">Draw again</button><label class="open" for="file">Open a .gpx<input type="file" id="file" accept=".gpx,application/gpx+xml"></label></p>
+
+      <ol id="who" aria-label="Where the four walkers are"><li><i></i><span></span></li><li><i></i><span></span></li><li><i></i><span></span></li><li><i></i><span></span></li></ol>
+
+      <div class="tools">
+        <button type="button" id="keep">Keep a picture</button>
+        <button type="button" id="sound" class="two" aria-pressed="false"><span>Listen</span><span>Quiet</span></button>
+        <button type="button" id="still" class="two"><span>Pause</span><span>Walk on</span></button>
+      </div>
+      <p id="tell" role="status"></p>
+      <noscript><p>The drawing needs JavaScript. The <a href="/year">year of paintings</a> does not.</p></noscript>
+
+      <div class="after">
+        <p>Pilgrims really do this. In 1827 a temple in Kyoto brought sand home from all 88 temples of Shikoku and laid the whole circuit out again on the hill behind it, 3&nbsp;km long. You can walk it in two hours.</p>
+        <p class="small">Drag sideways or scroll over the drawing to walk back. The roads are real, from <a href="https://github.com/walktalkmeditate/open-pilgrimages">open-pilgrimages</a>, © OpenStreetMap contributors, under the ODbL. A walk you draw or open stays on your device.</p>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="/js/within-core.js"></script>
+  <script defer src="/js/within-gl.js"></script>
+  <script defer src="/js/walk-sound.js"></script>
+  <script defer src="/js/within.js"></script>
+</body>
+</html>
