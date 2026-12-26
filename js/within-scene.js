@@ -22,15 +22,19 @@
     self.lay = function (road) { const name = self.name; self.road = road; self.first = undefined; going = growing = null; doors = []; look = lookOf(name); startFall(); };
     // How many laps there are of someone's own walks. In the whirlpool of two people it is the longer of the two.
     const long = () => (self.road.sides && self.name === 'whirlpool' ? Math.max.apply(null, self.road.counts) : self.road.many.length);
+    // No further back than the first of them.
+    const earliest = () => (self.road.ends && long() >= FEW ? (1 - long()) / 4 + 0.3 : -Infinity);
     self.fold = function (name) {
       if (!self.road) { look = { name: name, P: null }; return; }
       if (name === self.name) return;
       if (name === 'fall') startFall();
       const b = lookOf(name); let a = going ? (going.now ? { name: going.b.name, P: going.now } : going.b) : look;
       // What was still growing is left as it is while it fades, and what comes has the hour to itself.
-      if (growing && !b.P) { a = Object.assign({}, a, { t: self.t, first: self.first }); grown(); }
+      const was = { t: self.t, first: self.first };
+      if (growing && !b.P) { a = Object.assign({}, a, was); grown(); }
       // Two people stand on their own sides only in the whirlpool, so there the drawing cannot simply turn into it.
       going = { a: a, b: b, since: null, now: null, whole: !!(a.P && b.P) && !(self.road.sides && (a.name === 'whirlpool' || name === 'whirlpool')) };
+      if (!growing && self.t < earliest()) { going.a = Object.assign({}, was, a); self.t = earliest(); }
     };
     function grown() { self.t = END; self.first = undefined; growing = null; }
     self.settle = function () { if (going) { look = going.b; going = null; } if (growing) grown(); };
@@ -39,7 +43,7 @@
 
     self.move = function (by) {
       self.t += by; if (self.name === 'fall') sink(by * LAP / FALL);
-      if (by < 0 && self.road.ends && long() >= FEW) self.t = Math.max(self.t, (1 - long()) / 4 + 0.3); // no further back than the first walk
+      if (by < 0) self.t = Math.max(self.t, earliest());
     };
     // From the first lap to this one, quickly and then at a walk.
     self.grow = function (seconds) {
@@ -126,7 +130,7 @@
     function show(k, w, h, fade) {
       if (fade < 0.004) return [];
       if (k.name === 'fall') return [fallOf(w, h, fade)];
-      if (k.name === 'snow') return [flakeOf(w, h, fade, self.t * LAP / FLAKE)];
+      if (k.name === 'snow') return [flakeOf(w, h, fade, (k.t === undefined ? self.t : k.t) * LAP / FLAKE)];
       const P = self.roll ? Object.assign({}, k.P, { face: k.P.face + self.roll }) : k.P, r = self.road, t = k.t === undefined ? self.t : k.t, first = k.t === undefined ? self.first : k.first;
       return (P.two ? [0, 1] : [0]).map(function (side) {
         const n = P.two ? r.counts[side] : r.many.length;
@@ -174,8 +178,8 @@
         });
       });
       if (!hits.length) return null;
-      // A stop's own mark under the finger comes first, on whichever lap it is. Where there is none, the nearest along the road.
-      const marked = hits.filter((h) => h.stop), best = (marked.length ? marked : hits).reduce((a, h) => ((marked.length ? h.mark < a.mark : h.off < a.off) ? h : a));
+      // A stop's own mark under the finger comes first, on whichever lap it is. But where every lap is another walk, the line does.
+      const marked = self.road.mixed ? [] : hits.filter((h) => h.stop), best = (marked.length ? marked : hits).reduce((a, h) => ((marked.length ? h.mark < a.mark : h.off < a.off) ? h : a));
       if (!best.stop) best.stop = best.walk.stops.reduce((a, s) => (Math.abs(s.at - best.f) < Math.abs(a.at - best.f) ? s : a));
       return best;
     };

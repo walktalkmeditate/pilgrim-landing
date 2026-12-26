@@ -61,6 +61,15 @@ const mine = on(walked(40), 'shell'), all40 = () => new Set(marksBy(mine)).size;
 ok(count === 40 && all40() <= 2 && all40() > 0, 'walked back, they end at the first walk, and not at an empty sheet');
 const fold2 = C.pair(walked(40), walked(35)), both = on(fold2, 'whirlpool'); both.t = 0.85; const each = both.layers(1400, 1400, 0).map((L) => new Set(Object.keys(L.laps).filter((k) => L.laps[k]).map((k) => k >> 2)).size); ok(each.every((v) => v > 20), 'two people each have their own walks behind them');
 
+for (const [a, b] of [[40, 35], [20, 15]]) for (const [from, to] of [['shell', 'whirlpool'], ['whirlpool', 'shell']]) {
+  const m = on(C.pair(walked(a), walked(b)), from); m.t = 0.85; m.move(-60); m.fold(to); m.layers(900, 900, 0); m.layers(900, 900, 4000); ok(marksBy(m).length > 0, 'walked back in the ' + from + ', two people of ' + a + ' and ' + b + ' walks are still there in the ' + to);
+}
+for (const name of ['shell', 'bloom']) {
+  const m = on(walked(40), name); m.t = 0.85; const L = m.layers(900, 900, 0)[0]; let wrong = 0, tried = 0;
+  for (let n = 0; n > -4; n--) for (let k = 0; k < 4; k++) for (let i = 1; i < 20; i++) { const j = 4 * n - k, w = m.road.walkOf(j), f = i / 20, z = C.put(L.P, w.on(f), -(n - k / 4 - 0.85 + w.clock(f)), C.facing(L.P, j), f, w.round); if (-(n - k / 4 - 0.85 + w.clock(f)) < 0) continue; const x = z[0] * L.unit + L.mid[0], y = z[1] * L.unit + L.mid[1], hit = m.near(x, y, 18); tried++; if (!hit || (hit.walk !== w && hit.off > 1)) wrong++; }
+  ok(tried > 200 && !wrong, 'the walk whose line is touched is the one that opens, in the ' + name + ' (' + wrong + ' of ' + tried + ' wrong)');
+}
+
 console.log('\n=== standing still ===\n');
 for (const t of [0.4, 0.33, 0.01]) { const m = on(shikoku, 'snow'); m.t = t; m.ripen(); const L = m.layers(900, 900, 0)[0]; ok(L.fade > 0.99 && L.copies.length > 700, 'a flake chosen while everything is still is a whole one (' + L.copies.length + ')'); }
 

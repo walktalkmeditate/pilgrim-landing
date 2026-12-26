@@ -56,7 +56,7 @@
       rec.ondataavailable = function (e) { if (e.data.size) parts.push(e.data); };
       rec.onerror = function (e) { document.removeEventListener('visibilitychange', away); sheet.free(); fail(e.error || new Error('not recorded')); };
       rec.onstop = function () { over(ended() ? null : { blob: new Blob(parts, { type: k[0].split(';')[0] }), ext: k[1], seconds: loop.seconds }); };
-      document.addEventListener('visibilitychange', away); rec.start(1000);
+      document.addEventListener('visibilitychange', away); rec.start(1000); away();
       requestAnimationFrame(function go(now) {
         if (ended()) { rec.stop(); return; }
         gone += was ? Math.min(0.1, (now - was) / 1000) : 0; was = now;

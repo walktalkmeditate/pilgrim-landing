@@ -112,12 +112,12 @@
   const theirsAlone = function () { const r = scene.road; return !!(mine && theirs && r.ends && !r.sides && r.many[0].whose); };
   function say() {
     const road = scene.road, own = road && mine && road.mixed && road.id === 'own', two = own && road.sides, alone = theirsAlone(), made = own && !alone && mine.made;
-    $('how').textContent = own && scene.name === 'fall' ? 'At every stop stands another of ' + (two ? 'the' : made ? 'the' : 'your') + ' walks, and on it another. There is no last one.'
+    $('how').textContent = own && scene.name === 'fall' ? 'At every stop stands another of ' + (two || made ? 'the' : alone ? 'their' : 'your') + ' walks, and on it another. There is no last one.'
       : own && scene.name === 'snow' ? 'Each walk leaves the middle six ways at once, and makes a flake that is only its own.'
       : two && scene.name === 'whirlpool' ? 'You meet in the middle, where today is. Each of you winds back into an eye of your own, to the first walk you have here.' : HOW[scene.name];
     if (!road) return;
     if (!own) { $('about').textContent = ABOUT[road.id]; return; }
-    const they = made || alone ? 'they' : 'you', many = (road.latest ? 'Your latest ' + road.name : road.name) + ', ' + kilometers(road.km);
+    const they = made || alone ? 'they' : 'you', many = (road.latest ? (alone ? 'the latest ' : 'Your latest ') + road.name : road.name) + ', ' + kilometers(road.km);
     $('about').textContent = two ? 'Two people, ' + road.parts[0].name + ' and ' + road.parts[1].name + '. Each road is in the ink of its season, and each stop in the ink of what was done there.'
       : (made ? 'A made-up year: ' : alone ? 'Theirs alone: ' : '') + many + (road.many.length > 1 ? ', the newest at the rim' : '') + '. Wherever ' + they + ' paused, talked or sat still, ' + they + ' walk it again, small. Each road is in the ink of its season, and each stop in the ink of what ' + they + ' did there.';
   }
@@ -358,11 +358,11 @@
 
   // ---- left to itself, it wanders ----
 
-  let awake = null;
+  let awake = null, roaming = 0; // roaming: the road it asked for itself, which is not wanted once it has stopped
   function stroll(on) {
     if (on === !!wander) return;
     document.body.classList.toggle('is-wandering', on); clearInterval(wander); wander = 0;
-    if (!on) { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); if (awake) awake.release().catch(function () {}); awake = null; if (scene.road) wanted++; $('where').textContent = ''; $('wander').focus({ preventScroll: true }); size(); return; }
+    if (!on) { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); if (awake) awake.release().catch(function () {}); awake = null; if (roaming === wanted) wanted++; $('where').textContent = ''; $('wander').focus({ preventScroll: true }); size(); return; }
     letGo(true); if (asking) load('shikoku-88'); if (still) pause(false);
     if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
     if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { if (wander) awake = l; else l.release(); }).catch(function () {});
@@ -372,7 +372,7 @@
       const others = C.FOLDS.filter(function (f) { return f !== scene.name; });
       if (++turns % 3 || mine || !scene.road || scene.road.id === 'own') { setFold(others[Math.floor(Math.random() * others.length)]); return; }
       const roads = NINE.concat('all').filter(function (r) { return r !== scene.road.id; }); stage.classList.add('is-changing');
-      setTimeout(async function () { if (!wander) { stage.classList.remove('is-changing'); return; } await load(roads[Math.floor(Math.random() * roads.length)], OPENING); if (wander) name(); stage.classList.remove('is-changing'); }, 900);
+      setTimeout(async function () { if (!wander) { stage.classList.remove('is-changing'); return; } const coming = load(roads[Math.floor(Math.random() * roads.length)], OPENING); roaming = wanted; await coming; if (wander) name(); stage.classList.remove('is-changing'); }, 900);
     }, WANDER);
     size();
   }
