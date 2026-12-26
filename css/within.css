@@ -38,7 +38,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 404px; min-height: 1
 .folds svg { width: 35px; height: 35px; stroke-width: 1.4; }
 .within .folds button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 /* The one that is chosen is drawn as you watch. */
-.folds [aria-pressed="true"] path { animation: draw 1.8s ease-out; }
+@media (prefers-reduced-motion: no-preference) { .folds [aria-pressed="true"] path { animation: draw 1.8s ease-out; } }
 @keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
 
 .road { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px; border-block: 1px solid var(--line); }

@@ -210,13 +210,13 @@
     // What is heard while a loop plays, in seconds from its start: the first walker's bells, as on the page; and while walks are
     // still being added, one as each comes, for what was done on it.
     self.chimes = function (loop) {
-      const s = loop.scene, grows = self.road.mixed && C.PAPER_FOLDS.includes(self.name), all = [], frames = Math.round(loop.seconds * 60); let was = grows ? null : undefined, last = -1;
+      const s = loop.scene, grows = s.road.mixed && C.PAPER_FOLDS.includes(s.name), all = [], frames = Math.round(loop.seconds * 60); let was = grows ? null : undefined, last = -1;
       for (let i = 0; i <= frames; i++) {
         loop.at(i / frames);
-        const coming = grows && s.t < 0, q = s.walker(0).q, now = coming ? s.walkNow() : q.small ? q.stop : null, at = i / 60;
+        const coming = grows && s.t < 0, q = s.walker(0).q, now = coming ? Math.floor(s.t) : q.small ? q.stop : null, at = i / 60;
         if (now && now !== was && was !== undefined && at - last >= (coming ? 0.28 : 0.45)) {
-          const stop = coming ? now.stops[0] : now;
-          Scene.bells({ part: coming ? now.partOf(stop.at) : q.part, stop: stop }).forEach(function (b) { all.push([at + b[0], b[1], b[2]]); }); last = at;
+          const stop = coming ? s.walkNow().stops[0] : now;
+          Scene.bells({ part: coming ? s.walkNow().partOf(stop.at) : q.part, stop: stop }).forEach(function (b) { all.push([at + b[0], b[1], b[2]]); }); last = at;
         }
         was = now;
       }

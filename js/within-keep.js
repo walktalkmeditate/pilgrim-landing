@@ -48,7 +48,8 @@
   const RATE = 48000, RING = 5.5; // RING: seconds, as long as a bell is heard
   // A film's bells, made before it is drawn and heard only in it. Where it goes round, what still rings at its end is heard
   // over its beginning. Where it does not, it dies away.
-  async function bells(ctx, scene, loop) {
+  async function bells(ctx, loop) {
+    const scene = loop.scene;
     const off = new OfflineAudioContext(1, Math.ceil((loop.seconds + RING) * RATE), RATE), n = Math.round(loop.seconds * RATE), round = !scene.road.mixed || scene.name === 'snow';
     scene.chimes(loop).forEach(function (b) { window.WalkSound.strike(off, b[1], b[2], b[0]); });
     const all = (await off.startRendering()).getChannelData(0), song = ctx.createBuffer(1, n, RATE), out = song.getChannelData(0);
@@ -63,23 +64,26 @@
     const Ctx = window.AudioContext || window.webkitAudioContext, ctx = Ctx && window.OfflineAudioContext && window.WalkSound && kind(1) ? new Ctx() : null, awake = ctx && ctx.resume().catch(function () {}), hush = function () { if (ctx) ctx.close(); };
     await hand(); const W = 1080, H = 1350, sheet = kind(0) && studio(W, H - foot(W), scene.road, tone); if (!sheet) { hush(); return null; }
     const c = page(W, H), loop = scene.loop(); let song = null;
-    if (ctx) { await Promise.race([awake, new Promise(function (r) { setTimeout(r, 800); })]); if (ctx.state === 'running') song = await bells(ctx, scene, loop).catch(function (e) { console.error(e); return null; }); }
+    if (ctx) { await Promise.race([awake, new Promise(function (r) { setTimeout(r, 800); })]); if (ctx.state === 'running') song = await bells(ctx, loop).catch(function (e) { console.error(e); return null; }); }
     const k = kind(song ? 1 : 0), type = k[song ? 1 : 0], stream = c.captureStream(30), draw = function (e) { loop.at(e); window.WithinPaint(sheet, loop.scene, tone, 0, W / 900); mount(c, sheet, tone, words); };
     if (song) stream.addTrack(song.track);
     draw(0);
     return new Promise(function (done, fail) {
-      const parts = [], rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 11e6, audioBitsPerSecond: 128e3 }); let was = 0, gone = 0, began = 0;
+      const parts = [], rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 11e6, audioBitsPerSecond: 128e3 }); let was = 0, gone = 0, began = 0, heard = !!song, stuck = 0;
       const over = function (v) { document.removeEventListener('visibilitychange', away); sheet.free(); hush(); done(v); };
       // Nothing is drawn while the page is out of sight, so nothing is recorded either.
-      const away = function () { if (document.hidden && rec.state === 'recording') { rec.pause(); if (song) ctx.suspend(); } else if (!document.hidden && rec.state === 'paused') { was = 0; rec.resume(); if (song) ctx.resume(); } };
+      const away = function () { if (document.hidden && rec.state === 'recording') { rec.pause(); if (song) ctx.suspend(); } else if (!document.hidden && rec.state === 'paused') { was = 0; rec.resume(); if (song) ctx.resume().catch(function () {}); } };
       rec.ondataavailable = function (e) { if (e.data.size) parts.push(e.data); };
       rec.onerror = function (e) { document.removeEventListener('visibilitychange', away); sheet.free(); hush(); fail(e.error || new Error('not recorded')); };
       rec.onstop = function () { over(ended() ? null : { blob: new Blob(parts, { type: type.split(';')[0] }), ext: k[2], seconds: loop.seconds }); };
       document.addEventListener('visibilitychange', away); rec.start(1000); if (song) { song.src.start(); began = ctx.currentTime; } away();
       requestAnimationFrame(function go(now) {
         if (ended()) { rec.stop(); return; }
-        // Where there is sound the drawing keeps time with it.
-        gone = song ? ctx.currentTime - began : gone + (was ? Math.min(0.1, (now - was) / 1000) : 0); was = now;
+        const by = was ? Math.min(0.1, (now - was) / 1000) : 0; was = now;
+        // The drawing keeps time with its bells. If they are cut off, by a call or a lock screen, it goes on without them.
+        if (heard && ctx.currentTime - began > gone) { gone = ctx.currentTime - began; stuck = 0; }
+        else if (heard && (stuck += by) > 0.7) { heard = false; song.src.disconnect(); }
+        if (!heard) gone += by;
         const e = gone / loop.seconds; if (e >= 1) { rec.stop(); return; }
         draw(e); on(e); requestAnimationFrame(go);
       });

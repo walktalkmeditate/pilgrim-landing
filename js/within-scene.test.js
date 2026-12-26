@@ -82,6 +82,9 @@ for (const name of ['shell', 'bloom']) {
 const year = on(walked(48), 'shell'), film = year.loop(), told = year.chimes(film).filter((b, i, a) => !i || b[0] - a[i - 1][0] > 0.2).map((b) => b[0]);
 ok(told.length > 10 && told[0] < 1 && told[4] - told[0] < told[told.length - 1] - told[told.length - 5], 'a year is heard growing, quickly at first and then at a walk');
 
+ok([1, 2, 4].every((n) => { const f = on(walked(n), 'shell'), l = f.loop(), early = f.chimes(l).filter((b) => b[0] < 5); return early.length >= 6; }), 'even where there is only one walk to go round');
+const kept = year.loop(), before = JSON.stringify(year.chimes(kept)); year.fold('snow'); year.settle(); ok(JSON.stringify(year.chimes(kept)) === before, 'and a film keeps its own bells, whatever is chosen on the page meanwhile');
+
 console.log('\n=== standing still ===\n');
 for (const t of [0.4, 0.33, 0.01]) { const m = on(shikoku, 'snow'); m.t = t; m.ripen(); const L = m.layers(900, 900, 0)[0]; ok(L.fade > 0.99 && L.copies.length > 700, 'a flake chosen while everything is still is a whole one (' + L.copies.length + ')'); }
 

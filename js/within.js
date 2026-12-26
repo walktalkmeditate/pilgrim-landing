@@ -331,25 +331,30 @@
     const r = scene.road; if (!mine) return r.id === 'own' ? 'A walk' : r.name;
     const y = C.years(r.many.map(function (w) { return { when: w.when }; })); return (r.sides ? 'Two people, ' : mine.made && !theirsAlone() ? 'A made-up year, ' : '') + (y.length > 1 ? y[y.length - 1] + ' to ' + y[0] : y[0]);
   }
+  const film = document.querySelector('[data-keep=moving]');
+  function filming(word) { film.lastChild.nodeValue = word || 'Film'; film.setAttribute('aria-label', word ? 'Stop the film' : 'Keep a film'); film.classList.toggle('is-on', !!word); }
+  function rest() { keeping = 0; filming(''); }
+  // Pressed while something is being made, it stops. What was stopped may take a moment to end, and by then has no say.
   async function keep(what) {
     if (!scene.road || asking) return;
-    if (keeping) { keeping = 0; return; }
-    const now = keeping = Date.now(), K = window.WithinKeep, name = 'the-walk-inside-the-walk', film = document.querySelector('[data-keep=moving]'), word = film.lastChild, was = word.nodeValue; letGo(true);
+    if (keeping) { rest(); tell.textContent = ''; return; }
+    const now = keeping = Date.now(), K = window.WithinKeep, name = 'the-walk-inside-the-walk', current = function () { return keeping === now; }; letGo(true);
     try {
       if (what === 'moving') {
-        tell.textContent = 'Drawing it here. Press again to stop.'; film.setAttribute('aria-label', 'Stop the film'); film.classList.add('is-on');
-        const made = await K.moving(scene, tone, title(), function (e) { const p = Math.round(e * 100) + '%'; if (word.nodeValue !== p) word.nodeValue = p; }, function () { return keeping !== now; });
-        if (!made) { tell.textContent = keeping === now ? 'This device could not make a film.' : ''; return; }
-        await K.give(made.blob, name + '.' + made.ext); tell.textContent = '';
+        tell.textContent = 'Drawing it here. Press again to stop.'; filming('0%');
+        const made = await K.moving(scene, tone, title(), function (e) { const p = Math.round(e * 100) + '%'; if (current() && film.lastChild.nodeValue !== p) filming(p); }, function () { return !current(); });
+        if (!current()) return;
+        if (!made) { tell.textContent = 'This device could not make a film.'; return; }
+        await K.give(made.blob, name + '.' + made.ext); if (current()) tell.textContent = '';
       } else if (what === 'print') {
         tell.textContent = 'Drawing it large, here on your device.'; await new Promise(function (r) { setTimeout(r, 60); });
-        const p = await K.print(scene, tone, title()); if (!p) throw new Error('no print');
-        await K.give(p.blob, name + '-print.png'); tell.textContent = p.width >= 4800 ? 'It is 16 by 20 inches, ready to print.' : 'It is as large as this device can draw, good to ' + Math.floor(p.width / 300) + ' by ' + Math.floor(p.width / 240) + ' inches. A computer can make it larger.';
-      } else { const b = await K.picture(scene, tone, title()); if (!b) throw new Error('no picture'); await K.give(b, name + '.png'); tell.textContent = ''; }
-    } catch (e) { console.error(e); tell.textContent = 'It could not be saved. Try once more.'; } finally { if (keeping === now) keeping = 0; if (what === 'moving') { word.nodeValue = was; film.setAttribute('aria-label', 'Keep a film'); film.classList.remove('is-on'); } stale = true; }
+        const p = await K.print(scene, tone, title()); if (!current()) return; if (!p) throw new Error('no print');
+        await K.give(p.blob, name + '-print.png'); if (current()) tell.textContent = p.width >= 4800 ? 'It is 16 by 20 inches, ready to print.' : 'It is as large as this device can draw, good to ' + Math.floor(p.width / 300) + ' by ' + Math.floor(p.width / 240) + ' inches. A computer can make it larger.';
+      } else { const b = await K.picture(scene, tone, title()); if (!current()) return; if (!b) throw new Error('no picture'); await K.give(b, name + '.png'); if (current()) tell.textContent = ''; }
+    } catch (e) { console.error(e); if (current()) tell.textContent = 'It could not be saved. Try once more.'; } finally { if (current()) rest(); stale = true; }
   }
   document.querySelectorAll('[data-keep]').forEach(function (b) { b.addEventListener('click', function () { keep(b.dataset.keep); }); });
-  document.querySelector('[data-keep=moving]').hidden = !window.WithinKeep.canMove();
+  film.hidden = !window.WithinKeep.canMove();
 
   // ---- left to itself, it wanders ----
 

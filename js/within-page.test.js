@@ -45,6 +45,7 @@ ok(kind('WebPage').description === about && kind('WebPage').primaryImageOfPage.u
 const card = fs.readFileSync(path.join(ROOT, 'assets/og-within.png')); ok(card.readUInt32BE(16) === 1200 && card.readUInt32BE(20) === 630 && card.length < 400e3, 'the link card is the size it says, and light enough to be shown in a message');
 ok(/<meta name="robots" content="max-image-preview:large">/.test(page), 'and may be shown large');
 ok(/avc1\.640028,mp4a/.test(read('js/within-keep.js')) && /OfflineAudioContext/.test(read('js/within-keep.js')), 'a film is given its bells, in a form a phone can play');
+ok(/@media \(prefers-reduced-motion: no-preference\) \{ [^{}]*path \{ animation: draw/.test(css) && (css.match(/animation: draw/g) || []).length === 1, 'and where less motion is asked for, no icon draws itself');
 ok(!/%\. Press/.test(script) && /'Drawing it here\. Press again to stop\.'/.test(script), 'what is said while a film is drawn never changes length');
 ok(read('sitemap.xml').includes('https://pilgrimapp.org/within<') && read('llms.txt').includes('https://pilgrimapp.org/within)'), 'the sitemap and llms.txt know it');
 ok(/href="\/within"/.test(read('index.html')), 'and the homepage leads here');
