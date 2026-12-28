@@ -87,7 +87,7 @@
   const gl = sheet.getContext('webgl2', { alpha: false, antialias: false });
   if (!gl) throw new Error('no WebGL 2');
   const air = root.YearAir(find('air')), ears = new AbortController(), hear = (on, what, f, how) => on.addEventListener(what, f, Object.assign({ signal: ears.signal }, how));
-  let W, H, dpr, aspect, p = o.at || 0, speed = 0, hand = -1e9, last = 0, sights = [], time = 0, standing = still || !!o.stopped, frame = 0;
+  let W, H, dpr, aspect, p = o.at || 0, speed = 0, hand = -1e9, last = 0, sights = [], time = 0, standing = still || !!o.stopped, frame = 0, painted = false;
   const narrow = () => W / H < 0.8, holed = (m) => Way.HOLES.includes(m.door.kind);
 
   const make = (t, s) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); return h; };
@@ -104,13 +104,15 @@
 
   // ---- plates come when they are wanted, and leave when they are not ----
   const shelf = new Map(), WALKER = { file: 'walker', z: 0 }; let clock = 0;
+  // A narrow screen never sees the sides of a close-up, so it keeps the middle 1400 of 2600.
+  const slim = (p) => narrow() && p.w && p.z > 0.5, MIDDLE = 1400 / 2600;
   function want(p) {
-    let e = shelf.get(p.file);
+    const cutIt = slim(p), key = p.file + (cutIt ? '~' : '');
+    let e = shelf.get(key);
     if (!e) {
-      e = { tex: null, since: 0 }; shelf.set(p.file, e);
+      e = { tex: null, since: 0 }; shelf.set(key, e);
       fetch(base + p.file + '.webp').then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => createImageBitmap(b, { premultiplyAlpha: 'premultiply' })).then((im) => {
-        // A narrow screen never sees the sides of a close-up.
-        const all = im.width, keep = narrow() && p.w && p.z > 0.5 ? Math.round((all * 1400) / 2600) : all, cut = Math.floor((all - keep) / 2);
+        const all = im.width, keep = cutIt ? Math.round(all * MIDDLE) : all, cut = Math.floor((all - keep) / 2);
         return keep === all ? [im, 0, 1] : createImageBitmap(im, cut, 0, keep, im.height).then((c) => { im.close(); return [c, cut / all, keep / all]; });
       }).then(([im, from, part]) => {
         e.tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, e.tex);
@@ -118,9 +120,12 @@
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         e.box = p.w ? [p.x0 + p.w * from, p.y0, p.w * part, p.h] : null; e.since = performance.now(); im.close();
-      }).catch(() => { setTimeout(() => shelf.delete(p.file), 2500); });
+      }).catch(() => { setTimeout(() => shelf.delete(key), 2500); });
     }
     e.used = clock;
+    // When a phone is turned, what it had will do until the other cut comes.
+    const other = e.tex ? null : shelf.get(p.file + (cutIt ? '' : '~'));
+    if (other && other.tex) { other.used = clock; return other; }
     return e;
   }
   function tidy() { if (shelf.size > 16) for (const [k, e] of shelf) if (e.tex && clock - e.used > 200) { gl.deleteTexture(e.tex); shelf.delete(k); } }
@@ -131,7 +136,7 @@
     gl.viewport(0, 0, sheet.width, sheet.height); gl.useProgram(U.it); gl.uniform1f(U.dpr, dpr);
   }
 
-  const inside = (e, v) => e && v.cx - v.w / 2 >= e.x0 && v.cx + v.w / 2 <= e.x0 + e.w && v.cy - v.h / 2 >= e.y0 && v.cy + v.h / 2 <= e.y0 + e.h;
+  const inside = (e, v, side = slim(e) ? (e.w * (1 - MIDDLE)) / 2 : 0) => v.cx - v.w / 2 >= e.x0 + side && v.cx + v.w / 2 <= e.x0 + e.w - side && v.cy - v.h / 2 >= e.y0 && v.cy + v.h / 2 <= e.y0 + e.h;
   // The finest plate that covers the whole view, and the finer ones that lie in the middle of it.
   function plates(ps, v, s, o) {
     let i = 0; for (let j = 1; j < ps.length; j++) if (s >= ps[j].z && inside(ps[j], v)) i = j;
@@ -147,7 +152,7 @@
     gl.uniform3fv(U.lit, o.lit || WHITE); gl.uniform3fv(U.tint, o.tint || WHITE); gl.uniform1f(U.reveal, o.reveal === undefined ? 1 : o.reveal); gl.uniform1f(U.show, o.show);
     gl.uniform4fv(U.disc, o.disc || NONE); gl.uniform4fv(U.clip, o.clip || NONE);
     const w = STIR[o.who]; gl.uniform4f(U.stir, w ? w[0] : 0, w ? w[1] / Math.pow(Math.max(1, s), 0.85) : 0, time, w ? w[2] || 0 : 0); gl.uniform4fv(U.calm, (w && w[3]) || AWAY);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); painted = true;
   }
   // What stirs in each painting: kind, how far on its page, where the water starts, and what keeps still.
   const STIR = { ben: [1, 3.2, 912, [20, 1270, 345, 1500]], john: [2, 9], tomas: [3, 1], daniel: [1, 3, 764, [90, 1195, 300, 1280]], grace: [4, 17], elijah: [5, 13] }, AWAY = [1e6, 1e6, 1e6 + 1, 1e6 + 1];
@@ -253,10 +258,12 @@
   function rest(on) { standing = on; stand.textContent = on ? 'Walk on' : 'Stand still'; hand = -1e9; }
   let held = null;
   hear(box, 'wheel', (e) => { if (e.ctrlKey) return; e.preventDefault(); push(e.deltaY * (e.deltaMode ? 16 : 1) * 0.0011); }, { passive: false });
-  hear(sheet, 'pointerdown', (e) => { held = e.clientY; sheet.setPointerCapture(e.pointerId); });
-  hear(sheet, 'pointermove', (e) => { if (held === null) return; push((held - e.clientY) * 0.0042); held = e.clientY; });
-  ['pointerup', 'pointercancel'].forEach((name) => hear(sheet, name, () => { held = null; }));
-  hear(box, 'keydown', (e) => {
+  // One finger, or the left button, and only the one that began it.
+  hear(sheet, 'pointerdown', (e) => { if (held || e.button) return; held = { id: e.pointerId, y: e.clientY }; sheet.setPointerCapture(e.pointerId); });
+  hear(sheet, 'pointermove', (e) => { if (!held || e.pointerId !== held.id) return; if (!e.buttons) { held = null; return; } push((held.y - e.clientY) * 0.0042); held.y = e.clientY; });
+  ['pointerup', 'pointercancel'].forEach((name) => hear(sheet, name, (e) => { if (held && e.pointerId === held.id) held = null; }));
+  // On the window, since the focus falls to the page when the words it was on fade.
+  hear(root, 'keydown', (e) => {
     const d = { ArrowDown: 0.35, ArrowRight: 0.35, PageDown: 0.8, ArrowUp: -0.35, ArrowLeft: -0.35, PageUp: -0.8 }[e.key];
     if (d) { e.preventDefault(); push(d); }
   });
@@ -274,11 +281,11 @@
     if (!standing && held === null) p += (by / seconds(month(Math.floor(p)))) * (o.pace || 1) * ss(700, 2400, now - hand);
     if (p < 0) p += n; if (p >= n * 1e3) p -= n * 1e3;
     draw(); tidy(); frame = root.requestAnimationFrame(step);
-    if (shelf.get(sights[0].m.plates[0].file)?.tex) box.classList.add('is-in');
+    if (painted) box.classList.add('is-in');
   }
 
   stand.hidden = still; if (o.stopped) note.hidden = stand.hidden = true;
-  document.body.append(box); box.showModal(); size();
+  box.tabIndex = -1; document.body.append(box); box.showModal(); box.focus(); size();
   setTimeout(() => { note.style.opacity = 0; }, 7000);
   frame = root.requestAnimationFrame(step);
   return {

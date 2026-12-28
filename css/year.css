@@ -106,7 +106,9 @@ html:has(.fall) { overflow: hidden; }
 .fall-words { top: max(5.5vh, calc(env(safe-area-inset-top) + 44px)); padding: 6px 10px; font-size: clamp(18px, 2.3vh, 23px); line-height: 1.4; color: #26363D; }
 .fall-words.is-light { color: #F4F5F6; text-shadow: 0 0 14px rgba(30, 40, 70, .5); }
 .fall-words.is-low { top: 28vh; }
-.fall-words.is-foot { top: 85vh; }
+/* Above the button; and while it shows, the hint is above them. */
+.fall-words.is-foot { top: auto; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 52px); }
+.fall-words.is-foot ~ .fall-note { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 124px); }
 .fall-words .when { display: block; font: 400 13px/1.5 var(--ui); }
 .fall-words .who { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color .3s; }
 .fall-words:hover .who, .fall-words:focus-visible .who { text-decoration-color: currentColor; }
@@ -118,12 +120,13 @@ body.year .fall-stand { left: 50%; bottom: max(18px, env(safe-area-inset-bottom)
 .fall-stand[hidden], .fall-note[hidden] { display: none; }
 body.year .fall-close { right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); display: grid; place-items: center; }
 .fall-stand:hover, .fall-close:hover { background: #F6F3EC; }
+.fall:focus { outline: none; }
 .fall :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
 /* A wide sheet has an empty corner to write in, clear of the moon. */
 @media (min-aspect-ratio: 4/5) {
   .fall-words { left: 6vw; right: auto; top: 8vh; text-align: left; }
   .fall-words.is-low { top: 8vh; color: #F4F5F6; text-shadow: 0 0 14px rgba(30, 40, 70, .5); }
-  .fall-words.is-foot { top: 88vh; }
+  .fall-words.is-foot { bottom: max(18px, env(safe-area-inset-bottom)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

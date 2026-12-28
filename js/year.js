@@ -87,7 +87,7 @@
     }, { passive: false });
 
     // ---- falling through it: #fall, so that it can be sent to someone and the back button leaves it ----
-    var ways = [].slice.call(document.querySelectorAll('.fall-in')), fall = null, opening = false, pushed = false, loaded = null;
+    var ways = [].slice.call(document.querySelectorAll('.fall-in')), fall = null, opening = false, pushed = false, leaving = false, loaded = null;
     var able = 'WebGL2RenderingContext' in root && 'HTMLDialogElement' in root && 'createImageBitmap' in root;
     function load() {
       loaded = loaded || Promise.all(scroll.dataset.lazyScripts.split(' ').map(function (src) {
@@ -115,14 +115,17 @@
         if (falling()) root.history.replaceState(null, '', root.location.pathname);
       });
     }
+    // Going back takes a moment, and a second press would go back once more, off the page.
     function leave() {
+      if (leaving) return;
+      leaving = true;
       if (pushed) { root.history.back(); return; }
       root.history.replaceState(null, '', root.location.pathname);
       comeOut();
     }
     function comeOut() {
       var i = fall.month();
-      fall.close(); fall = null; pushed = false;
+      fall.close(); fall = null; pushed = leaving = false;
       aim = i; goTo(i, 'instant');
     }
     if (able) {
