@@ -11,8 +11,8 @@ const YEAR = (() => {
     ben: { scene: 'lanterns', n: 14, id: 52, each: (r) => ({ km: 2 + r() * 3, cond: r() < 0.5 ? 'snow' : 'clear', sunUp: false }) },
     // The ice goes out and the chapter comes with it.
     sarah: { scene: 'river', n: 5, id: 63, each: (r) => ({ km: 2 + r() * 2, talk: r() * 4, cond: 'fog' }), last: { talk: 6 } },
-    // Bluebells, in the colors the route was known for.
-    john: { scene: 'meadow', n: 5, id: 74, each: (r) => ({ km: 3 + r() * 2, photos: BLUEBELLS }), last: { photos: BLUEBELLS } },
+    // Bluebells, in the colors the route was known for, and the path he took out through them.
+    john: { scene: 'meadow', out: true, n: 5, id: 74, each: (r) => ({ km: 3 + r() * 2, photos: BLUEBELLS }), last: { photos: BLUEBELLS } },
     // A month of stages, one ridge behind another.
     tomas: { scene: 'range', n: 14, id: 85, each: (r) => ({ km: 17 + r() * 9, climb: 150 + r() * 700 }) },
     // Every time she breathed, a lake.
@@ -62,7 +62,7 @@ const YEAR = (() => {
     const walks = Array.from({ length: plan.n - 1 }, (_, i) => made(i));
     walks.push({
       i: plan.n - 1, day: 28, km: w.km, climb: w.climb, sit: w.sit, talk: w.talk, photos: [], cond: w.cond, temp: w.temp, wind: w.wind,
-      sun: w.sun, dwell: dwell(r), route: w.route, fav: FAV[w.mark], honor: w.honor, ...(plan.last || {}),
+      sun: w.sun, dwell: dwell(r), route: plan.out ? w.out : w.route, fav: FAV[w.mark], honor: w.honor, ...(plan.last || {}),
     });
     return { id: plan.id, doy: w.doy, sun: w.sun, temp: w.temp, humid: w.humid, visits: 0, walks, released: [], ...set };
   }

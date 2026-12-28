@@ -4,7 +4,7 @@ const YEAR_DOWN = [
   { slug: 'rosa', look: 520, door: { kind: 'gate', x: 780, y: 960, h: 92 }, alone: 1, stand: [584.8, 935, 44, -1], walk: [[0.07, 584.8, 935, 44], [0.3, 690, 958, 44], [0.47, 779, 954, 42], [0.56, 780, 947, 36]] },
   { slug: 'ben', door: { kind: 'lantern', x: 798.1301, y: 1375.1345, h: 32.80007 }, alone: 1, stand: [200, 1458, 74, 1] },
   { slug: 'sarah', look: 530, door: { kind: 'mist', x: 731, y: 549, h: 52 }, thin: [731, 566, 20] },
-  { slug: 'john', look: 440, door: { kind: 'gate', x: 170, y: 612, h: 66 }, alone: 1, stand: [318, 655, 37, -1], walk: [[0.07, 318, 655, 37], [0.3, 236, 624, 33], [0.47, 171, 608, 30], [0.56, 170, 603, 26]], deep: 0.16 },
+  { slug: 'john', look: 440, door: { kind: 'gate', x: 170, y: 612, h: 66 }, alone: 1, stand: [491.45, 670.5, 46, 1], walk: [[0.05, 491.45, 670.5, 46], [0.22, 330, 640, 38], [0.42, 171, 608, 30], [0.52, 170, 603, 26]], deep: 0.06 },
   { slug: 'tomas', look: 480, door: { kind: 'mist', x: 590, y: 800, h: 70 }, alone: 1, stand: [352.8, 1409, 46, 1] },
   { slug: 'maya', look: 560, door: { kind: 'water', x: 640, y: 1368, h: 82 } },
   { slug: 'priya', door: { kind: 'bridge', x: 425.5, y: 1096, w: 136, h: 165 } },
