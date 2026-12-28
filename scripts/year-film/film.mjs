@@ -1,15 +1,20 @@
 // Films the fall through the year, frame by frame, from the page's own code.
 // Usage: node scripts/year-film/film.mjs <out folder> [still <second> ...]
-// It takes a quarter of the minute in each of four browsers, then joins them. Needs Chrome and ffmpeg.
+//        node scripts/year-film/film.mjs <out folder> join <sound.wav>
+// It takes a quarter of the minute in each of four browsers, then joins them into silent.mp4. Needs Chrome and ffmpeg.
+// Once sound.py has made the sound, join puts the two together as year.mp4.
 import { createServer } from 'node:http';
 import { readFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
-import { extname, join } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { SECONDS, FPS, months, come, arrive } from './timeline.mjs';
 
-const root = new URL('../../', import.meta.url).pathname, [out, mode, ...asked] = process.argv.slice(2), FRAMES = SECONDS * FPS, PARTS = 4;
+const root = new URL('../../', import.meta.url).pathname, [folder, mode, ...asked] = process.argv.slice(2), out = resolve(folder), FRAMES = SECONDS * FPS, PARTS = 4;
 mkdirSync(out, { recursive: true });
+const running = new Set(); // nothing is left open behind a film that stopped halfway
+process.on('exit', () => running.forEach((p) => p.kill()));
+function run(command, args, stdio) { const p = spawn(command, args, { stdio }); running.add(p); p.on('exit', () => running.delete(p)); return p; }
 
 // The page keeps its own time. Here every painting is given the second it is due, counted from when you arrive in it.
 function swap(src, from, to) { if (src.split(from).length !== 2) throw new Error('film: the page has changed: ' + from); return src.replace(from, () => to); }
@@ -54,16 +59,19 @@ async function browser(query, onFrame) {
     try { res.setHeader('content-type', files[extname(url)] || 'application/octet-stream'); res.end(readFileSync(join(root, url.replace(/\.\./g, '')))); } catch { res.writeHead(404).end(); }
   }).listen(0, '127.0.0.1');
   await new Promise((r) => server.on('listening', r));
-  const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--no-first-run', '--window-size=540,960', '--force-device-scale-factor=2', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'year-film-'))}`, `http://127.0.0.1:${server.address().port}/?${query}`], { stdio: 'ignore' });
+  const chrome = run('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--no-first-run', '--window-size=540,960', '--force-device-scale-factor=2', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'year-film-'))}`, `http://127.0.0.1:${server.address().port}/?${query}`], 'ignore');
+  chrome.on('error', fail).on('exit', (code, signal) => fail(new Error(`film: Chrome closed early (${signal || code}), at ${query}`)));
   try { await done; } finally { chrome.kill(); server.close(); }
 }
 
 if (mode === 'still') {
   await browser('stills=' + asked.map((s) => Math.round(s * FPS)).join(','), (b, name) => writeFileSync(join(out, name + '.jpg'), b));
+} else if (mode === 'join') {
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', join(out, 'silent.mp4'), '-i', asked[0], '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-g', '60', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', join(out, 'year.mp4')], { stdio: 'inherit' });
 } else {
   const parts = await Promise.all(Array.from({ length: PARTS }, async (_, i) => {
     const file = join(out, `part-${i}.mp4`), from = Math.round((FRAMES * i) / PARTS), to = Math.round((FRAMES * (i + 1)) / PARTS);
-    const pack = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', '1080x1920', '-r', FPS, '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '10', file], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const pack = run('ffmpeg', ['-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', '1080x1920', '-r', FPS, '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '10', file], ['pipe', 'inherit', 'inherit']);
     const packed = new Promise((ok, no) => pack.on('close', (c) => (c ? no(new Error('ffmpeg ' + c)) : ok())));
     await browser(`from=${from}&to=${to}`, (b) => new Promise((r) => (pack.stdin.write(b) ? r() : pack.stdin.once('drain', r))));
     pack.stdin.end(); await packed;

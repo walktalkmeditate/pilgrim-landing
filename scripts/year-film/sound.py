@@ -22,7 +22,7 @@ ease = lambda a, b, x: (lambda u: u * u * (3 - 2 * u))(np.clip((x - a) / (b - a)
 band = lambda x, lo, hi, order=2: sosfilt(butter(order, [lo, hi], 'bandpass', fs=SR, output='sos'), x, axis=0)
 low = lambda x, f, order=2: sosfilt(butter(order, f, 'lowpass', fs=SR, output='sos'), x, axis=0)
 high = lambda x, f, order=2: sosfilt(butter(order, f, 'highpass', fs=SR, output='sos'), x, axis=0)
-curve = lambda name, key: np.interp(now, np.arange(len(line[key][name])) / line['rate'], line[key][name])
+smooth = lambda v: np.interp(now, np.arange(len(v)) / line['rate'], v)
 
 
 def recording(name, start, keep=None):
@@ -55,10 +55,10 @@ wet = np.zeros((N + TAIL, 2))
 
 def bed(month, x, gain=0.0, leave=(0.42, 0.92), door=0.03):
     """A month's own sound: muffled while it is behind its door, open once you are in it, and gone as the next one nears."""
-    s, deep = curve(month, 'near'), curve(month, 'deep')
+    s, deep = np.array(line['near'][month]), np.array(line['deep'][month])
     far = np.clip(np.log(np.maximum(s, 1e-6) / door) / np.log(1 / door), 0, 1)
-    here = np.where(s >= 1, 1 - ease(*leave, deep), far ** 1.9)
-    clear = np.where(s >= 1, 1.0, ease(0.45, 1.0, far))[:, None]
+    here = smooth(np.where(s >= 1, 1 - ease(*leave, deep), far ** 1.9))
+    clear = smooth(np.where(s >= 1, 1.0, ease(0.45, 1.0, far)))[:, None]
     first = np.argmax(here > 0.001)
     if month == 'rosa':
         first = 0

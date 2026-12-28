@@ -3,10 +3,11 @@
   const W = 1080, H = 1920, ask = new URLSearchParams(location.search), DARK = '#26363d';
   const ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   try {
-    await Promise.all(['400 80px "Cormorant Garamond"', '400 38px Lato'].map((f) => document.fonts.load(f)));
+    for (const f of ['400 80px "Cormorant Garamond"', '400 38px Lato']) if (!(await document.fonts.load(f)).length) throw new Error('film: no letters came for ' + f);
     if (innerWidth !== W / 2 || innerHeight < H / 2 - 140) throw new Error(`film: the window is ${innerWidth} by ${innerHeight}`);
     Object.defineProperty(window, 'innerHeight', { value: H / 2 }); Object.defineProperty(window, 'devicePixelRatio', { value: 2 });
-    const fall = await YearFall.open({ names: WORDS.map((w) => ({ when: w.when, who: w.who, href: '#' })), at: 0, stopped: true, leave() {} });
+    let lost = false;
+    const fall = await YearFall.open({ names: WORDS.map((w) => ({ when: w.when, who: w.who, href: '#' })), at: 0, stopped: true, leave() { lost = true; } });
     const [sheet, air] = document.querySelectorAll('.fall canvas'), film = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = film.getContext('2d', { willReadFrequently: true, colorType: 'float16' });
     const one = Object.assign(document.createElement('canvas'), { width: W, height: H }), o = one.getContext('2d');
     if (sheet.width !== W || sheet.height !== H) throw new Error(`film: the sheet is ${sheet.width} by ${sheet.height}`);
@@ -35,6 +36,7 @@
       for (const [n, [t, p]] of FRAMES[i].entries()) {
         FILM.t = t; fall.at(p + 12);
         for (let tries = 0; !fall.ready(); tries++) { if (tries > 400) throw new Error('film: a painting never came, at ' + t); await new Promise((r) => setTimeout(r, 15)); fall.at(p + 12); }
+        if (lost) throw new Error('film: the browser lost its picture, at ' + t);
         o.drawImage(sheet, 0, 0); o.drawImage(air, 0, 0);
         g.globalAlpha = 1 / (n + 1); g.drawImage(one, 0, 0); // so that each of the four exposures weighs the same
       }
