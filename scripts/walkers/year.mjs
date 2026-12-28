@@ -13,7 +13,7 @@ export const PAINTINGS = {
   rosa: 'Snow falling on white hills under a gray moon. One line of footprints passes a hare and leads to a walker in a red hat, near a small red gate.',
   ben: 'A dark blue lake at night with paper lanterns floating on it. A walker in a red hat stands on the bank.',
   sarah: 'A pale river winding down between misty hills at dawn, under a violet sky. A walker in a red hat stands on the bank.',
-  john: 'A field of bluebells reaching to the far hills, with a small red gate where the field ends.',
+  john: 'A field of bluebells reaching to the far hills, with a stream running down through it. A walker in a red hat stands beside the water, and there is a small red gate where the field ends.',
   tomas: 'Sharp green mountains rising one behind another out of the mist. A small walker in a red hat follows a stream toward a red gate.',
   maya: 'A chain of pale blue lakes, each with an island and a pine, running down from the hills to a walker in a red hat.',
   priya: 'A walker in a red hat crossing a long wooden bridge over a river in the rain.',
