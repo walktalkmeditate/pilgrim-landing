@@ -71,11 +71,12 @@
 
   <a href="/" class="walkers-back">&larr; pilgrimapp.org</a>
 
-  <main class="scroll" tabindex="0" aria-label="A scroll of twelve paintings. It slides sideways.">
+  <main class="scroll" tabindex="0" aria-label="A scroll of twelve paintings. It slides sideways." data-lazy-scripts="/js/year-way.js /js/year-air.js /js/year-fall.js">
       <span class="rod" aria-hidden="true"></span>
       <header class="sheet sheet--title">
         <h1>A year on one scroll</h1>
         <p>Twelve people, twelve months of walking. Each month became a painting. Slide along, and open the one you want to know.</p>
+        <button type="button" class="fall-in" hidden data-umami-event="year-fall" data-umami-event-placement="year-title">Or fall through it, each month inside the last</button>
       </header>
       <ol class="months">
         <li class="month" id="rosa"><a href="/walkers/rosa" draggable="false" data-umami-event="year-open" data-umami-event-walker="rosa"><img src="/assets/year/rosa.webp" alt="Snow falling on white hills under a gray moon. One line of footprints passes a hare and leads to a walker in a red hat, near a small red gate." width="800" height="1200" draggable="false" decoding="async"><span class="words"><span class="when">January</span> <span class="who">Rosa walks the same road every day.</span></span></a></li>
@@ -103,6 +104,7 @@
   <nav class="year-months" aria-label="Months">
     <ol><li><a href="#rosa" aria-label="January">J<span class="rest">an</span></a></li><li><a href="#ben" aria-label="February">F<span class="rest">eb</span></a></li><li><a href="#sarah" aria-label="March">M<span class="rest">ar</span></a></li><li><a href="#john" aria-label="April">A<span class="rest">pr</span></a></li><li><a href="#tomas" aria-label="May">M<span class="rest">ay</span></a></li><li><a href="#maya" aria-label="June">J<span class="rest">un</span></a></li><li><a href="#priya" aria-label="July">J<span class="rest">ul</span></a></li><li><a href="#daniel" aria-label="August">A<span class="rest">ug</span></a></li><li><a href="#amara" aria-label="September">S<span class="rest">ep</span></a></li><li><a href="#grace" aria-label="October">O<span class="rest">ct</span></a></li><li><a href="#elijah" aria-label="November">N<span class="rest">ov</span></a></li><li><a href="#walter" aria-label="December">D<span class="rest">ec</span></a></li></ol>
   </nav>
+  <p class="fall-line"><button type="button" class="fall-in" hidden data-umami-event="year-fall" data-umami-event-placement="year-months">Fall through the year</button></p>
 
   <footer class="colophon">
     <p>These walkers are composites, written from the ways people walk with Pilgrim. The app's own brush painted their months.</p>
