@@ -35,6 +35,9 @@ function tabHtml(walk) {
   return `<li><a href="#${htmlAttr(walk.slug)}" aria-label="${htmlAttr(long)}">${long[0]}<span class="rest">${long.slice(1, 3)}</span></a></li>`;
 }
 
+// Shown by js/year.js, where the browser can do it.
+const fallIn = (words, place) => `<button type="button" class="fall-in" hidden data-umami-event="year-fall" data-umami-event-placement="${place}">${words}</button>`;
+
 export function renderYearPage({ chapters }) {
   const walks = chapters.map((c) => c.walk), url = `${SITE}/year`, image = `${SITE}/assets/og-year.png`;
   const imageAlt = 'Ink paintings of a year of walks, joined side by side.';
@@ -98,11 +101,12 @@ ${ld}
 
   <a href="/" class="walkers-back">&larr; pilgrimapp.org</a>
 
-  <main class="scroll" tabindex="0" aria-label="A scroll of twelve paintings. It slides sideways.">
+  <main class="scroll" tabindex="0" aria-label="A scroll of twelve paintings. It slides sideways." data-lazy-scripts="/js/year-way.js /js/year-air.js /js/year-fall.js">
       <span class="rod" aria-hidden="true"></span>
       <header class="sheet sheet--title">
         <h1>A year on one scroll</h1>
         <p>Twelve people, twelve months of walking. Each month became a painting. Slide along, and open the one you want to know.</p>
+        ${fallIn('Or fall through it, each month inside the last', 'year-title')}
       </header>
       <ol class="months">
 ${walks.map(monthHtml).join('\n')}
@@ -119,6 +123,7 @@ ${walks.map(monthHtml).join('\n')}
   <nav class="year-months" aria-label="Months">
     <ol>${walks.map(tabHtml).join('')}</ol>
   </nav>
+  <p class="fall-line">${fallIn('Fall through the year', 'year-months')}</p>
 
   <footer class="colophon">
     <p>These walkers are composites, written from the ways people walk with Pilgrim. The app's own brush painted their months.</p>

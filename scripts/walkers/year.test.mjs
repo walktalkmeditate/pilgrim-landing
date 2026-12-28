@@ -32,6 +32,14 @@ console.log('\n=== the months below it ===\n');
 const nav = (page.match(/<nav class="year-months"[\s\S]*?<\/nav>/) || [''])[0];
 ok([...nav.matchAll(/href="#([a-z]+)"/g)].map((m) => m[1]).join() === chapters.map((c) => c.walk.slug).join(), 'a way to every month');
 
+console.log('\n=== falling through it ===\n');
+const ways = [...page.matchAll(/<button[^>]*class="fall-in"[^>]*>/g)].map((m) => m[0]);
+ok(ways.length === 2 && ways.every((b) => / hidden/.test(b)), 'two ways in, and neither shows until the page can open them');
+const lazy = ((page.match(/data-lazy-scripts="([^"]*)"/) || [])[1] || '').split(' ').filter(Boolean);
+ok(lazy.join() === '/js/year-way.js,/js/year-air.js,/js/year-fall.js' && lazy.every((f) => existsSync(new URL(f.slice(1), ROOT))), 'what it takes is named, so that it is weighed, and is on disk');
+ok(!lazy.some((f) => page.includes(`src="${f}"`)), 'and nothing of it loads with the page');
+ok(JSON.parse(read('assets/year-fall/way.json')).map((m) => m.slug).join() === chapters.map((c) => c.walk.slug).join(), 'its months are the scroll\'s, in the same order');
+
 console.log('\n=== the page ===\n');
 ok((page.match(/<h1/g) || []).length === 1, 'one h1');
 ok(/composites/.test(page), 'it says the walkers are composites');

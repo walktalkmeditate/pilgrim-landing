@@ -360,7 +360,9 @@ const BASELINE_KB = {
   // The film's own page: its paper, js/film.js and css/film.css. The films (5 MB each) come only when asked for.
   'film.html':                                 6.93,
   // The year scroll. Its twelve paintings (740 KB) are pictures and load as they near the screen.
-  'year.html':                                   6.81,
+  // +18.82 (6.81): you can fall through it, each month painted inside the last: the page (js/year-fall.js 8), what moves in it (js/year-air.js 5)
+  // and where everything is (js/year-way.js 2.5), loaded only when someone falls in. So are its paintings, half a MB a month.
+  'year.html':                                  25.63,
   // +2.67: the lantern, hour-specific prompts, and the pocket view.
   'now.html':                                   12.30,
   // +6.78 (12.02): a broken link is a real break, so the 404 mends one — a tea bowl broken along the address's own cracks draws together, red lacquer seeps down them, gold dust settles and they turn gold (js/kintsugi.js +3.65, js/kintsugi-view.js +1.57, css/404.css +1.25; +0.32 of earlier drift). Still the lightest page on the site.

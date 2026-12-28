@@ -1,6 +1,8 @@
 /* A year on one scroll. The scroll slides by itself with a finger, a trackpad or the
  * arrow keys; this gives a mouse the same, and marks the month in front. Without it
- * the page still works. The core is DOM-free so js/year.test.js can run it under node.
+ * the page still works. It also opens the fall through the year (js/year-fall.js), and
+ * brings you back to the month you came out at. The core is DOM-free so js/year.test.js
+ * can run it under node.
  */
 (function (root) {
   'use strict';
@@ -83,6 +85,61 @@
       e.preventDefault();
       scroll.scrollBy({ left: step, behavior: 'instant' });
     }, { passive: false });
+
+    // ---- falling through it: #fall, so that it can be sent to someone and the back button leaves it ----
+    var ways = [].slice.call(document.querySelectorAll('.fall-in')), fall = null, opening = false, pushed = false, leaving = false, loaded = null;
+    var able = 'WebGL2RenderingContext' in root && 'HTMLDialogElement' in root && 'createImageBitmap' in root;
+    function load() {
+      loaded = loaded || Promise.all(scroll.dataset.lazyScripts.split(' ').map(function (src) {
+        return new Promise(function (yes, no) {
+          var s = document.createElement('script');
+          s.src = src; s.async = false; s.onload = yes; s.onerror = no;
+          document.head.append(s);
+        });
+      }));
+      return loaded;
+    }
+    function names() {
+      return months.map(function (el) { return { when: el.querySelector('.when').textContent, who: el.querySelector('.who').textContent, href: el.querySelector('a').getAttribute('href') }; });
+    }
+    function falling() { return root.location.hash === '#fall'; }
+    function fallIn(at) {
+      if (fall || opening) return;
+      opening = true;
+      load().then(function () { return root.YearFall.open({ names: names(), at: at, leave: leave }); }).then(function (f) {
+        opening = false; fall = f;
+        if (!falling()) comeOut();
+      }).catch(function () {
+        opening = pushed = able = false; loaded = null;
+        ways.forEach(function (b) { b.hidden = true; });
+        if (falling()) root.history.replaceState(null, '', root.location.pathname);
+      });
+    }
+    // Going back takes a moment, and a second press would go back once more, off the page.
+    function leave() {
+      if (leaving) return;
+      leaving = true;
+      if (pushed) { root.history.back(); return; }
+      root.history.replaceState(null, '', root.location.pathname);
+      comeOut();
+    }
+    function comeOut() {
+      var i = fall.month();
+      fall.close(); fall = null; pushed = leaving = false;
+      aim = i; goTo(i, 'instant');
+    }
+    if (able) {
+      ways.forEach(function (b) {
+        b.hidden = false;
+        b.addEventListener('click', function () {
+          if (fall || opening) return;
+          pushed = true; root.history.pushState(null, '', '#fall');
+          fallIn(b.closest('.scroll') ? 0 : Math.max(0, front));
+        });
+      });
+      root.addEventListener('popstate', function () { if (fall && !falling()) comeOut(); else if (!fall && falling()) fallIn(Math.max(0, front)); });
+      if (falling()) fallIn(new Date().getMonth());
+    }
 
     var hand = null, dragged = false;
     root.addEventListener('pointerdown', function () { dragged = false; }, true);

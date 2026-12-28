@@ -9,7 +9,7 @@ body.year {
   --serif: 'Cormorant Garamond', Georgia, serif;
   --ui: Lato, system-ui, sans-serif;
   /* The sheets are two by three, and each one is painted over the edge of the one before. */
-  --h: clamp(300px, 100svh - 250px, 860px);
+  --h: clamp(300px, 100svh - 290px, 860px);
   --w: calc(var(--h) * 2 / 3);
   --lap: calc(var(--w) * .2);
   /* Eased at both ends, so no edge shows where one sheet begins. */
@@ -83,7 +83,54 @@ body.year .walkers-back { position: absolute; }
 .colophon a { color: var(--ink); }
 .colophon a:hover, .colophon a:focus-visible { color: var(--dawn); }
 
+/* ---- falling through it ---- */
+
+body.year button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; margin: 0; padding: 0; cursor: pointer; }
+.fall-in[hidden] { display: none; }
+.sheet--title .fall-in { align-self: flex-start; margin-top: 14px; min-height: 44px; font: italic 400 clamp(18px, calc(var(--h) * .034), 21px)/1.3 var(--serif); color: #6E4F27; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.sheet--title .fall-in:hover, .sheet--title .fall-in:focus-visible { color: var(--brush); }
+.fall-line { margin: 0; text-align: center; }
+.fall-line .fall-in { min-height: 44px; padding: 0 14px; font: italic 400 19px/44px var(--serif); color: var(--dawn); }
+.fall-line .fall-in:hover { color: var(--ink); }
+.fall-in:focus-visible { outline: 2px solid var(--dawn); outline-offset: 2px; }
+
+.fall { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; overscroll-behavior: none; background: #F1F0EA; color: #26363D; font-family: var(--serif); }
+html:has(.fall) { overflow: hidden; }
+.fall::backdrop { background: #F1F0EA; }
+.fall canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s; }
+.fall.is-in canvas { opacity: 1; }
+.fall-sheet { touch-action: none; cursor: grab; }
+.fall-sheet:active { cursor: grabbing; }
+.fall-air { pointer-events: none; }
+.fall-words, .fall-blank, .fall-note { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; max-width: calc(100% - 48px); text-align: center; }
+.fall-words { top: max(5.5vh, calc(env(safe-area-inset-top) + 44px)); padding: 6px 10px; font-size: clamp(18px, 2.3vh, 23px); line-height: 1.4; color: #26363D; }
+.fall-words.is-light { color: #F4F5F6; text-shadow: 0 0 14px rgba(30, 40, 70, .5); }
+.fall-words.is-low { top: 28vh; }
+/* Above the button; and while it shows, the hint is above them. */
+.fall-words.is-foot { top: auto; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 52px); }
+.fall-words.is-foot ~ .fall-note { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 124px); }
+.fall-words .when { display: block; font: 400 13px/1.5 var(--ui); }
+.fall-words .who { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color .3s; }
+.fall-words:hover .who, .fall-words:focus-visible .who { text-decoration-color: currentColor; }
+.fall-blank { top: 44vh; font-size: clamp(20px, 2.6vh, 26px); line-height: 1.5; }
+.fall-blank a { display: block; font-size: .82em; line-height: 44px; color: #6E4F27; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.fall-note { bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px)); padding: 7px 16px; border-radius: 20px; background: rgba(246, 243, 236, .82); font: 400 15px/1.4 var(--ui); transition: opacity 1.2s; pointer-events: none; }
+body.year .fall-stand, body.year .fall-close { position: absolute; min-width: 44px; height: 44px; border-radius: 22px; background: rgba(246, 243, 236, .78); color: #2C3A40; }
+body.year .fall-stand { left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 0 20px; font: 400 14px/44px var(--ui); }
+.fall-stand[hidden], .fall-note[hidden] { display: none; }
+body.year .fall-close { right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); display: grid; place-items: center; }
+.fall-stand:hover, .fall-close:hover { background: #F6F3EC; }
+.fall:focus { outline: none; }
+.fall :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+/* A wide sheet has an empty corner to write in, clear of the moon. */
+@media (min-aspect-ratio: 4/5) {
+  .fall-words { left: 6vw; right: auto; top: 8vh; text-align: left; }
+  .fall-words.is-low { top: 8vh; color: #F4F5F6; text-shadow: 0 0 14px rgba(30, 40, 70, .5); }
+  .fall-words.is-foot { bottom: max(18px, env(safe-area-inset-bottom)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .fall canvas, .fall-note, .fall-words .who { transition: none; }
   .scroll { scroll-behavior: auto; }
   .year-months a { transition: none; }
 }
