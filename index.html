@@ -990,6 +990,8 @@
     }
 
     /* The road above as a fractal, and the way to /within. */
+    .home-labyrinth a { color: var(--ink); border-bottom: 1px solid var(--stone); }
+    .home-labyrinth a:is(:hover, :focus-visible) { border-bottom-color: var(--ink); }
     .home-spiral { margin: calc(var(--padding-xl) * -0.9) 0 0; padding: 0 1.25rem; text-align: center; }
     .home-spiral a { position: relative; display: inline-block; width: min(84vw, 23rem); border-bottom: 0; color: var(--ink); text-decoration: none; }
     .home-spiral a:hover { border-bottom: 0; }
@@ -2095,6 +2097,7 @@
         </li>
       </ul>
       <p class="home-almanac-throughline">Each reads the sky you're standing under. The app carries the same reading onto real ground, every walk you take.</p>
+      <p class="home-almanac-throughline home-labyrinth">And for a day you cannot go out: <a href="/labyrinth" data-umami-event="click-labyrinth-index">a labyrinth in sand</a>, gone once you have walked it.</p>
     </aside>
 
   <!-- ==========================================
