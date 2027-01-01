@@ -48,18 +48,19 @@
     const sand = await shape(next); if (mine !== asking) return;
     if (!same) { canvas.classList.add('is-away'); await pass(calm() ? 0 : FADE); if (mine !== asking) return; }
     coming = null; owed = false; g = C.frame(next, canvas.width / canvas.height); if (gl) gl.lay(g, sand); canvas.classList.remove('is-away'); $('stage').classList.remove('is-away');
-    if (!same) { leaves.lay(g); s = 0; way = 1; state = 'in'; ring = -1; breath = -1; still = 0; back = 0; held = aim = null; key = 0; rake = calm() ? 1 : 0; $('road').value = g.road; set('fresh-word', 'New sand'); }
+    if (!same) { leaves.lay(g); s = 0; way = 1; state = 'in'; ring = -1; breath = -1; still = 0; back = 0; held = aim = null; key = 0; rake = calm() ? 1 : 0; $('road').value = g.road; }
     if (reduced.matches) for (let i = 0; i < 90; i++) { clock += 0.03; drum(0.03); }
     wake();
   }
   function settle() { if (owed) lay(g, true); }
   function daily() { const [n, seed] = C.daily(new Date()); today = true; given = false; lay(C.garden(n, seed)); }
+  function anew() { today = given = false; lay(C.garden(...C.anew(Math.random))); }
   // The one in the link, if someone sent one, and otherwise a new one every time.
   function open() {
-    const sent = C.named(location.hash.slice(1)), [n, seed] = C.daily(new Date()); if (!sent) { today = given = false; lay(C.garden(...C.anew(Math.random))); return; }
+    const sent = C.named(location.hash.slice(1)), [n, seed] = C.daily(new Date()); if (!sent) { anew(); return; }
     const next = C.garden(sent[0], sent[1]); if (sent[2]) next.road = sent[2]; today = sent[0] === n && sent[1] === seed; given = !today; lay(next);
   }
-  function bare() { if (location.hash) history.replaceState(null, '', location.pathname + location.search); given = false; state = 'bare'; idle = 0; s = 0; held = aim = null; key = 0; breath = -1; back = 0; ring = -1; set('fresh-word', 'Today’s'); wake(); }
+  function bare() { if (location.hash) history.replaceState(null, '', location.pathname + location.search); given = false; state = 'bare'; idle = 0; s = 0; held = aim = null; key = 0; breath = -1; back = 0; ring = -1; wake(); }
 
   // ---- What is drawn.
   // The light comes from where the sun is at this hour, or the moon at night, sways slowly around that place, and leans toward a hand.
@@ -232,7 +233,11 @@
   $('watch').onclick = () => { if (g) watch(true); };
   $('bells').onclick = () => { ringing = !ringing; $('bells').classList.toggle('is-on', ringing); if (!ringing) return; air = air || new (window.AudioContext || window.webkitAudioContext)(); air.resume().then(() => bell(ring > 0 ? C.note(g, ring) : C.LOW * 2, 0.085)).catch(() => {}); };
   $('pause').onclick = () => { paused = !paused; $('pause').classList.toggle('is-on', paused); html.classList.toggle('is-still', paused); wake(); };
-  $('fresh').onclick = async () => { if (!g || state === 'press') return; set('tell', ''); if (state === 'bare') { daily(); return; } const mine = ++asking; coming = null; canvas.classList.add('is-away'); await pass(calm() ? 0 : FADE); if (mine !== asking) return; bare(); draw(); canvas.classList.remove('is-away'); settle(); };
+  // A hand, a link and these three may all ask for other sand; the last one asked is the one that comes.
+  const asks = (act) => { if (g && state !== 'press') { set('tell', ''); act(); } };
+  $('fresh').onclick = () => asks(() => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); canvas.classList.add('is-away'); anew(); });
+  $('today').onclick = () => asks(() => { canvas.classList.add('is-away'); daily(); });
+  $('smooth').onclick = () => asks(async () => { over.focus({ preventScroll: true }); if (state === 'bare') return; const mine = ++asking; coming = null; canvas.classList.add('is-away'); await pass(calm() ? 0 : FADE); if (mine !== asking) return; bare(); draw(); canvas.classList.remove('is-away'); settle(); });
   // The link is the labyrinth: nothing about it is stored anywhere.
   $('send').onclick = async () => {
     if (!g || state === 'bare' || state === 'press') { set('tell', 'There is only bare sand. Make one first.'); return; }

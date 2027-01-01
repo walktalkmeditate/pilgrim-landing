@@ -4,7 +4,7 @@
 
 body.labyrinth { margin: 0; background: var(--paper); color: var(--ink); font: 400 20px/1.42 'Cormorant Garamond', Georgia, serif; overflow-x: hidden; --fog: var(--soft); --stone: var(--ink); }
 body.labyrinth *, body.labyrinth *::before, body.labyrinth *::after { box-sizing: border-box; min-width: 0; }
-.labyrinth [hidden], .plain, .is-plain :is(#stage, #said) { display: none; }
+.labyrinth [hidden], .plain, .is-plain :is(#stage, #said, #own) { display: none; }
 .is-plain .plain { display: block; }
 body.labyrinth .walkers-back { position: absolute; }
 .labyrinth :is(h1, h2) { margin: 0 0 14px; font-weight: 400; font-size: clamp(36px, 4.4vw, 50px); line-height: 1.05; text-wrap: balance; }
@@ -16,6 +16,10 @@ body.labyrinth .walkers-back { position: absolute; }
 .labyrinth :is(button, select, a, input, #top):focus-visible { outline: 2px solid var(--soft); outline-offset: 4px; }
 .tools { display: flex; flex-wrap: wrap; column-gap: 26px; }
 .soft { color: var(--soft); }
+/* In the middle of a sentence a button is a word, and its touch reaches a little past it. */
+.labyrinth #own { margin: 0; color: var(--soft); }
+.labyrinth #own button { position: relative; display: inline; min-height: 0; line-height: inherit; color: var(--ink); text-underline-offset: 3px; text-decoration-color: currentColor; }
+#own button::after { content: ''; position: absolute; inset: -11px -4px; }
 /* A drawing with its word beneath it, as on /within. Where a button says one of two things both are laid out, so the row never moves. */
 .marks { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0 -8px; }
 .marks button, .two span { display: grid; justify-items: center; align-content: center; gap: 5px; }
@@ -52,14 +56,14 @@ body.labyrinth .walkers-back { position: absolute; }
 /* Watching: nothing but sand, and the name of each place as it is reached. */
 #hint { display: none; }
 .is-watching { overflow: hidden; }
-.is-watching :is(.walkers-back, #walk header, #asks, .road, .marks, #tell, #ground, footer) { visibility: hidden; }
+.is-watching :is(.walkers-back, #walk header, #asks, .road, .marks, #tell, #own, #ground, footer) { visibility: hidden; }
 .is-watching #stage { position: fixed; inset: 0; z-index: 50; place-self: stretch; width: 100%; height: 100%; max-width: none; margin: 0; aspect-ratio: auto; background: var(--paper); }
 .is-watching #top { cursor: none; }
 .is-watching #said { position: fixed; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom)); z-index: 51; padding: 0 20px; text-align: center; pointer-events: none; transition: opacity 1.6s; text-shadow: 0 0 6px var(--paper), 0 0 14px var(--paper), 0 0 22px var(--paper); }
 .is-watching #said.is-quiet { opacity: 0; }
 .is-watching #said > * { max-width: none; }
 .is-watching #far { min-height: 0; margin: 0; }
-.is-watching :is(#asks, .road, .marks, #tell) { position: absolute; }
+.is-watching :is(#asks, .road, .marks, #tell, #own) { position: absolute; }
 .is-watching #hint { display: block; margin: 0; font-size: 17px; animation: hint 7s forwards; }
 @media (min-aspect-ratio: 1/1) { .is-watching #said { right: auto; left: max(40px, env(safe-area-inset-left)); padding: 0; text-align: left; } }
 @keyframes hint { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
