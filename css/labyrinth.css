@@ -17,7 +17,7 @@ body.labyrinth .walkers-back { position: absolute; }
 .tools { display: flex; flex-wrap: wrap; column-gap: 26px; }
 .soft { color: var(--soft); }
 /* In the middle of a sentence a button is a word, and its touch reaches a little past it. */
-.labyrinth #own { margin: 0; color: var(--soft); }
+.labyrinth #own { margin: 8px 0 0; color: var(--soft); }
 .labyrinth #own button { position: relative; display: inline; min-height: 0; line-height: inherit; color: var(--ink); text-underline-offset: 3px; text-decoration-color: currentColor; }
 #own button::after { content: ''; position: absolute; inset: -11px -4px; }
 /* A drawing with its word beneath it, as on /within. Where a button says one of two things both are laid out, so the row never moves. */

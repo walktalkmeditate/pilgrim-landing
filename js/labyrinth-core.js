@@ -277,7 +277,7 @@
     for (let i = 0; i < c.length; i++) for (let j = 0; j < i; j++) least = min(least, gapOf(c[i], c[j])); for (let i = 0; i < c.length; i++) for (let j = 0; j < i; j++) if (gapOf(c[i], c[j]) < least * 1.01) out.push(bar(c[i], c[j])); return out;
   }
   const signs = (f) => [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => f(a, b))), BOX = signs((a, b) => [[a, b, -1], [a, b, 1]]), EIGHT = [0, 1, 2].flatMap((k) => [-1, 1].map((s) => [0, 1, 2].map((i) => i === k ? s : 0)));
-  const TWENTY = signs((a, b) => [[0, a, b * GOLD], [a, b * GOLD, 0], [b * GOLD, 0, a]]), TWELVE = BOX.concat(signs((a, b) => [[0, a / GOLD, b * GOLD], [a / GOLD, b * GOLD, 0], [b * GOLD, 0, a / GOLD]])), FOUR = BOX.filter((p) => p[0] * p[1] * p[2] > 0);
+  const TWENTY = signs((a, b) => [[0, a, b * GOLD], [a, b * GOLD, 0], [b * GOLD, 0, a]]), TWELVE = BOX.concat(signs((a, b) => [[a / GOLD, 0, b * GOLD], [0, b * GOLD, a / GOLD], [b * GOLD, a / GOLD, 0]])), FOUR = BOX.filter((p) => p[0] * p[1] * p[2] > 0);
   const DRAWN = {
     seed: () => [[0, 0], ...six(0.5, PI / 6)].map(([x, y]) => ringOf(x, y, 0.5)).concat([ringOf(0, 0, 1)]),
     flower: () => [[0, 0], ...six(0.313, PI / 6), ...six(0.626, PI / 6), ...six(0.313 * sqrt(3), 0)].map(([x, y]) => ringOf(x, y, 0.313)).concat([ringOf(0, 0, 0.945), ringOf(0, 0, 1)]),
