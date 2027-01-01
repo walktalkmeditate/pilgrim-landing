@@ -43,8 +43,12 @@ ok(/evoluteur\.github\.io\/labyrinth-maker/.test(page) && /OpenStreetMap contrib
 console.log('\n=== for everyone ===\n');
 ok(/id="top"[^>]*tabindex="0"[^>]*role="application"[^>]*aria-label="[^"]*arrow/.test(page) && /ArrowLeft/.test(script), 'it can be walked with the keys, and says so');
 ok(/id="place"[^>]*aria-live="polite"/.test(page), 'where you are is announced');
+ok(/e\.altKey \|\| e\.ctrlKey \|\| e\.metaKey/.test(script), 'and a browser’s own shortcuts are left alone');
+ok(/is-still/.test((ground.match(/const quiet = [^;]+;/) || [])[0] || '') && !/calm\.matches/.test(ground.replace(/const quiet = [^;]+;/, '')), 'the lesson still draws its lines while everything is held still');
+ok(/@media \(max-width: 820px\)[\s\S]*#stage \{[^}]*max-width: min\(600px, calc\(\(100svh/.test(css), 'on a phone held sideways there is still room to scroll past the sand');
 ok(/id="pause"/.test(page) && /paused/.test(script), 'whatever moves by itself can be stopped');
 ok(/prefers-reduced-motion/.test(script) && /prefers-reduced-motion/.test(ground), 'less motion is honored');
+ok([script, ground].every((s) => /window\.addEventListener\('load', dress\)/.test(s)), 'the colors are read again once the styles are in, since Safari runs scripts before them');
 ok(/webglcontextlost/.test(script) && /webglcontextrestored/.test(script), 'the sand comes back when a phone has let it go');
 ok(/<noscript>/.test(page) && /\.is-plain/.test(css), 'without scripts, or a graphics card that can, something is still said');
 ok((all.match(/precision highp sampler2D/g) || []).length >= 1, 'a phone reads the path as finely as a laptop');

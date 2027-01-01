@@ -74,6 +74,14 @@
     return { path, turns, R, n };
   }
 
+  // Where on the path a finger is that was last at point `i`, looking only a little way along so that it cannot step over a wall. Off
+  // the path, it is still where it was. Close to where the walk is going (`way` 1 in, -1 home) it is there, and stays there.
+  function reach(path, i, [x, y], way) {
+    const end = path.length - 1, goal = way > 0 ? end : 0, far = 2.5 / STEP; let best = i, near = 1.3;
+    for (let j = max(0, i - far); j <= min(end, i + far); j++) { const d = long(path[j][0] - x, path[j][1] - y); if (d < near) { near = d; best = j; } }
+    return i === goal || abs(goal - best) < 0.9 / STEP ? goal : best;
+  }
+
   // One garden: the labyrinth, its stones, its colors, its tune, and the road that is wound into it.
   function garden(n, seed, index) {
     const roll = dice(seed), all = windings(n), pick = (list) => list[floor(roll() * list.length)], first = floor(roll() * all.length), seq = all[index === undefined ? first : index];
@@ -176,6 +184,6 @@
     size: (w) => ({ across: ceil(w * 15), meters: round(length * w), minutes: max(1, round(2 * length * w / 0.6 / 60)) }),
   };
 
-  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, garden, daily, rings, note, bessel, chord, sand };
+  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, garden, daily, rings, note, bessel, chord, sand };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LabyrinthCore = api;
 })(typeof self !== 'undefined' ? self : this);

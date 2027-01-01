@@ -25,7 +25,7 @@
   }
 
   // ---- New sand, worked out beside the page where that can be done, and on it where it cannot.
-  let worker = null, jobs = 0, asking = 0, coming = null; const waiting = {};
+  let worker = null, jobs = 0, asking = 0, coming = null, owed = false; const waiting = {};
   try { worker = new Worker('/js/labyrinth-worker.js'); } catch (e) { worker = null; }
   const here = (j) => C.sand(j.g, j.w, j.h);
   if (worker) {
@@ -39,16 +39,18 @@
     });
   }
   const pass = (ms) => new Promise((done) => setTimeout(done, ms));
-  // `same` when only the size changed: the walk goes on where it was.
+  // `same` when only the size changed, or the graphics card lost it: the walk goes on where it was. That one is owed until it is
+  // done, since a press or new sand may come first.
   async function lay(next, same) {
-    const mine = ++asking; coming = { g: next, same }; load(next.road);
+    const mine = ++asking; coming = { g: next, same }; owed = owed || !!same; load(next.road);
     const sand = await shape(next); if (mine !== asking) return;
     if (!same) { canvas.classList.add('is-away'); await pass(calm() ? 0 : FADE); if (mine !== asking) return; }
-    coming = null; g = next; if (gl) gl.lay(g, sand); canvas.classList.remove('is-away'); stones();
+    coming = null; owed = false; g = next; if (gl) gl.lay(g, sand); canvas.classList.remove('is-away'); stones();
     if (!same) { s = 0; way = 1; state = 'in'; ring = -1; breath = -1; still = 0; back = 0; held = aim = null; key = 0; rake = calm() ? 1 : 0; $('road').value = g.road; set('fresh', 'New sand'); }
     if (reduced.matches) for (let i = 0; i < 90; i++) { clock += 0.03; drum(0.03); }
     wake();
   }
+  function settle() { if (owed) lay(g, true); }
   function daily() { const [n, seed] = C.daily(new Date()); today = true; lay(C.garden(n, seed)); }
   function bare() { state = 'bare'; idle = 0; s = 0; held = aim = null; key = 0; breath = -1; back = 0; ring = -1; set('fresh', 'Today’s again'); wake(); }
 
@@ -96,6 +98,8 @@
   const PARTIALS = [[1, 1, 5], [1.003, 0.6, 5.4], [2.76, 0.4, 2.8], [5.4, 0.16, 1.5], [0.5, 0.35, 6]]; let air = null, ringing = false;
   function bell(hz, loud, wait) {
     if (!ringing) return;
+    // A call or a locked phone suspends the sound; notes given to it then would all ring at once when it came back.
+    if (air.state !== 'running') { air.resume().catch(() => {}); return; }
     const t = air.currentTime + (wait || 0), out = air.createGain(); out.gain.value = loud; out.connect(air.destination);
     for (const [m, v, lasts] of PARTIALS) { const o = air.createOscillator(), e = air.createGain(); o.frequency.value = hz * m; e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(v, t + 0.012); e.gain.exponentialRampToValueAtTime(0.0001, t + lasts); o.connect(e); e.connect(out); o.start(t); o.stop(t + lasts); }
   }
@@ -130,8 +134,9 @@
     return !calm() || breath < 8;
   }
   function walk(dt) {
-    const pace = g.W * 0.18 * dt, was = s, go = aim !== null ? max(-pace, min(pace, aim - s)) : key ? key * way * pace : held || watching ? way * pace : 0;
-    s = max(0, min(g.L, s + go)); still = abs(s - was) > 0.0005 ? 0 : still + dt;
+    const pace = g.W * (aim === null ? 0.18 : 1.5) * dt, was = s, go = aim !== null ? max(-pace, min(pace, aim - s)) : key ? key * way * pace : held || watching ? way * pace : 0;
+    // Set on the finger's own place at the end, and not added up to it, which can fall a hair short of the middle.
+    s = aim !== null && abs(aim - s) <= pace ? aim : max(0, min(g.L, s + go)); still = abs(s - was) > 0.0005 ? 0 : still + dt;
     if (s !== was) {
       let r = 0; for (const [at, n] of g.turns) if (s / STEP >= at) r = n;
       if (r !== ring) { ring = r; if (r) { const p = spotOf(s); bell(C.note(g, r), 0.085); pulse = { x: p[0], y: p[1], t: 0 }; } }
@@ -150,7 +155,7 @@
       return true;
     }
     if (press) { press.fade = max(0, press.fade - dt * 1.4); const k = exp(-dt * 5); press.at = press.at.map((v) => v * k); if (!press.fade) press = null; }
-    if (rake < 1) { rake = calm() ? 1 : min(1, rake + dt / (2.4 + g.n * 0.26)); return true; }
+    if (rake < 1) { rake = calm() ? 1 : min(1, rake + dt * (held || key ? 4 : 1) / (2.4 + g.n * 0.26)); return true; }
     if (back > 0) { back = calm() ? 1 : min(1, back + dt / 1.8); if (back < 1) return true; back = 0; }
     return state === 'middle' ? stay(dt) : walk(dt);
   }
@@ -165,43 +170,44 @@
   // ---- Hands.
   function watch(v) { watching = v; $('watch').setAttribute('aria-pressed', v); set('watch', v ? 'Let me walk' : 'Just watch'); }
   const touch = (e) => { const b = over.getBoundingClientRect(); return [g.left + (e.clientX - b.left) / b.width * g.W, g.top - (e.clientY - b.top) / b.height * g.H]; };
-  // The nearest place on the path to a finger, looking only a little way along, so nobody steps over a wall.
-  function reach([x, y]) { const i = Math.round(s / STEP); let best = i, d = 9; for (let j = max(0, i - 50); j <= min(g.path.length - 1, i + 50); j++) { const e = long(g.path[j][0] - x, g.path[j][1] - y); if (e < d) { d = e; best = j; } } return d < 1.3 ? best * STEP : s; }
+  const follow = (at, from) => C.reach(g.path, Math.round(from / STEP), at, way) * STEP;
   function down(at) { asking++; coming = null; canvas.classList.remove('is-away'); press = { at, t: 0, rings: 0, fade: 1, held: true, last: 0, until: 0 }; state = 'press'; wake(); }
   function up() {
     held = aim = null; if (state !== 'press' || !press || !press.held) return;
-    press.held = false; if (press.rings < C.FEW) { press = null; state = 'bare'; idle = 0; wake(); return; }
+    press.held = false; if (press.rings < C.FEW) { press = null; state = 'bare'; idle = 0; settle(); wake(); return; }
     today = false; lay(C.garden(min(C.MANY, floor(press.rings)), C.hash([press.at, press.t, Date.now(), Math.random()].join(' '))));
   }
-  // Ready for a hand: false while new sand is on its way, and for the first breath in the middle.
-  function ready() { if (!g || state === 'press' || rake < 1) return false; if (state === 'middle') { if (breath < 3) return false; leave(); } return true; }
+  // Ready for a hand: false while new sand is on its way, and for the first breath in the middle. A hand that comes while the path is
+  // still being raked hurries it, and walks when it is done.
+  function ready() { if (!g || state === 'press') return false; if (state === 'middle') { if (breath < 3) return false; leave(); } return true; }
   over.addEventListener('pointerdown', (e) => {
+    if (ringing && air.state !== 'running') air.resume().catch(() => {});
     if (e.button || !e.isPrimary || !ready()) return;
     try { over.setPointerCapture(e.pointerId); } catch (err) { /* A finger already lifted cannot be held. */ }
     watch(false); const at = touch(e); if (state === 'bare') { down(at); return; }
-    const p = spotOf(s), trace = long(at[0] - p[0], at[1] - p[1]) < 1.3; held = { trace }; aim = trace ? reach(at) : null; still = 0; wake();
+    const p = spotOf(s), trace = long(at[0] - p[0], at[1] - p[1]) < 1.3; held = { trace }; aim = trace ? follow(at, s) : null; still = 0; wake();
   });
-  over.addEventListener('pointermove', (e) => { if (held && held.trace && e.isPrimary) { aim = reach(touch(e)); still = min(still, 0.5); wake(); } });
+  over.addEventListener('pointermove', (e) => { if (held && held.trace && e.isPrimary) { aim = follow(touch(e), aim === null ? s : aim); still = min(still, 0.5); wake(); } });
   over.addEventListener('pointerup', (e) => { if (e.isPrimary) up(); }); over.addEventListener('pointercancel', up);
   over.addEventListener('contextmenu', (e) => e.preventDefault());
   // A long press on iOS would otherwise select the words nearby.
   over.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
   over.addEventListener('keydown', (e) => {
-    const v = e.key === ' ' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!v) return;
+    const v = e.key === ' ' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!v || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault(); if (e.repeat || !ready()) return;
     watch(false); if (state === 'bare') { down([0, 0]); return; } key = v; still = 0; wake();
   });
   const release = () => { key = 0; up(); }; over.addEventListener('keyup', release); over.addEventListener('blur', release);
 
   $('watch').onclick = () => { watch(!watching); still = 0; idle = 1; wake(); };
-  $('bells').onclick = () => { ringing = !ringing; $('bells').setAttribute('aria-pressed', ringing); if (!ringing) return; air = air || new (window.AudioContext || window.webkitAudioContext)(); air.resume(); bell(ring > 0 ? C.note(g, ring) : C.LOW * 2, 0.085); };
+  $('bells').onclick = () => { ringing = !ringing; $('bells').setAttribute('aria-pressed', ringing); if (!ringing) return; air = air || new (window.AudioContext || window.webkitAudioContext)(); air.resume().then(() => bell(ring > 0 ? C.note(g, ring) : C.LOW * 2, 0.085)).catch(() => {}); };
   $('pause').onclick = () => { paused = !paused; $('pause').setAttribute('aria-pressed', paused); set('pause', paused ? 'Move again' : 'Hold still'); html.classList.toggle('is-still', paused); if (paused) watch(false); wake(); };
-  $('fresh').onclick = async () => { if (!g || state === 'press') return; watch(false); if (state === 'bare') { daily(); return; } const mine = ++asking; coming = null; canvas.classList.add('is-away'); await pass(calm() ? 0 : FADE); if (mine !== asking) return; bare(); draw(); canvas.classList.remove('is-away'); };
+  $('fresh').onclick = async () => { if (!g || state === 'press') return; watch(false); if (state === 'bare') { daily(); return; } const mine = ++asking; coming = null; canvas.classList.add('is-away'); await pass(calm() ? 0 : FADE); if (mine !== asking) return; bare(); draw(); canvas.classList.remove('is-away'); settle(); };
   $('road').onchange = () => { if (!g) return; g.road = $('road').value; load(g.road); still = 2; tell(); draw(); };
 
   // ---- The page around it.
   function dress() { const c = getComputedStyle(html); inks = { ink: c.getPropertyValue('--ink').trim(), hat: c.getPropertyValue('--hat').trim() }; night = html.getAttribute('data-theme') === 'dark'; if (g) { stones(); draw(); } }
-  let wide = 0;
+  let wide = 0, resting = 0;
   function fit() {
     const w = canvas.clientWidth; if (!w || w === wide) return; wide = w;
     const d = min(2, window.devicePixelRatio || 1), c = min(MOST, Math.round(w * d)); canvas.width = c; canvas.height = Math.round(c * C.TALL); over.width = Math.round(w * d); over.height = Math.round(w * d * C.TALL);
@@ -211,7 +217,8 @@
   canvas.addEventListener('webglcontextrestored', () => { gl = window.LabyrinthSand(canvas); if (gl && g && !(coming && !coming.same)) lay(g, true); });
   new MutationObserver(dress).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
   new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; wake(); }).observe(canvas);
-  dress(); new ResizeObserver(fit).observe(canvas);
+  // Safari runs deferred scripts before the styles are in, when no color can be read yet.
+  window.addEventListener('load', dress); dress(); new ResizeObserver(() => { clearTimeout(resting); if (wide) resting = setTimeout(fit, 180); else fit(); }).observe(canvas);
 
   // For the link card (scripts/render-og-labyrinth.html): one garden, held still, so far along.
   window.Labyrinth = { async show(n, seed, index, along) { today = false; press = null; await lay(C.garden(n, seed, index)); seen = false; rake = 1; s = along * g.L; for (let i = 0; i < 40; i++) { clock += 0.03; drift += 0.045 / g.L; } tell(); draw(); } };

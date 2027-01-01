@@ -36,6 +36,18 @@ ok(some.every(([, w]) => w.path.every((p, i) => !i || gap(p, w.path[i - 1]) < C.
 const left = C.wind([3, 2, 1, 4, 7, 6, 5], false).path, right = C.wind([3, 2, 1, 4, 7, 6, 5], true).path;
 ok(left.every((p, i) => p[0] === -right[i][0] && p[1] === right[i][1]), 'it can be turned over, as in a mirror');
 
+console.log('\n=== a finger on the path ===\n');
+const t9 = C.garden(9, 21), end = t9.path.length - 1, px = 400 / t9.W;
+// A finger moving at so many pixels a second on a 400 px canvas, told of 60 times a second.
+const trace = (from, to, speed) => { let at = from; const by = Math.max(1, Math.round(speed / 60 / px / C.STEP)); for (let i = from; i <= to; i += by) at = C.reach(t9.path, at, t9.path[i], 1); return [at, by]; };
+ok([60, 150, 400, 900].every((speed) => { const [at, by] = trace(100, 3000, speed); return at > 2990 - by; }), 'is followed, however fast it goes');
+const mid = Math.round((t9.turns[3][0] + t9.turns[4][0]) / 2), spot = t9.path[mid], wall = Math.hypot(spot[0], spot[1]), inward = [spot[0] * (1 - 1 / wall), spot[1] * (1 - 1 / wall)];
+ok(Math.abs(C.reach(t9.path, mid, inward, 1) - mid) < 1.5 / C.STEP, 'but cannot step over a wall');
+ok(C.reach(t9.path, mid, [99, 99], 1) === mid, 'and is waited for when it leaves the path');
+ok(C.reach(t9.path, end - 30, t9.path[end - 8], 1) === end && C.reach(t9.path, 30, t9.path[10], -1) === 0, 'once inside the middle, or at the door on the way home, it has arrived');
+ok(C.reach(t9.path, end, t9.path[end - 10], 1) === end && C.reach(t9.path, 0, t9.path[10], -1) === 0, 'and no small movement calls it back');
+ok(C.reach(t9.path, 0, t9.path[6], 1) === 6 && C.reach(t9.path, end, t9.path[end - 6], -1) === end - 6, 'and it can leave them again');
+
 console.log('\n=== chance ===\n');
 const told = (g) => JSON.stringify([g.seq, g.road, g.colors, g.tuning, g.stones, g.fold, g.path[40]]);
 ok(told(C.garden(9, 1234)) === told(C.garden(9, 1234)), 'the same number always gives the same sand');

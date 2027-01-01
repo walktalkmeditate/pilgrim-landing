@@ -57,7 +57,7 @@ body.labyrinth .walkers-back { position: absolute; }
   .tools { column-gap: 18px; }
   #walk { grid-template: "b" auto "a" auto "c" auto / minmax(0, 1fr); min-height: 0; padding-top: 62px; }
   #walk header { padding: 0; }
-  #stage { justify-self: center; width: calc(100% + 32px); max-width: 600px; margin: 0 -16px; }
+  #stage { justify-self: center; width: calc(100% + 32px); max-width: min(600px, calc((100svh - 24px) / 1.08)); margin: 0 -16px; }
   #said { padding-top: 0; }
   #ground > div { grid-template: "t" "d" "s" / minmax(0, 1fr); }
   .labyrinth :is(h1, h2) { margin-bottom: 8px; }

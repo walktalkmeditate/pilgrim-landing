@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   const C = window.LabyrinthCore, G = C.GROUND, $ = (id) => document.getElementById(id), { PI, sin, cos, min, max, floor } = Math, long = Math.hypot;
-  const canvas = $('drawn'), ctx = canvas.getContext('2d'), done = document.createElement('canvas'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const canvas = $('drawn'), ctx = canvas.getContext('2d'), done = document.createElement('canvas'), less = matchMedia('(prefers-reduced-motion: reduce)');
+  const quiet = () => less.matches || document.documentElement.classList.contains('is-still');
   const VIEW = { left: -15, top: 20, w: 32, h: 30.5 }, LAST = G.lines.length - 1, WALK = 9, PRINT = 7;
   const WORDS = [
     'Start with a cross. Leave more than twice as much room above it as below.',
@@ -53,7 +54,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(done, 0, 0); plane(ctx);
     groove(ctx, step, part);
     if (step > 2 && (step < LAST || part < 1)) { const l = G.lines[step][0]; ctx.fillStyle = colors.hat; [l[0], l[l.length - 1]].forEach((p) => { ctx.beginPath(); ctx.arc(p[0], p[1], 0.5, 0, 7); ctx.fill(); }); }
-    if (step < LAST || part < 1 || calm.matches) return;
+    if (step < LAST || part < 1 || quiet()) return;
     const at = Math.round(s / 0.1); ctx.fillStyle = colors.groove;
     for (let i = floor(at / PRINT), n = 0; i >= 0 && n < 46; i--, n++) {
       const j = i * PRINT; if (j < 1) break; const p = G.path[j], q = G.path[j - 1], d = long(p[0] - q[0], p[1] - q[1]) || 1, e = i % 2 ? 0.26 : -0.26;
@@ -62,7 +63,7 @@
     ctx.globalAlpha = 1; hat(G.path[min(at, G.path.length - 1)]);
   }
   function tell() { $('step').textContent = WORDS[step]; $('count').textContent = (step + 1) + ' of ' + WORDS.length; $('back').disabled = !step; $('next').disabled = step === LAST; }
-  function to(i, whole) { step = i; part = whole || calm.matches ? 1 : 0; rest = 0; s = 0; way = 1; tell(); keep(); draw(); wake(); }
+  function to(i, whole) { step = i; part = whole || quiet() ? 1 : 0; rest = 0; s = 0; way = 1; tell(); keep(); draw(); wake(); }
 
   function tick(dt) {
     if (part < 1) { part = min(1, part + dt / (0.7 + step * 0.16)); return; }
@@ -70,19 +71,20 @@
     all = false; if (rest > 0) { rest -= dt; return; }
     s = max(0, min((G.path.length - 1) * 0.1, s + way * WALK * dt)); if (s === 0 || s >= (G.path.length - 1) * 0.1) { way = s ? -1 : 1; rest = s ? 2.5 : 1.2; }
   }
-  function loop(now) { if (!seen || calm.matches || document.documentElement.classList.contains('is-still')) { running = false; return; } tick(min(0.05, (now - last) / 1000)); last = now; draw(); requestAnimationFrame(loop); }
-  function wake() { if (running || !seen || calm.matches) return; running = true; last = performance.now(); requestAnimationFrame(loop); }
+  function loop(now) { if (!seen || quiet()) { running = false; return; } tick(min(0.05, (now - last) / 1000)); last = now; draw(); requestAnimationFrame(loop); }
+  function wake() { if (running || !seen || quiet()) return; running = true; last = performance.now(); requestAnimationFrame(loop); }
 
   $('back').onclick = () => { all = false; $('step').setAttribute('aria-live', 'polite'); if (step) to(step - 1, true); };
   $('next').onclick = () => { all = false; $('step').setAttribute('aria-live', 'polite'); if (step < LAST) to(step + 1); };
-  $('again').onclick = () => { $('step').setAttribute('aria-live', 'off'); all = !calm.matches; to(calm.matches ? LAST : 0); };
+  $('again').onclick = () => { $('step').setAttribute('aria-live', 'off'); all = !quiet(); to(quiet() ? LAST : 0); };
   function size() { const w = $('wide').value / 100, r = G.size(w); $('cm').textContent = $('wide').value + ' cm'; $('room').textContent = 'You need a space about ' + r.across + ' meters across. It is ' + r.meters + ' meters to the middle and the same again back, so about ' + r.minutes + (r.minutes === 1 ? ' minute' : ' minutes') + ', slowly.'; }
   $('wide').oninput = size;
 
   function dress() { const c = getComputedStyle($('ground')); ['groove', 'lip', 'hat'].forEach((k) => { colors[k] = c.getPropertyValue('--' + k).trim(); }); if (canvas.width) { keep(); draw(); } }
   new ResizeObserver(() => { const w = Math.round(canvas.clientWidth * min(2, window.devicePixelRatio || 1)); if (!w || w === canvas.width) return; canvas.width = w; canvas.height = Math.round(w * VIEW.h / VIEW.w); keep(); draw(); }).observe(canvas);
-  new MutationObserver(() => { dress(); wake(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  new MutationObserver(() => { if (quiet()) { part = 1; all = false; } dress(); wake(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
   // It begins to draw itself when someone first comes to it.
-  new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen && !begun && !calm.matches) { begun = true; all = true; to(0); } else wake(); }, { threshold: 0.35 }).observe(canvas);
-  dress(); size(); tell();
+  new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen && !begun && !quiet()) { begun = true; all = true; to(0); } else wake(); }, { threshold: 0.35 }).observe(canvas);
+  // Safari runs deferred scripts before the styles are in, when no color can be read yet.
+  window.addEventListener('load', dress); dress(); size(); tell();
 })();
