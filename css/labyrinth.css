@@ -1,0 +1,65 @@
+/* One path, once. Loaded after walkers-base.css by labyrinth.html alone. */
+:root { --paper: #EEE6D7; --ink: #2C241E; --soft: #5A544D; --line: rgba(44, 36, 30, .28); --hat: #B23A2A; --sand: #DCCBA6; --on-sand: #3A2D18; --groove: #7A6340; --lip: #F2E7CB; color-scheme: light; }
+:root[data-theme="dark"] { --paper: #171410; --ink: #F0EBE1; --soft: #B9B0A3; --line: rgba(240, 235, 225, .28); --hat: #D9553F; --sand: #2B241A; --on-sand: #F0E6D2; --groove: #0B0906; --lip: #57493499; color-scheme: dark; }
+
+body.labyrinth { margin: 0; background: var(--paper); color: var(--ink); font: 400 20px/1.42 'Cormorant Garamond', Georgia, serif; overflow-x: hidden; --fog: var(--soft); --stone: var(--ink); }
+body.labyrinth *, body.labyrinth *::before, body.labyrinth *::after { box-sizing: border-box; min-width: 0; }
+.labyrinth [hidden], .plain, .is-plain :is(#stage, #said) { display: none; }
+.is-plain .plain { display: block; }
+body.labyrinth .walkers-back { position: absolute; }
+.labyrinth :is(h1, h2) { margin: 0 0 14px; font-weight: 400; font-size: clamp(36px, 4.4vw, 50px); line-height: 1.05; text-wrap: balance; }
+.labyrinth p { margin: 0 0 12px; max-width: 34em; text-wrap: pretty; }
+.labyrinth :is(button, select) { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; margin: 0; padding: 0; min-height: 44px; cursor: pointer; }
+.labyrinth button, body.labyrinth :is(main, footer) a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line); text-underline-offset: 6px; }
+.labyrinth :is(button, a):hover, body.labyrinth :is(main, footer) a { text-decoration-color: currentColor; }
+.labyrinth button:disabled { opacity: .35; cursor: default; }
+.labyrinth button[aria-pressed="true"] { text-decoration-color: var(--hat); text-decoration-thickness: 2px; }
+.labyrinth :is(button, select, a, input, #top):focus-visible { outline: 2px solid var(--soft); outline-offset: 4px; }
+.tools { display: flex; flex-wrap: wrap; column-gap: 26px; }
+.soft { color: var(--soft); }
+
+#walk { display: grid; grid-template: "a b" auto "a c" 1fr / minmax(0, 1.6fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 60px); max-width: 1280px; min-height: 100vh; min-height: 100svh; margin: 0 auto; padding: 48px max(16px, 4vw) 20px; }
+#walk header { grid-area: b; align-self: end; padding-top: 4vh; transition: opacity 1.2s; }
+/* While someone walks, what is not the walk steps back. */
+.going :is(header):not(:hover, :focus-within) { opacity: .7; }
+#stage { grid-area: a; position: relative; align-self: start; justify-self: end; width: 100%; max-width: calc((100vh - 72px) / 1.08); max-width: calc((100svh - 72px) / 1.08); aspect-ratio: 1 / 1.08; }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#sand { transition: opacity .28s; }
+#sand.is-away { opacity: 0; }
+#top { touch-action: none; cursor: grab; }
+#said { grid-area: c; padding-top: 14px; }
+.labyrinth #place { margin: 0; font-size: 30px; line-height: 1.15; }
+.labyrinth #far { min-height: 2.84em; margin: 2px 0 8px; }
+.labyrinth #asks { min-height: 5.7em; font-style: italic; transition: opacity .8s; }
+#asks.is-away { opacity: 0; }
+.road { display: flex; gap: 14px; align-items: center; border-block: 1px solid var(--line); margin-bottom: 8px; }
+.road span { color: var(--soft); }
+.road select { flex: 1; min-height: 50px; appearance: none; -webkit-appearance: none; text-align: right; text-align-last: right; padding-right: 20px; background: linear-gradient(45deg, transparent 50%, currentColor 50%) right 6px center / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 50%) right 0 center / 6px 6px no-repeat; }
+.road option { color: #2C241E; background: #F5F0E8; }
+
+#ground { background: var(--sand); color: var(--on-sand); margin-top: clamp(24px, 5vw, 64px); --line: currentColor; --soft: var(--on-sand); }
+#ground > div { display: grid; grid-template: "t d" 1fr "s d" 1fr / minmax(0, 1fr) minmax(0, 1.35fr); column-gap: clamp(20px, 5vw, 72px); max-width: 1280px; margin: 0 auto; padding: clamp(40px, 6vw, 84px) max(16px, 4vw); }
+#lesson { grid-area: t; align-self: end; }
+#drawn { grid-area: d; align-self: center; display: block; width: 100%; aspect-ratio: 32 / 30.5; }
+#size { grid-area: s; margin-top: 18px; padding-top: 14px; border-top: 1px solid currentColor; }
+#size input { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--hat); }
+#count, #room { font-variant-numeric: lining-nums tabular-nums; }
+.labyrinth #step { min-height: 4.3em; }
+.labyrinth #room { font-size: 24px; line-height: 1.3; }
+
+.labyrinth footer { max-width: 1280px; margin: 0 auto; padding: clamp(32px, 4vw, 56px) max(16px, 4vw); }
+.labyrinth footer p { max-width: 40em; }
+.stores a { display: inline-block; margin-right: 24px; line-height: 44px; }
+.labyrinth .small { font-size: 17px; color: var(--soft); }
+
+@media (max-width: 820px) {
+  body.labyrinth { font-size: 19px; }
+  .tools { column-gap: 18px; }
+  #walk { grid-template: "b" auto "a" auto "c" auto / minmax(0, 1fr); min-height: 0; padding-top: 62px; }
+  #walk header { padding: 0; }
+  #stage { justify-self: center; width: calc(100% + 32px); max-width: 600px; margin: 0 -16px; }
+  #said { padding-top: 0; }
+  #ground > div { grid-template: "t" "d" "s" / minmax(0, 1fr); }
+  .labyrinth :is(h1, h2) { margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .labyrinth * { transition: none !important; } }

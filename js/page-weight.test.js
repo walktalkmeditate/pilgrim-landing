@@ -357,6 +357,10 @@ const BASELINE_KB = {
   // +0.92 (47.73): the nine roads named in words, and what the page is told to machines.
   // +1.62 (48.65): a film has its bells.
   'within.html':                                50.27,
+  // The labyrinth in sand: the windings, the paths, the heights of the sand and the one for the ground (js/labyrinth-core.js 5.85), the
+  // graphics card (js/labyrinth-gl.js 4.97), the page (js/labyrinth.js 7.13, css/labyrinth.css 2.00, the document 3.25) and the lesson
+  // with the stick (js/labyrinth-ground.js 3.06). The worker reads the core again from the cache; a road is another 2 to 8 KB, one at a time.
+  'labyrinth.html':                             26.66,
   // The film's own page: its paper, js/film.js and css/film.css. The films (5 MB each) come only when asked for.
   'film.html':                                 6.93,
   // The year scroll. Its twelve paintings (740 KB) are pictures and load as they near the screen.

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!-- The /labyrinth link card, 1200x630: the page itself, with only the sand and its name showing.
+     Serve the repo root, open this in Chrome with WebGL at 1200x630 and twice the dots, wait for the title to say "ready", take the
+     picture, and shrink it by half to 256 colors. -->
+<html lang="en"><head><meta charset="UTF-8"><title>Render labyrinth card</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; } html, body { width: 1200px; height: 630px; overflow: hidden; background: #171410; }
+  iframe { position: absolute; left: 0; top: 0; width: 1200px; height: 630px; border: 0; }
+  div { position: absolute; left: 64px; bottom: 56px; color: #F0EBE1; font: 400 29px/1.22 'Cormorant Garamond', Georgia, serif; }
+  h1 { font: inherit; font-size: 76px; line-height: 1; margin-bottom: 24px; } p { color: #B9B0A3; }
+</style></head>
+<body>
+<iframe src="/labyrinth.html"></iframe><div><h1>One path,<br>once</h1><p>Hold the sand for a breath.<br>Walk in, walk out,<br>and it is gone.</p></div>
+<script>
+  const [n, seed, along] = (location.hash.slice(1) || '8-4242-0.62').split('-').map(Number), frame = document.querySelector('iframe');
+  const wait = setInterval(async () => {
+    const page = frame.contentDocument, l = frame.contentWindow.Labyrinth; if (!l || page.getElementById('sand').className) return; clearInterval(wait);
+    const css = page.createElement('style');
+    css.textContent = 'body{overflow:hidden}header,#said,#ground,footer,.walkers-back{display:none!important}#walk{display:block!important;padding:0!important;max-width:none!important}#stage{position:absolute!important;left:444px;top:-40px;width:700px!important;max-width:none!important}';
+    page.head.append(css); page.documentElement.setAttribute('data-theme', 'dark'); await new Promise((r) => setTimeout(r, 1500));
+    await l.show(n, seed, undefined, along); document.title = 'ready';
+  }, 100);
+</script></body></html>

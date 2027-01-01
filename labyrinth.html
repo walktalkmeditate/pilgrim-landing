@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function () {
+      var p = location.pathname;
+      if (p.endsWith('.html') && p !== '/404.html') {
+        history.replaceState(null, '',
+          p.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+          + location.search + location.hash);
+      }
+      var m = document.cookie.match(/(?:^|;\s*)theme=(light|dark|star)\b/), t = m && m[1];
+      try { t = t || localStorage.getItem('theme'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One path, once: a labyrinth raked in sand · Pilgrim</title>
+  <meta name="description" content="Press the sand for one slow breath and it becomes a labyrinth, with a real pilgrim road inside. Walk in, walk back out, and it is gone.">
+  <link rel="canonical" href="https://pilgrimapp.org/labyrinth">
+  <meta name="robots" content="max-image-preview:large">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="One path, once">
+  <meta property="og:description" content="Hold the sand for a breath and it becomes one of 2,773 labyrinths, with a real pilgrim road inside. Walk in, walk out, and it is gone.">
+  <meta property="og:url" content="https://pilgrimapp.org/labyrinth">
+  <meta property="og:site_name" content="Pilgrim">
+  <meta property="og:image" content="https://pilgrimapp.org/assets/og-labyrinth.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Seen from above in the dark, a round labyrinth raked in sand. Colored sand fills the path as far as a small red hat has walked it, and three stones stand at its edge. Beside it: One path, once.">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="One path, once">
+  <meta name="twitter:description" content="Hold the sand for a breath and it becomes one of 2,773 labyrinths, with a real pilgrim road inside. Walk in, walk out, and it is gone.">
+  <meta name="twitter:image" content="https://pilgrimapp.org/assets/og-labyrinth.png">
+  <meta name="twitter:image:alt" content="Seen from above in the dark, a round labyrinth raked in sand. Colored sand fills the path as far as a small red hat has walked it, and three stones stand at its edge. Beside it: One path, once.">
+
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/pilgrim-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {"@type": "WebSite", "@id": "https://pilgrimapp.org#website", "url": "https://pilgrimapp.org", "name": "Pilgrim"},
+      {"@type": "Organization", "@id": "https://pilgrimapp.org#org", "name": "Walk Talk Meditate", "url": "https://walktalkmeditate.org"},
+      {"@type": "WebPage", "@id": "https://pilgrimapp.org/labyrinth#page", "url": "https://pilgrimapp.org/labyrinth", "name": "One path, once", "description": "Press the sand for one slow breath and it becomes a labyrinth, with a real pilgrim road inside. Walk in, walk back out, and it is gone.", "isPartOf": {"@id": "https://pilgrimapp.org#website"}, "publisher": {"@id": "https://pilgrimapp.org#org"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://pilgrimapp.org/assets/og-labyrinth.png", "width": 1200, "height": 630}, "mainEntity": {"@id": "https://pilgrimapp.org/labyrinth#app"}},
+      {"@type": "WebApplication", "@id": "https://pilgrimapp.org/labyrinth#app", "name": "One path, once", "alternateName": "A finger labyrinth in sand", "url": "https://pilgrimapp.org/labyrinth", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "browserRequirements": "WebGL 2", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@id": "https://pilgrimapp.org#org"}},
+      {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Pilgrim", "item": "https://pilgrimapp.org"}, {"@type": "ListItem", "position": 2, "name": "One path, once"}]}
+    ]
+  }
+  </script>
+
+  <script defer src="https://analytics.walktalkmeditate.org/script.js" data-website-id="29086588-fb14-43db-84b6-2528fa3f47fa" data-exclude-hash="true"></script>
+
+  <link rel="stylesheet" href="/css/walkers-base.css">
+  <link rel="stylesheet" href="/css/labyrinth.css">
+</head>
+<body class="walker labyrinth">
+
+  <a href="/" class="walkers-back">&larr; pilgrimapp.org</a>
+
+  <main>
+    <section id="walk">
+      <header>
+        <h1>One path, once</h1>
+        <p>Press the sand and it becomes a labyrinth: one path, no wrong turns. Walk in, walk out, and it is gone. There are 2,773 ways to wind one, so yours will probably be new to you.</p>
+        <p class="plain">This browser cannot draw the sand, which needs WebGL 2. The one below only needs a stick.</p>
+        <noscript><p>The sand needs JavaScript. A labyrinth on the ground does not.</p></noscript>
+      </header>
+      <div id="stage">
+        <canvas id="sand" class="is-away" aria-hidden="true"></canvas>
+        <canvas id="top" tabindex="0" role="application" aria-label="A labyrinth raked in sand. Hold the space bar or the right arrow key to walk, and the left arrow key to step back. When the sand is bare, hold the space bar to make a new labyrinth."></canvas>
+      </div>
+      <div id="said">
+        <p id="place" aria-live="polite"></p>
+        <p id="far" class="soft"></p>
+        <p id="asks" class="is-away"></p>
+        <label class="road" for="road"><span>The road</span>
+          <select id="road">
+            <option value="camino-frances">Camino Francés</option>
+            <option value="shikoku-88">Shikoku 88</option>
+            <option value="kumano-nakahechi">Kumano Kodō, Nakahechi</option>
+            <option value="camino-norte">Camino del Norte</option>
+            <option value="camino-portugues">Camino Portugués</option>
+            <option value="camino-primitivo">Camino Primitivo</option>
+            <option value="camino-ingles">Camino Inglés</option>
+            <option value="st-olav">St. Olav’s Way</option>
+          </select>
+        </label>
+        <div class="tools">
+          <button type="button" id="watch" aria-pressed="false">Just watch</button>
+          <button type="button" id="bells" aria-pressed="false">Bells</button>
+          <button type="button" id="pause" aria-pressed="false">Hold still</button>
+          <button type="button" id="fresh">New sand</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="ground" aria-labelledby="ground-title"><div>
+      <div id="lesson">
+        <h2 id="ground-title">Now make one outside</h2>
+        <p>All you need is a stick, and some sand or snow. Chalk works too. This is the one from the coins of Knossos. Someone scratched the same path into a clay tablet about 3,200 years ago.</p>
+        <p id="count"></p>
+        <p id="step"></p>
+        <div class="tools">
+          <button type="button" id="back">Back</button>
+          <button type="button" id="next">Next line</button>
+          <button type="button" id="again">Draw it all</button>
+        </div>
+      </div>
+      <canvas id="drawn" role="img" aria-label="The labyrinth being drawn in sand, one line at a time. When it is whole, a small red hat walks it."></canvas>
+      <div id="size">
+        <label for="wide">How wide the path is: <span id="cm"></span></label>
+        <input id="wide" type="range" min="30" max="120" step="5" value="50">
+        <p id="room"></p>
+      </div>
+    </div></section>
+  </main>
+
+  <footer>
+    <p>GPS is only good to a few meters, and these rings are closer together than that, so Pilgrim could not draw this walk for you. Keep that one to yourself. It will keep the others.</p>
+    <p class="stores"><a href="https://apps.apple.com/app/pilgrim-mindful-walking/id6760921056" data-umami-event="click-app-store" data-umami-event-placement="labyrinth-end">App Store</a><a href="https://play.google.com/store/apps/details?id=org.walktalkmeditate.pilgrim" data-umami-event="click-google-play" data-umami-event-placement="labyrinth-end">Google Play</a></p>
+    <p class="small">This page began with five by Olivier Giulieri: his <a href="https://evoluteur.github.io/labyrinth-maker/">labyrinths</a>, his <a href="https://evoluteur.github.io/zen-garden/">Zen garden</a>, the <a href="https://evoluteur.github.io/cymatics/">sand that settles to a tone</a>, his <a href="https://evoluteur.github.io/tibetan-singing-bowls/">singing bowls</a>, and the <a href="https://evoluteur.github.io/geomancy-reading/">marks in sand</a> that geomancers read.</p>
+    <p class="small">The roads are real, from <a href="https://github.com/walktalkmeditate/open-pilgrimages">open-pilgrimages</a>, © OpenStreetMap contributors, under the ODbL. Your walks here are never sent or kept.</p>
+  </footer>
+
+  <script defer src="/js/labyrinth-core.js"></script>
+  <script defer src="/js/labyrinth-gl.js"></script>
+  <script defer src="/js/labyrinth-ground.js"></script>
+  <script defer src="/js/labyrinth.js"></script>
+</body>
+</html>

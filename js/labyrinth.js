@@ -1,0 +1,218 @@
+/* /labyrinth — hold bare sand for a breath and it becomes a labyrinth; walk in, stay, walk out, and it is gone.
+ * Which one, and how its sand lies, is in labyrinth-core.js; labyrinth-gl.js draws it. No walk is sent or kept.
+ *
+ * state: 'in' (walking to the middle), 'middle', 'out' (walking home, the path going behind you), 'bare', 'press' (a breath being
+ * held, and the moment after it while the new sand is worked out).
+ */
+(function () {
+  'use strict';
+  const C = window.LabyrinthCore, $ = (id) => document.getElementById(id), { PI, sin, cos, min, max, floor, abs, exp } = Math, { smooth, STEP } = C, long = Math.hypot;
+  const canvas = $('sand'), over = $('top'), ctx = over.getContext('2d'), reduced = matchMedia('(prefers-reduced-motion: reduce)'), html = document.documentElement;
+  const COUNT = ['', '', '', '', '', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven'], BREATH = 11, MOST = 1180, FADE = 280;
+  let gl = window.LabyrinthSand(canvas);
+  if (!gl) { document.body.classList.add('is-plain'); return; }
+
+  let g = null, s = 0, way = 1, state = 'press', rake = 0, back = 0, breath = -1, ring = -1, still = 0, idle = 0;
+  let held = null, aim = null, key = 0, watching = false, press = null, pulse = null, shake = 0, drift = 0, clock = 0;
+  let today = true, paused = false, seen = true, awake = false, then = 0, night = false, inks = {}, rocks = null, asked = '';
+  const calm = () => reduced.matches || paused, many = (n) => n.toLocaleString('en-US');
+
+  // ---- The roads, one at a time as they come up.
+  const roads = {};
+  async function load(id) {
+    if (roads[id]) return;
+    try { const r = await fetch('/assets/within/' + id + '.json'); if (!r.ok) throw new Error(r.status); roads[id] = await r.json(); wake(); } catch (e) { console.warn('The road could not be read.', e); }
+  }
+
+  // ---- New sand, worked out beside the page where that can be done, and on it where it cannot.
+  let worker = null, jobs = 0, asking = 0, coming = null; const waiting = {};
+  try { worker = new Worker('/js/labyrinth-worker.js'); } catch (e) { worker = null; }
+  const here = (j) => C.sand(j.g, j.w, j.h);
+  if (worker) {
+    worker.onmessage = (e) => { const j = waiting[e.data.id]; delete waiting[e.data.id]; if (j) j.done(e.data.sand); };
+    worker.onerror = (e) => { e.preventDefault(); worker = null; Object.keys(waiting).forEach((id) => { const j = waiting[id]; delete waiting[id]; j.done(here(j)); }); };
+  }
+  function shape(garden) {
+    return new Promise((done) => {
+      const j = { g: garden, w: canvas.width, h: canvas.height, done }, id = ++jobs; if (!worker) { done(here(j)); return; }
+      waiting[id] = j; worker.postMessage({ id, n: garden.n, seed: garden.seed, index: garden.index, w: j.w, h: j.h });
+    });
+  }
+  const pass = (ms) => new Promise((done) => setTimeout(done, ms));
+  // `same` when only the size changed: the walk goes on where it was.
+  async function lay(next, same) {
+    const mine = ++asking; coming = { g: next, same }; load(next.road);
+    const sand = await shape(next); if (mine !== asking) return;
+    if (!same) { canvas.classList.add('is-away'); await pass(calm() ? 0 : FADE); if (mine !== asking) return; }
+    coming = null; g = next; if (gl) gl.lay(g, sand); canvas.classList.remove('is-away'); stones();
+    if (!same) { s = 0; way = 1; state = 'in'; ring = -1; breath = -1; still = 0; back = 0; held = aim = null; key = 0; rake = calm() ? 1 : 0; $('road').value = g.road; set('fresh', 'New sand'); }
+    if (reduced.matches) for (let i = 0; i < 90; i++) { clock += 0.03; drum(0.03); }
+    wake();
+  }
+  function daily() { const [n, seed] = C.daily(new Date()); today = true; lay(C.garden(n, seed)); }
+  function bare() { state = 'bare'; idle = 0; s = 0; held = aim = null; key = 0; breath = -1; back = 0; ring = -1; set('fresh', 'Today’s again'); wake(); }
+
+  // ---- What is drawn.
+  // The light comes from where the sun is at this hour, or the moon at night, and sways slowly around that place.
+  function light() { const d = new Date(), t = ((d.getHours() + d.getMinutes() / 60 + 18) % 24 % 12) / 12, a = PI * (0.2 + 0.6 * t) + 0.62 * sin(clock * 0.21); return [cos(a), max(0.3, sin(a))]; }
+  const swell = () => 1 + 0.05 * sin(clock / BREATH * 2 * PI);
+  function drum(dt) { if (!gl) return; const t = max(0, breath) / BREATH, i = floor(t); gl.drum(g, { figure: i, turn: smooth(0.66, 1, t - i), time: clock, dt, shake, swell: swell() }); }
+
+  function stones() {
+    rocks = document.createElement('canvas'); rocks.width = over.width; rocks.height = over.height; const c = rocks.getContext('2d'), q = over.width / g.W, [lx, ly] = light();
+    for (const r of g.stones) {
+      const X = (r.x - g.left) * q, Y = (g.top - r.y) * q, R = r.r * q;
+      const blob = (x, y, k) => { c.beginPath(); for (let i = 0; i <= 36; i++) { const t = i / 4, a = floor(t) % 9, f = t - floor(t), e = f * f * (3 - 2 * f), m = r.shape[a] * (1 - e) + r.shape[(a + 1) % 9] * e, o = i / 18 * PI; c.lineTo(x + cos(o) * R * m * k * 1.08, y + sin(o) * R * m * k * 0.92); } c.closePath(); c.fill(); };
+      c.fillStyle = 'rgba(24, 16, 8, .2)'; [0.34, 0.22, 0.12].forEach((k) => blob(X - lx * R * k, Y + ly * R * k, 1.04));
+      const f = c.createRadialGradient(X + lx * R * 0.45, Y - ly * R * 0.5, R * 0.08, X, Y, R * 1.2), tones = night ? ['#8C93A0', '#4B4F59', '#1E2026'] : ['#A49C8E', '#6C655A', '#3A352E'];
+      tones.forEach((v, i) => f.addColorStop(i / 2, v)); c.fillStyle = f; blob(X, Y, 1);
+    }
+  }
+  const px = (p) => [(p[0] - g.left) / g.W * over.width, (g.top - p[1]) / g.W * over.width];
+  const spotOf = (along) => g.path[min(g.path.length - 1, Math.round(along / STEP))];
+  function hat([x, y], r) {
+    ctx.fillStyle = 'rgba(20, 14, 8, .3)'; ctx.beginPath(); ctx.arc(x - light()[0] * r * 0.3, y + r * 0.34, r, 0, 7); ctx.fill();
+    ctx.fillStyle = inks.hat; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(40, 10, 6, .36)'; ctx.lineWidth = r * 0.08; ctx.beginPath(); for (let i = 0; i < 12; i++) { const t = i * PI / 6 + 0.2; ctx.moveTo(x + r * 0.2 * cos(t), y + r * 0.2 * sin(t)); ctx.lineTo(x + r * 0.9 * cos(t), y + r * 0.9 * sin(t)); } ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 236, 220, .55)'; ctx.beginPath(); ctx.arc(x, y, r * 0.18, 0, 7); ctx.fill();
+  }
+  function draw() {
+    if (!g || !gl) return;
+    const form = state === 'middle' ? reduced.matches ? 1 : min(1, breath / 3) : back > 0 ? 1 : 0, gone = state !== 'in' && state !== 'middle', quiet = form * (1 - back), gap = press ? g.W * 0.034 : 1.15;
+    gl.draw(g, {
+      night, time: clock, light: light(), head: s, rake, floorRake: gone ? s > 0.01 ? s / g.L : -1 : rake, drift, swell: swell(), form, back, leaving: state === 'out', grains: !gone || s > 0.01, hush: quiet * 0.8, gap,
+      dim: state === 'middle' ? 1 - 0.94 * form : back > 0 ? 0.06 + 0.94 * smooth(0.2, 1, back) : 1,
+      wave: press ? [press.at[0], press.at[1], press.rings * gap, 0.75 * press.fade] : [0, 0, quiet * g.R * 1.05, quiet * (0.3 + 0.14 * sin(clock / BREATH * 2 * PI))],
+      ring: pulse ? [pulse.x, pulse.y, pulse.t * 3.4, max(0, 1 - pulse.t / 2.4) * 0.9] : [0, 0, 0, 0],
+    });
+    ctx.clearRect(0, 0, over.width, over.height); ctx.drawImage(rocks, 0, 0);
+    if (state === 'bare' || state === 'press') return;
+    const q = over.width / g.W, road = roads[g.road], shown = gone ? s / g.L : rake;
+    if (road) { ctx.fillStyle = inks.ink; ctx.globalAlpha = state === 'middle' ? 0.5 * (1 - form) : 0.62; ctx.beginPath(); for (const [at] of road.stops) if (at <= shown) { const [x, y] = px(spotOf(at * g.L)); ctx.moveTo(x, y); ctx.arc(x, y, q * 0.095, 0, 7); } ctx.fill(); ctx.globalAlpha = 1; }
+    hat(px(spotOf(s)), q * (0.4 + 0.018 * sin(clock * 2.2)));
+  }
+
+  // ---- Bells: inharmonic partials, the first two a hair apart so that they beat. No sound exists before it is asked for.
+  const PARTIALS = [[1, 1, 5], [1.003, 0.6, 5.4], [2.76, 0.4, 2.8], [5.4, 0.16, 1.5], [0.5, 0.35, 6]]; let air = null, ringing = false;
+  function bell(hz, loud, wait) {
+    if (!ringing) return;
+    const t = air.currentTime + (wait || 0), out = air.createGain(); out.gain.value = loud; out.connect(air.destination);
+    for (const [m, v, lasts] of PARTIALS) { const o = air.createOscillator(), e = air.createGain(); o.frequency.value = hz * m; e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(v, t + 0.012); e.gain.exponentialRampToValueAtTime(0.0001, t + lasts); o.connect(e); e.connect(out); o.start(t); o.stop(t + lasts); }
+  }
+
+  // ---- Words.
+  function set(id, text) { const e = $(id); if (e.textContent !== text) e.textContent = text; }
+  function ask(text) { if (text === asked) return; asked = text; $('asks').classList.toggle('is-away', !text); if (text) $('asks').textContent = text; }
+  const name = (stop) => stop[1].replace(/^(\d+) /, 'Temple $1, ');
+  function tell() {
+    if (state === 'bare') { set('place', 'Bare sand'); set('far', 'Press anywhere and hold for a slow breath. The longer you hold, the more rings.'); ask('The next one will not be this one.'); return; }
+    if (state === 'press') { if (!press) return; const enough = press.rings >= C.FEW; set('place', enough ? COUNT[floor(press.rings)] + ' rings' : 'Hold'); set('far', enough ? 'Let go whenever you like.' : 'Breathe in.'); ask(''); return; }
+    const road = roads[g.road], stops = road ? road.stops : [];
+    if (state === 'middle') { const end = road && (road.loop ? stops[0] : stops[stops.length - 1]); set('place', end ? name(end) + (road.loop ? ', again' : '') : 'The middle'); set('far', 'The middle. Stay as long as you like.'); ask(!end ? '' : road.loop ? 'You are back at the first gate. Is it the same gate?' : end[2]); return; }
+    if (s < 0.3 && state === 'in') {
+      set('place', (today ? 'Today’s: ' + COUNT[g.n].toLowerCase() : COUNT[g.n]) + ' rings');
+      set('far', g.old ? 'This is the one on the coins of Knossos. It is one of 42 with seven rings.' : 'One of ' + many(g.of) + ' ways to wind them' + (road ? ', with ' + many(road.km) + ' km of road inside.' : '.') + (today ? ' Everyone who comes today walks this one.' : ''));
+      ask('Put a finger on the red hat and trace the path, or press anywhere and hold. Where you stop, the place will ask you something.'); return;
+    }
+    const km = road ? many(Math.round(s / g.L * road.km)) : ''; let stop = null; for (const p of stops) if (p[0] <= s / g.L + 0.003) stop = p;
+    set('place', stop ? name(stop) : 'On the way'); set('far', !road ? '' : state === 'out' ? km + ' km from home' : km + ' km of ' + many(road.km)); ask(still > 0.9 && stop ? stop[2] : '');
+  }
+
+  // ---- Time.
+  function leave() { state = 'out'; way = -1; breath = -1; back = 0.001; }
+  function arrive() { state = 'middle'; breath = 0; held = aim = null; key = 0; bell(C.LOW / 2, 0.16); bell(C.LOW, 0.09, 0.2); }
+  function stay(dt) {
+    const was = breath; breath += dt; drum(dt);
+    // The tune of this labyrinth, once through on arrival, and then a note of it for every new figure.
+    g.seq.forEach((r, i) => { const t = 3.2 + i * 0.42; if (was < t && breath >= t) { bell(C.note(g, r), 0.07); shake = 0.5; } });
+    const figure = (t) => floor(t / BREATH + 0.34); if (figure(breath) > figure(was)) { bell(C.note(g, g.seq[figure(breath) % g.n]), 0.08); shake = 1; }
+    if (watching && breath > BREATH * 2.6) leave();
+    return !calm() || breath < 8;
+  }
+  function walk(dt) {
+    const pace = g.W * 0.18 * dt, was = s, go = aim !== null ? max(-pace, min(pace, aim - s)) : key ? key * way * pace : held || watching ? way * pace : 0;
+    s = max(0, min(g.L, s + go)); still = abs(s - was) > 0.0005 ? 0 : still + dt;
+    if (s !== was) {
+      let r = 0; for (const [at, n] of g.turns) if (s / STEP >= at) r = n;
+      if (r !== ring) { ring = r; if (r) { const p = spotOf(s); bell(C.note(g, r), 0.085); pulse = { x: p[0], y: p[1], t: 0 }; } }
+      if (state === 'in' && s > g.L * 0.9) drum(dt);
+      if (state === 'in' && s >= g.L) arrive(); else if (state === 'out' && s <= 0) { bell(C.LOW, 0.1); bare(); }
+    }
+    return !calm() || s !== was || still < 1.2;
+  }
+  // One step of everything; false when nothing will change by itself.
+  function tick(dt) {
+    if (!calm()) { clock += dt; drift += dt * (state === 'out' ? -1.5 : 1.5) / g.L; }
+    shake = max(0, shake - dt * 2.2); if (pulse && (pulse.t += dt) > 2.4) pulse = null;
+    if (state === 'bare') { idle += dt; if (watching && idle > 1.6) { const a = Math.random() * 2 * PI; down([cos(a) * g.R * 0.5, sin(a) * g.R * 0.5]); press.until = 1.4 + Math.random() * 2.6; } return !calm() || watching; }
+    if (state === 'press') {
+      if (press && press.held) { press.t += dt; press.rings = C.rings(press.t); const r = floor(press.rings); if (r > press.last && r >= C.FEW) { press.last = r; bell(C.LOW * 2 ** ((r - C.FEW) / 5), 0.04); } if (press.until && press.t > press.until) up(); }
+      return true;
+    }
+    if (press) { press.fade = max(0, press.fade - dt * 1.4); const k = exp(-dt * 5); press.at = press.at.map((v) => v * k); if (!press.fade) press = null; }
+    if (rake < 1) { rake = calm() ? 1 : min(1, rake + dt / (2.4 + g.n * 0.26)); return true; }
+    if (back > 0) { back = calm() ? 1 : min(1, back + dt / 1.8); if (back < 1) return true; back = 0; }
+    return state === 'middle' ? stay(dt) : walk(dt);
+  }
+  function loop(now) {
+    if (!seen || !g) { awake = false; return; }
+    const dt = min(0.05, (now - then) / 1000 || 0), busy = tick(dt); then = now; tell(); draw();
+    document.body.classList.toggle('going', !!(held || watching || key || state === 'middle' || state === 'press'));
+    if (busy || held || watching || key) requestAnimationFrame(loop); else awake = false;
+  }
+  function wake() { if (awake || !g || !seen) return; awake = true; then = performance.now(); requestAnimationFrame(loop); }
+
+  // ---- Hands.
+  function watch(v) { watching = v; $('watch').setAttribute('aria-pressed', v); set('watch', v ? 'Let me walk' : 'Just watch'); }
+  const touch = (e) => { const b = over.getBoundingClientRect(); return [g.left + (e.clientX - b.left) / b.width * g.W, g.top - (e.clientY - b.top) / b.height * g.H]; };
+  // The nearest place on the path to a finger, looking only a little way along, so nobody steps over a wall.
+  function reach([x, y]) { const i = Math.round(s / STEP); let best = i, d = 9; for (let j = max(0, i - 50); j <= min(g.path.length - 1, i + 50); j++) { const e = long(g.path[j][0] - x, g.path[j][1] - y); if (e < d) { d = e; best = j; } } return d < 1.3 ? best * STEP : s; }
+  function down(at) { asking++; coming = null; canvas.classList.remove('is-away'); press = { at, t: 0, rings: 0, fade: 1, held: true, last: 0, until: 0 }; state = 'press'; wake(); }
+  function up() {
+    held = aim = null; if (state !== 'press' || !press || !press.held) return;
+    press.held = false; if (press.rings < C.FEW) { press = null; state = 'bare'; idle = 0; wake(); return; }
+    today = false; lay(C.garden(min(C.MANY, floor(press.rings)), C.hash([press.at, press.t, Date.now(), Math.random()].join(' '))));
+  }
+  // Ready for a hand: false while new sand is on its way, and for the first breath in the middle.
+  function ready() { if (!g || state === 'press' || rake < 1) return false; if (state === 'middle') { if (breath < 3) return false; leave(); } return true; }
+  over.addEventListener('pointerdown', (e) => {
+    if (e.button || !e.isPrimary || !ready()) return;
+    try { over.setPointerCapture(e.pointerId); } catch (err) { /* A finger already lifted cannot be held. */ }
+    watch(false); const at = touch(e); if (state === 'bare') { down(at); return; }
+    const p = spotOf(s), trace = long(at[0] - p[0], at[1] - p[1]) < 1.3; held = { trace }; aim = trace ? reach(at) : null; still = 0; wake();
+  });
+  over.addEventListener('pointermove', (e) => { if (held && held.trace && e.isPrimary) { aim = reach(touch(e)); still = min(still, 0.5); wake(); } });
+  over.addEventListener('pointerup', (e) => { if (e.isPrimary) up(); }); over.addEventListener('pointercancel', up);
+  over.addEventListener('contextmenu', (e) => e.preventDefault());
+  // A long press on iOS would otherwise select the words nearby.
+  over.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+  over.addEventListener('keydown', (e) => {
+    const v = e.key === ' ' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!v) return;
+    e.preventDefault(); if (e.repeat || !ready()) return;
+    watch(false); if (state === 'bare') { down([0, 0]); return; } key = v; still = 0; wake();
+  });
+  const release = () => { key = 0; up(); }; over.addEventListener('keyup', release); over.addEventListener('blur', release);
+
+  $('watch').onclick = () => { watch(!watching); still = 0; idle = 1; wake(); };
+  $('bells').onclick = () => { ringing = !ringing; $('bells').setAttribute('aria-pressed', ringing); if (!ringing) return; air = air || new (window.AudioContext || window.webkitAudioContext)(); air.resume(); bell(ring > 0 ? C.note(g, ring) : C.LOW * 2, 0.085); };
+  $('pause').onclick = () => { paused = !paused; $('pause').setAttribute('aria-pressed', paused); set('pause', paused ? 'Move again' : 'Hold still'); html.classList.toggle('is-still', paused); if (paused) watch(false); wake(); };
+  $('fresh').onclick = async () => { if (!g || state === 'press') return; watch(false); if (state === 'bare') { daily(); return; } const mine = ++asking; coming = null; canvas.classList.add('is-away'); await pass(calm() ? 0 : FADE); if (mine !== asking) return; bare(); draw(); canvas.classList.remove('is-away'); };
+  $('road').onchange = () => { if (!g) return; g.road = $('road').value; load(g.road); still = 2; tell(); draw(); };
+
+  // ---- The page around it.
+  function dress() { const c = getComputedStyle(html); inks = { ink: c.getPropertyValue('--ink').trim(), hat: c.getPropertyValue('--hat').trim() }; night = html.getAttribute('data-theme') === 'dark'; if (g) { stones(); draw(); } }
+  let wide = 0;
+  function fit() {
+    const w = canvas.clientWidth; if (!w || w === wide) return; wide = w;
+    const d = min(2, window.devicePixelRatio || 1), c = min(MOST, Math.round(w * d)); canvas.width = c; canvas.height = Math.round(c * C.TALL); over.width = Math.round(w * d); over.height = Math.round(w * d * C.TALL);
+    if (coming && !coming.same) lay(coming.g); else if (g) { stones(); draw(); lay(g, true); } else daily();
+  }
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; });
+  canvas.addEventListener('webglcontextrestored', () => { gl = window.LabyrinthSand(canvas); if (gl && g && !(coming && !coming.same)) lay(g, true); });
+  new MutationObserver(dress).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+  new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; wake(); }).observe(canvas);
+  dress(); new ResizeObserver(fit).observe(canvas);
+
+  // For the link card (scripts/render-og-labyrinth.html): one garden, held still, so far along.
+  window.Labyrinth = { async show(n, seed, index, along) { today = false; press = null; await lay(C.garden(n, seed, index)); seen = false; rake = 1; s = along * g.L; for (let i = 0; i < 40; i++) { clock += 0.03; drift += 0.045 / g.L; } tell(); draw(); } };
+})();

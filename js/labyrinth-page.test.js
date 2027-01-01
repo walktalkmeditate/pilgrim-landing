@@ -1,0 +1,58 @@
+/* =============================================
+   Labyrinth: the page around the sand
+
+   Run via:  node js/labyrinth-page.test.js
+   ============================================= */
+'use strict';
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..'), read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8'), has = (p) => fs.existsSync(path.join(ROOT, p));
+let passed = 0, failed = 0;
+const ok = (c, l) => { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; console.log('  ✗ ' + l); } };
+const C = require('./labyrinth-core.js'), page = read('labyrinth.html'), css = read('css/labyrinth.css'), script = read('js/labyrinth.js'), ground = read('js/labyrinth-ground.js');
+const all = ['labyrinth-core', 'labyrinth-worker', 'labyrinth-gl', 'labyrinth-ground', 'labyrinth'].map((n) => read('js/' + n + '.js')).join('\n');
+
+console.log('\n=== nothing leaves ===\n');
+ok(!/XMLHttpRequest|sendBeacon|WebSocket|umami|geolocation|localStorage|indexedDB|document\.cookie/.test(all), 'nothing is sent or kept');
+ok((all.match(/fetch\(/g) || []).length === 1 && /fetch\('\/assets\/within\/' \+/.test(all), 'and nothing is fetched but our own roads');
+ok(!/innerHTML/.test(all), 'a road’s words are never markup');
+
+console.log('\n=== what it says is so ===\n');
+const menu = [...page.matchAll(/<option value="([^"]+)">([^<]+)</g)].map((m) => [m[1], m[2]]);
+ok(menu.map((m) => m[0]).join() === C.ROADS.join(), 'the menu holds every road that can come up, and no other');
+ok(menu.every(([id, name]) => JSON.parse(read('assets/within/' + id + '.json')).name === name), 'each by its own name');
+ok(C.ROADS.every((id) => JSON.parse(read('assets/within/' + id + '.json')).stops.every((s) => s[1] && s[2])), 'and every stop on them has a question to ask');
+ok(page.includes(C.WAYS.toLocaleString('en-US') + ' ways'), 'the number of ways is the number there are');
+ok(/one of 42 with seven rings/.test(script) && C.windings(7).length === 42, 'and so is the number with seven rings');
+const claims = [...ground.matchAll(/^ {4}'([^']+)'/gm)].map((m) => m[1]);
+ok(claims.length === C.GROUND.lines.length, 'every line drawn on the ground is told in words');
+
+console.log('\n=== everything is there ===\n');
+ok([...page.matchAll(/(?:src|href)="\/((?:js|css|assets)\/[^"]+)"/g)].every((m) => has(m[1])), 'the page finds its files');
+ok([...(script + ground).matchAll(/\$\('([^']+)'\)/g)].every((m) => page.includes(`id="${m[1]}"`)), 'the scripts find their page');
+const tag = (re) => (page.match(re) || [])[1] || '', title = tag(/<title>([^<]+)/), about = tag(/name="description" content="([^"]+)/);
+ok(title.length <= 62 && /labyrinth/.test(title) && /· Pilgrim$/.test(title), 'its title says what it is, and is not cut short in a search (' + title.length + ')');
+ok(about.length >= 110 && about.length <= 158 && /labyrinth/.test(about), 'so does the line beneath it (' + about.length + ')');
+const graph = JSON.parse(tag(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || '{}')['@graph'] || [], kind = (t) => graph.find((g) => g['@type'] === t) || {};
+ok(kind('WebPage').description === about && kind('WebPage').primaryImageOfPage.url === tag(/og:image" content="([^"]+)/) && kind('WebApplication').isAccessibleForFree === true && kind('BreadcrumbList').itemListElement.length === 2, 'what is told to machines is what is told to people');
+ok(has('assets/og-labyrinth.png') && page.includes('https://pilgrimapp.org/assets/og-labyrinth.png'), 'the link card exists');
+if (has('assets/og-labyrinth.png')) { const card = fs.readFileSync(path.join(ROOT, 'assets/og-labyrinth.png')); ok(card.readUInt32BE(16) === 1200 && card.readUInt32BE(20) === 630 && card.length < 400e3, 'it is the size it says, and light enough to be shown in a message'); }
+ok(read('sitemap.xml').includes('https://pilgrimapp.org/labyrinth<') && read('llms.txt').includes('https://pilgrimapp.org/labyrinth)'), 'the sitemap and llms.txt know it');
+ok(/<aside class="home-almanac"[\s\S]*href="\/labyrinth"[\s\S]*<\/aside>/.test(read('index.html')), 'and the homepage leads here, from the almanac');
+ok(/evoluteur\.github\.io\/labyrinth-maker/.test(page) && /OpenStreetMap contributors/.test(page), 'those whose work it stands on are named');
+
+console.log('\n=== for everyone ===\n');
+ok(/id="top"[^>]*tabindex="0"[^>]*role="application"[^>]*aria-label="[^"]*arrow/.test(page) && /ArrowLeft/.test(script), 'it can be walked with the keys, and says so');
+ok(/id="place"[^>]*aria-live="polite"/.test(page), 'where you are is announced');
+ok(/id="pause"/.test(page) && /paused/.test(script), 'whatever moves by itself can be stopped');
+ok(/prefers-reduced-motion/.test(script) && /prefers-reduced-motion/.test(ground), 'less motion is honored');
+ok(/webglcontextlost/.test(script) && /webglcontextrestored/.test(script), 'the sand comes back when a phone has let it go');
+ok(/<noscript>/.test(page) && /\.is-plain/.test(css), 'without scripts, or a graphics card that can, something is still said');
+ok((all.match(/precision highp sampler2D/g) || []).length >= 1, 'a phone reads the path as finely as a laptop');
+const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]), ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const themes = [...css.matchAll(/--paper: (#\w{6}); --ink: (#\w{6}); --soft: (#\w{6});[^}]*--sand: (#\w{6}); --on-sand: (#\w{6});/g)].map((m) => m.slice(1).map(rgb)), dim = +((css.match(/\.going :is\([^)]*\)[^{]*\{ opacity: (\.\d+)/) || [])[1]);
+ok(themes.length === 2 && themes.every(([paper, ink, soft, sand, on]) => ratio(ink, paper) >= 4.5 && ratio(soft, paper) >= 4.5 && ratio(on, sand) >= 4.5), 'the words can be read, in light and in dark');
+ok(dim > 0 && themes.every(([paper, ink]) => ratio(ink.map((v, i) => v * dim + paper[i] * (1 - dim)), paper) >= 4.5), 'even those that step back while someone walks');
+
+console.log(`\n${passed} passed, ${failed} failed\n`);
+process.exit(failed ? 1 : 0);
