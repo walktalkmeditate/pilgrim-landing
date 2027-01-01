@@ -16,6 +16,8 @@ ok(!/XMLHttpRequest|sendBeacon|WebSocket|umami|geolocation|localStorage|indexedD
 ok((all.match(/fetch\(/g) || []).length === 1 && /fetch\('\/assets\/within\/' \+/.test(all), 'and nothing is fetched but our own roads');
 ok(!/innerHTML/.test(all), 'a road’s words are never markup');
 
+ok(/C\.name\(g\)/.test(script) && /A link you send holds only the labyrinth/.test(page) && /data-exclude-hash="true"/.test(page), 'a link that is sent holds only the labyrinth, and the page says so');
+
 console.log('\n=== what it says is so ===\n');
 const menu = [...page.matchAll(/<option value="([^"]+)">([^<]+)</g)].map((m) => [m[1], m[2]]);
 ok(menu.map((m) => m[0]).join() === C.ROADS.join(), 'the menu holds every road that can come up, and no other');
@@ -42,6 +44,9 @@ ok(/evoluteur\.github\.io\/labyrinth-maker/.test(page) && /OpenStreetMap contrib
 
 console.log('\n=== for everyone ===\n');
 ok(/id="top"[^>]*tabindex="0"[^>]*role="application"[^>]*aria-label="[^"]*arrow/.test(page) && /ArrowLeft/.test(script), 'it can be walked with the keys, and says so');
+ok(/id="tell" role="status"/.test(page), 'whether a link was copied is announced');
+ok((page.match(/<svg viewBox="0 0 24 24" aria-hidden="true">/g) || []).length >= 5 && [...page.matchAll(/<button type="button" id="(watch|bells|pause|send|fresh)"[^>]*>([\s\S]*?)<\/button>/g)].every((m) => m[2].replace(/<[^>]+>/g, '').trim()), 'every drawn button has its word');
+ok(/Escape/.test(script) && /fullscreenchange/.test(script), 'the whole screen can be left with a touch, a key or Escape');
 ok(/id="place"[^>]*aria-live="polite"/.test(page), 'where you are is announced');
 ok(/e\.altKey \|\| e\.ctrlKey \|\| e\.metaKey/.test(script), 'and a browser’s own shortcuts are left alone');
 ok(/is-still/.test((ground.match(/const quiet = [^;]+;/) || [])[0] || '') && !/calm\.matches/.test(ground.replace(/const quiet = [^;]+;/, '')), 'the lesson still draws its lines while everything is held still');

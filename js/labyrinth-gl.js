@@ -9,7 +9,7 @@
   const DAY = { hi: [1, 0.985, 0.94], lo: [0.36, 0.25, 0.13], wall: [0.19, 0.14, 0.1] }, NIGHT = { hi: [0.78, 0.84, 0.95], lo: [0.02, 0.02, 0.03], wall: [0.93, 0.9, 0.84] };
 
   const FLOOR = ['in vec2 a; out vec2 v; void main() { v = a * .5 + .5; gl_Position = vec4(a, 0, 1); }', HASH + `
-    in vec2 v; out vec4 o; uniform sampler2D lab, bare; uniform float rake, dim, time, night, gap, hush; uniform vec2 light; uniform vec3 hi, lo, wall; uniform vec4 view, wave, ring;
+    in vec2 v; out vec4 o; uniform sampler2D lab, bare; uniform float rake, dim, time, night, moon, edges, gap, hush; uniform vec2 light; uniform vec3 hi, lo, wall; uniform vec4 view, wave, ring, lamp;
     void main() {
       vec2 uv = vec2(v.x, 1. - v.y), P = vec2(view.x + uv.x * view.z, view.y - uv.y * view.w), sway = vec2(0, .0026 * sin(uv.x * 8. + time * .55) + .0015 * sin(uv.x * 21. - time * .8 + uv.y * 5.));
       vec4 L = texture(lab, uv), B = texture(bare, uv); vec2 still = texture(bare, uv + sway).rg;
@@ -17,14 +17,17 @@
       vec2 n = mix(still, L.rg, on) * 2. - 1.; n *= 1. - hush * smoothstep(wave.z, wave.z - 1.2, length(P));
       vec2 a = P - wave.xy; float d = length(a); n += a / max(d, .001) * sin(6.2832 * d / gap - time * 2.4) * wave.w * smoothstep(wave.z, wave.z - gap * .8, d) * smoothstep(0., gap, d);
       a = P - ring.xy; d = length(a); float e = (d - ring.z) / .55; n += a / max(d, .001) * ring.w * exp(-e * e) * sin((d - ring.z) * 5.);
-      float lit = dot(n, light) * 1.5 + (h(gl_FragCoord.xy) - .5) * .16, edge = smoothstep(0., .1, v.x) * smoothstep(0., .1, 1. - v.x) * smoothstep(0., .09, v.y) * smoothstep(0., .07, 1. - v.y);
-      vec3 c = lit > 0. ? hi : lo; float k = clamp(abs(lit) * (lit > 0. ? mix(.85, .36, night) : mix(.62, .8, night)), 0., .8);
+      float lit = dot(n, light) * 1.5 + (h(gl_FragCoord.xy) - .5) * .16, edge = mix(1., smoothstep(0., .1, v.x) * smoothstep(0., .1, 1. - v.x) * smoothstep(0., .09, v.y) * smoothstep(0., .07, 1. - v.y), edges);
+      vec3 c = lit > 0. ? hi : lo; float k = clamp(abs(lit) * (lit > 0. ? mix(.85, .36 * moon, night) : mix(.62, .8, night)), 0., .8);
       float w = B.b * on * mix(.8, .6, night); c = mix(c * k, wall, w); k = k + w - k * w; o = vec4(c, k) * edge; o.rgb = mix(o.rgb, c * edge, w);
+      // The lantern: the near side of every ridge is lit, and the far side falls away from it.
+      a = lamp.xy - P; d = length(a); float glow = lamp.w * exp(-d * d / (lamp.z * lamp.z)), side = dot(n, a / max(d, .4));
+      o.rgb *= 1. - .5 * glow * max(-side, 0.); k = clamp(glow * (max(side, 0.) * .95 + .07 + .25 * w) * edge, 0., 1.); o = vec4(o.rgb + vec3(1., .7, .38) * k, min(1., o.a + k));
     }`];
 
   // Every grain of color runs along the path like water, so each ring flows the other way from its neighbor.
   const GRAIN = [`
-    in vec4 misc; in vec2 at; out vec4 c; uniform sampler2D way; uniform vec3 pal[7]; uniform vec4 view;
+    in vec4 misc; in vec2 at; out vec4 c; uniform sampler2D way; uniform vec3 pal[7]; uniform vec4 view, lamp;
     uniform float head, span, drift, form, back, leaving, rake, time, size, night, radius;
     vec2 dir(float r) { return vec2(cos(r * 6.2832), sin(r * 6.2832)); }
     float late(float f, float r) { float t = clamp((f - r * .5) / .5, 0., 1.); return t * t * (3. - 2. * t); }
@@ -41,7 +44,8 @@
       p = mix(p, y, m) + dir(q + m * .6) * m * (1. - m) * 1.6; float far = length(at), nest = abs(floor(r * 7.) - 3.);
       vec3 t = mix(hue(f), hue(abs(fract(far * .55 + nest * .1 - time * .035 + .5) * 2. - 1.)), m);
       glow = mix(glow, (1.08 - .1 * nest) * (.84 + .36 * pow(.5 + .5 * sin(far * 13. - time * 1.7), 2.)), m);
-      here = mix(here, 1., m); c = vec4(t * glow * (.9 + .2 * q), 1.) * here;
+      here = mix(here, 1., m); vec2 away = p - lamp.xy; float lit = lamp.w * exp(-dot(away, away) / (lamp.z * lamp.z)); t = mix(t * (1. - .3 * lamp.w), t * vec3(1.25, 1.08, .9) + .06, lit);
+      c = vec4(min(t * glow * (.9 + .2 * q), 1.), 1.) * here;
       gl_Position = here > .01 ? vec4((p.x - view.x) / view.z * 2. - 1., (p.y - view.y) / view.w * 2. + 1., 0, 1) : vec4(2, 2, 2, 1); gl_PointSize = size * (.7 + .65 * fract(r * 5. + q));
     }`, 'in vec4 c; out vec4 o; void main() { vec2 q = gl_PointCoord - .5; if (dot(q, q) > .25) discard; o = c; }'];
 
@@ -72,9 +76,9 @@
     const tex = { lab: gl.createTexture(), bare: gl.createTexture(), way: gl.createTexture(), bess: gl.createTexture() }, misc = gl.createBuffer(), rest = [gl.createBuffer(), gl.createBuffer()], looks = [gl.createVertexArray(), gl.createVertexArray()], moves = [gl.createVertexArray(), gl.createVertexArray()], quad = gl.createVertexArray(), hold = gl.createTransformFeedback();
     let count = 0, turn = 0;
     function attribute(p, name, buffer, size) { const l = gl.getAttribLocation(p, name); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); }
-    function picture(t, w, h, data, inside, format, type) {
+    function picture(t, w, h, data, inside, format, type, filter) {
       gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, inside, w, h, 0, format, type, data);
-      [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+      [[gl.TEXTURE_MIN_FILTER, filter || gl.NEAREST], [gl.TEXTURE_MAG_FILTER, filter || gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
     }
     function use(unit, t, where) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(where, unit); }
     gl.bindVertexArray(quad); { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); attribute(floor.p, 'a', b, 2); } gl.bindVertexArray(null);
@@ -82,8 +86,8 @@
 
     function lay(g, sand) {
       const roll = C.dice(g.seed ^ 77), last = g.path.length - 1, way = new Float32Array(N * 4);
-      count = Math.min(96000, Math.round(canvas.clientWidth * 150)); turn = 0;
-      picture(tex.lab, sand.w, sand.h, sand.lab, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE); picture(tex.bare, sand.w, sand.h, sand.bare, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE);
+      count = Math.min(120000, Math.round(canvas.clientWidth * g.base / g.W * 150)); turn = 0;
+      picture(tex.lab, sand.w, sand.h, sand.lab, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE); picture(tex.bare, sand.w, sand.h, sand.bare, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
       for (let i = 0; i < N; i++) {
         const x = i / (N - 1) * last, j = Math.min(last - 1, Math.floor(x)), f = x - j, p = g.path[j], q = g.path[j + 1], a = g.path[Math.max(0, j - 2)], b = g.path[Math.min(last, j + 3)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
         way.set([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, -(b[1] - a[1]) / d, (b[0] - a[0]) / d], i * 4);
@@ -107,17 +111,17 @@
       gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.disable(gl.RASTERIZER_DISCARD); gl.bindVertexArray(null); turn = 1 - turn;
     }
 
-    // now: { night, time, light, head, rake, floorRake, dim, hush, wave, gap, ring, form, back, leaving, drift, swell, grains }
+    // now: { night, moon, edges, lamp, time, light, head, rake, floorRake, dim, hush, wave, gap, ring, form, back, leaving, drift, swell, grains }
     function draw(g, now) {
       const w = canvas.width, h = canvas.height, ink = now.night ? NIGHT : DAY, night = now.night ? 1 : 0; let u = floor.u;
       gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(floor.p); use(0, tex.lab, u.lab); use(1, tex.bare, u.bare); gl.bindVertexArray(quad);
-      Object.entries({ rake: now.floorRake, dim: now.dim, time: now.time, night, gap: now.gap, hush: now.hush }).forEach(([k, v]) => gl.uniform1f(u[k], v));
-      gl.uniform2fv(u.light, now.light); gl.uniform3fv(u.hi, ink.hi); gl.uniform3fv(u.lo, ink.lo); gl.uniform3fv(u.wall, ink.wall); gl.uniform4f(u.view, g.left, g.top, g.W, g.H); gl.uniform4fv(u.wave, now.wave); gl.uniform4fv(u.ring, now.ring);
+      Object.entries({ rake: now.floorRake, dim: now.dim, time: now.time, night, moon: now.moon, edges: now.edges, gap: now.gap, hush: now.hush }).forEach(([k, v]) => gl.uniform1f(u[k], v));
+      gl.uniform2fv(u.light, now.light); gl.uniform3fv(u.hi, ink.hi); gl.uniform3fv(u.lo, ink.lo); gl.uniform3fv(u.wall, ink.wall); gl.uniform4f(u.view, g.left, g.top, g.W, g.H); gl.uniform4fv(u.wave, now.wave); gl.uniform4fv(u.ring, now.ring); gl.uniform4fv(u.lamp, now.lamp);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (now.grains) {
-        u = grain.u; gl.useProgram(grain.p); use(0, tex.way, u.way); gl.bindVertexArray(looks[turn]); gl.uniform3fv(u['pal[0]'], g.colors.flat().map((v) => v / 255)); gl.uniform4f(u.view, g.left, g.top, g.W, g.H);
-        Object.entries({ head: now.head, span: g.L, drift: now.drift, form: now.form, back: now.back, leaving: now.leaving ? 1 : 0, rake: now.rake, time: now.time, size: Math.max(1.5, w * 0.00255), night, radius: g.R * 0.97 * (2 - now.swell) }).forEach(([k, v]) => gl.uniform1f(u[k], v));
+        u = grain.u; gl.useProgram(grain.p); use(0, tex.way, u.way); gl.bindVertexArray(looks[turn]); gl.uniform3fv(u['pal[0]'], g.colors.flat().map((v) => v / 255)); gl.uniform4f(u.view, g.left, g.top, g.W, g.H); gl.uniform4fv(u.lamp, now.lamp);
+        Object.entries({ head: now.head, span: g.L, drift: now.drift, form: now.form, back: now.back, leaving: now.leaving ? 1 : 0, rake: now.rake, time: now.time, size: Math.max(1.5, w * g.base / g.W * 0.00255), night, radius: g.R * 0.97 * (2 - now.swell) }).forEach(([k, v]) => gl.uniform1f(u[k], v));
         gl.drawArrays(gl.POINTS, 0, count);
       }
       gl.bindVertexArray(null);

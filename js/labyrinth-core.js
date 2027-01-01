@@ -82,12 +82,19 @@
     return i === goal || abs(goal - best) < 0.9 / STEP ? goal : best;
   }
 
+  // What is in view on a screen of this shape (its width over its height): the labyrinth and its door in the middle, and however much
+  // bare sand there is room for around them.
+  function frame(g, aspect) {
+    const tall = g.base * TALL; g.W = max(g.base, tall * aspect); g.H = g.W / aspect;
+    g.left = -g.W / 2; g.top = g.R + 1.35 + (g.H - tall) / 2; return g;
+  }
+
   // One garden: the labyrinth, its stones, its colors, its tune, and the road that is wound into it.
   function garden(n, seed, index) {
     const roll = dice(seed), all = windings(n), pick = (list) => list[floor(roll() * list.length)], first = floor(roll() * all.length), seq = all[index === undefined ? first : index];
     const g = Object.assign(wind(seq, roll() < 0.5), { seq, seed, index, of: all.length, old: seq.join() === '3,2,1,4,7,6,5' });
     g.road = pick(ROADS); g.colors = pick(PALETTES); g.tuning = pick(TUNINGS); g.fold = 4 + floor(roll() * 6);
-    g.L = (g.path.length - 1) * STEP; g.W = 2 * g.R + 2.7; g.H = g.W * TALL; g.top = g.R + 1.35; g.left = -g.W / 2;
+    g.L = (g.path.length - 1) * STEP; g.base = 2 * g.R + 2.7; frame(g, 1 / TALL);
     const side = roll() < 0.5 ? 1 : -1, big = (0.075 + roll() * 0.035) * g.R, a = 0.74 + roll() * 0.12, x = side * (g.R + 0.25) * sin(a) * 1.16, y = -(g.R + 0.25) * cos(a) * 1.2;
     g.stones = [{ x, y, r: big }];
     for (let j = 0, more = 1 + floor(roll() * 2); j < more; j++) { const t = (side > 0 ? 0 : PI) + side * (-0.9 + j * 1.5 + roll() * 0.4), d = big * (1.75 + roll() * 0.4); g.stones.push({ x: x + d * cos(t), y: y + d * sin(t) * 0.8, r: big * (0.32 + roll() * 0.25) }); }
@@ -95,6 +102,15 @@
     for (const s of g.stones) s.shape = Array.from({ length: 9 }, () => 0.84 + roll() * 0.3);
     return g;
   }
+
+  // A garden's name, short enough for a link, and the garden a name belongs to as [rings, number], or null.
+  const name = (g) => g.n + '-' + g.seed.toString(36);
+  function named(text) {
+    const m = /^(\d{1,2})-([0-9a-z]{1,7})$/.exec(text), n = m ? +m[1] : 0, seed = m ? parseInt(m[2], 36) : -1;
+    return n >= FEW && n <= MANY && seed >= 0 && seed <= 0xFFFFFFFF ? [n, seed] : null;
+  }
+  // How much of the moon is lit, 0 to 1, counted as js/moon.js and js/moon-lux.js do.
+  function moon(date) { const month = 29.53059, days = (date - Date.UTC(2000, 0, 6, 18, 14)) / 86400000; return (1 - cos(2 * PI * days / month)) / 2; }
 
   // Today's, by the visitor's own calendar: how many rings, and the number everything else comes from.
   function daily(date) { const seed = hash(date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate()); return [7 + floor(dice(seed ^ 9)() * 4), seed]; }
@@ -120,6 +136,7 @@
   // The sand of a garden, w by h dots, raked and bare. Each dot of `lab` holds its slope and, in two bytes, how far along the path
   // it lies; each dot of `bare` holds its slope, how much of a wall it is, and how much of it is the labyrinth's: it runs out softly into the bare sand around it.
   function sand(g, w, h) {
+    frame(g, w / h);
     const N = w * h, q = w / g.W, P = g.path, near = new Float32Array(N).fill(9), other = new Float32Array(N).fill(9), when = new Uint16Array(N);
     const stamp = (by, act) => {
       for (let i = 0; i < P.length; i += by) {
@@ -184,6 +201,6 @@
     size: (w) => ({ across: ceil(w * 15), meters: round(length * w), minutes: max(1, round(2 * length * w / 0.6 / 60)) }),
   };
 
-  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, garden, daily, rings, note, bessel, chord, sand };
+  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, frame, garden, name, named, moon, daily, rings, note, bessel, chord, sand };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LabyrinthCore = api;
 })(typeof self !== 'undefined' ? self : this);

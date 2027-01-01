@@ -64,6 +64,24 @@ ok(day(2027, 1, 1, 0) === day(2027, 1, 1, 23), 'it is the same one all day');
 ok(new Set(Array.from({ length: 365 }, (_, i) => day(2027, 1, 1 + i))).size === 365, 'and another one every day of the year');
 ok(Array.from({ length: 365 }, (_, i) => C.daily(new Date(2027, 0, 1 + i))[0]).every((n) => n >= C.FEW && n <= C.MANY), 'with as many rings as a breath could make');
 
+console.log('\n=== one to send ===\n');
+const sent = many.slice(0, 60).every((g) => { const [n, seed] = C.named(C.name(g)); return told(C.garden(n, seed)) === told(g); });
+ok(sent, 'a link holds the whole labyrinth, to the last stone');
+ok(C.name(many[0]).length <= 10 && /^[0-9a-z-]+$/.test(C.name(many[0])), 'and is short (' + C.name(many[0]) + ')');
+ok(['', 'x', '4-abc', '12-abc', '7-', '7-ABC', '7-zzzzzzz', '7-1-2', 'stage'].every((t) => C.named(t) === null), 'what is not one of ours opens nothing');
+
+console.log('\n=== the view ===\n');
+const shapes = [1 / C.TALL, 390 / 844, 844 / 390, 16 / 9, 1].map((a) => C.frame(C.garden(9, 3), a));
+ok(shapes.every((g) => g.left <= -(g.R + 1.3) && g.left + g.W >= g.R + 1.3 && g.top >= g.R + 1.3 && g.top - g.H <= -(g.R + 1.5)), 'the whole labyrinth and its door are in it, on a screen of any shape');
+ok([1 / C.TALL, 390 / 844, 844 / 390, 16 / 9, 1].every((a, i) => Math.abs(shapes[i].W / shapes[i].H - a) < 1e-9), 'and nothing is stretched');
+const far = C.garden(6, 77), long = C.sand(far, 320, 120), k0 = (Math.round(far.top / far.W * 320) * 320 + 6) * 4;
+ok(long.lab.length === 320 * 120 * 4 && long.bare[k0 + 3] === 0, 'on a wide one the sand goes on past it, bare');
+
+console.log('\n=== tonight’s moon ===\n');
+const Lux = require('./moon-lux.js'), Turn = require('./sunpath-math.js');
+ok(C.moon(new Date(Date.UTC(2027, 0, 22, 12))) > 0.98 && C.moon(new Date(Date.UTC(2027, 0, 7, 20))) < 0.02, 'is full on January 22 and new on January 7, 2027');
+ok(Array.from({ length: 30 }, (_, i) => new Date(Date.UTC(2027, 2, 1 + i))).every((d) => Math.abs(C.moon(d) - Lux.kFromPhase(Turn.moonPhaseAtUTC(d))) < 0.001), 'and the same moon as on the rest of the site');
+
 console.log('\n=== a breath ===\n');
 ok(C.rings(0) === 0 && C.rings(0.3) < C.FEW, 'a tap makes nothing');
 ok(Math.floor(C.rings(1)) === C.FEW && Math.floor(C.rings(60)) === C.MANY, 'a short one makes five rings, and no breath makes more than eleven');

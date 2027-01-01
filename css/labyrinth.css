@@ -17,12 +17,24 @@ body.labyrinth .walkers-back { position: absolute; }
 .labyrinth :is(button, select, a, input, #top):focus-visible { outline: 2px solid var(--soft); outline-offset: 4px; }
 .tools { display: flex; flex-wrap: wrap; column-gap: 26px; }
 .soft { color: var(--soft); }
+/* A drawing with its word beneath it, as on /within. Where a button says one of two things both are laid out, so the row never moves. */
+.marks { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0 -8px; }
+.marks button, .two span { display: grid; justify-items: center; align-content: center; gap: 5px; }
+.labyrinth .marks button { min-height: 66px; color: var(--soft); font-size: 15px; line-height: 1.1; text-decoration: none; white-space: nowrap; transition: color .3s; }
+.labyrinth .marks button:is(:hover, .is-on) { color: var(--ink); }
+.marks svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.two span { grid-area: 1 / 1; }
+.two span:last-child, .two.is-on span:first-child { visibility: hidden; }
+.two.is-on span:last-child { visibility: visible; }
+.labyrinth #tell { min-height: 1.42em; margin: 4px 0 0; font-size: 17px; overflow-wrap: anywhere; }
 
 #walk { display: grid; grid-template: "a b" auto "a c" 1fr / minmax(0, 1.6fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 60px); max-width: 1280px; min-height: 100vh; min-height: 100svh; margin: 0 auto; padding: 48px max(16px, 4vw) 20px; }
 #walk header { grid-area: b; align-self: end; padding-top: 4vh; transition: opacity 1.2s; }
 /* While someone walks, what is not the walk steps back. */
 .going :is(header):not(:hover, :focus-within) { opacity: .7; }
 #stage { grid-area: a; position: relative; align-self: start; justify-self: end; width: 100%; max-width: calc((100vh - 72px) / 1.08); max-width: calc((100svh - 72px) / 1.08); aspect-ratio: 1 / 1.08; }
+#stage { transition: opacity .28s; }
+#stage.is-away { opacity: 0; }
 #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 #sand { transition: opacity .28s; }
 #sand.is-away { opacity: 0; }
@@ -36,6 +48,21 @@ body.labyrinth .walkers-back { position: absolute; }
 .road span { color: var(--soft); }
 .road select { flex: 1; min-height: 50px; appearance: none; -webkit-appearance: none; text-align: right; text-align-last: right; padding-right: 20px; background: linear-gradient(45deg, transparent 50%, currentColor 50%) right 6px center / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 50%) right 0 center / 6px 6px no-repeat; }
 .road option { color: #2C241E; background: #F5F0E8; }
+
+/* Watching: nothing but sand, and the name of each place as it is reached. */
+#hint { display: none; }
+.is-watching { overflow: hidden; }
+.is-watching :is(.walkers-back, #walk header, #asks, .road, .marks, #tell, #ground, footer) { visibility: hidden; }
+.is-watching #stage { position: fixed; inset: 0; z-index: 50; place-self: stretch; width: 100%; height: 100%; max-width: none; margin: 0; aspect-ratio: auto; background: var(--paper); }
+.is-watching #top { cursor: none; }
+.is-watching #said { position: fixed; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom)); z-index: 51; padding: 0 20px; text-align: center; pointer-events: none; transition: opacity 1.6s; text-shadow: 0 0 6px var(--paper), 0 0 14px var(--paper), 0 0 22px var(--paper); }
+.is-watching #said.is-quiet { opacity: 0; }
+.is-watching #said > * { max-width: none; }
+.is-watching #far { min-height: 0; margin: 0; }
+.is-watching :is(#asks, .road, .marks, #tell) { position: absolute; }
+.is-watching #hint { display: block; margin: 0; font-size: 17px; animation: hint 7s forwards; }
+@media (min-aspect-ratio: 1/1) { .is-watching #said { right: auto; left: max(40px, env(safe-area-inset-left)); padding: 0; text-align: left; } }
+@keyframes hint { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 
 #ground { background: var(--sand); color: var(--on-sand); margin-top: clamp(24px, 5vw, 64px); --line: currentColor; --soft: var(--on-sand); }
 #ground > div { display: grid; grid-template: "t d" 1fr "s d" 1fr / minmax(0, 1fr) minmax(0, 1.35fr); column-gap: clamp(20px, 5vw, 72px); max-width: 1280px; margin: 0 auto; padding: clamp(40px, 6vw, 84px) max(16px, 4vw); }
