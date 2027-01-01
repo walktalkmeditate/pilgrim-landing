@@ -82,6 +82,10 @@
     return i === goal || abs(goal - best) < 0.9 / STEP ? goal : best;
   }
 
+  // How far the sand still shows at a place in the picture, given as parts of its width and height from the top left: it runs out
+  // within EDGE of the sides, the top and the foot.
+  const EDGE = [0.1, 0.07, 0.09], edge = (x, y) => smooth(0, EDGE[0], x) * smooth(0, EDGE[0], 1 - x) * smooth(0, EDGE[1], y) * smooth(0, EDGE[2], 1 - y);
+
   // What is in view on a screen of this shape (its width over its height): the labyrinth and its door in the middle, and however much
   // bare sand there is room for around them.
   function frame(g, aspect) {
@@ -117,12 +121,18 @@
     const group = (x, y, r, more, away, apart) => {
       const stones = [quarry(x, y, r, roll)];
       for (let j = 0; j < more; j++) { const t = away + (more > 1 ? j - (more - 1) / 2 : roll() < 0.5 ? 0.5 : -0.5) * apart + (roll() - 0.5) * 0.4, small = r * (0.42 + roll() * 0.25), d = r + small * (0.75 + roll() * 0.3); stones.push(quarry(x + d * cos(t), y + d * sin(t), small, roll)); }
+      // Those beside the labyrinth are drawn in far enough to be whole in the picture.
+      if (!g.groups[1]) { const v = frame(g, 1 / TALL), room = (s, lo, hi) => [lo + s.r + 0.08, hi - s.r - 0.08]; for (const s of stones) { const [a, b] = room(s, v.left, v.left + v.W), [c, e] = room(s, v.top - v.H, v.top); s.x = min(b, max(a, s.x)); s.y = min(e, max(c, s.y)); } }
       const moss = r * (0.22 + roll() * 0.14), mx = stones.reduce((m, s) => m + s.x, 0) / stones.length, my = stones.reduce((m, s) => m + s.y, 0) / stones.length;
       g.groups.push({ x: mx, y: my, moss, r: max(...stones.map((s) => long(s.x - mx, s.y - my) + s.r)) + moss, stones });
     };
-    const r = (0.145 + roll() * 0.03) * R, out = R + 0.35 + r * 1.18; group(side * out * sin(a) * 1.03, -out * cos(a) * 1.05, r, 1 + floor(roll() * 2), side > 0 ? -PI / 4 : -3 * PI / 4, 2.5);
-    const r2 = (0.08 + roll() * 0.04) * R, out2 = R + 0.35 + r2 * 1.25; group(-side * out2 * sin(0.8) * 1.05, out2 * cos(0.8) * 1.05, r2, floor(roll() * 2), side > 0 ? 3 * PI / 4 : PI / 4, 2.5);
-    for (const [x, y] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) { const far = (1.58 + roll() * 0.3) * R, by = (roll() - 0.5) * 1.1 * R, aside = (roll() < 0.5 ? -1 : 1) * (0.72 + roll() * 0.2) * R; group(x ? x * far : aside, y ? y * far : by, (0.12 + roll() * 0.07) * R, 1 + floor(roll() * 3), roll() * 2 * PI, 1.7); }
+    const r = (0.145 + roll() * 0.03) * R, out = R + 0.35 + r * 1.18; group(side * out * sin(a) * 1.03, -out * cos(a) * 1.05, r, 1 + floor(roll() * 2), side > 0 ? -PI / 4 : -3 * PI / 4, 3.7);
+    const r2 = (0.08 + roll() * 0.04) * R, out2 = R + 0.35 + r2 * 1.25; group(-side * out2 * sin(0.8) * 1.05, out2 * cos(0.8) * 1.05, r2, floor(roll() * 2), side > 0 ? 3 * PI / 4 : PI / 4, 3.7);
+    for (const [x, y] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) { const far = (1.58 + roll() * 0.3) * R, by = (roll() - 0.5) * 1.1 * R, aside = (roll() < 0.5 ? -1 : 1) * (0.72 + roll() * 0.2) * R; group(x ? x * far : aside, y ? y * far : by, (0.12 + roll() * 0.07) * R, 1 + floor(roll() * 3), roll() * 2 * PI, 1.7);
+      // Far enough out not to peek into the ordinary picture.
+      const q = g.groups[g.groups.length - 1], v = frame(g, 1 / TALL), dx = x * max(0, v.W / 2 + 0.2 - (abs(q.x) - q.r)), dy = y > 0 ? max(0, v.top + 0.2 - (q.y - q.r)) : y < 0 ? -max(0, q.y + q.r - (v.top - v.H) + 0.2) : 0;
+      for (const s of [q, ...q.stones]) { s.x += dx; s.y += dy; }
+    }
     g.stones = g.groups.flatMap((q) => q.stones);
   }
   // The lines of the rake, as water flows past islands given as [x, y, radius]: each line keeps one value, and no line enters an island.
@@ -273,6 +283,6 @@
     size: (w) => ({ across: ceil(w * 15), meters: round(length * w), minutes: max(1, round(2 * length * w / 0.6 / 60)) }),
   };
 
-  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, frame, rock, flow, season, litter, garden, name, named, moon, daily, rings, note, bessel, chord, sand };
+  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, EDGE, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, edge, frame, rock, flow, season, litter, garden, name, named, moon, daily, rings, note, bessel, chord, sand };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LabyrinthCore = api;
 })(typeof self !== 'undefined' ? self : this);

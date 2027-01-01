@@ -117,6 +117,10 @@ ok(rocks.every((s) => { const h = heights(s); return Math.max(...h) > s.high * 0
 ok(rocks.every((s) => Array.from({ length: 24 }, (_, i) => C.rock(s, 1.02 * s.r * Math.cos(i * 0.262), 1.02 * s.r * Math.sin(i * 0.262))).every((h) => h === 0)), 'and nowhere reaches past its own edge');
 ok(new Set(rocks.map((s) => heights(s).map((h) => h.toFixed(3)).join())).size === rocks.length, 'no two of ' + rocks.length + ' are the same');
 ok(gardens.every((x) => x.stones.filter((s) => Math.abs(s.x) < x.base / 2 && Math.abs(s.y) < x.R + 1.5).length >= 2 && x.groups.length >= 4), 'there are some beside every labyrinth, and more out where a wide screen looks');
+const cut = many.flatMap((x) => { const v = C.frame(x, 1 / C.TALL); return x.groups.slice(0, 2).flatMap((q) => q.stones).filter((s) => s.x - s.r < v.left || s.x + s.r > v.left + v.W || s.y + s.r > v.top || s.y - s.r < v.top - v.H); });
+ok(cut.length === 0, 'and those beside it are whole, not cut by the edge of the picture (' + cut.length + ' are)');
+ok(many.every((x) => { const v = C.frame(x, 1 / C.TALL); return x.groups.slice(2).every((q) => q.x + q.r < v.left || q.x - q.r > v.left + v.W || q.y - q.r > v.top || q.y + q.r < v.top - v.H); }), 'the far ones are out of it altogether, and do not peek in');
+ok(C.edge(0, 0.5) === 0 && C.edge(0.5, 0) === 0 && C.edge(1, 0.5) === 0 && C.edge(0.5, 1) === 0 && C.edge(0.5, 0.5) === 1 && C.edge(0.05, 0.5) > 0.3 && C.edge(0.05, 0.5) < 0.7, 'the sand runs out softly toward that edge');
 const main = g.stones[0], top = sand.rocks[at(main.x, main.y) + 2], bed = sand.rocks[at(main.x - main.r * 1.15, main.y) + 3];
 ok(top > 120 && sand.rocks[at(0, 0) + 2] === 0, 'the sand knows where they stand');
 ok(g.groups.every((q) => q.moss > 0) && Array.from({ length: 24 }, (_, i) => sand.rocks[at(main.x + main.r * 1.12 * Math.cos(i * 0.262), main.y + main.r * 1.12 * Math.sin(i * 0.262)) + 3]).some((v) => v > 120), 'and that they stand in moss');

@@ -30,7 +30,7 @@
       vec4 still = texture(slopes, uv + sway * (1. - K.a) * (1. - F.a)); vec2 n = mix(still.ba, mix(still.rg, texture(slopes, uv).rg, F.a), on) * 2. - 1.; n *= 1. - hush * smoothstep(wave.z, wave.z - 1.2, length(P));
       vec2 a = P - wave.xy; float d = length(a); n += a / max(d, .001) * sin(6.2832 * d / gap - time * 2.4) * wave.w * smoothstep(wave.z, wave.z - gap * .8, d) * smoothstep(0., gap, d);
       a = P - ring.xy; d = length(a); float e = (d - ring.z) / .55; n += a / max(d, .001) * ring.w * exp(-e * e) * sin((d - ring.z) * 5.);
-      float edge = mix(1., smoothstep(0., .1, v.x) * smoothstep(0., .1, 1. - v.x) * smoothstep(0., .09, v.y) * smoothstep(0., .07, 1. - v.y), edges);
+      float edge = mix(1., smoothstep(0., ${C.EDGE[0]}, uv.x) * smoothstep(0., ${C.EDGE[0]}, 1. - uv.x) * smoothstep(0., ${C.EDGE[1]}, uv.y) * smoothstep(0., ${C.EDGE[2]}, 1. - uv.y), edges);
 
       // Sand: lit and shaded, warmer here and cooler there, with a dark grain now and then, and a few that catch the light as it moves.
       vec2 cell = floor(gl_FragCoord.xy / 1.6); float one = h(cell), two = h(cell + 71.3), lit = dot(n, light) * 1.5 + (h(gl_FragCoord.xy) - .5) * .16 + (fb(P * .9) - .5) * .22;
@@ -40,6 +40,8 @@
       float shine = step(.9935, two) * pow(.5 + .5 * sin(one * 60. + time * .7 + dot(light, vec2(11., 7.))), 10.); over(hi, shine * mix(.9, .5 * moon, night));
 
       float shade = near > 0. ? shadow(P, light, rise, high, peak * 3.4 / max(.5, rise)) : 0.; over(mix(vec3(.17, .11, .05), vec3(0), night), shade * mix(.58, .7, night) * (1. - stone));
+      // The sand runs out toward the edge of the picture, and the stones and their moss stay whole.
+      o *= edge; vec2 rim = smoothstep(vec2(0), vec2(.02), min(uv, 1. - uv)); moss *= mix(1., rim.x * rim.y, edges);
       a = lamp.xy - P; d = length(a); vec2 to = a / max(d, .4); float flame = .42 * peak + .5, glow = lamp.w * exp(-d * d / (lamp.z * lamp.z)), wide = lamp.w * exp(-d * d / (lamp.z * lamp.z * 4.));
       float hid = near > 0. && wide > .01 ? shadow(P, to, (flame - high) / max(d, .4), high, min(d, peak * 7.)) : 0.; glow *= 1. - hid;
 
@@ -60,8 +62,8 @@
       }
 
       // The lantern: the near side of every ridge is lit, and the far side falls away from it.
-      float side = dot(n, to), bareOf = (1. - stone) * (1. - moss); o.rgb *= 1. - .5 * glow * max(-side, 0.) * bareOf; k = clamp(glow * (max(side, 0.) * .95 + .07 + .25 * w) * bareOf, 0., 1.);
-      o = vec4(o.rgb + vec3(1., .7, .38) * k, min(1., o.a + k)) * edge;
+      float side = dot(n, to), bareOf = (1. - stone) * (1. - moss); o.rgb *= 1. - .5 * glow * max(-side, 0.) * bareOf; k = clamp(glow * (max(side, 0.) * .95 + .07 + .25 * w) * bareOf * edge, 0., 1.);
+      o = vec4(o.rgb + vec3(1., .7, .38) * k, min(1., o.a + k));
     }`];
 
   // Every grain of color runs along the path like water, so each ring flows the other way from its neighbor.

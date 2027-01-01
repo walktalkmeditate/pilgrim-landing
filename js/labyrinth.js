@@ -16,7 +16,7 @@
 
   let g = null, s = 0, way = 1, state = 'press', rake = 0, back = 0, breath = -1, ring = -1, still = 0, idle = 0;
   let held = null, aim = null, key = 0, watching = false, press = null, pulse = null, shake = 0, drift = 0, clock = 0;
-  let today = true, given = false, whole = false, moon = 1, lean = [0, 0], want = [0, 0], paused = false, seen = true, awake = false, then = 0, night = false, inks = {}, asked = '', named = '', quietly = 0;
+  let today = true, given = false, whole = false, moon = 1, lean = [0, 0], want = [0, 0], paused = false, seen = true, awake = false, then = 0, night = false, inks = {}, asked = '', named = '', quietly = 0, veil = 1;
   const calm = () => reduced.matches || paused, many = (n) => n.toLocaleString('en-US');
 
   // ---- The roads, one at a time as they come up.
@@ -93,7 +93,7 @@
       wave: press ? [press.at[0], press.at[1], press.rings * gap, 0.75 * press.fade] : [0, 0, quiet * g.R * 1.05, quiet * (0.3 + 0.14 * sin(clock / BREATH * 2 * PI))],
       ring: pulse ? [pulse.x, pulse.y, pulse.t * 3.4, max(0, 1 - pulse.t / 2.4) * 0.9] : [0, 0, 0, 0],
     });
-    ctx.clearRect(0, 0, over.width, over.height); leaves.draw(ctx, { q: over.width / g.W, light: L, night, lamp: flame });
+    ctx.clearRect(0, 0, over.width, over.height); leaves.draw(ctx, { q: over.width / g.W, light: L, night, lamp: flame, edges: !whole, veil });
     if (state === 'bare' || state === 'press') return;
     const q = over.width / g.W, road = roads[g.road], shown = gone ? s / g.L : rake;
     if (road) { ctx.fillStyle = inks.ink; ctx.globalAlpha = state === 'middle' ? 0.5 * (1 - form) : 0.62; ctx.beginPath(); for (const [at] of road.stops) if (at <= shown) { const [x, y] = px(spotOf(at * g.L)); ctx.moveTo(x, y); ctx.arc(x, y, q * 0.095, 0, 7); } ctx.fill(); ctx.globalAlpha = 1; }
@@ -161,7 +161,7 @@
     if (!calm()) { leaves.step(dt); if (state === 'in' || state === 'out') { const p = spotOf(s); leaves.push(p[0], p[1], 1.1, 9 * dt); } }
     if (state === 'bare') { idle += dt; if (watching && idle > 1.6 && !coming) { const a = Math.random() * 2 * PI; down([cos(a) * g.R * 0.5, sin(a) * g.R * 0.5]); press.until = 1.4 + Math.random() * 2.6; } return !calm() || watching; }
     if (state === 'press') {
-      if (press && press.held) { press.t += dt; press.rings = C.rings(press.t); leaves.push(press.at[0], press.at[1], press.rings * g.base * 0.034 + 1, 7 * dt); const r = floor(press.rings); if (r > press.last && r >= C.FEW) { press.last = r; bell(C.LOW * 2 ** ((r - C.FEW) / 5), 0.04); } if (press.until && press.t > press.until) up(); }
+      if (press && press.held) { press.t += dt; press.rings = C.rings(press.t); if (!calm()) leaves.push(press.at[0], press.at[1], press.rings * g.base * 0.034 + 1, 7 * dt); const r = floor(press.rings); if (r > press.last && r >= C.FEW) { press.last = r; bell(C.LOW * 2 ** ((r - C.FEW) / 5), 0.04); } if (press.until && press.t > press.until) up(); }
       return true;
     }
     if (press) { press.fade = max(0, press.fade - dt * 1.4); const k = exp(-dt * 5); press.at = press.at.map((v) => v * k); if (!press.fade) press = null; }
@@ -171,7 +171,10 @@
   }
   function loop(now) {
     if (!seen || !g) { awake = false; return; }
-    const dt = min(0.05, (now - then) / 1000 || 0), busy = tick(dt); then = now; tell(); hush(dt); draw();
+    const dt = min(0.05, (now - then) / 1000 || 0), busy = tick(dt), there = canvas.classList.contains('is-away') ? 0 : 1; then = now;
+    // What lies on the sand goes and comes with it.
+    veil = calm() ? there : veil + max(-dt * 1000 / FADE, min(dt * 1000 / FADE, there - veil));
+    tell(); hush(dt); draw();
     document.body.classList.toggle('going', !!(held || watching || key || state === 'middle' || state === 'press'));
     if (busy || held || watching || key) requestAnimationFrame(loop); else awake = false;
   }
@@ -180,7 +183,7 @@
   // ---- Hands.
   // Watching: the sand fills the screen, and goes on by itself from one labyrinth to the next until someone touches it.
   let lock = null;
-  function wakeful() { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { if (whole) lock = l; else l.release(); }).catch(() => {}); }
+  function wakeful() { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { if (lock) lock.release(); lock = null; if (whole) lock = l; else l.release(); }).catch(() => {}); }
   async function watch(on) {
     if (on === whole) { watching = on; return; }
     watching = whole = on; quietly = 0; still = 0; idle = 1; $('stage').classList.add('is-away'); await pass(calm() ? 0 : FADE); if (whole !== on) return;
@@ -258,5 +261,5 @@
   window.addEventListener('load', dress); dress(); new ResizeObserver(() => { clearTimeout(resting); if (shown) resting = setTimeout(fit, 180); else fit(); }).observe(canvas);
 
   // For the link card (scripts/render-og-labyrinth.html): one garden, held still, so far along.
-  window.Labyrinth = { async show(n, seed, index, along, when) { if (when) { season = when; leaves = window.LabyrinthLeaves(when); } today = false; press = null; await lay(C.garden(n, seed, index)); seen = false; rake = 1; s = along * g.L; for (let i = 0; i < 40; i++) { clock += 0.03; drift += 0.045 / g.L; } tell(); draw(); } };
+  window.Labyrinth = { async show(n, seed, index, along, when) { if (when) { season = when; leaves = window.LabyrinthLeaves(when); } today = false; press = null; await lay(C.garden(n, seed, index)); seen = false; veil = rake = 1; s = along * g.L; for (let i = 0; i < 40; i++) { clock += 0.03; drift += 0.045 / g.L; } tell(); draw(); } };
 })();

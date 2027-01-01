@@ -44,17 +44,17 @@
       all = all.filter((q) => q.stays || q.age < LAST);
       for (const f of flakes) { f.z -= dt * 0.17; f.x += dt * 0.012 * sin(clock * 0.7 + f.w); f.y += dt * 0.011; if (f.z < 0) { f.x = Math.random(); f.y = Math.random(); f.z = 1; } }
     }
-    // view: { q: dots for one width of the path, light, night, lamp }
+    // view: { q: dots for one width of the path, light, night, lamp, edges: whether the sand runs out at the edge, veil: how much is seen }
     function draw(ctx, view) {
-      if (!g) return; const { q: dots, light: [lx, ly], night, lamp } = view, unit = kind.size * g.R / 9.5 * dots, W = ctx.canvas.width, H = ctx.canvas.height;
+      if (!g) return; const { q: dots, light: [lx, ly], night, lamp, edges, veil } = view, seen = (x, y) => veil * (edges ? C.edge(x / ctx.canvas.width, y / ctx.canvas.height) : 1), unit = kind.size * g.R / 9.5 * dots, W = ctx.canvas.width, H = ctx.canvas.height;
       const put = (pic, x, y, size, turn, a) => { if (a <= 0.01) return; ctx.save(); ctx.translate(x, y); ctx.rotate(turn); ctx.globalAlpha = a; ctx.drawImage(pic, -size / 2, -size / 2, size, size); ctx.restore(); };
       for (const q of all) {
-        const z = q.z, drift = z * z, X = (q.x - g.left + drift * (1.6 + sin(clock * 1.3 + (q.sway || 0)))) * dots, Y = (g.top - q.y - drift * 1.9) * dots, size = unit * q.size * (1 + z * 0.9), a = q.stays ? 1 : min(1, (1 - z) * 5, (LAST - q.age) / 3), away = unit * (0.07 + z * 2.1);
+        const z = q.z, drift = z * z, X = (q.x - g.left + drift * (1.6 + sin(clock * 1.3 + (q.sway || 0)))) * dots, Y = (g.top - q.y - drift * 1.9) * dots, size = unit * q.size * (1 + z * 0.9), a = seen(X, Y) * (q.stays ? 1 : max(0, min(1, (1 - z) * 5, (LAST - q.age) / 3))), away = unit * (0.07 + z * 2.1);
         put(shade[q.tone], X - lx * away, Y + ly * away, size * 1.04, q.turn, a * (night ? 0.5 : 0.3) * (1 - z * 0.72)); put((night ? dusk : day)[q.tone], X, Y, size, q.turn, a);
         if (night && lamp[3]) { const d = long(q.x - lamp[0], q.y - lamp[1]) / (lamp[2] * 1.7); put(day[q.tone], X, Y, size, q.turn, a * lamp[3] * exp(-d * d)); }
       }
-      for (const f of flakes) { const r = dots * g.R / 9.5 * (0.04 + 0.07 * f.z), x = f.x * W, y = f.y * H, a = min(1, (1 - f.z) * 6, f.z * 9 + 0.25); ctx.globalAlpha = a * 0.16; ctx.fillStyle = '#1A1008'; ctx.beginPath(); ctx.arc(x - lx * f.z * dots * 0.7, y + ly * f.z * dots * 0.7, r, 0, 7); ctx.fill(); ctx.globalAlpha = a * (night ? 0.62 : 0.95); ctx.fillStyle = night ? '#C9D3E6' : '#FFFFFF'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
-      if (night) for (const f of flies) { const a = f.a + clock * 0.05, r = g.R * (f.r + 0.1 * sin(clock * 0.4 + f.w)), x = (r * cos(a) - g.left + 0.5 * sin(clock * 0.9 + f.w)) * dots, y = (g.top - r * sin(a) + 0.4 * cos(clock * 0.7 + f.w * 2)) * dots, lit = max(0, sin(clock * 0.8 + f.w * 3)) ** 2, s = dots * 0.55; if (lit < 0.02) continue; const h = ctx.createRadialGradient(x, y, 0, x, y, s); h.addColorStop(0, 'rgba(220, 255, 140, ' + 0.85 * lit + ')'); h.addColorStop(0.2, 'rgba(190, 240, 110, ' + 0.4 * lit + ')'); h.addColorStop(1, 'rgba(170, 220, 90, 0)'); ctx.globalAlpha = 1; ctx.fillStyle = h; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill(); }
+      for (const f of flakes) { const r = dots * g.R / 9.5 * (0.04 + 0.07 * f.z), x = f.x * W, y = f.y * H, a = seen(x, y) * min(1, (1 - f.z) * 6, f.z * 9 + 0.25); ctx.globalAlpha = a * 0.16; ctx.fillStyle = '#1A1008'; ctx.beginPath(); ctx.arc(x - lx * f.z * dots * 0.7, y + ly * f.z * dots * 0.7, r, 0, 7); ctx.fill(); ctx.globalAlpha = a * (night ? 0.62 : 0.95); ctx.fillStyle = night ? '#C9D3E6' : '#FFFFFF'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+      if (night) for (const f of flies) { const a = f.a + clock * 0.05, r = g.R * (f.r + 0.1 * sin(clock * 0.4 + f.w)), x = (r * cos(a) - g.left + 0.5 * sin(clock * 0.9 + f.w)) * dots, y = (g.top - r * sin(a) + 0.4 * cos(clock * 0.7 + f.w * 2)) * dots, lit = seen(x, y) * max(0, sin(clock * 0.8 + f.w * 3)) ** 2, s = dots * 0.55; if (lit < 0.02) continue; const h = ctx.createRadialGradient(x, y, 0, x, y, s); h.addColorStop(0, 'rgba(220, 255, 140, ' + 0.85 * lit + ')'); h.addColorStop(0.2, 'rgba(190, 240, 110, ' + 0.4 * lit + ')'); h.addColorStop(1, 'rgba(170, 220, 90, 0)'); ctx.globalAlpha = 1; ctx.fillStyle = h; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill(); }
       ctx.globalAlpha = 1;
     }
     return { lay, push, step, draw };
