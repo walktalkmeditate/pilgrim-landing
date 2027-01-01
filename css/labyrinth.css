@@ -13,7 +13,6 @@ body.labyrinth .walkers-back { position: absolute; }
 .labyrinth button, body.labyrinth :is(main, footer) a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line); text-underline-offset: 6px; }
 .labyrinth :is(button, a):hover, body.labyrinth :is(main, footer) a { text-decoration-color: currentColor; }
 .labyrinth button:disabled { opacity: .35; cursor: default; }
-.labyrinth button[aria-pressed="true"] { text-decoration-color: var(--hat); text-decoration-thickness: 2px; }
 .labyrinth :is(button, select, a, input, #top):focus-visible { outline: 2px solid var(--soft); outline-offset: 4px; }
 .tools { display: flex; flex-wrap: wrap; column-gap: 26px; }
 .soft { color: var(--soft); }
@@ -25,7 +24,8 @@ body.labyrinth .walkers-back { position: absolute; }
 .marks svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
 .two span { grid-area: 1 / 1; }
 .two span:last-child, .two.is-on span:first-child { visibility: hidden; }
-.two.is-on span:last-child { visibility: visible; }
+/* Inherited and not visible, so that it goes when the row does. */
+.two.is-on span:last-child { visibility: inherit; }
 .labyrinth #tell { min-height: 1.42em; margin: 4px 0 0; font-size: 17px; overflow-wrap: anywhere; }
 
 #walk { display: grid; grid-template: "a b" auto "a c" 1fr / minmax(0, 1.6fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 60px); max-width: 1280px; min-height: 100vh; min-height: 100svh; margin: 0 auto; padding: 48px max(16px, 4vw) 20px; }

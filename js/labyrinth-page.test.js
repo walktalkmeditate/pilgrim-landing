@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, '..'), read = (p) => fs.readFileSync(path.join
 let passed = 0, failed = 0;
 const ok = (c, l) => { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; console.log('  ✗ ' + l); } };
 const C = require('./labyrinth-core.js'), page = read('labyrinth.html'), css = read('css/labyrinth.css'), script = read('js/labyrinth.js'), ground = read('js/labyrinth-ground.js');
-const all = ['labyrinth-core', 'labyrinth-worker', 'labyrinth-gl', 'labyrinth-ground', 'labyrinth'].map((n) => read('js/' + n + '.js')).join('\n');
+const all = ['labyrinth-core', 'labyrinth-worker', 'labyrinth-gl', 'labyrinth-leaves', 'labyrinth-ground', 'labyrinth'].map((n) => read('js/' + n + '.js')).join('\n');
 
 console.log('\n=== nothing leaves ===\n');
 ok(!/XMLHttpRequest|sendBeacon|WebSocket|umami|geolocation|localStorage|indexedDB|document\.cookie/.test(all), 'nothing is sent or kept');
@@ -46,6 +46,7 @@ console.log('\n=== for everyone ===\n');
 ok(/id="top"[^>]*tabindex="0"[^>]*role="application"[^>]*aria-label="[^"]*arrow/.test(page) && /ArrowLeft/.test(script), 'it can be walked with the keys, and says so');
 ok(/id="tell" role="status"/.test(page), 'whether a link was copied is announced');
 ok((page.match(/<svg viewBox="0 0 24 24" aria-hidden="true">/g) || []).length >= 5 && [...page.matchAll(/<button type="button" id="(watch|bells|pause|send|fresh)"[^>]*>([\s\S]*?)<\/button>/g)].every((m) => m[2].replace(/<[^>]+>/g, '').trim()), 'every drawn button has its word');
+ok(!/aria-pressed/.test(page), 'a button that says what it will do is not also called pressed');
 ok(/Escape/.test(script) && /fullscreenchange/.test(script), 'the whole screen can be left with a touch, a key or Escape');
 ok(/id="place"[^>]*aria-live="polite"/.test(page), 'where you are is announced');
 ok(/e\.altKey \|\| e\.ctrlKey \|\| e\.metaKey/.test(script), 'and a browser’s own shortcuts are left alone');

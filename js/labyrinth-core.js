@@ -89,25 +89,80 @@
     g.left = -g.W / 2; g.top = g.R + 1.35 + (g.H - tall) / 2; return g;
   }
 
+  // Value noise from a table, the same every time.
+  const GRAIN = (() => { const roll = dice(4099); return Float32Array.from({ length: 65536 }, roll); })();
+  function noise(x, y) {
+    const i = floor(x), j = floor(y), f = x - i, e = y - j, u = f * f * (3 - 2 * f), v = e * e * (3 - 2 * e), a = (j & 255) << 8, b = (j + 1 & 255) << 8, l = i & 255, r = i + 1 & 255;
+    return (GRAIN[a + l] * (1 - u) + GRAIN[a + r] * u) * (1 - v) + (GRAIN[b + l] * (1 - u) + GRAIN[b + r] * u) * v;
+  }
+
+  // A rock is what is left under a tilted top and six to nine cut faces. It stands within r of its middle.
+  function quarry(x, y, r, roll) {
+    const n = 6 + floor(roll() * 4), at = roll() * 2 * PI, faces = Array.from({ length: n }, (_, i) => { const a = at + (i + (roll() - 0.5) * 0.7) / n * 2 * PI; return [cos(a), sin(a), 1.1 + roll() * 2.3, 0.62 + roll() * 0.3]; }), lean = roll() * 2 * PI, tilt = roll() * 0.34, long = roll() * PI;
+    return { x, y, r, high: r * (0.5 + roll() * 0.45), faces, top: [cos(lean) * tilt, sin(lean) * tilt], axis: [cos(long), sin(long)], thin: 1 + roll() * 0.45, grain: roll() * 90 };
+  }
+  // How high it is at a place, from its middle; 0 beside it.
+  function rock(s, dx, dy) {
+    const d = long(dx, dy); if (d >= s.r) return 0;
+    const u = (dx * s.axis[0] + dy * s.axis[1]), v = (dy * s.axis[0] - dx * s.axis[1]) * s.thin, soft = s.r * 0.09; let h = s.high + s.top[0] * u + s.top[1] * v;
+    for (const [x, y, steep, off] of s.faces) { const f = (off * s.r - x * u - y * v) * steep, k = max(0, soft - abs(h - f)); h = min(h, f) - k * k / (4 * soft); }
+    if (h <= 0) return 0;
+    const q = 5 / s.r; h += s.r * 0.11 * (noise(dx * q + s.grain, dy * q) - 0.5) + s.r * 0.05 * (noise(dx * q * 3.1, dy * q * 3.1 + s.grain) - 0.5);
+    return max(0, h * smooth(1, 0.9, d / s.r));
+  }
+  // Stones stand in groups, one tall and its companions, each group in a bed of moss. Two are beside the labyrinth, and four more stand
+  // out where only a wide or a tall screen looks.
+  function plant(g, roll) {
+    g.groups = []; const R = g.R, side = roll() < 0.5 ? 1 : -1, a = 0.74 + roll() * 0.12;
+    const group = (x, y, r, more, away, apart) => {
+      const stones = [quarry(x, y, r, roll)];
+      for (let j = 0; j < more; j++) { const t = away + (more > 1 ? j - (more - 1) / 2 : roll() < 0.5 ? 0.5 : -0.5) * apart + (roll() - 0.5) * 0.4, small = r * (0.42 + roll() * 0.25), d = r + small * (0.75 + roll() * 0.3); stones.push(quarry(x + d * cos(t), y + d * sin(t), small, roll)); }
+      const moss = r * (0.22 + roll() * 0.14), mx = stones.reduce((m, s) => m + s.x, 0) / stones.length, my = stones.reduce((m, s) => m + s.y, 0) / stones.length;
+      g.groups.push({ x: mx, y: my, moss, r: max(...stones.map((s) => long(s.x - mx, s.y - my) + s.r)) + moss, stones });
+    };
+    const r = (0.145 + roll() * 0.03) * R, out = R + 0.35 + r * 1.18; group(side * out * sin(a) * 1.03, -out * cos(a) * 1.05, r, 1 + floor(roll() * 2), side > 0 ? -PI / 4 : -3 * PI / 4, 2.5);
+    const r2 = (0.08 + roll() * 0.04) * R, out2 = R + 0.35 + r2 * 1.25; group(-side * out2 * sin(0.8) * 1.05, out2 * cos(0.8) * 1.05, r2, floor(roll() * 2), side > 0 ? 3 * PI / 4 : PI / 4, 2.5);
+    for (const [x, y] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) { const far = (1.58 + roll() * 0.3) * R, by = (roll() - 0.5) * 1.1 * R, aside = (roll() < 0.5 ? -1 : 1) * (0.72 + roll() * 0.2) * R; group(x ? x * far : aside, y ? y * far : by, (0.12 + roll() * 0.07) * R, 1 + floor(roll() * 3), roll() * 2 * PI, 1.7); }
+    g.stones = g.groups.flatMap((q) => q.stones);
+  }
+  // The lines of the rake, as water flows past islands given as [x, y, radius]: each line keeps one value, and no line enters an island.
+  function flow(islands, x, y) { return current(islands, x, y)[0]; }
+  // The same, with how closely the lines are pressed together there: 1 in open water, more beside an island and less before it.
+  const here = [0, 0];
+  function current(islands, x, y) {
+    let v = y, gx = 0, gy = 1;
+    for (const [a, b, r] of islands) { const dx = x - a, dy = y - b, d = dx * dx + dy * dy, q = r * r; if (d <= q) { v -= dy; gy = 0.5; continue; } v -= q * dy / d; gx += 2 * q * dx * dy / (d * d); gy -= q * (dx * dx - dy * dy) / (d * d); }
+    here[0] = v; here[1] = long(gx, gy); return here;
+  }
+
+  const season = (date) => ['winter', 'spring', 'summer', 'autumn'][floor((date.getMonth() + 1) % 12 / 3)];
+  // What has fallen from the trees: most of it near the stones, and none on the path.
+  const FALLEN = { winter: 7, spring: 54, summer: 16, autumn: 22 };
+  function litter(g, when) {
+    const roll = dice(g.seed ^ 5150), out = [];
+    while (out.length < FALLEN[when]) {
+      const near = roll() < 0.62, q = g.groups[floor(roll() * g.groups.length)], t = roll() * 2 * PI, d = near ? q.r * (0.55 + roll() * 0.9) : g.R * (1.08 + roll() * 1.1), x = (near ? q.x : 0) + d * cos(t), y = (near ? q.y : 0) + d * sin(t);
+      if (long(x, y) < g.R + 0.45) continue; out.push({ x, y, turn: roll() * 2 * PI, size: 0.8 + roll() * 0.45, tone: floor(roll() * 3) });
+    }
+    return out;
+  }
+
   // One garden: the labyrinth, its stones, its colors, its tune, and the road that is wound into it.
   function garden(n, seed, index) {
     const roll = dice(seed), all = windings(n), pick = (list) => list[floor(roll() * list.length)], first = floor(roll() * all.length), seq = all[index === undefined ? first : index];
     const g = Object.assign(wind(seq, roll() < 0.5), { seq, seed, index, of: all.length, old: seq.join() === '3,2,1,4,7,6,5' });
-    g.road = pick(ROADS); g.colors = pick(PALETTES); g.tuning = pick(TUNINGS); g.fold = 4 + floor(roll() * 6);
+    g.road = g.born = pick(ROADS); g.colors = pick(PALETTES); g.tuning = pick(TUNINGS); g.fold = 4 + floor(roll() * 6);
     g.L = (g.path.length - 1) * STEP; g.base = 2 * g.R + 2.7; frame(g, 1 / TALL);
-    const side = roll() < 0.5 ? 1 : -1, big = (0.075 + roll() * 0.035) * g.R, a = 0.74 + roll() * 0.12, x = side * (g.R + 0.25) * sin(a) * 1.16, y = -(g.R + 0.25) * cos(a) * 1.2;
-    g.stones = [{ x, y, r: big }];
-    for (let j = 0, more = 1 + floor(roll() * 2); j < more; j++) { const t = (side > 0 ? 0 : PI) + side * (-0.9 + j * 1.5 + roll() * 0.4), d = big * (1.75 + roll() * 0.4); g.stones.push({ x: x + d * cos(t), y: y + d * sin(t) * 0.8, r: big * (0.32 + roll() * 0.25) }); }
-    if (roll() < 0.6) g.stones.push({ x: -side * (g.R + 0.3) * sin(0.8) * 1.16, y: (g.R + 0.3) * cos(0.8) * 1.12, r: g.R * (0.035 + roll() * 0.03) });
-    for (const s of g.stones) s.shape = Array.from({ length: 9 }, () => 0.84 + roll() * 0.3);
+    plant(g, roll);
     return g;
   }
 
-  // A garden's name, short enough for a link, and the garden a name belongs to as [rings, number], or null.
-  const name = (g) => g.n + '-' + g.seed.toString(36);
+  // A garden's name, short enough for a link, and the garden a name belongs to as [rings, number, road], or null.
+  // The road is only in it when it is not the one that came with the garden.
+  const name = (g) => g.n + '-' + g.seed.toString(36) + (g.road === g.born ? '' : '-' + ROADS.indexOf(g.road));
   function named(text) {
-    const m = /^(\d{1,2})-([0-9a-z]{1,7})$/.exec(text), n = m ? +m[1] : 0, seed = m ? parseInt(m[2], 36) : -1;
-    return n >= FEW && n <= MANY && seed >= 0 && seed <= 0xFFFFFFFF ? [n, seed] : null;
+    const m = /^(\d{1,2})-([0-9a-z]{1,7})(?:-(\d))?$/.exec(text), n = m ? +m[1] : 0, seed = m ? parseInt(m[2], 36) : -1, road = m && m[3] ? ROADS[+m[3]] : undefined;
+    return n >= FEW && n <= MANY && seed >= 0 && seed <= 0xFFFFFFFF && !(m[3] && !road) ? [n, seed, road] : null;
   }
   // How much of the moon is lit, 0 to 1, counted as js/moon.js and js/moon-lux.js do.
   function moon(date) { const month = 29.53059, days = (date - Date.UTC(2000, 0, 6, 18, 14)) / 86400000; return (1 - cos(2 * PI * days / month)) / 2; }
@@ -133,44 +188,61 @@
     return [0, 11 + roll() * 9, 0.55 + roll() * 0.6, 0, fold, fold + 10 + roll() * 13, 1, 0, fine, fine + 6 + roll() * 15, 0.6 + roll() * 0.8, turned];
   }
 
-  // The sand of a garden, w by h dots, raked and bare. Each dot of `lab` holds its slope and, in two bytes, how far along the path
-  // it lies; each dot of `bare` holds its slope, how much of a wall it is, and how much of it is the labyrinth's: it runs out softly into the bare sand around it.
+  // The sand of a garden, w by h dots, in three pictures. `slopes`: which way each dot faces, with the labyrinth raked and with the sand
+  // bare. `facts`: in two bytes how far along the path it lies, then how much of a wall it is, and how much of it is the labyrinth's
+  // and not the open sand's. `rocks`: which way the stone there faces, how high it is out of g.peak, and how much moss.
   function sand(g, w, h) {
     frame(g, w / h);
-    const N = w * h, q = w / g.W, P = g.path, near = new Float32Array(N).fill(9), other = new Float32Array(N).fill(9), when = new Uint16Array(N);
+    const N = w * h, q = w / g.W, P = g.path, last = P.length - 1, near = new Float32Array(N).fill(9), other = new Float32Array(N).fill(9), when = new Uint16Array(N);
     const stamp = (by, act) => {
       for (let i = 0; i < P.length; i += by) {
         // Across one wall, and from the outermost ring as far as its ripples go.
-        const reach = (long(P[i][0], P[i][1]) > g.R - 0.9 ? 1.5 : 1.05) * q, X = (P[i][0] - g.left) * q, Y = (g.top - P[i][1]) * q, last = min(h - 1, floor(Y + reach));
-        for (let y = max(0, ceil(Y - reach)); y <= last; y++) { const dy = y - Y, e = sqrt(reach * reach - dy * dy), end = min(w - 1, floor(X + e)); for (let x = max(0, ceil(X - e)), j = y * w + x; x <= end; x++, j++) act(j, long(x - X, dy) / q, i); }
+        const reach = (long(P[i][0], P[i][1]) > g.R - 0.9 ? 1.5 : 1.05) * q, X = (P[i][0] - g.left) * q, Y = (g.top - P[i][1]) * q, foot = min(h - 1, floor(Y + reach));
+        for (let y = max(0, ceil(Y - reach)); y <= foot; y++) { const dy = y - Y, e = sqrt(reach * reach - dy * dy), end = min(w - 1, floor(X + e)); for (let x = max(0, ceil(X - e)), j = y * w + x; x <= end; x++, j++) act(j, long(x - X, dy) / q, i); }
       }
     };
     stamp(2, (j, d, i) => { if (d < near[j]) { near[j] = d; when[j] = i; } });
     stamp(3, (j, d, i) => { if (d < other[j] && abs(i - when[j]) > 1.7 / STEP) other[j] = d; });
-    const raked = new Float32Array(N), bare = new Float32Array(N), wall = new Float32Array(N), on = new Float32Array(N), row = g.R * 0.047;
+    // The open sand is raked as the outermost ring passes it: for each direction, where on that ring.
+    const AROUND = 720, by = new Int32Array(AROUND).fill(-1), turnOf = (x, y) => floor((Math.atan2(y, x) / (2 * PI) + 1) * AROUND) % AROUND;
+    P.forEach(([x, y], i) => { const r = long(x, y); if (r > g.R - 0.9 && r < g.R) by[turnOf(x, y)] = i; });
+    for (let k = 0; k < AROUND; k++) for (let d = 1; by[k] < 0 && d < AROUND; d++) { const a = by[(k + d) % AROUND], b = by[(k - d + AROUND) % AROUND]; if (d < 60 && a >= 0) by[k] = a; else if (b >= 0) by[k] = b; }
+
+    const row = g.R * 0.047, alone = g.groups.map((e) => [e.x, e.y, e.r + row * 2.2]), all = alone.concat([[0, 0, g.R + 0.25]]), peak = g.peak = max(...g.stones.map((s) => s.high)) * 1.25;
+    const line = (v) => (0.5 + 0.5 * cos(2 * PI * v / row)) ** 1.5 * 2 - 1;
+    const raked = new Float32Array(N), bare = new Float32Array(N), high = new Float32Array(N), wall = new Uint8Array(N), ours = new Uint8Array(N), moss = new Uint8Array(N);
     for (let y = 0, j = 0; y < h; y++) for (let x = 0; x < w; x++, j++) {
-      const X = g.left + x / q, Y = g.top - y / q, r = long(X, Y), d = near[j], out = r - g.R;
-      let b = cos(2 * PI * (Y / row + 0.06 * sin(X * 0.252 / row))) * 0.5;
-      for (const s of g.stones) { const e = (long(X - s.x, (Y - s.y) * 1.08) - s.r) / row; if (e < 3.2) b += (cos(2 * PI * e) * 0.55 - b) * smooth(3.2, 2.9, e); }
-      bare[j] = b * row * 0.2;
-      if (d > 8 || out > 0.98) { raked[j] = bare[j]; continue; }
+      const X = g.left + x / q, Y = g.top - y / q, r = long(X, Y), d = near[j], out = r - g.R, hand = row * 0.5 * (noise(X / row / 9, Y / row / 9) - 0.5), crumb = row * 0.05 * (noise(X / row * 4.5, Y / row * 4.5) - 0.5);
+      // Lines that spread apart are cut deeper, so that they still show.
+      const deep = (c) => line(c[0] + hand) / max(0.42, min(1.9, c[1])); let still = deep(current(alone, X, Y)), open = deep(current(all, X, Y)), ring = 9, bed = 0, round = 0;
+      for (const e of g.groups) {
+        const off = long(X - e.x, Y - e.y) - e.r - row * 2.2; if (off > row * 2) continue; round = max(round, smooth(row * 0.5, -row * 0.5, off));
+        let edge = 9; for (const s of e.stones) { const a = X - s.x, b = Y - s.y; edge = min(edge, long(a, b) - s.r * 0.86); high[j] = max(high[j], rock(s, a, b)); }
+        const grown = e.moss * (0.45 + 1.1 * noise(X / e.moss * 1.3 + 7, Y / e.moss * 1.3)); bed = max(bed, smooth(grown, grown * 0.7, edge)); ring = min(ring, (edge - e.moss) / row);
+      }
+      // Rings follow the outline of the stones, out to where the water begins.
+      if (round || ring < 2.6) { const k = max(round, smooth(2.6, 1.9, ring)), v = (0.5 + 0.5 * cos(2 * PI * ring)) ** 1.5 * 2 - 1; still += (v - still) * k; open += (v - open) * k; }
+      const fuzz = bed ? 0.07 * bed * (0.6 + noise(X / row * 6, Y / row * 6)) : 0; moss[j] = bed * 255;
+      bare[j] = still * row * 0.115 * (1 - bed) + crumb + fuzz; open = open * row * 0.115 * (1 - bed) + crumb + fuzz;
+      if (d > 8 || out > 0.98) { raked[j] = open; if (out > 0) when[j] = by[turnOf(X, Y)]; continue; }
       // A wall stands half a path from the middle of this one, or halfway to the next if that is nearer.
-      const edge = min(abs(d - 0.5), (other[j] - d) / 2), keep = 1 - smooth(0, 0.5, out - 0.14), core = r < CORE * 0.92; on[j] = 1;
+      const edge = min(abs(d - 0.5), (other[j] - d) / 2), keep = 1 - smooth(0, 0.5, out - 0.14), core = r < CORE * 0.92; let mine = 1;
       let v = core ? cos(2 * PI * r / 0.3) * 0.045 : d < 0.5 ? cos(2 * PI * d / 0.2) * 0.03 : 0.03;
       if (out > 0.06) {
         const far = smooth(0.55, 0.95, out), lane = smooth(0.5, 0.42, d), door = smooth(0.9, 0.15, when[j] * STEP);
-        v = (cos(2 * PI * out / 0.3) * 0.04 * (1 - lane) + v * lane) * (1 - far) + bare[j] * far; v += (bare[j] - v) * door; on[j] = (1 - far) * (1 - door);
+        v = (cos(2 * PI * out / 0.3) * 0.04 * (1 - lane) + v * lane) * (1 - far) + open * far; v += (open - v) * door; mine = (1 - far) * (1 - door);
       }
-      raked[j] = v + exp(-((edge / 0.085) ** 2)) * 0.13 * keep;
-      wall[j] = exp(-((edge / 0.066) ** 2)) * keep * (core ? smooth(CORE * 0.7, CORE * 0.92, r) : 1);
+      raked[j] = v + crumb + exp(-((edge / 0.085) ** 2)) * 0.13 * keep; ours[j] = mine * 255;
+      wall[j] = min(255, exp(-((edge / 0.066) ** 2)) * keep * (core ? smooth(CORE * 0.7, CORE * 0.92, r) : 1) * 255);
     }
-    const A = new Uint8Array(N * 4), B = new Uint8Array(N * 4), slope = q * 0.42, byte = (v) => max(0, min(255, (v * slope * 0.5 + 0.5) * 255));
+    const slopes = new Uint8Array(N * 4), facts = new Uint8Array(N * 4), rocks = new Uint8Array(N * 4), steep = q * 0.42, byte = (v) => max(0, min(255, (v * 0.5 + 0.5) * 255));
     for (let y = 0, j = 0; y < h; y++) for (let x = 0; x < w; x++, j++) {
-      const l = x ? j - 1 : j, r = x < w - 1 ? j + 1 : j, u = y ? j - w : j, d = y < h - 1 ? j + w : j, k = j * 4, s = floor(when[j] / (P.length - 1) * 65535);
-      A[k] = byte(raked[l] - raked[r]); A[k + 1] = byte(raked[d] - raked[u]); A[k + 2] = s >> 8; A[k + 3] = s & 255;
-      B[k] = byte(bare[l] - bare[r]); B[k + 1] = byte(bare[d] - bare[u]); B[k + 2] = min(255, wall[j] * 255); B[k + 3] = on[j] * 255;
+      const l = x ? j - 1 : j, r = x < w - 1 ? j + 1 : j, u = y ? j - w : j, d = y < h - 1 ? j + w : j, k = j * 4, s = floor(when[j] / last * 65535);
+      slopes[k] = byte((raked[l] - raked[r]) * steep); slopes[k + 1] = byte((raked[d] - raked[u]) * steep); slopes[k + 2] = byte((bare[l] - bare[r]) * steep); slopes[k + 3] = byte((bare[d] - bare[u]) * steep);
+      facts[k] = s >> 8; facts[k + 1] = s & 255; facts[k + 2] = wall[j]; facts[k + 3] = ours[j];
+      const a = (high[l] - high[r]) * q / 2, b = (high[d] - high[u]) * q / 2, m = 1 / sqrt(1 + a * a + b * b); rocks[k] = byte(a * m); rocks[k + 1] = byte(b * m); rocks[k + 2] = min(255, high[j] / peak * 255); rocks[k + 3] = moss[j];
     }
-    return { lab: A, bare: B, w, h };
+    return { slopes, facts, rocks, peak, w, h };
   }
 
   // The classical labyrinth, as it is drawn by hand: a cross, four corners and four dots, and then eight lines that join their
@@ -201,6 +273,6 @@
     size: (w) => ({ across: ceil(w * 15), meters: round(length * w), minutes: max(1, round(2 * length * w / 0.6 / 60)) }),
   };
 
-  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, frame, garden, name, named, moon, daily, rings, note, bessel, chord, sand };
+  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, frame, rock, flow, season, litter, garden, name, named, moon, daily, rings, note, bessel, chord, sand };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LabyrinthCore = api;
 })(typeof self !== 'undefined' ? self : this);

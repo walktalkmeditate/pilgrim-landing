@@ -56,7 +56,7 @@ ok(new Set(many.map((g) => g.seq.join())).size === 42, 'all 42 ways to wind seve
 ok(new Set(many.map((g) => g.road)).size === C.ROADS.length, 'so does every road');
 ok(new Set(many.map(told)).size === 400, 'and no two presses of four hundred gave the same garden');
 ok(many.every((g) => g.old === (g.seq.join() === KNOSSOS)) && many.some((g) => g.old), 'the old one knows itself');
-ok(many.every((g) => g.stones.every((s) => Math.hypot(s.x, s.y) - s.r > g.R - 0.35)), 'no stone lies on the path');
+ok(many.every((g) => g.stones.every((s) => Math.hypot(s.x, s.y) - s.r > g.R + 0.05)), 'no stone lies on the path');
 
 console.log('\n=== today ===\n');
 const day = (y, m, d, h) => C.daily(new Date(y, m - 1, d, h || 9)).join();
@@ -68,14 +68,16 @@ console.log('\n=== one to send ===\n');
 const sent = many.slice(0, 60).every((g) => { const [n, seed] = C.named(C.name(g)); return told(C.garden(n, seed)) === told(g); });
 ok(sent, 'a link holds the whole labyrinth, to the last stone');
 ok(C.name(many[0]).length <= 10 && /^[0-9a-z-]+$/.test(C.name(many[0])), 'and is short (' + C.name(many[0]) + ')');
-ok(['', 'x', '4-abc', '12-abc', '7-', '7-ABC', '7-zzzzzzz', '7-1-2', 'stage'].every((t) => C.named(t) === null), 'what is not one of ours opens nothing');
+const other = C.garden(7, 5); other.road = C.ROADS[(C.ROADS.indexOf(other.road) + 3) % C.ROADS.length];
+ok(C.named(C.name(other))[2] === other.road && C.named(C.name(C.garden(7, 5)))[2] === undefined, 'with the road too, when another was chosen for it');
+ok(['', 'x', '4-abc', '12-abc', '7-', '7-ABC', '7-zzzzzzz', '7-1-9', '7-1-2-3', 'stage'].every((t) => C.named(t) === null), 'what is not one of ours opens nothing');
 
 console.log('\n=== the view ===\n');
 const shapes = [1 / C.TALL, 390 / 844, 844 / 390, 16 / 9, 1].map((a) => C.frame(C.garden(9, 3), a));
 ok(shapes.every((g) => g.left <= -(g.R + 1.3) && g.left + g.W >= g.R + 1.3 && g.top >= g.R + 1.3 && g.top - g.H <= -(g.R + 1.5)), 'the whole labyrinth and its door are in it, on a screen of any shape');
 ok([1 / C.TALL, 390 / 844, 844 / 390, 16 / 9, 1].every((a, i) => Math.abs(shapes[i].W / shapes[i].H - a) < 1e-9), 'and nothing is stretched');
 const far = C.garden(6, 77), long = C.sand(far, 320, 120), k0 = (Math.round(far.top / far.W * 320) * 320 + 6) * 4;
-ok(long.lab.length === 320 * 120 * 4 && long.bare[k0 + 3] === 0, 'on a wide one the sand goes on past it, bare');
+ok(long.facts.length === 320 * 120 * 4 && long.facts[k0 + 3] === 0, 'on a wide one the sand goes on past it, bare');
 
 console.log('\n=== tonight’s moon ===\n');
 const Lux = require('./moon-lux.js'), Turn = require('./sunpath-math.js');
@@ -94,15 +96,34 @@ ok([5, 8, 11].every((n) => C.TUNINGS.every((t) => { const g = { n, tuning: t }; 
 
 console.log('\n=== the sand ===\n');
 const g = C.garden(6, 77), W = 220, H = Math.round(W * C.TALL), sand = C.sand(g, W, H), at = (x, y) => (Math.round((g.top - y) / g.W * W) * W + Math.round((x - g.left) / g.W * W)) * 4;
-ok(sand.lab.length === W * H * 4 && sand.bare.length === W * H * 4, 'every dot has a slope, raked and bare');
-const along = [0.2, 0.5, 0.8].map((f) => { const p = g.path[Math.floor(f * (g.path.length - 1))], k = at(p[0], p[1]); return [f, (sand.lab[k + 2] * 256 + sand.lab[k + 3]) / 65535, sand.bare[k + 2]]; });
+ok(['slopes', 'facts', 'rocks'].every((k) => sand[k].length === W * H * 4), 'every dot has its slopes, its place and its stone');
+const along = [0.2, 0.5, 0.8].map((f) => { const p = g.path[Math.floor(f * (g.path.length - 1))], k = at(p[0], p[1]); return [f, (sand.facts[k] * 256 + sand.facts[k + 1]) / 65535, sand.facts[k + 2]]; });
 ok(along.every(([f, when]) => Math.abs(f - when) < 0.02), 'and knows how far along the path it lies');
 ok(along.every(([, , wall]) => wall < 60), 'there is no wall in the middle of the path');
-ok(sand.bare[at(0, g.R) + 2] > 120, 'and there is one around the outside');
+ok(sand.facts[at(0, g.R) + 2] > 120, 'and there is one around the outside');
+const reach = (x, y) => sand.facts[at(x, y) + 3], steps = Array.from({ length: 60 }, (_, i) => reach(0, g.R + i * 0.02));
+ok(reach(...g.path[Math.floor(g.path.length / 2)]) === 255 && steps[59] === 0 && steps.every((v, i) => !i || Math.abs(v - steps[i - 1]) < 90), 'around that it runs out softly into the open sand, with no edge');
+const turn = (a) => { const k = at(Math.cos(a) * (g.R + 1.1), Math.sin(a) * (g.R + 1.1)); return (sand.facts[k] * 256 + sand.facts[k + 1]) / 65535; }, outer = g.turns.findIndex((t) => t[1] === 1), span = [g.turns[outer][0], (g.turns[outer + 1] || [g.path.length])[0]].map((i) => i / (g.path.length - 1));
+ok([0.3, 1, 2, 2.8].every((a) => turn(a) > span[0] - 0.02 && turn(a) < span[1] + 0.02), 'and the open sand is raked as the outermost ring goes by it');
 
-const reach = (x, y) => sand.bare[at(x, y) + 3], steps = Array.from({ length: 60 }, (_, i) => reach(0, g.R + i * 0.02));
-ok(reach(...g.path[Math.floor(g.path.length / 2)]) === 255 && steps[59] === 0 && steps.every((v, i) => !i || Math.abs(v - steps[i - 1]) < 90), 'and around that it runs out softly into the bare sand, with no edge');
-const door = g.path[Math.round(0.35 / C.STEP)]; ok([-0.9, -0.6, 0.6, 0.9].every((x) => reach(door[0] + x, door[1]) < 90), 'at the door too');
+console.log('\n=== the water ===\n');
+const isle = [[2, 3, 1.5]], psi = Array.from({ length: 40 }, (_, i) => C.flow(isle, 2 + 1.5 * Math.cos(i * 0.157), 3 + 1.5 * Math.sin(i * 0.157)));
+ok(Math.max(...psi) - Math.min(...psi) < 1e-9, 'the raked lines part around whatever stands in them, and never run into it');
+ok(Math.abs(C.flow(isle, 400, 7) - 7) < 0.05, 'and far away they lie straight');
+
+console.log('\n=== the stones ===\n');
+const gardens = many.slice(0, 80), rocks = gardens.flatMap((x) => x.stones), heights = (s) => Array.from({ length: 31 * 31 }, (_, i) => C.rock(s, (i % 31 / 15 - 1) * s.r, (Math.floor(i / 31) / 15 - 1) * s.r));
+ok(rocks.every((s) => { const h = heights(s); return Math.max(...h) > s.high * 0.6 && Math.max(...h) < s.high * 1.5; }), 'each stands as high as it says');
+ok(rocks.every((s) => Array.from({ length: 24 }, (_, i) => C.rock(s, 1.02 * s.r * Math.cos(i * 0.262), 1.02 * s.r * Math.sin(i * 0.262))).every((h) => h === 0)), 'and nowhere reaches past its own edge');
+ok(new Set(rocks.map((s) => heights(s).map((h) => h.toFixed(3)).join())).size === rocks.length, 'no two of ' + rocks.length + ' are the same');
+ok(gardens.every((x) => x.stones.filter((s) => Math.abs(s.x) < x.base / 2 && Math.abs(s.y) < x.R + 1.5).length >= 2 && x.groups.length >= 4), 'there are some beside every labyrinth, and more out where a wide screen looks');
+const main = g.stones[0], top = sand.rocks[at(main.x, main.y) + 2], bed = sand.rocks[at(main.x - main.r * 1.15, main.y) + 3];
+ok(top > 120 && sand.rocks[at(0, 0) + 2] === 0, 'the sand knows where they stand');
+ok(g.groups.every((q) => q.moss > 0) && Array.from({ length: 24 }, (_, i) => sand.rocks[at(main.x + main.r * 1.12 * Math.cos(i * 0.262), main.y + main.r * 1.12 * Math.sin(i * 0.262)) + 3]).some((v) => v > 120), 'and that they stand in moss');
+
+console.log('\n=== the season ===\n');
+ok([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((m) => C.season(new Date(2027, m, 15))).join() === 'winter,winter,spring,spring,spring,summer,summer,summer,autumn,autumn,autumn,winter', 'is the one the field on the homepage is in');
+ok(['winter', 'spring', 'summer', 'autumn'].every((s) => { const l = C.litter(g, s); return l.length >= 4 && l.every((q) => Math.hypot(q.x, q.y) > g.R + 0.3) && JSON.stringify(l) === JSON.stringify(C.litter(g, s)); }), 'something has fallen from the trees in each, and none of it on the path');
 
 console.log('\n=== the one to draw on the ground ===\n');
 const ends = C.GROUND.seedEnds, used = C.GROUND.lines.slice(3).flatMap((l) => [l[0][0], l[0][l[0].length - 1]]);

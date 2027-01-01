@@ -2,5 +2,5 @@
 importScripts('labyrinth-core.js');
 onmessage = function (e) {
   const j = e.data, sand = LabyrinthCore.sand(LabyrinthCore.garden(j.n, j.seed, j.index), j.w, j.h);
-  postMessage({ id: j.id, sand: sand }, [sand.lab.buffer, sand.bare.buffer]);
+  postMessage({ id: j.id, sand: sand }, [sand.slopes.buffer, sand.facts.buffer, sand.rocks.buffer]);
 };

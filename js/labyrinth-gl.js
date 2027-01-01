@@ -8,21 +8,60 @@
   const HASH = 'float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\n';
   const DAY = { hi: [1, 0.985, 0.94], lo: [0.36, 0.25, 0.13], wall: [0.19, 0.14, 0.1] }, NIGHT = { hi: [0.78, 0.84, 0.95], lo: [0.02, 0.02, 0.03], wall: [0.93, 0.9, 0.84] };
 
+  const MOSS = { winter: [0.25, 0.28, 0.19], spring: [0.3, 0.4, 0.19], summer: [0.2, 0.33, 0.16], autumn: [0.33, 0.31, 0.17] };
+
   const FLOOR = ['in vec2 a; out vec2 v; void main() { v = a * .5 + .5; gl_Position = vec4(a, 0, 1); }', HASH + `
-    in vec2 v; out vec4 o; uniform sampler2D lab, bare; uniform float rake, dim, time, night, moon, edges, gap, hush; uniform vec2 light; uniform vec3 hi, lo, wall; uniform vec4 view, wave, ring, lamp;
+    in vec2 v; out vec4 o; uniform sampler2D slopes, facts, rocks; uniform float rake, dim, time, night, moon, edges, gap, hush, peak, rise, snow; uniform int islands; uniform vec4 isle[8];
+    uniform vec2 light; uniform vec3 hi, lo, wall, green; uniform vec4 view, wave, ring, lamp;
+    float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+    float fb(vec2 p) { return vn(p) * .55 + vn(p * 2.1 + 3.7) * .28 + vn(p * 4.3 + 9.1) * .17; }
+    vec2 place(vec2 P) { return vec2((P.x - view.x) / view.z, (view.y - P.y) / view.w); }
+    // How much of a light is kept from P by the stones between them: the light lies that way, and its rays climb this fast.
+    float shadow(vec2 P, vec2 way, float climb, float from, float far) {
+      float dark = 0.; for (int i = 1; i <= 16; i++) { float t = far * float(i * i) / 256.; dark = max(dark, smoothstep(0., .03 * peak + .22 * t, texture(rocks, place(P + way * t)).b * peak - from - t * climb)); } return dark;
+    }
+    void over(vec3 c, float a) { o = vec4(c * a, a) + o * (1. - a); }
     void main() {
       vec2 uv = vec2(v.x, 1. - v.y), P = vec2(view.x + uv.x * view.z, view.y - uv.y * view.w), sway = vec2(0, .0026 * sin(uv.x * 8. + time * .55) + .0015 * sin(uv.x * 21. - time * .8 + uv.y * 5.));
-      vec4 L = texture(lab, uv), B = texture(bare, uv); vec2 still = texture(bare, uv + sway).rg;
-      float s = (L.b * 255. * 256. + L.a * 255.) / 65535., on = B.a * step(s, rake) * dim;
-      vec2 n = mix(still, L.rg, on) * 2. - 1.; n *= 1. - hush * smoothstep(wave.z, wave.z - 1.2, length(P));
+      vec4 F = texture(facts, uv), K = texture(rocks, uv); float high = K.b * peak, stone = smoothstep(.01, .05, K.b), moss = smoothstep(.25, .6, K.a) * (1. - stone);
+      float s = (F.r * 255. * 256. + F.g * 255.) / 65535., near = 0.; for (int i = 0; i < islands; i++) near = max(near, step(length(P - isle[i].xy), isle[i].z + peak * 3.5));
+      // The path is raked and wiped away dot by dot, and the open sand around it more softly, as the outermost ring goes by.
+      float in_ = step(s, rake) * dim, out_ = clamp((rake * 1.08 - s) / .08, 0., 1.), on = mix(out_, in_, F.a);
+      vec4 still = texture(slopes, uv + sway * (1. - K.a) * (1. - F.a)); vec2 n = mix(still.ba, mix(still.rg, texture(slopes, uv).rg, F.a), on) * 2. - 1.; n *= 1. - hush * smoothstep(wave.z, wave.z - 1.2, length(P));
       vec2 a = P - wave.xy; float d = length(a); n += a / max(d, .001) * sin(6.2832 * d / gap - time * 2.4) * wave.w * smoothstep(wave.z, wave.z - gap * .8, d) * smoothstep(0., gap, d);
       a = P - ring.xy; d = length(a); float e = (d - ring.z) / .55; n += a / max(d, .001) * ring.w * exp(-e * e) * sin((d - ring.z) * 5.);
-      float lit = dot(n, light) * 1.5 + (h(gl_FragCoord.xy) - .5) * .16, edge = mix(1., smoothstep(0., .1, v.x) * smoothstep(0., .1, 1. - v.x) * smoothstep(0., .09, v.y) * smoothstep(0., .07, 1. - v.y), edges);
+      float edge = mix(1., smoothstep(0., .1, v.x) * smoothstep(0., .1, 1. - v.x) * smoothstep(0., .09, v.y) * smoothstep(0., .07, 1. - v.y), edges);
+
+      // Sand: lit and shaded, warmer here and cooler there, with a dark grain now and then, and a few that catch the light as it moves.
+      vec2 cell = floor(gl_FragCoord.xy / 1.6); float one = h(cell), two = h(cell + 71.3), lit = dot(n, light) * 1.5 + (h(gl_FragCoord.xy) - .5) * .16 + (fb(P * .9) - .5) * .22;
       vec3 c = lit > 0. ? hi : lo; float k = clamp(abs(lit) * (lit > 0. ? mix(.85, .36 * moon, night) : mix(.62, .8, night)), 0., .8);
-      float w = B.b * on * mix(.8, .6, night); c = mix(c * k, wall, w); k = k + w - k * w; o = vec4(c, k) * edge; o.rgb = mix(o.rgb, c * edge, w);
+      float w = F.b * on * mix(.8, .6, night); c = mix(c * k, wall, w); k = k + w - k * w; o = vec4(c, k); o.rgb = mix(o.rgb, c, w);
+      over(lo * .8, step(.986, one) * .3 * (1. - night * .6));
+      float shine = step(.9935, two) * pow(.5 + .5 * sin(one * 60. + time * .7 + dot(light, vec2(11., 7.))), 10.); over(hi, shine * mix(.9, .5 * moon, night));
+
+      float shade = near > 0. ? shadow(P, light, rise, high, peak * 3.4 / max(.5, rise)) : 0.; over(mix(vec3(.17, .11, .05), vec3(0), night), shade * mix(.58, .7, night) * (1. - stone));
+      a = lamp.xy - P; d = length(a); vec2 to = a / max(d, .4); float flame = .42 * peak + .5, glow = lamp.w * exp(-d * d / (lamp.z * lamp.z)), wide = lamp.w * exp(-d * d / (lamp.z * lamp.z * 4.));
+      float hid = near > 0. && wide > .01 ? shadow(P, to, (flame - high) / max(d, .4), high, min(d, peak * 7.)) : 0.; glow *= 1. - hid;
+
+      vec3 sun = normalize(vec3(light, rise)), fire = normalize(vec3(to * min(d, 4.), flame - high + .25)), air = mix(vec3(.5, .48, .45), vec3(.07, .08, .11) * (.6 + .6 * moon), night), beam = mix(vec3(.9, .85, .75), vec3(.44, .5, .64) * moon, night);
+      if (moss > 0.) {
+        vec2 q = P / peak; float f = fb(q * 9.), g = vn(q * 46.); vec3 N = normalize(vec3(vec2(fb(q * 9. + vec2(.25, 0)) - f, fb(q * 9. + vec2(0, .25)) - f) * -3.4 + (vec2(g, vn(q * 46. + 5.)) - .5) * .7, 1.));
+        c = mix(green, vec3(dot(green, vec3(.35, .5, .15))), .22) * (.5 + .95 * f) * mix(vec3(1), vec3(1.16, 1.1, .86), g); c = mix(c, vec3(.93, .95, .98), snow * smoothstep(.42, .78, fb(q * 3.4 + 40.)) * .8);
+        over(c * (air + beam * max(dot(N, sun), 0.) * (1. - shade) + vec3(1.5, .95, .45) * wide * (1. - hid) * max(dot(N, fire), 0.)), moss);
+      }
+      if (stone > 0.) {
+        // Stone: two grays in clouds, speckled, veined, with pale lichen, and dark where it is damp at the foot.
+        vec2 q = P / peak; float f = fb(q * 7.); vec2 m = K.rg * 2. - 1.; m += vec2(fb(q * 7. + vec2(.12, 0)) - f, fb(q * 7. + vec2(0, .12)) - f) * -1.3 + (vec2(one, two) - .5) * .09; m *= min(1., .97 / max(length(m), .001)); vec3 N = vec3(m, sqrt(1. - dot(m, m)));
+        c = mix(vec3(.56, .52, .46), vec3(.33, .35, .37), smoothstep(.35, .65, fb(q * 1.7 + 11.))) * (.84 + .32 * one) * (.8 + .4 * f); c *= 1. - .38 * smoothstep(.035, 0., abs(fb(q * 2.3 + 5.) - .5));
+        c = mix(c, vec3(.66, .67, .52), smoothstep(.6, .68, fb(q * 4.1 + 23.)) * .5); c = mix(c, green * 1.1, smoothstep(.34, .1, K.b + .25 * (f - .5)) * .55); c *= mix(.5, 1., smoothstep(0., .22, K.b));
+        float cap = snow * smoothstep(.62, .8, N.z + .35 * (fb(q * 5. + 60.) - .5)) * smoothstep(.3, .5, K.b); c = mix(c, vec3(.8, .82, .86), cap * .9); N = normalize(mix(N, vec3(K.rg * 2. - 1., 1.3), cap * .7));
+        float self = shadow(P, light, rise, high + .02 * peak, peak * 2.) * .8, shy = pow(1. - N.z, 2.);
+        over(c * (air + beam * .86 * max(dot(N, sun), 0.) * (1. - self) + vec3(1.7, 1.02, .46) * wide * (1. - hid) * max(dot(N, fire), 0.)) + beam * shy * .07, stone);
+      }
+
       // The lantern: the near side of every ridge is lit, and the far side falls away from it.
-      a = lamp.xy - P; d = length(a); float glow = lamp.w * exp(-d * d / (lamp.z * lamp.z)), side = dot(n, a / max(d, .4));
-      o.rgb *= 1. - .5 * glow * max(-side, 0.); k = clamp(glow * (max(side, 0.) * .95 + .07 + .25 * w) * edge, 0., 1.); o = vec4(o.rgb + vec3(1., .7, .38) * k, min(1., o.a + k));
+      float side = dot(n, to), bareOf = (1. - stone) * (1. - moss); o.rgb *= 1. - .5 * glow * max(-side, 0.) * bareOf; k = clamp(glow * (max(side, 0.) * .95 + .07 + .25 * w) * bareOf, 0., 1.);
+      o = vec4(o.rgb + vec3(1., .7, .38) * k, min(1., o.a + k)) * edge;
     }`];
 
   // Every grain of color runs along the path like water, so each ring flows the other way from its neighbor.
@@ -68,13 +107,13 @@
       const p = gl.createProgram(), u = {};
       [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([type, text]) => { const s = gl.createShader(type); gl.shaderSource(s, HEAD + text); gl.compileShader(s); gl.attachShader(p, s); });
       if (keep) gl.transformFeedbackVaryings(p, keep, gl.SEPARATE_ATTRIBS);
-      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || gl.getAttachedShaders(p).map((s) => gl.getShaderInfoLog(s)).join('\n'));
+      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getAttachedShaders(p).map((s) => gl.getShaderInfoLog(s)).join('\n') + gl.getProgramInfoLog(p));
       for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name); }
       return { p, u };
     }
     let floor, grain, drum; try { floor = program(...FLOOR); grain = program(...GRAIN); drum = program(...DRUM); } catch (e) { if (!gl.isContextLost()) console.warn('The sand could not be drawn.', e); return null; }
-    const tex = { lab: gl.createTexture(), bare: gl.createTexture(), way: gl.createTexture(), bess: gl.createTexture() }, misc = gl.createBuffer(), rest = [gl.createBuffer(), gl.createBuffer()], looks = [gl.createVertexArray(), gl.createVertexArray()], moves = [gl.createVertexArray(), gl.createVertexArray()], quad = gl.createVertexArray(), hold = gl.createTransformFeedback();
-    let count = 0, turn = 0;
+    const tex = { slopes: gl.createTexture(), facts: gl.createTexture(), rocks: gl.createTexture(), way: gl.createTexture(), bess: gl.createTexture() }, misc = gl.createBuffer(), rest = [gl.createBuffer(), gl.createBuffer()], looks = [gl.createVertexArray(), gl.createVertexArray()], moves = [gl.createVertexArray(), gl.createVertexArray()], quad = gl.createVertexArray(), hold = gl.createTransformFeedback();
+    let count = 0, turn = 0, peak = 1;
     function attribute(p, name, buffer, size) { const l = gl.getAttribLocation(p, name); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); }
     function picture(t, w, h, data, inside, format, type, filter) {
       gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, inside, w, h, 0, format, type, data);
@@ -87,7 +126,7 @@
     function lay(g, sand) {
       const roll = C.dice(g.seed ^ 77), last = g.path.length - 1, way = new Float32Array(N * 4);
       count = Math.min(120000, Math.round(canvas.clientWidth * g.base / g.W * 150)); turn = 0;
-      picture(tex.lab, sand.w, sand.h, sand.lab, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE); picture(tex.bare, sand.w, sand.h, sand.bare, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
+      ['slopes', 'facts', 'rocks'].forEach((k) => picture(tex[k], sand.w, sand.h, sand[k], gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, k === 'facts' ? gl.NEAREST : gl.LINEAR)); peak = sand.peak;
       for (let i = 0; i < N; i++) {
         const x = i / (N - 1) * last, j = Math.min(last - 1, Math.floor(x)), f = x - j, p = g.path[j], q = g.path[j + 1], a = g.path[Math.max(0, j - 2)], b = g.path[Math.min(last, j + 3)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
         way.set([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, -(b[1] - a[1]) / d, (b[0] - a[0]) / d], i * 4);
@@ -111,12 +150,12 @@
       gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.disable(gl.RASTERIZER_DISCARD); gl.bindVertexArray(null); turn = 1 - turn;
     }
 
-    // now: { night, moon, edges, lamp, time, light, head, rake, floorRake, dim, hush, wave, gap, ring, form, back, leaving, drift, swell, grains }
+    // now: { night, moon, season, edges, lamp, time, light, rise, head, rake, floorRake, dim, hush, wave, gap, ring, form, back, leaving, drift, swell, grains }
     function draw(g, now) {
       const w = canvas.width, h = canvas.height, ink = now.night ? NIGHT : DAY, night = now.night ? 1 : 0; let u = floor.u;
       gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(floor.p); use(0, tex.lab, u.lab); use(1, tex.bare, u.bare); gl.bindVertexArray(quad);
-      Object.entries({ rake: now.floorRake, dim: now.dim, time: now.time, night, moon: now.moon, edges: now.edges, gap: now.gap, hush: now.hush }).forEach(([k, v]) => gl.uniform1f(u[k], v));
+      gl.useProgram(floor.p); use(0, tex.slopes, u.slopes); use(1, tex.facts, u.facts); use(2, tex.rocks, u.rocks); gl.bindVertexArray(quad); gl.uniform1i(u.islands, g.groups.length); gl.uniform4fv(u['isle[0]'], g.groups.flatMap((e) => [e.x, e.y, e.r, 0])); gl.uniform3fv(u.green, MOSS[now.season]);
+      Object.entries({ rake: now.floorRake, dim: now.dim, time: now.time, night, moon: now.moon, edges: now.edges, gap: now.gap, hush: now.hush, peak, rise: now.rise, snow: now.season === 'winter' ? 1 : 0 }).forEach(([k, v]) => gl.uniform1f(u[k], v));
       gl.uniform2fv(u.light, now.light); gl.uniform3fv(u.hi, ink.hi); gl.uniform3fv(u.lo, ink.lo); gl.uniform3fv(u.wall, ink.wall); gl.uniform4f(u.view, g.left, g.top, g.W, g.H); gl.uniform4fv(u.wave, now.wave); gl.uniform4fv(u.ring, now.ring); gl.uniform4fv(u.lamp, now.lamp);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (now.grains) {

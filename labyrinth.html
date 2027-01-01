@@ -30,13 +30,13 @@
   <meta property="og:image" content="https://pilgrimapp.org/assets/og-labyrinth.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Seen from above in the dark, a round labyrinth raked in sand. Colored sand fills the path as far as a small red hat has walked it, and three stones stand at its edge. Beside it: One path, once.">
+  <meta property="og:image:alt" content="Seen from above at night, a round labyrinth raked in sand, whose lines flow around it like water. A small red hat carries a lantern along the path, with colored sand behind it, past a mossy stone where cherry petals have fallen. Beside it: One path, once.">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="One path, once">
   <meta name="twitter:description" content="Hold the sand for a breath and it becomes one of 2,773 labyrinths, with a real pilgrim road inside. Walk in, walk out, and it is gone.">
   <meta name="twitter:image" content="https://pilgrimapp.org/assets/og-labyrinth.png">
-  <meta name="twitter:image:alt" content="Seen from above in the dark, a round labyrinth raked in sand. Colored sand fills the path as far as a small red hat has walked it, and three stones stand at its edge. Beside it: One path, once.">
+  <meta name="twitter:image:alt" content="Seen from above at night, a round labyrinth raked in sand, whose lines flow around it like water. A small red hat carries a lantern along the path, with colored sand behind it, past a mossy stone where cherry petals have fallen. Beside it: One path, once.">
 
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/pilgrim-logo.png">
@@ -98,8 +98,8 @@
         </label>
         <div class="marks">
           <button type="button" id="watch" aria-label="Watch, on the whole screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4.500H9M15 4.500H20V9M20 15V19.500H15M9 19.500H4V15M12 9.200A2.800 2.800 0 1 0 12.010 9.200"/></svg>Watch</button>
-          <button type="button" id="bells" class="two" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.500C7.7 15 7.6 12.5 7.9 10 8.3 7.2 9.8 5.5 12 5.500S15.7 7.2 16.1 10C16.4 12.5 16.3 15 18 16.500ZM12 5.500V3.500M10.2 19A2 2 0 0 0 13.8 19"/></svg>Bells</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.500C7.7 15 7.6 12.5 7.9 10 8.3 7.2 9.8 5.5 12 5.500S15.7 7.2 16.1 10C16.4 12.5 16.3 15 18 16.500ZM12 5.500V3.500M10.2 19A2 2 0 0 0 13.8 19M4.5 4L19.5 20"/></svg>Quiet</span></button>
-          <button type="button" id="pause" class="two" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.500V18.500M15 5.500V18.5"/></svg>Hold still</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.500L18.5 12 8.5 18.500Z"/></svg>Move on</span></button>
+          <button type="button" id="bells" class="two"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.500C7.7 15 7.6 12.5 7.9 10 8.3 7.2 9.8 5.5 12 5.500S15.7 7.2 16.1 10C16.4 12.5 16.3 15 18 16.500ZM12 5.500V3.500M10.2 19A2 2 0 0 0 13.8 19"/></svg>Bells</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.500C7.7 15 7.6 12.5 7.9 10 8.3 7.2 9.8 5.5 12 5.500S15.7 7.2 16.1 10C16.4 12.5 16.3 15 18 16.500ZM12 5.500V3.500M10.2 19A2 2 0 0 0 13.8 19M4.5 4L19.5 20"/></svg>Quiet</span></button>
+          <button type="button" id="pause" class="two"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.500V18.500M15 5.500V18.5"/></svg>Hold still</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.500L18.5 12 8.5 18.500Z"/></svg>Move on</span></button>
           <button type="button" id="send" aria-label="Send this labyrinth to someone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 4L3.500 10.800 10.300 13.700 13.200 20.500ZM10.300 13.700L20.500 4"/></svg>Send</button>
           <button type="button" id="fresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.500A.5 .5 0 1 0 12.010 11.500M12 7.800A4.200 4.200 0 1 0 12.010 7.800M12 3.800A8.200 8.200 0 1 0 12.010 3.800"/></svg><span id="fresh-word">New sand</span></button>
         </div>
@@ -137,6 +137,7 @@
 
   <script defer src="/js/labyrinth-core.js"></script>
   <script defer src="/js/labyrinth-gl.js"></script>
+  <script defer src="/js/labyrinth-leaves.js"></script>
   <script defer src="/js/labyrinth-ground.js"></script>
   <script defer src="/js/labyrinth.js"></script>
 </body>

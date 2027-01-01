@@ -13,12 +13,12 @@
 <body>
 <iframe src="/labyrinth.html"></iframe><div><h1>One path,<br>once</h1><p>Hold the sand for a breath.<br>Walk in, walk out,<br>and it is gone.</p></div>
 <script>
-  const [n, seed, along] = (location.hash.slice(1) || '8-4242-0.62').split('-').map(Number), frame = document.querySelector('iframe');
+  const [n, seed, along] = (location.hash.slice(1) || '8-4242-0.46').split('-').map(Number), frame = document.querySelector('iframe');
   const wait = setInterval(async () => {
     const page = frame.contentDocument, l = frame.contentWindow.Labyrinth; if (!l || page.getElementById('sand').className) return; clearInterval(wait);
     const css = page.createElement('style');
     css.textContent = 'body{overflow:hidden}header,#said,#ground,footer,.walkers-back{display:none!important}#walk{display:block!important;padding:0!important;max-width:none!important}#stage{position:absolute!important;left:444px;top:-40px;width:700px!important;max-width:none!important}';
     page.head.append(css); page.documentElement.setAttribute('data-theme', 'dark'); await new Promise((r) => setTimeout(r, 1500));
-    await l.show(n, seed, undefined, along); document.title = 'ready';
+    await l.show(n, seed, undefined, along, 'spring'); document.title = 'ready';
   }, 100);
 </script></body></html>
