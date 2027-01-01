@@ -55,6 +55,8 @@ const many = Array.from({ length: 400 }, (_, i) => C.garden(7, C.hash('press ' +
 ok(new Set(many.map((g) => g.seq.join())).size === 42, 'all 42 ways to wind seven rings come up');
 ok(new Set(many.map((g) => g.road)).size === C.ROADS.length, 'so does every road');
 ok(new Set(many.map(told)).size === 400, 'and no two presses of four hundred gave the same garden');
+ok(new Set(many.map((g) => g.colors.join())).size === 12 && new Set(many.map((g) => g.tint)).size === C.SANDS, 'twelve sets of colors come up, and every color of sand');
+ok([0, 1, 2, 3].every((k) => many.some((g) => Math.floor(g.runs / Math.PI * 4) === k)), 'and the water runs every way');
 ok(many.every((g) => g.old === (g.seq.join() === KNOSSOS)) && many.some((g) => g.old), 'the old one knows itself');
 ok(many.every((g) => g.stones.every((s) => Math.hypot(s.x, s.y) - s.r > g.R + 0.05)), 'no stone lies on the path');
 
@@ -84,6 +86,9 @@ const Lux = require('./moon-lux.js'), Turn = require('./sunpath-math.js');
 ok(C.moon(new Date(Date.UTC(2027, 0, 22, 12))) > 0.98 && C.moon(new Date(Date.UTC(2027, 0, 7, 20))) < 0.02, 'is full on January 22 and new on January 7, 2027');
 ok(Array.from({ length: 30 }, (_, i) => new Date(Date.UTC(2027, 2, 1 + i))).every((d) => Math.abs(C.moon(d) - Lux.kFromPhase(Turn.moonPhaseAtUTC(d))) < 0.001), 'and the same moon as on the rest of the site');
 
+const opened = Array.from({ length: 300 }, (_, i) => C.anew(C.dice(i)));
+ok(new Set(opened.map((o) => o.join())).size === 300 && new Set(opened.map((o) => o[0])).size === 7, 'the page opens on another one every time, with any number of rings');
+
 console.log('\n=== a breath ===\n');
 ok(C.rings(0) === 0 && C.rings(0.3) < C.FEW, 'a tap makes nothing');
 ok(Math.floor(C.rings(1)) === C.FEW && Math.floor(C.rings(60)) === C.MANY, 'a short one makes five rings, and no breath makes more than eleven');
@@ -110,6 +115,8 @@ console.log('\n=== the water ===\n');
 const isle = [[2, 3, 1.5]], psi = Array.from({ length: 40 }, (_, i) => C.flow(isle, 2 + 1.5 * Math.cos(i * 0.157), 3 + 1.5 * Math.sin(i * 0.157)));
 ok(Math.max(...psi) - Math.min(...psi) < 1e-9, 'the raked lines part around whatever stands in them, and never run into it');
 ok(Math.abs(C.flow(isle, 400, 7) - 7) < 0.05, 'and far away they lie straight');
+const turned = C.garden(7, 12); turned.runs = Math.PI / 2; const upright = C.sand(turned, 300, 324), tilt = (x, y) => { const k = (y * 300 + x) * 4; return [Math.abs(upright.slopes[k + 2] - 128), Math.abs(upright.slopes[k + 3] - 128)]; }, sums = [0, 0]; for (let y = 2; y < 320; y += 3) for (let x = 2; x < 298; x += 3) { const [a, b] = tilt(x, y); sums[0] += a; sums[1] += b; }
+ok(sums[0] > sums[1] * 1.5, 'and they can be raked in any direction');
 
 console.log('\n=== the stones ===\n');
 const gardens = many.slice(0, 80), rocks = gardens.flatMap((x) => x.stones), heights = (s) => Array.from({ length: 31 * 31 }, (_, i) => C.rock(s, (i % 31 / 15 - 1) * s.r, (Math.floor(i / 31) / 15 - 1) * s.r));

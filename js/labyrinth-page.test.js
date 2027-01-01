@@ -18,6 +18,8 @@ ok(!/innerHTML/.test(all), 'a road’s words are never markup');
 
 ok(/C\.name\(g\)/.test(script) && /A link you send holds only the labyrinth/.test(page) && /data-exclude-hash="true"/.test(page), 'a link that is sent holds only the labyrinth, and the page says so');
 
+ok(/function open\(\) \{[^}]*C\.anew\(Math\.random\)/.test(script), 'the page opens on a new one each time, unless a link says which');
+
 console.log('\n=== what it says is so ===\n');
 const menu = [...page.matchAll(/<option value="([^"]+)">([^<]+)</g)].map((m) => [m[1], m[2]]);
 ok(menu.map((m) => m[0]).join() === C.ROADS.join(), 'the menu holds every road that can come up, and no other');

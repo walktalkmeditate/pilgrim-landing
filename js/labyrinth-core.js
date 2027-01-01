@@ -15,7 +15,15 @@
     [[206, 186, 104], [164, 176, 96], [110, 150, 88], [66, 124, 100], [52, 104, 118], [70, 74, 132], [110, 94, 148]],
     [[240, 176, 168], [226, 136, 148], [198, 104, 134], [154, 84, 136], [108, 82, 146], [74, 90, 152], [64, 120, 160]],
     [[222, 190, 120], [146, 184, 158], [88, 162, 168], [46, 126, 156], [42, 88, 138], [60, 62, 118], [122, 74, 116]],
+    [[196, 184, 170], [164, 152, 140], [134, 125, 118], [106, 99, 96], [84, 79, 80], [66, 63, 68], [52, 50, 58]],
+    [[236, 200, 110], [216, 162, 70], [150, 142, 110], [80, 122, 152], [48, 92, 160], [36, 62, 138], [60, 46, 112]],
+    [[238, 178, 160], [228, 134, 124], [204, 94, 108], [150, 80, 120], [88, 90, 132], [58, 120, 140], [88, 166, 158]],
+    [[206, 178, 224], [180, 146, 212], [146, 114, 196], [110, 84, 168], [82, 70, 142], [70, 96, 162], [98, 148, 188]],
+    [[246, 200, 132], [242, 156, 86], [224, 104, 60], [180, 60, 60], [122, 46, 72], [80, 44, 86], [50, 48, 84]],
+    [[190, 206, 190], [150, 184, 168], [108, 156, 146], [74, 124, 126], [94, 104, 92], [146, 120, 78], [196, 150, 84]],
   ];
+  // How many colors of sand there are. labyrinth-gl.js mixes them.
+  const SANDS = 5;
   // Five notes to the octave, in half steps.
   const TUNINGS = [[0, 2, 3, 7, 8], [0, 1, 5, 7, 10], [0, 2, 5, 7, 9], [0, 2, 4, 7, 9], [0, 3, 5, 7, 10]], LOW = 146.83;
 
@@ -163,7 +171,7 @@
     const g = Object.assign(wind(seq, roll() < 0.5), { seq, seed, index, of: all.length, old: seq.join() === '3,2,1,4,7,6,5' });
     g.road = g.born = pick(ROADS); g.colors = pick(PALETTES); g.tuning = pick(TUNINGS); g.fold = 4 + floor(roll() * 6);
     g.L = (g.path.length - 1) * STEP; g.base = 2 * g.R + 2.7; frame(g, 1 / TALL);
-    plant(g, roll);
+    plant(g, roll); g.tint = floor(roll() * SANDS); g.runs = roll() * PI;
     return g;
   }
 
@@ -179,6 +187,8 @@
 
   // Today's, by the visitor's own calendar: how many rings, and the number everything else comes from.
   function daily(date) { const seed = hash(date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate()); return [7 + floor(dice(seed ^ 9)() * 4), seed]; }
+  // Another one altogether: how many rings, and its number.
+  const anew = (roll) => [FEW + floor(roll() * (MANY - FEW + 1)), floor(roll() * 4294967296)];
   // How many rings a breath of so many seconds has made so far.
   const rings = (t) => t < 0.9 ? FEW * smooth(0, 0.9, t) : min(MANY + 0.99, FEW + (t - 0.9) / 0.5);
 
@@ -218,13 +228,13 @@
     P.forEach(([x, y], i) => { const r = long(x, y); if (r > g.R - 0.9 && r < g.R) by[turnOf(x, y)] = i; });
     for (let k = 0; k < AROUND; k++) for (let d = 1; by[k] < 0 && d < AROUND; d++) { const a = by[(k + d) % AROUND], b = by[(k - d + AROUND) % AROUND]; if (d < 60 && a >= 0) by[k] = a; else if (b >= 0) by[k] = b; }
 
-    const row = g.R * 0.047, alone = g.groups.map((e) => [e.x, e.y, e.r + row * 2.2]), all = alone.concat([[0, 0, g.R + 0.25]]), peak = g.peak = max(...g.stones.map((s) => s.high)) * 1.25;
+    const row = g.R * 0.047, cs = cos(g.runs), sn = sin(g.runs), alone = g.groups.map((e) => [e.x * cs + e.y * sn, e.y * cs - e.x * sn, e.r + row * 2.2]), all = alone.concat([[0, 0, g.R + 0.25]]), peak = g.peak = max(...g.stones.map((s) => s.high)) * 1.25;
     const line = (v) => (0.5 + 0.5 * cos(2 * PI * v / row)) ** 1.5 * 2 - 1;
     const raked = new Float32Array(N), bare = new Float32Array(N), high = new Float32Array(N), wall = new Uint8Array(N), ours = new Uint8Array(N), moss = new Uint8Array(N);
     for (let y = 0, j = 0; y < h; y++) for (let x = 0; x < w; x++, j++) {
       const X = g.left + x / q, Y = g.top - y / q, r = long(X, Y), d = near[j], out = r - g.R, hand = row * 0.5 * (noise(X / row / 9, Y / row / 9) - 0.5), crumb = row * 0.05 * (noise(X / row * 4.5, Y / row * 4.5) - 0.5);
       // Lines that spread apart are cut deeper, so that they still show.
-      const deep = (c) => line(c[0] + hand) / max(0.42, min(1.9, c[1])); let still = deep(current(alone, X, Y)), open = deep(current(all, X, Y)), ring = 9, bed = 0, round = 0;
+      const deep = (c) => line(c[0] + hand) / max(0.42, min(1.9, c[1])); const U = X * cs + Y * sn, V = Y * cs - X * sn; let still = deep(current(alone, U, V)), open = deep(current(all, U, V)), ring = 9, bed = 0, round = 0;
       for (const e of g.groups) {
         const off = long(X - e.x, Y - e.y) - e.r - row * 2.2; if (off > row * 2) continue; round = max(round, smooth(row * 0.5, -row * 0.5, off));
         let edge = 9; for (const s of e.stones) { const a = X - s.x, b = Y - s.y; edge = min(edge, long(a, b) - s.r * 0.86); high[j] = max(high[j], rock(s, a, b)); }
@@ -283,6 +293,6 @@
     size: (w) => ({ across: ceil(w * 15), meters: round(length * w), minutes: max(1, round(2 * length * w / 0.6 / 60)) }),
   };
 
-  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, EDGE, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, edge, frame, rock, flow, season, litter, garden, name, named, moon, daily, rings, note, bessel, chord, sand };
+  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, EDGE, SANDS, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, edge, frame, rock, flow, season, litter, garden, name, named, moon, daily, anew, rings, note, bessel, chord, sand };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LabyrinthCore = api;
 })(typeof self !== 'undefined' ? self : this);

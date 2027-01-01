@@ -54,9 +54,9 @@
   }
   function settle() { if (owed) lay(g, true); }
   function daily() { const [n, seed] = C.daily(new Date()); today = true; given = false; lay(C.garden(n, seed)); }
-  // The one in the link, if someone sent one, and otherwise today's.
+  // The one in the link, if someone sent one, and otherwise a new one every time.
   function open() {
-    const sent = C.named(location.hash.slice(1)), [n, seed] = C.daily(new Date()); if (!sent) { daily(); return; }
+    const sent = C.named(location.hash.slice(1)), [n, seed] = C.daily(new Date()); if (!sent) { today = given = false; lay(C.garden(...C.anew(Math.random))); return; }
     const next = C.garden(sent[0], sent[1]); if (sent[2]) next.road = sent[2]; today = sent[0] === n && sent[1] === seed; given = !today; lay(next);
   }
   function bare() { if (location.hash) history.replaceState(null, '', location.pathname + location.search); given = false; state = 'bare'; idle = 0; s = 0; held = aim = null; key = 0; breath = -1; back = 0; ring = -1; set('fresh-word', 'Today’s'); wake(); }

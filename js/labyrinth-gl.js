@@ -8,11 +8,13 @@
   const HASH = 'float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }\n';
   const DAY = { hi: [1, 0.985, 0.94], lo: [0.36, 0.25, 0.13], wall: [0.19, 0.14, 0.1] }, NIGHT = { hi: [0.78, 0.84, 0.95], lo: [0.02, 0.02, 0.03], wall: [0.93, 0.9, 0.84] };
 
+  // The colors of sand, by day and by night, each with how much of it is laid over the page.
+  const SAND = [[[0.96, 0.94, 0.9, 0.75], [0.1, 0.09, 0.08, 0.5]], [[0.9, 0.8, 0.6, 0.72], [0.15, 0.11, 0.05, 0.75]], [[0.82, 0.81, 0.79, 0.75], [0.1, 0.11, 0.13, 0.75]], [[0.91, 0.79, 0.72, 0.7], [0.15, 0.09, 0.08, 0.75]], [[0.83, 0.84, 0.74, 0.7], [0.08, 0.11, 0.08, 0.75]]];
   const MOSS = { winter: [0.25, 0.28, 0.19], spring: [0.3, 0.4, 0.19], summer: [0.2, 0.33, 0.16], autumn: [0.33, 0.31, 0.17] };
 
   const FLOOR = ['in vec2 a; out vec2 v; void main() { v = a * .5 + .5; gl_Position = vec4(a, 0, 1); }', HASH + `
     in vec2 v; out vec4 o; uniform sampler2D slopes, facts, rocks; uniform float rake, dim, time, night, moon, edges, gap, hush, peak, rise, snow; uniform int islands; uniform vec4 isle[8];
-    uniform vec2 light; uniform vec3 hi, lo, wall, green; uniform vec4 view, wave, ring, lamp;
+    uniform vec2 light, along; uniform vec4 ground; uniform vec3 hi, lo, wall, green; uniform vec4 view, wave, ring, lamp;
     float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
     float fb(vec2 p) { return vn(p) * .55 + vn(p * 2.1 + 3.7) * .28 + vn(p * 4.3 + 9.1) * .17; }
     vec2 place(vec2 P) { return vec2((P.x - view.x) / view.z, (view.y - P.y) / view.w); }
@@ -22,7 +24,7 @@
     }
     void over(vec3 c, float a) { o = vec4(c * a, a) + o * (1. - a); }
     void main() {
-      vec2 uv = vec2(v.x, 1. - v.y), P = vec2(view.x + uv.x * view.z, view.y - uv.y * view.w), sway = vec2(0, .0026 * sin(uv.x * 8. + time * .55) + .0015 * sin(uv.x * 21. - time * .8 + uv.y * 5.));
+      vec2 uv = vec2(v.x, 1. - v.y), P = vec2(view.x + uv.x * view.z, view.y - uv.y * view.w), sway = vec2(-along.y, -along.x * view.z / view.w) * (.0026 * sin(dot(P, along) / view.z * 8. + time * .55) + .0015 * sin(dot(P, along) / view.z * 21. - time * .8 + uv.y * 5.));
       vec4 F = texture(facts, uv), K = texture(rocks, uv); float high = K.b * peak, stone = smoothstep(.01, .05, K.b), moss = smoothstep(.25, .6, K.a) * (1. - stone);
       float s = (F.r * 255. * 256. + F.g * 255.) / 65535., near = 0.; for (int i = 0; i < islands; i++) near = max(near, step(length(P - isle[i].xy), isle[i].z + peak * 3.5));
       // The path is raked and wiped away dot by dot, and the open sand around it more softly, as the outermost ring goes by.
@@ -35,7 +37,7 @@
       // Sand: lit and shaded, warmer here and cooler there, with a dark grain now and then, and a few that catch the light as it moves.
       vec2 cell = floor(gl_FragCoord.xy / 1.6); float one = h(cell), two = h(cell + 71.3), lit = dot(n, light) * 1.5 + (h(gl_FragCoord.xy) - .5) * .16 + (fb(P * .9) - .5) * .22;
       vec3 c = lit > 0. ? hi : lo; float k = clamp(abs(lit) * (lit > 0. ? mix(.85, .36 * moon, night) : mix(.62, .8, night)), 0., .8);
-      float w = F.b * on * mix(.8, .6, night); c = mix(c * k, wall, w); k = k + w - k * w; o = vec4(c, k); o.rgb = mix(o.rgb, c, w);
+      float w = F.b * on * mix(.8, .6, night); c = mix(c * k, wall, w); k = k + w - k * w; o = vec4(ground.rgb * ground.a, ground.a); o = vec4(c, k) + o * (1. - k);
       over(lo * .8, step(.986, one) * .3 * (1. - night * .6));
       float shine = step(.9935, two) * pow(.5 + .5 * sin(one * 60. + time * .7 + dot(light, vec2(11., 7.))), 10.); over(hi, shine * mix(.9, .5 * moon, night));
 
@@ -156,7 +158,7 @@
     function draw(g, now) {
       const w = canvas.width, h = canvas.height, ink = now.night ? NIGHT : DAY, night = now.night ? 1 : 0; let u = floor.u;
       gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(floor.p); use(0, tex.slopes, u.slopes); use(1, tex.facts, u.facts); use(2, tex.rocks, u.rocks); gl.bindVertexArray(quad); gl.uniform1i(u.islands, g.groups.length); gl.uniform4fv(u['isle[0]'], g.groups.flatMap((e) => [e.x, e.y, e.r, 0])); gl.uniform3fv(u.green, MOSS[now.season]);
+      gl.useProgram(floor.p); use(0, tex.slopes, u.slopes); use(1, tex.facts, u.facts); use(2, tex.rocks, u.rocks); gl.bindVertexArray(quad); gl.uniform1i(u.islands, g.groups.length); gl.uniform4fv(u['isle[0]'], g.groups.flatMap((e) => [e.x, e.y, e.r, 0])); gl.uniform3fv(u.green, MOSS[now.season]); gl.uniform4fv(u.ground, SAND[g.tint][night]); gl.uniform2f(u.along, Math.cos(g.runs), Math.sin(g.runs));
       Object.entries({ rake: now.floorRake, dim: now.dim, time: now.time, night, moon: now.moon, edges: now.edges, gap: now.gap, hush: now.hush, peak, rise: now.rise, snow: now.season === 'winter' ? 1 : 0 }).forEach(([k, v]) => gl.uniform1f(u[k], v));
       gl.uniform2fv(u.light, now.light); gl.uniform3fv(u.hi, ink.hi); gl.uniform3fv(u.lo, ink.lo); gl.uniform3fv(u.wall, ink.wall); gl.uniform4f(u.view, g.left, g.top, g.W, g.H); gl.uniform4fv(u.wave, now.wave); gl.uniform4fv(u.ring, now.ring); gl.uniform4fv(u.lamp, now.lamp);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
