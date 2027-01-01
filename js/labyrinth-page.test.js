@@ -47,6 +47,14 @@ ok(read('sitemap.xml').includes('https://pilgrimapp.org/labyrinth<') && read('ll
 ok(/<aside class="home-almanac"[\s\S]*href="\/labyrinth"[\s\S]*<\/aside>/.test(read('index.html')), 'and the homepage leads here, from the almanac');
 ok(/evoluteur\.github\.io\/labyrinth-maker/.test(page) && /OpenStreetMap contributors/.test(page), 'those whose work it stands on are named');
 
+console.log('\n=== the voice ===\n');
+const mic = (script.match(/async function listen\(\) \{[\s\S]*?\n  \}/) || [])[0] || '';
+ok((script.match(/getUserMedia\(/g) || []).length === 1 && /getUserMedia\(/.test(mic) && /\blisten\(\)/.test(does('hum')), 'the microphone is opened in one place, and only when someone asks');
+ok(!/MediaRecorder|createScriptProcessor|AudioWorklet|sendBeacon|XMLHttpRequest|WebSocket|RTCPeer/.test(all) && !/fetch\(/.test(mic), 'what it hears is not recorded, and there is nothing to send it with');
+ok(/getTracks\(\)\.forEach\(\(t\) => t\.stop\(\)\)/.test((script.match(/function deafen\(\) \{[^\n]*/) || [])[0] || '') && /ear && state !== 'middle'\) deafen\(\)/.test(script) && /document\.hidden\) deafen\(\)/.test(script) && /if \(!seen\) deafen\(\)/.test(script), 'it is let go on the way out of the middle, and whenever the page is out of sight');
+ok(/mine !== opening \|\| state !== 'middle'/.test(mic), 'even if leave to listen is given only after someone has walked on');
+ok(/your voice never leaves this page/.test(page) && /Only this page hears you/.test(script) && /hum to the sand[^<]*nothing is recorded or sent/.test(read('privacy.html')), 'and the page and the policy both say so');
+
 console.log('\n=== for everyone ===\n');
 ok(/id="top"[^>]*tabindex="0"[^>]*role="application"[^>]*aria-label="[^"]*arrow/.test(page) && /ArrowLeft/.test(script), 'it can be walked with the keys, and says so');
 ok(/id="tell" role="status"/.test(page), 'whether a link was copied is announced');

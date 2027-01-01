@@ -1,5 +1,5 @@
 /* Labyrinth: the sand on the graphics card. LabyrinthSand(canvas) is null without WebGL 2, and otherwise
- * { lay(garden, sand), drum(garden, now), draw(garden, now) }.
+ * { lay(garden, sand), drum(now), draw(garden, now) }.
  */
 (function () {
   'use strict';
@@ -95,9 +95,9 @@
   // On the drum, grains gather where the skin is still, and in six more lines nested around those, and then creep along them. In a
   // figure each has a line of its own and runs along it, and a solid turns. What they keep is where they are, and how near to us.
   const DRUM = [HASH + `
-    in vec3 at; in vec4 misc; out vec3 next; uniform sampler2D bess, lines; uniform vec4 chord[3]; uniform float drawn, solid, time, grit, dt, shake, swell;
+    in vec3 at; in vec4 misc; out vec3 next; uniform sampler2D bess, lines; uniform vec4 chord[4]; uniform float drawn, nest, firm, solid, time, grit, dt, shake, swell;
     float J(float n, float x) { float q = min(x / ${C.REACH}. * ${C.FINE - 1}., ${C.FINE - 2}.); int i = int(q), k = int(n); return mix(texelFetch(bess, ivec2(i, k), 0).r, texelFetch(bess, ivec2(i + 1, k), 0).r, fract(q)); }
-    float f(vec2 p) { float r = length(p), a = atan(p.x, p.y), s = 0.; for (int i = 0; i < 3; i++) { float way = i == 2 ? -1. : 1.; vec4 m = chord[i]; s += m.z * J(m.x, m.y * swell * r) * cos(m.x * (a + way * time * .035) + m.w); } return s; }
+    float f(vec2 p) { float r = length(p), a = atan(p.x, p.y), s = 0.; for (int i = 0; i < 4; i++) { vec4 m = chord[i]; s += m.z * J(m.x, m.y * swell * r) * cos(m.x * a + m.w); } return s; }
     mat2 turned(float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)); }
     vec3 figure() {
       float j = floor(misc.z * ${N}.); vec4 l = texelFetch(lines, ivec2(j, 1), 0); float x = mod(j - l.x + misc.x + time * .045 * l.y / l.z, l.y), i = floor(x);
@@ -105,12 +105,12 @@
       p.xz = turned(time * .24) * p.xz; p.yz = turned(.5 + .3 * sin(time * .11)) * p.yz; return vec3(p.xy * 1.18 / (1.2 - .2 * p.z), p.z);
     }
     void main() {
-      vec2 p = at.xy; float e = .003, v0 = f(p), v = v0 - (floor(misc.z * 7.) - 3.) * .085, a = h(vec2(misc.z * 917., grit)) * 6.2832, b = h(vec2(misc.w * 613., grit + 17.));
+      vec2 p = at.xy; float e = .003, v0 = f(p), v = v0 - (floor(misc.z * 7.) - 3.) * nest, a = h(vec2(misc.z * 917., grit)) * 6.2832, b = h(vec2(misc.w * 613., grit + 17.));
       vec2 g = vec2(f(p + vec2(e, 0)) - v0, f(p + vec2(0, e)) - v0) / e; float l = length(g) + .25; g /= l;
-      p -= g * clamp(v / l, -.06, .06) * (1. - exp(-dt * 6.)); p += vec2(-g.y, g.x) * dt * .05 * (.5 + misc.z) + vec2(cos(a), sin(a)) * sqrt(dt) * b * (.011 + .04 * min(abs(v), .3) + shake * .05);
-      if (b > 1. - dt * .12 * (1. - drawn)) p = vec2(cos(a), sin(a)) * sqrt(h(vec2(misc.w * 311., grit + 5.)));
+      p -= g * clamp(v / l, -.06, .06) * (1. - exp(-dt * 6. * firm)); p += vec2(-g.y, g.x) * dt * .05 * firm * (.5 + misc.z) + vec2(cos(a), sin(a)) * sqrt(dt) * b * ((.011 + .04 * min(abs(v), .3)) * sqrt(firm) + shake * .05);
+      if (b > 1. - dt * .12 * firm * (1. - drawn)) p = vec2(cos(a), sin(a)) * sqrt(h(vec2(misc.w * 311., grit + 5.)));
       float r = length(p); if (r > 1.) p *= (1. - .04 * b) / r;
-      vec3 to = figure(); float c = misc.w * 6.2832, pull = (1. - exp(-dt * (1.6 + 2.6 * misc.x))) * drawn; to.xy += vec2(cos(c), sin(c)) * (.011 * sqrt(fract(misc.w * 57.)) + shake * .03 * b);
+      vec3 to = figure(); float c = misc.w * 6.2832, pull = (1. - exp(-dt * (1.6 + 2.6 * misc.x) * firm)) * drawn; to.xy += vec2(cos(c), sin(c)) * (.011 * sqrt(fract(misc.w * 57.)) + shake * .03 * b);
       next = vec3(mix(at.xy, p, 1. - drawn) + (to.xy - at.xy) * pull, mix(at.z * (1. - .06 * (1. - drawn)), to.z, pull));
     }`, 'void main() {}', ['next']];
 
@@ -150,11 +150,11 @@
       gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, null);
     }
 
-    // now: { figure: what the middle holds, time, dt, shake, swell }
-    function beat(g, now) {
+    // now: { figure: what the middle holds, voice: whether it is someone's own, which turns as one and has bolder lines, firm: how strongly the sand is drawn to it, time, dt, shake, swell }
+    function beat(now) {
       const u = drum.u, m = now.figure; if (!drawn || drawn.name !== m.figure) { drawn = Object.assign(C.figure(m.figure), { name: m.figure }); picture(tex.lines, N, 2, drawn.data, gl.RGBA32F, gl.RGBA, gl.FLOAT); }
-      gl.useProgram(drum.p); use(0, tex.bess, u.bess); use(1, tex.lines, u.lines); gl.uniform4fv(u['chord[0]'], C.chord(g, m.chord)); gl.uniform1f(u.drawn, m.drawn); gl.uniform1f(u.solid, drawn.solid ? 1 : 0);
-      ['time', 'dt', 'shake', 'swell'].forEach((k) => gl.uniform1f(u[k], now[k])); gl.uniform1f(u.grit, Math.random() * 100);
+      gl.useProgram(drum.p); use(0, tex.bess, u.bess); use(1, tex.lines, u.lines); gl.uniform4fv(u['chord[0]'], m.chord.map((v, i) => i % 4 === 3 ? v + m.chord[i - 3] * now.time * (i === 11 && !now.voice ? -0.035 : 0.035) : v)); gl.uniform1f(u.nest, now.voice ? 0.022 : 0.085); gl.uniform1f(u.drawn, m.drawn); gl.uniform1f(u.solid, drawn.solid ? 1 : 0);
+      ['time', 'dt', 'firm', 'shake', 'swell'].forEach((k) => gl.uniform1f(u[k], now[k])); gl.uniform1f(u.grit, Math.random() * 100);
       gl.bindVertexArray(moves[turn]); gl.enable(gl.RASTERIZER_DISCARD); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, hold); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, rest[1 - turn]);
       gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, count); gl.endTransformFeedback();
       gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.disable(gl.RASTERIZER_DISCARD); gl.bindVertexArray(null); turn = 1 - turn;

@@ -249,7 +249,7 @@
   function note(g, ring) { const i = ring - 1 + floor((MANY - g.n) / 2); return LOW * 2 ** (g.tuning[i % 5] / 12 + floor(i / 5)); }
 
   // The middle: the still lines of a drumhead. Each figure is three ways a round skin can ring at once, all in one symmetry, as
-  // [lines across, how fine, how loud, turned] for the graphics card. They are Bessel functions, from a table.
+  // [lines across, how fine, how loud, turned] for the graphics card, which has room for four. They are Bessel functions, from a table.
   const ORDERS = 25, REACH = 52, FINE = 1024;
   function bessel() {
     const t = new Float32Array(ORDERS * FINE), m = 90;
@@ -258,7 +258,7 @@
   }
   function chord(g, i) {
     const roll = dice(g.seed + 901 * (i + 1)), fold = i % 3 === 1 ? 4 + floor(roll() * 8) : g.fold, fine = min(ORDERS - 1, 2 * fold), turned = roll() < 0.5 ? PI : 0;
-    return [0, 11 + roll() * 9, 0.55 + roll() * 0.6, 0, fold, fold + 10 + roll() * 13, 1, 0, fine, fine + 6 + roll() * 15, 0.6 + roll() * 0.8, turned];
+    return [0, 11 + roll() * 9, 0.55 + roll() * 0.6, 0, fold, fold + 10 + roll() * 13, 1, 0, fine, fine + 6 + roll() * 15, 0.6 + roll() * 0.8, turned, 0, 0, 0, 0];
   }
 
   // The figures that the sand gathers into between those of the drum: circles, polygons and solids, all inside a circle of 1. Each is
@@ -307,7 +307,36 @@
 
   // What the middle holds at one turn of the breath after another: a figure first, and then always one of the drum's in between.
   // `drawn` is how much of it is the figure, when so much of the turn to the next has been made.
-  const middle = (g, i, turn) => ({ figure: g.figures[ceil(i / 2) % g.figures.length], chord: floor(i / 2), drawn: i % 2 ? turn : 1 - turn });
+  const middle = (g, i, turn) => ({ figure: g.figures[ceil(i / 2) % g.figures.length], chord: chord(g, floor(i / 2)), drawn: i % 2 ? turn : 1 - turn });
+
+  // A voice in the middle. First its note, as McLeod's method finds it: how well the sound fits itself a little later, for every
+  // little later, and then the first of the best fits, since twice as late fits as well. `hz` is 0 when there is no note in it.
+  const HELD = 1024;
+  function pitch(wave, rate) {
+    let loud = 0; for (let i = 0; i < wave.length; i++) loud += wave[i] * wave[i]; loud = sqrt(loud / wave.length); if (loud < 0.002) return { hz: 0, loud };
+    const last = min(wave.length - HELD - 1, ceil(rate / 68)), fit = new Float32Array(last + 1); let best = 0, crossed = 0;
+    for (let k = 0; k <= last; k++) { let s = 0, m = 0; for (let i = 0; i < HELD; i++) { const a = wave[i], b = wave[i + k]; s += a * b; m += a * a + b * b; } fit[k] = m ? 2 * s / m : 0; if (!crossed && fit[k] < 0) crossed = k; if (crossed) best = max(best, fit[k]); }
+    if (!crossed || best < 0.82) return { hz: 0, loud };
+    for (let k = crossed + 1; k < last; k++) if (fit[k] > best * 0.92 && fit[k] >= fit[k - 1] && fit[k] > fit[k + 1]) { const a = fit[k - 1], b = fit[k], c = fit[k + 1]; return { hz: rate / (k + (a - c) / (2 * (a - 2 * b + c))), loud }; }
+    return { hz: 0, loud };
+  }
+  // Then what the sand makes of it, `dt` after what it made of it before. `note` is in half steps from a low C, and `exact` is
+  // where in it the voice is. `level` is how loud, next to the loudest lately; `gust` a breath blown on it, which leaves the sand
+  // `strewn`; `quiet` how long since the last note.
+  const EAR = { note: null, exact: 0, next: null, held: 0, top: 0.008, level: 0, gust: 0, strewn: false, quiet: 0 }, LOWEST = 440 * 2 ** (-33 / 12), SLACK = 0.7;
+  function attend(was, heard, dt) {
+    const sung = heard.hz > 0 && heard.loud > max(0.003, was.top * 0.1), blown = !heard.hz && heard.loud > max(0.03, was.top * 0.4), top = max(0.008, was.top * exp(-dt * 0.1), sung ? heard.loud : 0), ease = (a, b, pace) => a + (b - a) * (1 - exp(-dt * pace));
+    const s = Object.assign({}, was, { top, level: ease(was.level, sung ? min(1, heard.loud / top) : 0, sung ? 9 : 4), gust: !blown && was.gust < 0.01 ? 0 : ease(was.gust, blown ? 1 : 0, blown ? 6 : 3), quiet: sung ? 0 : was.quiet + dt }); s.strewn = was.strewn || s.gust > 0.5; if (!sung) { s.next = null; return s; }
+    const at = 12 * Math.log2(heard.hz / LOWEST); if (s.note !== null && abs(at - s.note) < SLACK) { s.exact = ease(s.exact, at, 12); s.next = null; s.strewn = false; return s; }
+    s.held = s.next !== null && abs(at - s.next) < SLACK ? s.held + dt : 0; s.next = at; if (s.held > 0.08) { s.note = round(at); s.exact = at; s.next = null; s.strewn = false; } return s;
+  }
+  // The figure of a note on the drum. All its waves are of one length, as they are when a skin sounds one note, and each of the twelve
+  // notes has its own symmetry, with twice the petals farther out. The higher it is sung, the finer it is.
+  function voiced(exact, note) {
+    const k = ((note % 12) + 12) % 12, fold = 4 + floor(k / 2), turned = k % 2 ? PI : 0, fine = max(fold + 7, min(46, 13 + exact * 0.55)), most = fold * 4 < ORDERS ? fold * 4 : 0;
+    return [0, fine, k % 2 ? -0.9 : 0.9, 0, fold, fine, 1.3, 0, 2 * fold, fine, 1.3, turned, most, fine, most ? 2 : 0, 0];
+  }
+  const noted = (note) => ['C', 'C sharp', 'D', 'E flat', 'E', 'F', 'F sharp', 'G', 'A flat', 'A', 'B flat', 'B'][((note % 12) + 12) % 12] + ', ' + round(LOWEST * 2 ** (note / 12)) + ' Hz';
 
   // The sand of a garden, w by h dots, in three pictures. `slopes`: which way each dot faces, with the labyrinth raked and with the sand
   // bare. `facts`: in two bytes how far along the path it lies, then how much of a wall it is, and how much of it is the labyrinth's
@@ -397,6 +426,6 @@
     size: (w) => ({ across: ceil(w * 15), meters: round(length * w), minutes: max(1, round(2 * length * w / 0.6 / 60)) }),
   };
 
-  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, EDGE, SANDS, SHAPES, SHAPED, FIGURES, CALLED, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, edge, bend, unbend, frame, lane, figure, middle, rock, flow, season, litter, garden, name, named, moon, daily, anew, rings, note, bessel, chord, sand };
+  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, EDGE, SANDS, SHAPES, SHAPED, FIGURES, CALLED, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, edge, bend, unbend, frame, lane, figure, middle, EAR, pitch, attend, voiced, noted, rock, flow, season, litter, garden, name, named, moon, daily, anew, rings, note, bessel, chord, sand };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LabyrinthCore = api;
 })(typeof self !== 'undefined' ? self : this);

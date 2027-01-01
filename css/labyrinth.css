@@ -50,6 +50,7 @@ body.labyrinth .walkers-back { position: absolute; }
 #asks.is-away { opacity: 0; }
 .road { display: flex; gap: 14px; align-items: center; border-block: 1px solid var(--line); margin-bottom: 8px; }
 .road span { color: var(--soft); }
+.labyrinth .road button { flex: 1; min-height: 50px; text-align: right; text-underline-offset: 4px; }
 .road select { flex: 1; min-height: 50px; appearance: none; -webkit-appearance: none; text-align: right; text-align-last: right; padding-right: 20px; background: linear-gradient(45deg, transparent 50%, currentColor 50%) right 6px center / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 50%) right 0 center / 6px 6px no-repeat; }
 .road option { color: #2C241E; background: #F5F0E8; }
 

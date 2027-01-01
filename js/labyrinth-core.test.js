@@ -67,10 +67,32 @@ ok([['icosahedron', 12, 20, 3], ['cube', 8, 6, 4]].every(([f, a, b, n]) => { con
 const seeds = (() => { const f = C.figure('sunflower').data, c = new Map(); for (let j = 0; j < 4096; j++) { const k = f[(4096 + j) * 4], v = c.get(k) || [0, 0, 0]; v[0] += f[j * 4]; v[1] += f[j * 4 + 1]; v[2]++; c.set(k, v); } return [...c.values()].map((v) => Math.atan2(v[1], v[0])); })();
 ok(seeds.slice(20, 60).every((a, i) => { const d = ((seeds[21 + i] - a) * 180 / Math.PI + 720) % 360; return Math.abs(d - 137.508) < 1.5; }), 'each seed of the sunflower stands 137.5 degrees on from the last');
 const turns = Array.from({ length: 21 }, (_, i) => [C.middle(many[0], i, 0), C.middle(many[0], i, 1)]);
-ok(turns.every(([a, b], i) => a.drawn === (i % 2 ? 0 : 1) && b.drawn === 1 - a.drawn) && turns.slice(1).every(([a], i) => { const b = turns[i][1]; return b.drawn ? b.figure === a.figure : b.chord === a.chord; }), 'a figure and then the drum, over and over, each handed on without a jump');
+ok(turns.every(([a, b], i) => a.drawn === (i % 2 ? 0 : 1) && b.drawn === 1 - a.drawn) && turns.slice(1).every(([a], i) => { const b = turns[i][1]; return b.drawn ? b.figure === a.figure : b.chord.join() === a.chord.join(); }), 'a figure and then the drum, over and over, each handed on without a jump');
 ok(new Set(turns.map(([a]) => a.figure)).size === C.FIGURES.length, 'and whoever stays long enough sees them all');
 ok(C.FIGURES.every((f) => C.CALLED[f]) && C.SHAPES.every((s) => s === 'round' || C.SHAPED[s]), 'each has a name, and so has each outline');
 ok(many.slice(0, 60).every((g) => new Set(g.figures).size === C.FIGURES.length), 'and every garden has them all, in an order of its own');
+
+console.log('\n=== a voice ===\n');
+const RATE = 48000, sound = (f) => Float32Array.from({ length: 2048 }, (_, i) => f(i / RATE, i)), hiss = C.dice(5), noise = Array.from({ length: 2048 }, () => hiss() * 2 - 1);
+// A hum is its note and a few above it, and in a small microphone the note itself can be the quietest.
+const hum = (hz, loud, rough) => sound((t, i) => loud * (0.5 * Math.sin(2 * Math.PI * hz * t) + 0.8 * Math.sin(4 * Math.PI * hz * t + 1) + 0.5 * Math.sin(6 * Math.PI * hz * t + 2) + (rough || 0) * noise[i])), cents = (a, b) => Math.abs(1200 * Math.log2(a / b));
+ok([82, 110, 147, 196, 262, 330, 440, 523].every((hz) => cents(C.pitch(hum(hz, 0.05), RATE).hz, hz) < 15), 'a hum is heard at its own note, and not an octave away');
+ok([700, 1000, 1500, 2000].every((hz) => cents(C.pitch(sound((t) => 0.05 * Math.sin(2 * Math.PI * hz * t)), RATE).hz, hz) < 30), 'and so is a whistle');
+ok([110, 196, 330].every((hz) => cents(C.pitch(hum(hz, 0.05, 0.25), RATE).hz, hz) < 30) && cents(C.pitch(sound((t) => 0.05 * Math.sin(2 * Math.PI * 220 * t)), 44100).hz, 220 * 44100 / RATE) < 15, 'in a room that is not silent, and on any microphone');
+ok(C.pitch(new Float32Array(2048), RATE).hz === 0 && C.pitch(sound((t, i) => 0.2 * noise[i]), RATE).hz === 0 && C.pitch(sound((t) => 0.3 * Math.sin(2 * Math.PI * 27 * t)), RATE).hz === 0, 'silence, hiss and the rumble of a breath are not notes');
+const listen = (...said) => { let s = C.EAR; for (const [h, seconds] of said) for (let t = 0; t < seconds; t += 0.045) s = C.attend(s, h, 0.045); return s; }, A = { hz: 220, loud: 0.05 }, none = { hz: 0, loud: 0.001 };
+ok(listen([A, 0.5]).note === 21 && listen([A, 0.5]).level > 0.7, 'a note held for a moment counts');
+ok(listen([A, 0.045]).note === null && listen([A, 0.5], [{ hz: 440, loud: 0.05 }, 0.045]).note === 21, 'and a slip of the voice does not');
+ok(listen([A, 0.5], [{ hz: 220 * 2 ** (0.6 / 12), loud: 0.05 }, 0.5]).note === 21 && listen([A, 0.5], [{ hz: 220 * 2 ** (1 / 12), loud: 0.05 }, 0.5]).note === 22, 'it may waver without becoming the next one');
+const after = listen([A, 0.5], [none, 2]); ok(after.note === 21 && after.level < 0.02 && after.quiet > 1.8, 'when it stops, the sand lies as it was left');
+ok(listen([A, 0.5], [{ hz: 0, loud: 0.15 }, 0.5]).gust > 0.8 && listen([A, 0.5], [{ hz: 0, loud: 0.15 }, 0.5], [none, 2]).gust < 0.05 && listen([A, 3]).gust === 0 && listen([none, 3]).gust === 0, 'a breath blown on it is wind, and a note or a quiet room is not');
+const blow = [{ hz: 0, loud: 0.15 }, 0.5]; ok(!listen([A, 0.5]).strewn && listen([A, 0.5], blow, [none, 9]).strewn && !listen([A, 0.5], blow, [none, 1], [A, 0.2]).strewn, 'after it the sand stays scattered, until someone hums again');
+ok(listen([{ hz: 220, loud: 0.006 }, 0.6]).level > 0.5 && listen([{ hz: 220, loud: 0.4 }, 0.6]).level <= 1, 'a soft voice is heard as well as a strong one');
+const skin = (n) => C.voiced(n, Math.round(n)), kin = (c) => c.filter((v, i) => i % 4 !== 1).join(), twelve = Array.from({ length: 12 }, (_, i) => skin(12 + i));
+ok(new Set(twelve.map(kin)).size === 12, 'each of the twelve notes has a figure of its own');
+ok([12, 17, 20].every((n) => kin(skin(n)) === kin(skin(n + 12)) && skin(n + 12)[5] > skin(n)[5] * 1.15), 'an octave up it is the same one, only finer');
+ok(Array.from({ length: 70 }, (_, i) => skin(i)).every((c) => [1, 5, 9, 13].every((k) => c[k] === c[1]) && [0, 4, 8, 12].every((k) => c[k] < C.ORDERS && c[1] * 1.06 < C.REACH)) && skin(20.3)[5] !== skin(20)[5], 'whatever is sung can be drawn, in waves of one length, and a wavering voice makes it waver');
+ok(C.noted(21) === 'A, 220 Hz' && C.noted(12) === 'C, 131 Hz' && C.noted(18) === 'F sharp, 185 Hz', 'and each is called by its name');
 
 console.log('\n=== a finger on the path ===\n');
 const t9 = C.garden(9, 21), end = t9.path.length - 1, px = 400 / t9.W;

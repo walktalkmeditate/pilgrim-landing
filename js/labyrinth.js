@@ -16,7 +16,7 @@
 
   let g = null, s = 0, way = 1, state = 'press', rake = 0, back = 0, breath = -1, ring = -1, still = 0, idle = 0;
   let held = null, aim = null, key = 0, watching = false, press = null, pulse = null, shake = 0, drift = 0, clock = 0;
-  let today = true, given = false, whole = false, moon = 1, lean = [0, 0], want = [0, 0], paused = false, seen = true, awake = false, then = 0, night = false, inks = {}, asked = '', named = '', quietly = 0, veil = 1;
+  let today = true, given = false, whole = false, moon = 1, lean = [0, 0], want = [0, 0], paused = false, seen = true, awake = false, then = 0, night = false, inks = {}, asked = '', named = '', quietly = 0, veil = 1, ripple = 1.15;
   const calm = () => reduced.matches || paused, many = (n) => n.toLocaleString('en-US');
 
   // ---- The roads, one at a time as they come up.
@@ -71,7 +71,11 @@
   // The first has a whole breath to itself after the sand has come together.
   const stayed = (t) => max(0, t - 3) / BREATH, turning = (t) => floor(stayed(t) + 0.34);
   const swell = () => 1 + 0.05 * sin(clock / BREATH * 2 * PI);
-  function drum(dt) { if (!gl) return; const t = stayed(breath), i = floor(t); gl.drum(g, { figure: C.middle(g, i, smooth(0.66, 1, t - i)), time: clock, dt, shake, swell: swell() }); }
+  function drum(dt) {
+    if (!gl) return; const t = stayed(breath), i = floor(t), figure = C.middle(g, i, smooth(0.66, 1, t - i)), v = sung(), gust = ear ? ear.made.gust * 5 : 0;
+    // Sand moves only while the skin sounds. When the voice stops it lies where it is, and where a breath has blown it.
+    gl.drum(v ? { figure: { figure: figure.figure, chord: C.voiced(v.exact, v.note), drawn: 0 }, voice: true, firm: v.level * (1 - v.gust), time: clock, dt, shake: shake + gust, swell: 1 } : { figure, firm: ear && ear.made.strewn ? 0 : 1, time: clock, dt, shake: shake + gust, swell: swell() });
+  }
 
   const px = (p) => [(p[0] - g.left) / g.W * over.width, (g.top - p[1]) / g.W * over.width];
   const spotOf = (along) => g.path[min(g.path.length - 1, Math.round(along / STEP))];
@@ -79,7 +83,7 @@
   function lamp() {
     if (!night || state === 'bare' || state === 'press') return [0, 0, 1, 0];
     const p = spotOf(s), form = state === 'middle' ? min(1, breath / 3) : 0, flicker = calm() ? 1 : 1 + 0.05 * sin(clock * 7.3) * sin(clock * 3.1);
-    return [p[0], p[1], (2.3 + form * (1.6 + 0.9 * sin(clock / BREATH * 2 * PI))) * flicker, smooth(0, 1, rake)];
+    return [p[0], p[1], (2.3 + form * (1.6 + 0.9 * sin(clock / BREATH * 2 * PI)) + (ear ? 1.8 * ear.made.level : 0)) * flicker, smooth(0, 1, rake)];
   }
   function hat([x, y], r) {
     if (night) { const f = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * 3); f.addColorStop(0, 'rgba(255, 190, 110, .42)'); f.addColorStop(1, 'rgba(255, 170, 80, 0)'); ctx.fillStyle = f; ctx.beginPath(); ctx.arc(x, y, r * 3, 0, 7); ctx.fill(); }
@@ -90,11 +94,11 @@
   }
   function draw() {
     if (!g || !gl) return;
-    const form = state === 'middle' ? reduced.matches ? 1 : min(1, breath / 3) : back > 0 ? 1 : 0, gone = state !== 'in' && state !== 'middle', quiet = form * (1 - back), gap = press ? g.base * 0.034 : 1.15, L = light(), flame = lamp();
+    const form = state === 'middle' ? reduced.matches ? 1 : min(1, breath / 3) : back > 0 ? 1 : 0, gone = state !== 'in' && state !== 'middle', quiet = form * (1 - back), gap = press ? g.base * 0.034 : ripple, v = sung(), L = light(), flame = lamp();
     gl.draw(g, {
       night, moon: 0.55 + 0.7 * moon, season, rise: rise(), edges: whole ? 0 : 1, lamp: flame, time: clock, light: L, head: s, rake, floorRake: gone ? s > 0.01 ? s / g.L : -1 : rake, drift, swell: swell(), form, back, leaving: state === 'out', grains: !gone || s > 0.01, hush: quiet * 0.8, gap,
       dim: state === 'middle' ? 1 - 0.94 * form : back > 0 ? 0.06 + 0.94 * smooth(0.2, 1, back) : 1,
-      wave: press ? [press.at[0], press.at[1], press.rings * gap, 0.75 * press.fade] : [0, 0, quiet * g.R * 1.05 * max(...g.rim), quiet * (0.3 + 0.14 * sin(clock / BREATH * 2 * PI))],
+      wave: press ? [press.at[0], press.at[1], press.rings * gap, 0.75 * press.fade] : [0, 0, quiet * g.R * 1.05 * max(...g.rim), quiet * (v ? 0.08 + 0.26 * v.level : 0.3 + 0.14 * sin(clock / BREATH * 2 * PI))],
       ring: pulse ? [pulse.x, pulse.y, pulse.t * 3.4, max(0, 1 - pulse.t / 2.4) * 0.9] : [0, 0, 0, 0],
     });
     ctx.clearRect(0, 0, over.width, over.height); leaves.draw(ctx, { q: over.width / g.W, light: L, night, lamp: flame, edges: !whole, veil });
@@ -114,6 +118,22 @@
     for (const [m, v, lasts] of PARTIALS) { const o = air.createOscillator(), e = air.createGain(); o.frequency.value = hz * m; e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(v, t + 0.012); e.gain.exponentialRampToValueAtTime(0.0001, t + lasts); o.connect(e); e.connect(out); o.start(t); o.stop(t + lasts); }
   }
 
+  // ---- A voice. In the middle the sand can take the shape of a note. The microphone is opened only when that is asked for, what it
+  // hears is turned into a note here and forgotten, and it is let go as soon as the middle is left or the page is out of sight.
+  const Air = window.AudioContext || window.webkitAudioContext, able = !!(Air && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); let ear = null, opening = 0, waits = false;
+  async function listen() {
+    // Made while the tap still counts, or Safari would keep it silent.
+    const mine = ++opening, room = new Air(); waits = true; let stream = null;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); await room.resume(); } catch (e) { if (mine === opening) set('tell', 'It cannot hear you without the microphone. The settings your browser keeps for this page can allow it.'); }
+    if (mine === opening) waits = false;
+    if (!stream || mine !== opening || state !== 'middle') { if (stream) stream.getTracks().forEach((t) => t.stop()); room.close(); return; }
+    const reads = room.createAnalyser(); reads.fftSize = 2048; room.createMediaStreamSource(stream).connect(reads); stream.getTracks().forEach((t) => { t.onended = deafen; });
+    ear = { stream, room, reads, wave: new Float32Array(2048), due: 0, made: C.EAR }; set('tell', ''); wake();
+  }
+  function deafen() { opening++; waits = false; if (!ear) return; ear.stream.getTracks().forEach((t) => t.stop()); ear.room.close(); ear = null; wake(); }
+  function hear(dt) { ear.due += dt; if (ear.due < 0.045) return; ear.reads.getFloatTimeDomainData(ear.wave); ear.made = C.attend(ear.made, C.pitch(ear.wave, ear.room.sampleRate), ear.due); ear.due = 0; }
+  const sung = () => ear && ear.made.note !== null ? ear.made : null;
+
   // ---- Words.
   function set(id, text) { const e = $(id); if (e.textContent !== text) e.textContent = text; }
   // On the whole screen a place is named as it is reached, and the name goes again.
@@ -121,9 +141,14 @@
   function ask(text) { if (text === asked) return; asked = text; $('asks').classList.toggle('is-away', !text); if (text) $('asks').textContent = text; }
   const name = (stop) => stop[1].replace(/^(\d+) /, 'Temple $1, ');
   function tell() {
+    const sing = able && state === 'middle'; $('voice').hidden = !sing; $('way').hidden = sing; set('hears', ear ? 'Only this page hears you' : 'It can hear you here'); set('hum', ear ? 'Stop listening' : waits ? 'One moment' : 'Hum to the sand');
     if (state === 'bare') { set('place', 'Bare sand'); set('far', 'Press anywhere and hold for a slow breath. The longer you hold, the more rings.'); ask('The next one will not be this one.'); return; }
     if (state === 'press') { if (!press) return; const enough = press.rings >= C.FEW; set('place', enough ? COUNT[floor(press.rings)] + ' rings' : 'Hold'); set('far', enough ? 'Let go whenever you like.' : 'Breathe in.'); ask(''); return; }
     const road = roads[g.road], stops = road ? road.stops : [];
+    if (state === 'middle' && ear) {
+      const { note, gust, strewn } = ear.made; set('place', gust > 0.5 ? 'Wind' : strewn ? 'Scattered' : note === null ? 'Listening' : C.noted(note)); set('far', strewn || note === null ? 'Hum or whistle one long note.' : 'This is its shape. Blow, and it scatters.');
+      ask(note === null ? 'In 1885 the singer Margaret Watts Hughes sang to sand on a stretched membrane, and saw it gather into figures.' : 'Slide up slowly. An octave higher it is the same figure, only finer.'); return;
+    }
     if (state === 'middle') { const end = road && (road.loop ? stops[0] : stops[stops.length - 1]); set('place', end ? name(end) + (road.loop ? ', again' : '') : 'The middle'); set('far', (turning(breath) % 2 ? 'The middle' : C.CALLED[C.middle(g, turning(breath), 0).figure]) + '. Stay as long as you like.'); ask(!end ? '' : road.loop ? 'You are back at the first gate. Is it the same gate?' : end[2]); return; }
     if (s < 0.3 && state === 'in') {
       set('place', (today || given ? (today ? 'Today’s: ' : 'Sent to you: ') + COUNT[g.n].toLowerCase() : COUNT[g.n]) + ' rings' + (C.SHAPED[g.shape] ? ' in ' + C.SHAPED[g.shape] : ''));
@@ -138,12 +163,14 @@
   function leave() { state = 'out'; way = -1; breath = -1; back = 0.001; }
   function arrive() { state = 'middle'; breath = 0; held = aim = null; key = 0; bell(C.LOW / 2, 0.16); bell(C.LOW, 0.09, 0.2); }
   function stay(dt) {
-    const was = breath; breath += dt; drum(dt);
+    const was = breath; breath += dt; if (ear) hear(dt); drum(dt); const v = sung();
+    // The ripples around the hat are as wide as the note is low.
+    ripple += ((v ? max(0.5, 2.3 - v.exact * 0.038) : 1.15) - ripple) * (1 - exp(-dt * 3)); if (ear && ear.made.gust && !calm()) leaves.push(0, 0, g.R * 2, 20 * ear.made.gust * dt);
     // The tune of this labyrinth, once through on arrival, and then a note of it for every new figure.
-    g.seq.forEach((r, i) => { const t = 3.2 + i * 0.42; if (was < t && breath >= t) { bell(C.note(g, r), 0.07); shake = 0.5; } });
-    if (turning(breath) > turning(was)) { bell(C.note(g, g.seq[turning(breath) % g.n]), 0.08); shake = 1; }
-    if (watching && breath > BREATH * 2.9) leave();
-    return !calm() || breath < 8;
+    g.seq.forEach((r, i) => { const t = 3.2 + i * 0.42; if (was < t && breath >= t && !ear) { bell(C.note(g, r), 0.07); shake = 0.5; } });
+    if (!v && turning(breath) > turning(was)) { if (!ear)  bell(C.note(g, g.seq[turning(breath) % g.n]), 0.08); shake = 1; }
+    if (watching && breath > BREATH * 2.9 && !(ear && ear.made.quiet < 12)) leave();
+    return !calm() || breath < 8 || !!ear;
   }
   function walk(dt) {
     const pace = g.base * (aim === null ? 0.18 : 1.5) * dt, was = s, go = aim !== null ? max(-pace, min(pace, aim - s)) : key ? key * way * pace : held || watching ? way * pace : 0;
@@ -175,7 +202,7 @@
   }
   function loop(now) {
     if (!seen || !g) { awake = false; return; }
-    const dt = min(0.05, (now - then) / 1000 || 0), busy = tick(dt), there = canvas.classList.contains('is-away') ? 0 : 1; then = now;
+    const dt = min(0.05, (now - then) / 1000 || 0), busy = tick(dt); if (ear && state !== 'middle') deafen(); const there = canvas.classList.contains('is-away') ? 0 : 1; then = now;
     // What lies on the sand goes and comes with it.
     veil = calm() ? there : veil + max(-dt * 1000 / FADE, min(dt * 1000 / FADE, there - veil));
     tell(); hush(dt); draw();
@@ -198,7 +225,7 @@
     } else { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (lock) { lock.release(); lock = null; } $('watch').focus({ preventScroll: true }); }
   }
   // The browser lets go of the screen whenever the page is out of sight.
-  document.addEventListener('visibilitychange', () => { if (whole && !document.hidden) wakeful(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) deafen(); else if (whole) wakeful(); });
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && whole) watch(false); });
   const touch = (e) => { const b = over.getBoundingClientRect(); return [g.left + (e.clientX - b.left) / b.width * g.W, g.top - (e.clientY - b.top) / b.height * g.H]; };
   const follow = (at, from) => C.reach(g.path, Math.round(from / STEP), at, way) * STEP;
@@ -233,6 +260,7 @@
   });
   const release = () => { key = 0; up(); }; over.addEventListener('keyup', release); over.addEventListener('blur', release);
 
+  $('hum').onclick = () => { if (ear || waits) deafen(); else { set('tell', ''); listen(); } };
   $('watch').onclick = () => { if (g) watch(true); };
   $('bells').onclick = () => { ringing = !ringing; $('bells').classList.toggle('is-on', ringing); if (!ringing) return; air = air || new (window.AudioContext || window.webkitAudioContext)(); air.resume().then(() => bell(ring > 0 ? C.note(g, ring) : C.LOW * 2, 0.085)).catch(() => {}); };
   $('pause').onclick = () => { paused = !paused; $('pause').classList.toggle('is-on', paused); html.classList.toggle('is-still', paused); wake(); };
@@ -264,7 +292,7 @@
   canvas.addEventListener('webglcontextrestored', () => { gl = window.LabyrinthSand(canvas); if (gl && g && !(coming && !coming.same)) lay(g, true); });
   window.addEventListener('hashchange', () => { if (C.named(location.hash.slice(1))) open(); });
   new MutationObserver(dress).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
-  new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; wake(); }).observe(canvas);
+  new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (!seen) deafen(); wake(); }).observe(canvas);
   // Safari runs deferred scripts before the styles are in, when no color can be read yet.
   window.addEventListener('load', dress); dress(); new ResizeObserver(() => { clearTimeout(resting); if (shown) resting = setTimeout(fit, 180); else fit(); }).observe(canvas);
 
