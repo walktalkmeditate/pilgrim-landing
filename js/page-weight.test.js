@@ -361,7 +361,7 @@ const BASELINE_KB = {
   // (js/labyrinth-core.js 9.82), the graphics card (js/labyrinth-gl.js 7.32), the page (js/labyrinth.js 8.79, css/labyrinth.css 2.79,
   // the document 3.79), what falls from the trees (js/labyrinth-leaves.js 3.11) and the lesson with the stick (js/labyrinth-ground.js 3.14).
   // The worker reads the core again from the cache; a road is another 2 to 8 KB, one at a time.
-  'labyrinth.html':                             39.16,
+  'labyrinth.html':                             43.41,
   // The film's own page: its paper, js/film.js and css/film.css. The films (5 MB each) come only when asked for.
   'film.html':                                 6.93,
   // The year scroll. Its twelve paintings (740 KB) are pictures and load as they near the screen.

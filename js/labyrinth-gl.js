@@ -70,7 +70,7 @@
 
   // Every grain of color runs along the path like water, so each ring flows the other way from its neighbor.
   const GRAIN = [`
-    in vec4 misc; in vec2 at; out vec4 c; uniform sampler2D way; uniform vec3 pal[7]; uniform vec4 view, lamp;
+    in vec4 misc; in vec3 at; out vec4 c; uniform sampler2D way; uniform vec3 pal[7]; uniform vec4 view, lamp;
     uniform float head, span, drift, form, back, leaving, rake, time, size, night, radius;
     vec2 dir(float r) { return vec2(cos(r * 6.2832), sin(r * 6.2832)); }
     float late(float f, float r) { float t = clamp((f - r * .5) / .5, 0., 1.); return t * t * (3. - 2. * t); }
@@ -83,26 +83,35 @@
       if (gone < 0.) p += dir(r + time * .1) * exp(gone * 1.5) * .34;
       else if (leaving > .5) { float a = gone / 7.; here = a < 1. ? (1. - a) * (1. - a) : 0.; p += (dir(q + .15 * sin(time + r * 9.)) * .5 + vec2(.25 * sin(p.y * .8 + time), .55)) * gone * (.25 + .4 * r); }
       else here = f < rake && r < .3 ? .2 + .6 * pulse : 0.;
-      float m = form > 0. && back < 1. ? late(form, r) * (1. - late(back, q)) : 0.; vec2 y = at * radius;
-      p = mix(p, y, m) + dir(q + m * .6) * m * (1. - m) * 1.6; float far = length(at), nest = abs(floor(r * 7.) - 3.);
+      float m = form > 0. && back < 1. ? late(form, r) * (1. - late(back, q)) : 0.; vec2 y = at.xy * radius;
+      p = mix(p, y, m) + dir(q + m * .6) * m * (1. - m) * 1.6; float far = length(at.xy), nest = abs(floor(r * 7.) - 3.);
       vec3 t = mix(hue(f), hue(abs(fract(far * .55 + nest * .1 - time * .035 + .5) * 2. - 1.)), m);
-      glow = mix(glow, (1.08 - .1 * nest) * (.84 + .36 * pow(.5 + .5 * sin(far * 13. - time * 1.7), 2.)), m);
+      glow = mix(glow, (1.08 - .1 * nest) * (.84 + .36 * pow(.5 + .5 * sin(far * 13. - time * 1.7), 2.)) * (1. + .34 * at.z), m);
       here = mix(here, 1., m); vec2 away = p - lamp.xy; float lit = lamp.w * exp(-dot(away, away) / (lamp.z * lamp.z)); t = mix(t * (1. - .3 * lamp.w), t * vec3(1.25, 1.08, .9) + .06, lit);
       c = vec4(min(t * glow * (.9 + .2 * q), 1.), 1.) * here;
-      gl_Position = here > .01 ? vec4((p.x - view.x) / view.z * 2. - 1., (p.y - view.y) / view.w * 2. + 1., 0, 1) : vec4(2, 2, 2, 1); gl_PointSize = size * (.7 + .65 * fract(r * 5. + q));
+      gl_Position = here > .01 ? vec4((p.x - view.x) / view.z * 2. - 1., (p.y - view.y) / view.w * 2. + 1., 0, 1) : vec4(2, 2, 2, 1); gl_PointSize = size * (.7 + .65 * fract(r * 5. + q)) * (1. + .22 * at.z * m);
     }`, 'in vec4 c; out vec4 o; void main() { vec2 q = gl_PointCoord - .5; if (dot(q, q) > .25) discard; o = c; }'];
 
-  // On the drum, grains gather where the skin is still, and in six more lines nested around those, and then creep along them.
+  // On the drum, grains gather where the skin is still, and in six more lines nested around those, and then creep along them. In a
+  // figure each has a line of its own and runs along it, and a solid turns. What they keep is where they are, and how near to us.
   const DRUM = [HASH + `
-    in vec2 at; in vec4 misc; out vec2 next; uniform sampler2D bess; uniform vec4 was[3], now[3]; uniform float turn, time, grit, dt, shake, swell;
+    in vec3 at; in vec4 misc; out vec3 next; uniform sampler2D bess, lines; uniform vec4 chord[3]; uniform float drawn, solid, time, grit, dt, shake, swell;
     float J(float n, float x) { float q = min(x / ${C.REACH}. * ${C.FINE - 1}., ${C.FINE - 2}.); int i = int(q), k = int(n); return mix(texelFetch(bess, ivec2(i, k), 0).r, texelFetch(bess, ivec2(i + 1, k), 0).r, fract(q)); }
-    float f(vec2 p) { float r = length(p), a = atan(p.x, p.y), s = 0.; for (int i = 0; i < 3; i++) { float way = i == 2 ? -1. : 1.; vec4 m = was[i], n = now[i]; s += (1. - turn) * m.z * J(m.x, m.y * swell * r) * cos(m.x * (a + way * time * .035) + m.w) + turn * n.z * J(n.x, n.y * swell * r) * cos(n.x * (a + way * time * .035) + n.w); } return s; }
+    float f(vec2 p) { float r = length(p), a = atan(p.x, p.y), s = 0.; for (int i = 0; i < 3; i++) { float way = i == 2 ? -1. : 1.; vec4 m = chord[i]; s += m.z * J(m.x, m.y * swell * r) * cos(m.x * (a + way * time * .035) + m.w); } return s; }
+    mat2 turned(float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)); }
+    vec3 figure() {
+      float j = floor(misc.z * ${N}.); vec4 l = texelFetch(lines, ivec2(j, 1), 0); float x = mod(j - l.x + misc.x + time * .045 * l.y / l.z, l.y), i = floor(x);
+      vec3 p = mix(texelFetch(lines, ivec2(l.x + i, 0), 0), texelFetch(lines, ivec2(l.x + mod(i + 1., l.y), 0), 0), x - i).xyz; if (solid < .5) return vec3(turned(time * .03) * p.xy, 0);
+      p.xz = turned(time * .24) * p.xz; p.yz = turned(.5 + .3 * sin(time * .11)) * p.yz; return vec3(p.xy * 1.18 / (1.2 - .2 * p.z), p.z);
+    }
     void main() {
-      vec2 p = at; float e = .003, v0 = f(p), v = v0 - (floor(misc.z * 7.) - 3.) * .085, a = h(vec2(misc.z * 917., grit)) * 6.2832, b = h(vec2(misc.w * 613., grit + 17.));
+      vec2 p = at.xy; float e = .003, v0 = f(p), v = v0 - (floor(misc.z * 7.) - 3.) * .085, a = h(vec2(misc.z * 917., grit)) * 6.2832, b = h(vec2(misc.w * 613., grit + 17.));
       vec2 g = vec2(f(p + vec2(e, 0)) - v0, f(p + vec2(0, e)) - v0) / e; float l = length(g) + .25; g /= l;
       p -= g * clamp(v / l, -.06, .06) * (1. - exp(-dt * 6.)); p += vec2(-g.y, g.x) * dt * .05 * (.5 + misc.z) + vec2(cos(a), sin(a)) * sqrt(dt) * b * (.011 + .04 * min(abs(v), .3) + shake * .05);
-      if (b > 1. - dt * .12) p = vec2(cos(a), sin(a)) * sqrt(h(vec2(misc.w * 311., grit + 5.)));
-      float r = length(p); if (r > 1.) p *= (1. - .04 * b) / r; next = p;
+      if (b > 1. - dt * .12 * (1. - drawn)) p = vec2(cos(a), sin(a)) * sqrt(h(vec2(misc.w * 311., grit + 5.)));
+      float r = length(p); if (r > 1.) p *= (1. - .04 * b) / r;
+      vec3 to = figure(); float c = misc.w * 6.2832, pull = (1. - exp(-dt * (1.6 + 2.6 * misc.x))) * drawn; to.xy += vec2(cos(c), sin(c)) * (.011 * sqrt(fract(misc.w * 57.)) + shake * .03 * b);
+      next = vec3(mix(at.xy, p, 1. - drawn) + (to.xy - at.xy) * pull, mix(at.z * (1. - .06 * (1. - drawn)), to.z, pull));
     }`, 'void main() {}', ['next']];
 
   window.LabyrinthSand = function (canvas) {
@@ -116,8 +125,8 @@
       return { p, u };
     }
     let floor, grain, drum; try { floor = program(...FLOOR); grain = program(...GRAIN); drum = program(...DRUM); } catch (e) { if (!gl.isContextLost()) console.warn('The sand could not be drawn.', e); return null; }
-    const tex = { slopes: gl.createTexture(), facts: gl.createTexture(), rocks: gl.createTexture(), way: gl.createTexture(), bess: gl.createTexture() }, misc = gl.createBuffer(), rest = [gl.createBuffer(), gl.createBuffer()], looks = [gl.createVertexArray(), gl.createVertexArray()], moves = [gl.createVertexArray(), gl.createVertexArray()], quad = gl.createVertexArray(), hold = gl.createTransformFeedback();
-    let count = 0, turn = 0, peak = 1;
+    const tex = { slopes: gl.createTexture(), facts: gl.createTexture(), rocks: gl.createTexture(), way: gl.createTexture(), bess: gl.createTexture(), lines: gl.createTexture() }, misc = gl.createBuffer(), rest = [gl.createBuffer(), gl.createBuffer()], looks = [gl.createVertexArray(), gl.createVertexArray()], moves = [gl.createVertexArray(), gl.createVertexArray()], quad = gl.createVertexArray(), hold = gl.createTransformFeedback();
+    let count = 0, turn = 0, peak = 1, room = 1, drawn = null;
     function attribute(p, name, buffer, size) { const l = gl.getAttribLocation(p, name); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); }
     function picture(t, w, h, data, inside, format, type, filter) {
       gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, inside, w, h, 0, format, type, data);
@@ -128,27 +137,24 @@
     picture(tex.bess, C.FINE, C.ORDERS, C.bessel(), gl.R32F, gl.RED, gl.FLOAT);
 
     function lay(g, sand) {
-      const roll = C.dice(g.seed ^ 77), last = g.path.length - 1, way = new Float32Array(N * 4);
+      const roll = C.dice(g.seed ^ 77), way = new Float32Array(N * 4);
       count = Math.min(120000, Math.round(canvas.clientWidth * g.base / g.W * 150)); turn = 0;
       ['slopes', 'facts', 'rocks'].forEach((k) => picture(tex[k], sand.w, sand.h, sand[k], gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, k === 'facts' ? gl.NEAREST : gl.LINEAR)); peak = sand.peak;
-      for (let i = 0; i < N; i++) {
-        const x = i / (N - 1) * last, j = Math.min(last - 1, Math.floor(x)), f = x - j, p = g.path[j], q = g.path[j + 1], a = g.path[Math.max(0, j - 2)], b = g.path[Math.min(last, j + 3)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-        way.set([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, -(b[1] - a[1]) / d, (b[0] - a[0]) / d], i * 4);
-      }
+      for (let i = 0; i < N; i++) way.set(C.lane(g, i / (N - 1)), i * 4); room = g.R * 0.97 * Math.min(...g.rim);
       picture(tex.way, N, 1, way, gl.RGBA32F, gl.RGBA, gl.FLOAT);
-      const own = new Float32Array(count * 4), at = new Float32Array(count * 2);
-      for (let i = 0; i < count; i++) { const a = roll() * 2 * Math.PI, r = Math.sqrt(roll()); own.set([roll(), (roll() + roll() - 1) * 0.42, roll(), roll()], i * 4); at[i * 2] = r * Math.cos(a); at[i * 2 + 1] = r * Math.sin(a); }
+      const own = new Float32Array(count * 4), at = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) { const a = roll() * 2 * Math.PI, r = Math.sqrt(roll()); own.set([roll(), (roll() + roll() - 1) * 0.42, roll(), roll()], i * 4); at[i * 3] = r * Math.cos(a); at[i * 3 + 1] = r * Math.sin(a); }
       gl.bindBuffer(gl.ARRAY_BUFFER, misc); gl.bufferData(gl.ARRAY_BUFFER, own, gl.STATIC_DRAW);
       rest.forEach((b) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, at, gl.DYNAMIC_COPY); });
-      [[looks, grain], [moves, drum]].forEach(([set, by]) => set.forEach((v, i) => { gl.bindVertexArray(v); attribute(by.p, 'misc', misc, 4); attribute(by.p, 'at', rest[i], 2); }));
+      [[looks, grain], [moves, drum]].forEach(([set, by]) => set.forEach((v, i) => { gl.bindVertexArray(v); attribute(by.p, 'misc', misc, 4); attribute(by.p, 'at', rest[i], 3); }));
       gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, null);
     }
 
-    // now: { figure, turn, time, dt, shake, swell }
+    // now: { figure: what the middle holds, time, dt, shake, swell }
     function beat(g, now) {
-      const u = drum.u; gl.useProgram(drum.p); use(0, tex.bess, u.bess);
-      gl.uniform4fv(u['was[0]'], C.chord(g, now.figure)); gl.uniform4fv(u['now[0]'], C.chord(g, now.figure + 1));
-      ['turn', 'time', 'dt', 'shake', 'swell'].forEach((k) => gl.uniform1f(u[k], now[k])); gl.uniform1f(u.grit, Math.random() * 100);
+      const u = drum.u, m = now.figure; if (!drawn || drawn.name !== m.figure) { drawn = Object.assign(C.figure(m.figure), { name: m.figure }); picture(tex.lines, N, 2, drawn.data, gl.RGBA32F, gl.RGBA, gl.FLOAT); }
+      gl.useProgram(drum.p); use(0, tex.bess, u.bess); use(1, tex.lines, u.lines); gl.uniform4fv(u['chord[0]'], C.chord(g, m.chord)); gl.uniform1f(u.drawn, m.drawn); gl.uniform1f(u.solid, drawn.solid ? 1 : 0);
+      ['time', 'dt', 'shake', 'swell'].forEach((k) => gl.uniform1f(u[k], now[k])); gl.uniform1f(u.grit, Math.random() * 100);
       gl.bindVertexArray(moves[turn]); gl.enable(gl.RASTERIZER_DISCARD); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, hold); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, rest[1 - turn]);
       gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, count); gl.endTransformFeedback();
       gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.disable(gl.RASTERIZER_DISCARD); gl.bindVertexArray(null); turn = 1 - turn;
@@ -164,7 +170,7 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (now.grains) {
         u = grain.u; gl.useProgram(grain.p); use(0, tex.way, u.way); gl.bindVertexArray(looks[turn]); gl.uniform3fv(u['pal[0]'], g.colors.flat().map((v) => v / 255)); gl.uniform4f(u.view, g.left, g.top, g.W, g.H); gl.uniform4fv(u.lamp, now.lamp);
-        Object.entries({ head: now.head, span: g.L, drift: now.drift, form: now.form, back: now.back, leaving: now.leaving ? 1 : 0, rake: now.rake, time: now.time, size: Math.max(1.5, w * g.base / g.W * 0.00255), night, radius: g.R * 0.97 * (2 - now.swell) }).forEach(([k, v]) => gl.uniform1f(u[k], v));
+        Object.entries({ head: now.head, span: g.L, drift: now.drift, form: now.form, back: now.back, leaving: now.leaving ? 1 : 0, rake: now.rake, time: now.time, size: Math.max(1.5, w * g.base / g.W * 0.00255), night, radius: room * (2 - now.swell) }).forEach(([k, v]) => gl.uniform1f(u[k], v));
         gl.drawArrays(gl.POINTS, 0, count);
       }
       gl.bindVertexArray(null);

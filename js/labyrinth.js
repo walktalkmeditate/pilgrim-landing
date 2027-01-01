@@ -37,7 +37,7 @@
   function shape(garden) {
     return new Promise((done) => {
       const j = { g: garden, w: canvas.width, h: canvas.height, done }, id = ++jobs; if (!worker) { done(here(j)); return; }
-      waiting[id] = j; worker.postMessage({ id, n: garden.n, seed: garden.seed, index: garden.index, w: j.w, h: j.h });
+      waiting[id] = j; worker.postMessage({ id, n: garden.n, seed: garden.seed, index: garden.index, shape: garden.shape, w: j.w, h: j.h });
     });
   }
   const pass = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -67,8 +67,11 @@
   function light() { const d = new Date(), t = ((d.getHours() + d.getMinutes() / 60 + 18) % 24 % 12) / 12, a = PI * (0.2 + 0.6 * t) + 0.62 * sin(clock * 0.21), x = cos(a) + lean[0], y = max(0.3, sin(a)) + lean[1], l = max(0.2, long(x, y)); return [x / l, y / l]; }
   // And how steeply: low at the ends of the day or the night, so that the stones throw long shadows then.
   function rise() { const d = new Date(), t = ((d.getHours() + d.getMinutes() / 60 + 18) % 24 % 12) / 12; return 0.42 + 0.7 * sin(PI * t); }
+  // Which figure the middle holds, counted from when the sand begins to leave the one before.
+  // The first has a whole breath to itself after the sand has come together.
+  const stayed = (t) => max(0, t - 3) / BREATH, turning = (t) => floor(stayed(t) + 0.34);
   const swell = () => 1 + 0.05 * sin(clock / BREATH * 2 * PI);
-  function drum(dt) { if (!gl) return; const t = max(0, breath) / BREATH, i = floor(t); gl.drum(g, { figure: i, turn: smooth(0.66, 1, t - i), time: clock, dt, shake, swell: swell() }); }
+  function drum(dt) { if (!gl) return; const t = stayed(breath), i = floor(t); gl.drum(g, { figure: C.middle(g, i, smooth(0.66, 1, t - i)), time: clock, dt, shake, swell: swell() }); }
 
   const px = (p) => [(p[0] - g.left) / g.W * over.width, (g.top - p[1]) / g.W * over.width];
   const spotOf = (along) => g.path[min(g.path.length - 1, Math.round(along / STEP))];
@@ -91,7 +94,7 @@
     gl.draw(g, {
       night, moon: 0.55 + 0.7 * moon, season, rise: rise(), edges: whole ? 0 : 1, lamp: flame, time: clock, light: L, head: s, rake, floorRake: gone ? s > 0.01 ? s / g.L : -1 : rake, drift, swell: swell(), form, back, leaving: state === 'out', grains: !gone || s > 0.01, hush: quiet * 0.8, gap,
       dim: state === 'middle' ? 1 - 0.94 * form : back > 0 ? 0.06 + 0.94 * smooth(0.2, 1, back) : 1,
-      wave: press ? [press.at[0], press.at[1], press.rings * gap, 0.75 * press.fade] : [0, 0, quiet * g.R * 1.05, quiet * (0.3 + 0.14 * sin(clock / BREATH * 2 * PI))],
+      wave: press ? [press.at[0], press.at[1], press.rings * gap, 0.75 * press.fade] : [0, 0, quiet * g.R * 1.05 * max(...g.rim), quiet * (0.3 + 0.14 * sin(clock / BREATH * 2 * PI))],
       ring: pulse ? [pulse.x, pulse.y, pulse.t * 3.4, max(0, 1 - pulse.t / 2.4) * 0.9] : [0, 0, 0, 0],
     });
     ctx.clearRect(0, 0, over.width, over.height); leaves.draw(ctx, { q: over.width / g.W, light: L, night, lamp: flame, edges: !whole, veil });
@@ -121,9 +124,9 @@
     if (state === 'bare') { set('place', 'Bare sand'); set('far', 'Press anywhere and hold for a slow breath. The longer you hold, the more rings.'); ask('The next one will not be this one.'); return; }
     if (state === 'press') { if (!press) return; const enough = press.rings >= C.FEW; set('place', enough ? COUNT[floor(press.rings)] + ' rings' : 'Hold'); set('far', enough ? 'Let go whenever you like.' : 'Breathe in.'); ask(''); return; }
     const road = roads[g.road], stops = road ? road.stops : [];
-    if (state === 'middle') { const end = road && (road.loop ? stops[0] : stops[stops.length - 1]); set('place', end ? name(end) + (road.loop ? ', again' : '') : 'The middle'); set('far', 'The middle. Stay as long as you like.'); ask(!end ? '' : road.loop ? 'You are back at the first gate. Is it the same gate?' : end[2]); return; }
+    if (state === 'middle') { const end = road && (road.loop ? stops[0] : stops[stops.length - 1]); set('place', end ? name(end) + (road.loop ? ', again' : '') : 'The middle'); set('far', (turning(breath) % 2 ? 'The middle' : C.CALLED[C.middle(g, turning(breath), 0).figure]) + '. Stay as long as you like.'); ask(!end ? '' : road.loop ? 'You are back at the first gate. Is it the same gate?' : end[2]); return; }
     if (s < 0.3 && state === 'in') {
-      set('place', (today || given ? (today ? 'Today’s: ' : 'Sent to you: ') + COUNT[g.n].toLowerCase() : COUNT[g.n]) + ' rings');
+      set('place', (today || given ? (today ? 'Today’s: ' : 'Sent to you: ') + COUNT[g.n].toLowerCase() : COUNT[g.n]) + ' rings' + (C.SHAPED[g.shape] ? ' in ' + C.SHAPED[g.shape] : ''));
       set('far', g.old ? 'This is the one on the coins of Knossos. It is one of 42 with seven rings.' : 'One of ' + many(g.of) + ' ways to wind them' + (road ? ', with ' + many(road.km) + ' km of road inside.' : '.') + (today ? ' Everyone who comes today walks this one.' : given ? ' It is the very one they had.' : ''));
       ask('Put a finger on the red hat and trace the path, or press anywhere and hold. Where you stop, the place will ask you something.'); return;
     }
@@ -138,8 +141,8 @@
     const was = breath; breath += dt; drum(dt);
     // The tune of this labyrinth, once through on arrival, and then a note of it for every new figure.
     g.seq.forEach((r, i) => { const t = 3.2 + i * 0.42; if (was < t && breath >= t) { bell(C.note(g, r), 0.07); shake = 0.5; } });
-    const figure = (t) => floor(t / BREATH + 0.34); if (figure(breath) > figure(was)) { bell(C.note(g, g.seq[figure(breath) % g.n]), 0.08); shake = 1; }
-    if (watching && breath > BREATH * 2.6) leave();
+    if (turning(breath) > turning(was)) { bell(C.note(g, g.seq[turning(breath) % g.n]), 0.08); shake = 1; }
+    if (watching && breath > BREATH * 2.9) leave();
     return !calm() || breath < 8;
   }
   function walk(dt) {
@@ -266,5 +269,5 @@
   window.addEventListener('load', dress); dress(); new ResizeObserver(() => { clearTimeout(resting); if (shown) resting = setTimeout(fit, 180); else fit(); }).observe(canvas);
 
   // For the link card (scripts/render-og-labyrinth.html): one garden, held still, so far along.
-  window.Labyrinth = { async show(n, seed, index, along, when) { if (when) { season = when; leaves = window.LabyrinthLeaves(when); } today = false; press = null; await lay(C.garden(n, seed, index)); seen = false; veil = rake = 1; s = along * g.L; for (let i = 0; i < 40; i++) { clock += 0.03; drift += 0.045 / g.L; } tell(); draw(); } };
+  window.Labyrinth = { async show(n, seed, index, along, when, shape) { if (when) { season = when; leaves = window.LabyrinthLeaves(when); } today = false; press = null; await lay(C.garden(n, seed, index, shape)); seen = false; veil = rake = 1; s = along * g.L; for (let i = 0; i < 40; i++) { clock += 0.03; drift += 0.045 / g.L; } tell(); draw(); } };
 })();

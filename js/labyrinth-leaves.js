@@ -36,7 +36,7 @@
     function push(x, y, reach, force) { for (const q of all) { const dx = q.x - x, dy = q.y - y, d = long(dx, dy) || 1; if (q.z || d > reach) continue; const f = force * (1 - d / reach) / d; q.vx += dx * f; q.vy += dy * f; } }
     // Another one lets go: somewhere in view, and not onto the path.
     function fall() {
-      for (let i = 0; i < 12; i++) { const x = g.left + Math.random() * g.W, y = g.top - Math.random() * g.H; if (long(x, y) < g.R + 0.5) continue; all.push({ x, y, turn: Math.random() * 7, size: 0.8 + Math.random() * 0.45, tone: floor(Math.random() * 3), z: 1, vx: 0, vy: 0, age: 0, stays: false, sway: Math.random() * 7 }); return; }
+      for (let i = 0; i < 12; i++) { const x = g.left + Math.random() * g.W, y = g.top - Math.random() * g.H; if (long(...C.unbend(g, x, y)) < g.R + 0.5) continue; all.push({ x, y, turn: Math.random() * 7, size: 0.8 + Math.random() * 0.45, tone: floor(Math.random() * 3), z: 1, vx: 0, vy: 0, age: 0, stays: false, sway: Math.random() * 7 }); return; }
     }
     function step(dt) {
       if (!g) return; clock += dt; if ((due -= dt) < 0) { due = kind.every * (0.5 + Math.random()); fall(); }

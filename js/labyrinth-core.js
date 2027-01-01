@@ -94,11 +94,49 @@
   // within EDGE of the sides, the top and the foot.
   const EDGE = [0.1, 0.07, 0.09], edge = (x, y) => smooth(0, EDGE[0], x) * smooth(0, EDGE[0], 1 - x) * smooth(0, EDGE[1], y) * smooth(0, EDGE[2], 1 - y);
 
-  // What is in view on a screen of this shape (its width over its height): the labyrinth and its door in the middle, and however much
-  // bare sand there is room for around them.
+  // The outlines, as how far out the rim lies in each direction, the door being below. All of them are drawn with a compass and a
+  // straightedge, except the lotus.
+  const AROUND = 720, sides = (n, at) => (a) => { const w = PI / n, d = ((a - at) % (2 * w) + 2 * w) % (2 * w); return 1 / cos(d - w); }, from = (n, at, f) => (a) => { let m = 0; for (let i = 0; i < n; i++) m = max(m, f(a - at - i * 2 * PI / n)); return m; };
+  const flat = (n) => -PI / 2 - PI / n, RIMS = {
+    round: () => 1, octagon: sides(8, flat(8)), hexagon: sides(6, flat(6)), pentagon: sides(5, flat(5)), diamond: sides(4, -PI / 2),
+    // Two squares, one turned an eighth of the way around.
+    star: (a) => max(sides(4, -PI / 2)(a), sides(4, flat(4))(a)),
+    lotus: (a) => { const d = ((a + PI / 2) / (2 * PI) * 12 % 1 + 1) % 1; return 1 + 0.17 * (1 - abs(d * 2 - 1)) ** 0.72; },
+    quatrefoil: from(4, PI / 4, (d) => { const c = 0.5 * cos(d), q = 0.62 * 0.62 - 0.25 * sin(d) ** 2; return q < 0 ? 0 : c + sqrt(q); }),
+    // Six circles through the middle of a seventh.
+    seed: from(6, PI / 6, (d) => 2 * cos(d)),
+    // Where two circles cross, each through the other's middle.
+    vesica: (a) => sqrt(1 - 0.25 * sin(a) ** 2) - 0.5 * abs(cos(a)),
+  };
+  const SHAPED = { octagon: 'an octagon', hexagon: 'a hexagon', pentagon: 'a pentagon', diamond: 'a square', star: 'an eight-pointed star', lotus: 'a lotus', quatrefoil: 'a quatrefoil', seed: 'the Seed of Life', vesica: 'a vesica' };
+  const SHAPES = Object.keys(RIMS), GENTLE = ['round', 'octagon', 'hexagon', 'lotus', 'seed'];
+  // The rim all the way around, its corners a little rounded as a rake would leave them, holding as much sand as a circle of 1.
+  function rimOf(shape) {
+    const raw = Float64Array.from({ length: AROUND }, (_, i) => RIMS[shape](i / AROUND * 2 * PI)), soft = raw.map((_, i) => { let s = 0, w = 0; for (let k = -9; k <= 9; k++) { const g = exp(-k * k / 24); s += g * raw[(i + k + AROUND) % AROUND]; w += g; } return s / w; });
+    const even = sqrt(soft.reduce((a, v) => a + v * v, 0) / AROUND); return soft.map((v) => v / even);
+  }
+  const rimAt = (g, a) => { const x = (a / (2 * PI) % 1 + 1) % 1 * AROUND, i = floor(x) % AROUND, f = x - floor(x); return g.rim[i] * (1 - f) + g.rim[(i + 1) % AROUND] * f; };
+  // Every ring is the rim drawn smaller, so the path is worked out on a circle and then bent to the shape. Outside, the bend wears off.
+  const held = (g, r) => smooth(2.6 * g.R, g.R + 1, r);
+  function bend(g, x, y) { const k = 1 + (rimAt(g, Math.atan2(y, x)) - 1) * held(g, long(x, y)); return [x * k, y * k]; }
+  function unbend(g, x, y) {
+    const d = long(x, y); if (!d || g.shape === 'round') return [x, y]; const rim = rimAt(g, Math.atan2(y, x)); let r = d / rim;
+    if (r > g.R + 1 && d > 2.6 * g.R) return [x, y]; if (r > g.R + 1) for (let i = 0; i < 7; i++) r += (d / (1 + (rim - 1) * held(g, r)) - r) * 0.8;
+    return [x * r / d, y * r / d];
+  }
+
+  // What is in view on a screen of this shape (its width over its height): the labyrinth, its door and the stones beside it in the
+  // middle, and however much bare sand there is room for around them.
   function frame(g, aspect) {
     const tall = g.base * TALL; g.W = max(g.base, tall * aspect); g.H = g.W / aspect;
-    g.left = -g.W / 2; g.top = g.R + 1.35 + (g.H - tall) / 2; return g;
+    g.left = -g.W / 2; g.top = g.up + (g.H - g.up - g.foot) / 2; return g;
+  }
+  // How much room it needs: above and below the middle, and across.
+  function measure(g) {
+    const R = g.R, near = (g.groups || []).slice(0, 2).flatMap((q) => q.stones); let across = 0; g.up = 0; g.foot = 0;
+    g.rim.forEach((k, i) => { const a = i / AROUND * 2 * PI, x = abs(cos(a)) * k * R + 1.3, y = sin(a) * k * R; across = max(across, x); g.up = max(g.up, y + 1.3); g.foot = max(g.foot, 1.5 + 0.1 * R - y); });
+    for (const s of near) { across = max(across, abs(s.x) + s.r + 0.1); g.up = max(g.up, s.y + s.r + 0.1); g.foot = max(g.foot, s.r + 0.1 - s.y); }
+    g.base = max(2 * across, (g.up + g.foot) / TALL); frame(g, 1 / TALL);
   }
 
   // Value noise from a table, the same every time.
@@ -125,20 +163,26 @@
   // Stones stand in groups, one tall and its companions, each group in a bed of moss. Two are beside the labyrinth, and four more stand
   // out where only a wide or a tall screen looks.
   function plant(g, roll) {
-    g.groups = []; const R = g.R, side = roll() < 0.5 ? 1 : -1, a = 0.74 + roll() * 0.12;
-    const group = (x, y, r, more, away, apart) => {
+    const R = g.R, side = roll() < 0.5 ? 1 : -1; g.groups = [];
+    // Clear of the labyrinth, whatever its outline.
+    const clear = (x, y, r) => { const a = Math.atan2(y, x); let k = 0; for (let i = -8; i <= 8; i++) k = max(k, rimAt(g, a + i * 0.035)); const d = long(x, y), want = (R + 0.3) * k + r; return d < want ? [x * want / d, y * want / d] : [x, y]; };
+    const group = (x, y, r, more, away, apart, near) => {
       const stones = [quarry(x, y, r, roll)];
-      for (let j = 0; j < more; j++) { const t = away + (more > 1 ? j - (more - 1) / 2 : roll() < 0.5 ? 0.5 : -0.5) * apart + (roll() - 0.5) * 0.4, small = r * (0.42 + roll() * 0.25), d = r + small * (0.75 + roll() * 0.3); stones.push(quarry(x + d * cos(t), y + d * sin(t), small, roll)); }
-      // Those beside the labyrinth are drawn in far enough to be whole in the picture.
-      if (!g.groups[1]) { const v = frame(g, 1 / TALL), room = (s, lo, hi) => [lo + s.r + 0.08, hi - s.r - 0.08]; for (const s of stones) { const [a, b] = room(s, v.left, v.left + v.W), [c, e] = room(s, v.top - v.H, v.top); s.x = min(b, max(a, s.x)); s.y = min(e, max(c, s.y)); } }
+      for (let j = 0; j < more; j++) {
+        const t = away + (more > 1 ? j - (more - 1) / 2 : roll() < 0.5 ? 0.5 : -0.5) * apart + (roll() - 0.5) * 0.4, small = r * (0.42 + roll() * 0.25), d = r + small * (0.75 + roll() * 0.3), at = [x + d * cos(t), y + d * sin(t)], [a, b] = near ? clear(at[0], at[1], small) : at;
+        stones.push(quarry(a, b, small, roll));
+      }
       const moss = r * (0.22 + roll() * 0.14), mx = stones.reduce((m, s) => m + s.x, 0) / stones.length, my = stones.reduce((m, s) => m + s.y, 0) / stones.length;
       g.groups.push({ x: mx, y: my, moss, r: max(...stones.map((s) => long(s.x - mx, s.y - my) + s.r)) + moss, stones });
     };
-    const r = (0.145 + roll() * 0.03) * R, out = R + 0.35 + r * 1.18; group(side * out * sin(a) * 1.03, -out * cos(a) * 1.05, r, 1 + floor(roll() * 2), side > 0 ? -PI / 4 : -3 * PI / 4, 3.7);
-    const r2 = (0.08 + roll() * 0.04) * R, out2 = R + 0.35 + r2 * 1.25; group(-side * out2 * sin(0.8) * 1.05, out2 * cos(0.8) * 1.05, r2, floor(roll() * 2), side > 0 ? 3 * PI / 4 : PI / 4, 3.7);
-    for (const [x, y] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) { const far = (1.58 + roll() * 0.3) * R, by = (roll() - 0.5) * 1.1 * R, aside = (roll() < 0.5 ? -1 : 1) * (0.72 + roll() * 0.2) * R; group(x ? x * far : aside, y ? y * far : by, (0.12 + roll() * 0.07) * R, 1 + floor(roll() * 3), roll() * 2 * PI, 1.7);
+    // One group low on one side of the door, and a smaller one high on the other side.
+    const corner = (a, r, more) => { const [x, y] = clear(cos(a) * R * 0.5, sin(a) * R * 0.5, r * 1.1); group(x, y, r, more, a, 3.7, true); };
+    corner(-PI / 2 + side * (0.74 + roll() * 0.12), (0.145 + roll() * 0.03) * R, 1 + floor(roll() * 2)); corner(PI / 2 + side * 0.8, (0.08 + roll() * 0.04) * R, floor(roll() * 2));
+    measure(g);
+    for (const [x, y] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) {
+      const far = (1.58 + roll() * 0.3) * R, by = (roll() - 0.5) * 1.1 * R, aside = (roll() < 0.5 ? -1 : 1) * (0.72 + roll() * 0.2) * R; group(x ? x * far : aside, y ? y * far : by, (0.12 + roll() * 0.07) * R, 1 + floor(roll() * 3), roll() * 2 * PI, 1.7);
       // Far enough out not to peek into the ordinary picture.
-      const q = g.groups[g.groups.length - 1], v = frame(g, 1 / TALL), dx = x * max(0, v.W / 2 + 0.2 - (abs(q.x) - q.r)), dy = y > 0 ? max(0, v.top + 0.2 - (q.y - q.r)) : y < 0 ? -max(0, q.y + q.r - (v.top - v.H) + 0.2) : 0;
+      const q = g.groups[g.groups.length - 1], dx = x * max(0, g.W / 2 + 0.2 - (abs(q.x) - q.r)), dy = y > 0 ? max(0, g.top + 0.2 - (q.y - q.r)) : y < 0 ? -max(0, q.y + q.r - (g.top - g.H) + 0.2) : 0;
       for (const s of [q, ...q.stones]) { s.x += dx; s.y += dy; }
     }
     g.stones = g.groups.flatMap((q) => q.stones);
@@ -160,19 +204,28 @@
     const roll = dice(g.seed ^ 5150), out = [];
     while (out.length < FALLEN[when]) {
       const near = roll() < 0.62, q = g.groups[floor(roll() * g.groups.length)], t = roll() * 2 * PI, d = near ? q.r * (0.55 + roll() * 0.9) : g.R * (1.08 + roll() * 1.1), x = (near ? q.x : 0) + d * cos(t), y = (near ? q.y : 0) + d * sin(t);
-      if (long(x, y) < g.R + 0.45) continue; out.push({ x, y, turn: roll() * 2 * PI, size: 0.8 + roll() * 0.45, tone: floor(roll() * 3) });
+      if (long(...unbend(g, x, y)) < g.R + 0.45) continue; out.push({ x, y, turn: roll() * 2 * PI, size: 0.8 + roll() * 0.45, tone: floor(roll() * 3) });
     }
     return out;
   }
 
   // One garden: the labyrinth, its stones, its colors, its tune, and the road that is wound into it.
-  function garden(n, seed, index) {
+  // `plan` is its path on a circle, and `path` the same path on its shape.
+  function garden(n, seed, index, shape) {
     const roll = dice(seed), all = windings(n), pick = (list) => list[floor(roll() * list.length)], first = floor(roll() * all.length), seq = all[index === undefined ? first : index];
     const g = Object.assign(wind(seq, roll() < 0.5), { seq, seed, index, of: all.length, old: seq.join() === '3,2,1,4,7,6,5' });
     g.road = g.born = pick(ROADS); g.colors = pick(PALETTES); g.tuning = pick(TUNINGS); g.fold = 4 + floor(roll() * 6);
-    g.L = (g.path.length - 1) * STEP; g.base = 2 * g.R + 2.7; frame(g, 1 / TALL);
+    // Many rings make a narrow path, and only the gentler outlines leave room on it for a finger.
+    const chance = pick(n > 8 ? GENTLE : SHAPES); g.shape = shape || chance; g.rim = rimOf(g.shape);
+    g.plan = g.path; g.path = g.plan.map(([x, y]) => bend(g, x, y)); g.L = (g.path.length - 1) * STEP;
     plant(g, roll); g.tint = floor(roll() * SANDS); g.runs = roll() * PI;
+    g.figures = FIGURES.slice(); for (let i = g.figures.length - 1; i > 0; i--) { const k = floor(roll() * (i + 1)); [g.figures[i], g.figures[k]] = [g.figures[k], g.figures[i]]; }
     return g;
+  }
+  // The path at a part of its length: where its middle is, and which way and how far its width reaches there.
+  function lane(g, f) {
+    const last = g.plan.length - 1, x = f * last, j = min(last - 1, floor(x)), e = x - j, p = g.plan[j], q = g.plan[j + 1], a = g.plan[max(0, j - 2)], b = g.plan[min(last, j + 3)], d = long(b[0] - a[0], b[1] - a[1]) || 1, X = p[0] + (q[0] - p[0]) * e, Y = p[1] + (q[1] - p[1]) * e, nx = -(b[1] - a[1]) / d * 0.4, ny = (b[0] - a[0]) / d * 0.4;
+    const at = bend(g, X, Y), l = bend(g, X + nx, Y + ny), r = bend(g, X - nx, Y - ny); return [at[0], at[1], (l[0] - r[0]) / 0.8, (l[1] - r[1]) / 0.8];
   }
 
   // A garden's name, short enough for a link, and the garden a name belongs to as [rings, number, road], or null.
@@ -208,48 +261,99 @@
     return [0, 11 + roll() * 9, 0.55 + roll() * 0.6, 0, fold, fold + 10 + roll() * 13, 1, 0, fine, fine + 6 + roll() * 15, 0.6 + roll() * 0.8, turned];
   }
 
+  // The figures that the sand gathers into between those of the drum: circles, polygons and solids, all inside a circle of 1. Each is
+  // GRAINS points on closed lines, [x, y, z, 0], and then for each point [where its line begins, how many points it has, its length, 0].
+  const GRAINS = 4096, GOLD = (1 + sqrt(5)) / 2, FIGURES = ['seed', 'flower', 'fruit', 'vesica', 'torus', 'sunflower', 'star', 'tetrahedron', 'cube', 'icosahedron'], SOLIDS = ['tetrahedron', 'cube', 'icosahedron'];
+  const CALLED = {
+    seed: 'The Seed of Life', flower: 'The Flower of Life', fruit: 'Metatron’s Cube', vesica: 'The vesica, where two circles meet', torus: 'A torus', sunflower: 'The golden angle, as a sunflower keeps it',
+    star: 'A star of twelve points', tetrahedron: 'Two tetrahedra, one in the other', cube: 'An octahedron in a cube', icosahedron: 'A dodecahedron in an icosahedron',
+  };
+  const ringOf = (x, y, r) => Array.from({ length: 73 }, (_, i) => [x + r * cos(i * PI / 36), y + r * sin(i * PI / 36), 0]), six = (d, turn) => Array.from({ length: 6 }, (_, i) => [d * cos(i * PI / 3 + turn), d * sin(i * PI / 3 + turn)]);
+  // A straight line is walked there and back.
+  const bar = (a, b) => [a, b, a].map((p) => [p[0], p[1], p[2] || 0]), gon = (n, step, r, turn) => { const out = []; let i = 0; do { const a = i * 2 * PI / n + turn; out.push([r * cos(a), r * sin(a), 0]); i = (i + step) % n; } while (i); out.push(out[0]); return out; };
+  // All the edges of a solid, from its corners set on a ball of this size: the pairs that stand closest together.
+  function solid(corners, size) {
+    const c = corners.map((p) => { const d = Math.hypot(...p); return p.map((v) => v / d * size); }), gapOf = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); let least = 9; const out = [];
+    for (let i = 0; i < c.length; i++) for (let j = 0; j < i; j++) least = min(least, gapOf(c[i], c[j])); for (let i = 0; i < c.length; i++) for (let j = 0; j < i; j++) if (gapOf(c[i], c[j]) < least * 1.01) out.push(bar(c[i], c[j])); return out;
+  }
+  const signs = (f) => [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => f(a, b))), BOX = signs((a, b) => [[a, b, -1], [a, b, 1]]), EIGHT = [0, 1, 2].flatMap((k) => [-1, 1].map((s) => [0, 1, 2].map((i) => i === k ? s : 0)));
+  const TWENTY = signs((a, b) => [[0, a, b * GOLD], [a, b * GOLD, 0], [b * GOLD, 0, a]]), TWELVE = BOX.concat(signs((a, b) => [[0, a / GOLD, b * GOLD], [a / GOLD, b * GOLD, 0], [b * GOLD, 0, a / GOLD]])), FOUR = BOX.filter((p) => p[0] * p[1] * p[2] > 0);
+  const DRAWN = {
+    seed: () => [[0, 0], ...six(0.5, PI / 6)].map(([x, y]) => ringOf(x, y, 0.5)).concat([ringOf(0, 0, 1)]),
+    flower: () => [[0, 0], ...six(0.313, PI / 6), ...six(0.626, PI / 6), ...six(0.313 * sqrt(3), 0)].map(([x, y]) => ringOf(x, y, 0.313)).concat([ringOf(0, 0, 0.945), ringOf(0, 0, 1)]),
+    fruit: () => { const at = [[0, 0], ...six(0.4, PI / 2), ...six(0.8, PI / 2)]; return at.map(([x, y]) => ringOf(x, y, 0.2)).concat(at.flatMap((a, i) => at.slice(0, i).map((b) => bar(a, b)))); },
+    vesica: () => [1, 0.72, 0.44].flatMap((k) => [-1, 1].map((s) => ringOf(s * k / 3, 0, k * 2 / 3))).concat([ringOf(0, 0, 1)]),
+    torus: () => Array.from({ length: 16 }, (_, i) => ringOf(0.5 * cos(i * PI / 8), 0.5 * sin(i * PI / 8), 0.5)),
+    sunflower: () => Array.from({ length: 144 }, (_, i) => { const r = 0.965 * sqrt((i + 0.5) / 144), a = i * PI * (3 - sqrt(5)); return ringOf(r * cos(a), r * sin(a), 0.016 + 0.017 * r); }),
+    star: () => [gon(12, 5, 1, PI / 12), ...[0, 1, 2, 3].map((i) => gon(4, 1, 0.72, i * PI / 8)), ringOf(0, 0, 1), ringOf(0, 0, 0.26)],
+    tetrahedron: () => solid(FOUR, 1).concat(solid(FOUR.map((p) => p.map((v) => -v)), 1)),
+    // The cube and the eight faces inside it, and the icosahedron with its dodecahedron.
+    cube: () => solid(BOX, 1).concat(solid(EIGHT, 1 / sqrt(3))),
+    icosahedron: () => solid(TWENTY, 1).concat(solid(TWELVE, 0.795)),
+  };
+  function figure(name) {
+    // A line walked there and back has its grains twice over, so beside one of those a circle is given more.
+    const lines = DRAWN[name](), much = (l) => name === 'fruit' && l.length > 3 ? 2.6 : 1, lengths = lines.map((l) => l.reduce((s, p, i) => i ? s + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1], p[2] - l[i - 1][2]) : 0, 0)), all = lines.reduce((s, l, k) => s + lengths[k] * much(l), 0), data = new Float32Array(GRAINS * 8); let from = 0, past = 0;
+    lines.forEach((l, k) => {
+      past += lengths[k] * much(l); const end = k === lines.length - 1 ? GRAINS : round(past / all * GRAINS), n = end - from; let i = 1, before = 0, step = Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1], l[1][2] - l[0][2]);
+      for (let j = 0; j < n; j++) {
+        const at = j / n * lengths[k]; while (before + step < at && i < l.length - 1) { before += step; i++; step = Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1], l[i][2] - l[i - 1][2]); }
+        const f = step ? (at - before) / step : 0; data.set([0, 1, 2].map((c) => l[i - 1][c] + (l[i][c] - l[i - 1][c]) * f), (from + j) * 4); data.set([from, n, lengths[k], 0], (GRAINS + from + j) * 4);
+      }
+      from = end;
+    });
+    return { data, solid: SOLIDS.includes(name) };
+  }
+
+  // What the middle holds at one turn of the breath after another: a figure first, and then always one of the drum's in between.
+  // `drawn` is how much of it is the figure, when so much of the turn to the next has been made.
+  const middle = (g, i, turn) => ({ figure: g.figures[ceil(i / 2) % g.figures.length], chord: floor(i / 2), drawn: i % 2 ? turn : 1 - turn });
+
   // The sand of a garden, w by h dots, in three pictures. `slopes`: which way each dot faces, with the labyrinth raked and with the sand
   // bare. `facts`: in two bytes how far along the path it lies, then how much of a wall it is, and how much of it is the labyrinth's
   // and not the open sand's. `rocks`: which way the stone there faces, how high it is out of g.peak, and how much moss.
   function sand(g, w, h) {
     frame(g, w / h);
-    const N = w * h, q = w / g.W, P = g.path, last = P.length - 1, near = new Float32Array(N).fill(9), other = new Float32Array(N).fill(9), when = new Uint16Array(N);
+    const N = w * h, q = w / g.W, P = g.plan, last = P.length - 1, half = g.R + 2.6, G = ceil(2 * half * q) + 2, near = new Float32Array(G * G).fill(9), other = new Float32Array(G * G).fill(9), when = new Uint16Array(G * G);
+    // How near the path is to each place, on the circle; the picture looks each of its dots up there.
     const stamp = (by, act) => {
       for (let i = 0; i < P.length; i += by) {
         // Across one wall, and from the outermost ring as far as its ripples go.
-        const reach = (long(P[i][0], P[i][1]) > g.R - 0.9 ? 1.5 : 1.05) * q, X = (P[i][0] - g.left) * q, Y = (g.top - P[i][1]) * q, foot = min(h - 1, floor(Y + reach));
-        for (let y = max(0, ceil(Y - reach)); y <= foot; y++) { const dy = y - Y, e = sqrt(reach * reach - dy * dy), end = min(w - 1, floor(X + e)); for (let x = max(0, ceil(X - e)), j = y * w + x; x <= end; x++, j++) act(j, long(x - X, dy) / q, i); }
+        const reach = (long(P[i][0], P[i][1]) > g.R - 0.9 ? 1.5 : 1.05) * q, X = (P[i][0] + half) * q, Y = (half - P[i][1]) * q, foot = min(G - 1, floor(Y + reach));
+        for (let y = max(0, ceil(Y - reach)); y <= foot; y++) { const dy = y - Y, e = sqrt(reach * reach - dy * dy), end = min(G - 1, floor(X + e)); for (let x = max(0, ceil(X - e)), j = y * G + x; x <= end; x++, j++) act(j, long(x - X, dy) / q, i); }
       }
     };
     stamp(2, (j, d, i) => { if (d < near[j]) { near[j] = d; when[j] = i; } });
     stamp(3, (j, d, i) => { if (d < other[j] && abs(i - when[j]) > 1.7 / STEP) other[j] = d; });
     // The open sand is raked as the outermost ring passes it: for each direction, where on that ring.
-    const AROUND = 720, by = new Int32Array(AROUND).fill(-1), turnOf = (x, y) => floor((Math.atan2(y, x) / (2 * PI) + 1) * AROUND) % AROUND;
+    const by = new Int32Array(AROUND).fill(-1), turnOf = (x, y) => floor((Math.atan2(y, x) / (2 * PI) + 1) * AROUND) % AROUND;
     P.forEach(([x, y], i) => { const r = long(x, y); if (r > g.R - 0.9 && r < g.R) by[turnOf(x, y)] = i; });
     for (let k = 0; k < AROUND; k++) for (let d = 1; by[k] < 0 && d < AROUND; d++) { const a = by[(k + d) % AROUND], b = by[(k - d + AROUND) % AROUND]; if (d < 60 && a >= 0) by[k] = a; else if (b >= 0) by[k] = b; }
 
-    const row = g.R * 0.047, cs = cos(g.runs), sn = sin(g.runs), alone = g.groups.map((e) => [e.x * cs + e.y * sn, e.y * cs - e.x * sn, e.r + row * 2.2]), all = alone.concat([[0, 0, g.R + 0.25]]), peak = g.peak = max(...g.stones.map((s) => s.high)) * 1.25;
+    const row = g.R * 0.047, cs = cos(g.runs), sn = sin(g.runs), alone = g.groups.map((e) => [e.x * cs + e.y * sn, e.y * cs - e.x * sn, e.r + row * 2.2]), all = g.groups.map((e) => { const [x, y] = unbend(g, e.x, e.y); return [x * cs + y * sn, y * cs - x * sn, e.r + row * 2.2]; }).concat([[0, 0, g.R + 0.25]]), peak = g.peak = max(...g.stones.map((s) => s.high)) * 1.25;
     const line = (v) => (0.5 + 0.5 * cos(2 * PI * v / row)) ** 1.5 * 2 - 1;
-    const raked = new Float32Array(N), bare = new Float32Array(N), high = new Float32Array(N), wall = new Uint8Array(N), ours = new Uint8Array(N), moss = new Uint8Array(N);
+    const raked = new Float32Array(N), bare = new Float32Array(N), high = new Float32Array(N), wall = new Uint8Array(N), ours = new Uint8Array(N), moss = new Uint8Array(N), order = new Uint16Array(N);
     for (let y = 0, j = 0; y < h; y++) for (let x = 0; x < w; x++, j++) {
-      const X = g.left + x / q, Y = g.top - y / q, r = long(X, Y), d = near[j], out = r - g.R, hand = row * 0.5 * (noise(X / row / 9, Y / row / 9) - 0.5), crumb = row * 0.05 * (noise(X / row * 4.5, Y / row * 4.5) - 0.5);
+      const X = g.left + x / q, Y = g.top - y / q, [cx, cy] = unbend(g, X, Y), r = long(cx, cy), out = r - g.R, hand = row * 0.5 * (noise(X / row / 9, Y / row / 9) - 0.5), crumb = row * 0.05 * (noise(X / row * 4.5, Y / row * 4.5) - 0.5);
       // Lines that spread apart are cut deeper, so that they still show.
-      const deep = (c) => line(c[0] + hand) / max(0.42, min(1.9, c[1])); const U = X * cs + Y * sn, V = Y * cs - X * sn; let still = deep(current(alone, U, V)), open = deep(current(all, U, V)), ring = 9, bed = 0, round = 0;
+      const deep = (c) => line(c[0] + hand) / max(0.42, min(1.9, c[1])); let still = deep(current(alone, X * cs + Y * sn, Y * cs - X * sn)), open = deep(current(all, cx * cs + cy * sn, cy * cs - cx * sn)), ring = 9, bed = 0, about = 0;
       for (const e of g.groups) {
-        const off = long(X - e.x, Y - e.y) - e.r - row * 2.2; if (off > row * 2) continue; round = max(round, smooth(row * 0.5, -row * 0.5, off));
+        const off = long(X - e.x, Y - e.y) - e.r - row * 2.2; if (off > row * 2) continue; about = max(about, smooth(row * 0.5, -row * 0.5, off));
         let edge = 9; for (const s of e.stones) { const a = X - s.x, b = Y - s.y; edge = min(edge, long(a, b) - s.r * 0.86); high[j] = max(high[j], rock(s, a, b)); }
         const grown = e.moss * (0.45 + 1.1 * noise(X / e.moss * 1.3 + 7, Y / e.moss * 1.3)); bed = max(bed, smooth(grown, grown * 0.7, edge)); ring = min(ring, (edge - e.moss) / row);
       }
       // Rings follow the outline of the stones, out to where the water begins.
-      if (round || ring < 2.6) { const k = max(round, smooth(2.6, 1.9, ring)), v = (0.5 + 0.5 * cos(2 * PI * ring)) ** 1.5 * 2 - 1; still += (v - still) * k; open += (v - open) * k; }
+      if (about || ring < 2.6) { const k = max(about, smooth(2.6, 1.9, ring)), v = (0.5 + 0.5 * cos(2 * PI * ring)) ** 1.5 * 2 - 1; still += (v - still) * k; open += (v - open) * k; }
       const fuzz = bed ? 0.07 * bed * (0.6 + noise(X / row * 6, Y / row * 6)) : 0; moss[j] = bed * 255;
       bare[j] = still * row * 0.115 * (1 - bed) + crumb + fuzz; open = open * row * 0.115 * (1 - bed) + crumb + fuzz;
-      if (d > 8 || out > 0.98) { raked[j] = open; if (out > 0) when[j] = by[turnOf(X, Y)]; continue; }
+      if (out > 0.98) { raked[j] = open; order[j] = by[turnOf(cx, cy)]; continue; }
+      const gx = (cx + half) * q, gy = (half - cy) * q, ix = floor(gx), iy = floor(gy), fx = gx - ix, fy = gy - iy, c = iy * G + ix, between = (a) => (a[c] * (1 - fx) + a[c + 1] * fx) * (1 - fy) + (a[c + G] * (1 - fx) + a[c + G + 1] * fx) * fy, d = between(near), when1 = when[round(gy) * G + round(gx)]; order[j] = when1;
+      if (d > 8) { raked[j] = open; continue; }
       // A wall stands half a path from the middle of this one, or halfway to the next if that is nearer.
-      const edge = min(abs(d - 0.5), (other[j] - d) / 2), keep = 1 - smooth(0, 0.5, out - 0.14), core = r < CORE * 0.92; let mine = 1;
+      const edge = min(abs(d - 0.5), (between(other) - d) / 2), keep = 1 - smooth(0, 0.5, out - 0.14), core = r < CORE * 0.92; let mine = 1;
       let v = core ? cos(2 * PI * r / 0.3) * 0.045 : d < 0.5 ? cos(2 * PI * d / 0.2) * 0.03 : 0.03;
       if (out > 0.06) {
-        const far = smooth(0.55, 0.95, out), lane = smooth(0.5, 0.42, d), door = smooth(0.9, 0.15, when[j] * STEP);
+        const far = smooth(0.55, 0.95, out), lane = smooth(0.5, 0.42, d), door = smooth(0.9, 0.15, when1 * STEP);
         v = (cos(2 * PI * out / 0.3) * 0.04 * (1 - lane) + v * lane) * (1 - far) + open * far; v += (open - v) * door; mine = (1 - far) * (1 - door);
       }
       raked[j] = v + crumb + exp(-((edge / 0.085) ** 2)) * 0.13 * keep; ours[j] = mine * 255;
@@ -257,7 +361,7 @@
     }
     const slopes = new Uint8Array(N * 4), facts = new Uint8Array(N * 4), rocks = new Uint8Array(N * 4), steep = q * 0.42, byte = (v) => max(0, min(255, (v * 0.5 + 0.5) * 255));
     for (let y = 0, j = 0; y < h; y++) for (let x = 0; x < w; x++, j++) {
-      const l = x ? j - 1 : j, r = x < w - 1 ? j + 1 : j, u = y ? j - w : j, d = y < h - 1 ? j + w : j, k = j * 4, s = floor(when[j] / last * 65535);
+      const l = x ? j - 1 : j, r = x < w - 1 ? j + 1 : j, u = y ? j - w : j, d = y < h - 1 ? j + w : j, k = j * 4, s = floor(order[j] / last * 65535);
       slopes[k] = byte((raked[l] - raked[r]) * steep); slopes[k + 1] = byte((raked[d] - raked[u]) * steep); slopes[k + 2] = byte((bare[l] - bare[r]) * steep); slopes[k + 3] = byte((bare[d] - bare[u]) * steep);
       facts[k] = s >> 8; facts[k + 1] = s & 255; facts[k + 2] = wall[j]; facts[k + 3] = ours[j];
       const a = (high[l] - high[r]) * q / 2, b = (high[d] - high[u]) * q / 2, m = 1 / sqrt(1 + a * a + b * b); rocks[k] = byte(a * m); rocks[k + 1] = byte(b * m); rocks[k + 2] = min(255, high[j] / peak * 255); rocks[k + 3] = moss[j];
@@ -293,6 +397,6 @@
     size: (w) => ({ across: ceil(w * 15), meters: round(length * w), minutes: max(1, round(2 * length * w / 0.6 / 60)) }),
   };
 
-  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, EDGE, SANDS, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, edge, frame, rock, flow, season, litter, garden, name, named, moon, daily, anew, rings, note, bessel, chord, sand };
+  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, EDGE, SANDS, SHAPES, SHAPED, FIGURES, CALLED, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, edge, bend, unbend, frame, lane, figure, middle, rock, flow, season, litter, garden, name, named, moon, daily, anew, rings, note, bessel, chord, sand };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LabyrinthCore = api;
 })(typeof self !== 'undefined' ? self : this);

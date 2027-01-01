@@ -13,7 +13,7 @@
 <body>
 <iframe src="/labyrinth.html"></iframe><div><h1>One path,<br>once</h1><p>Hold the sand for a breath.<br>Walk in, walk out,<br>and it is gone.</p></div>
 <script>
-  const [n, seed, along] = (location.hash.slice(1) || '8-4242-0.46').split('-').map(Number), frame = document.querySelector('iframe');
+  const [n, seed, along] = (location.hash.slice(1) || '8-4223-0.46').split('-').map(Number), frame = document.querySelector('iframe');
   const wait = setInterval(async () => {
     const page = frame.contentDocument, l = frame.contentWindow.Labyrinth; if (!l || page.getElementById('sand').className) return; clearInterval(wait);
     const css = page.createElement('style');
