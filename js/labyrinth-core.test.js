@@ -1,0 +1,88 @@
+/* =============================================
+   Labyrinth: the windings, the paths and the chance behind them
+
+   Run via:  node js/labyrinth-core.test.js
+   ============================================= */
+'use strict';
+const C = require('./labyrinth-core.js');
+let passed = 0, failed = 0;
+const ok = (c, l) => { if (c) { passed++; console.log('  ✓ ' + l); } else { failed++; console.log('  ✗ ' + l); } };
+const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const KNOSSOS = '3,2,1,4,7,6,5';
+
+console.log('\n=== every way to wind one path ===\n');
+// The counts of simple alternating transit mazes, published by Tony Phillips: 8, 14, 42, 81, 262, 538, 1828.
+const counts = [5, 6, 7, 8, 9, 10, 11].map((n) => C.windings(n).length);
+ok(counts.join() === '8,14,42,81,262,538,1828', 'five to eleven rings can be wound in ' + counts.join(', ') + ' ways');
+ok(C.WAYS === counts.reduce((a, b) => a + b) && C.WAYS === 2773, 'which is 2,773 in all');
+ok(C.windings(7).filter((s) => s.join() === KNOSSOS).length === 1, 'the one on the coins of Knossos is among them, once');
+ok(C.windings(8).every((s) => s.slice().sort((a, b) => a - b).join() === '1,2,3,4,5,6,7,8'), 'each walks every ring, and none twice');
+
+console.log('\n=== the path itself ===\n');
+function closest(path) {
+  const step = 4, cells = new Map(); let worst = 9;
+  for (let i = 0; i < path.length; i += step) {
+    const p = path[i], x = Math.floor(p[0]), y = Math.floor(p[1]);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const j of cells.get((x + a) + ',' + (y + b)) || []) if ((i - j) * C.STEP > 2.2) worst = Math.min(worst, gap(path[j], p));
+    const k = x + ',' + y; if (cells.has(k)) cells.get(k).push(i); else cells.set(k, [i]);
+  }
+  return worst;
+}
+const some = [5, 6, 7, 8, 9, 10, 11].flatMap((n) => { const all = C.windings(n), by = Math.ceil(all.length / 42); return all.filter((s, i) => i % by === 0).map((s) => [s, C.wind(s, false)]); });
+ok(some.every(([, w]) => closest(w.path) > 0.6), 'never touches itself, in ' + some.length + ' of them');
+ok(some.every(([, w]) => { const a = w.path[0], b = w.path[w.path.length - 1]; return a[1] < -w.R && Math.hypot(b[0], b[1]) < 0.05; }), 'begins at the door, below, and ends in the middle');
+ok(some.every(([s, w]) => w.turns.map((t) => t[1]).join() === s.join()), 'and comes to the rings in the order it says');
+ok(some.every(([, w]) => w.path.every((p, i) => !i || gap(p, w.path[i - 1]) < C.STEP * 1.5)), 'without a jump');
+const left = C.wind([3, 2, 1, 4, 7, 6, 5], false).path, right = C.wind([3, 2, 1, 4, 7, 6, 5], true).path;
+ok(left.every((p, i) => p[0] === -right[i][0] && p[1] === right[i][1]), 'it can be turned over, as in a mirror');
+
+console.log('\n=== chance ===\n');
+const told = (g) => JSON.stringify([g.seq, g.road, g.colors, g.tuning, g.stones, g.fold, g.path[40]]);
+ok(told(C.garden(9, 1234)) === told(C.garden(9, 1234)), 'the same number always gives the same sand');
+const many = Array.from({ length: 400 }, (_, i) => C.garden(7, C.hash('press ' + i)));
+ok(new Set(many.map((g) => g.seq.join())).size === 42, 'all 42 ways to wind seven rings come up');
+ok(new Set(many.map((g) => g.road)).size === C.ROADS.length, 'so does every road');
+ok(new Set(many.map(told)).size === 400, 'and no two presses of four hundred gave the same garden');
+ok(many.every((g) => g.old === (g.seq.join() === KNOSSOS)) && many.some((g) => g.old), 'the old one knows itself');
+ok(many.every((g) => g.stones.every((s) => Math.hypot(s.x, s.y) - s.r > g.R - 0.35)), 'no stone lies on the path');
+
+console.log('\n=== today ===\n');
+const day = (y, m, d, h) => C.daily(new Date(y, m - 1, d, h || 9)).join();
+ok(day(2027, 1, 1, 0) === day(2027, 1, 1, 23), 'it is the same one all day');
+ok(new Set(Array.from({ length: 365 }, (_, i) => day(2027, 1, 1 + i))).size === 365, 'and another one every day of the year');
+ok(Array.from({ length: 365 }, (_, i) => C.daily(new Date(2027, 0, 1 + i))[0]).every((n) => n >= C.FEW && n <= C.MANY), 'with as many rings as a breath could make');
+
+console.log('\n=== a breath ===\n');
+ok(C.rings(0) === 0 && C.rings(0.3) < C.FEW, 'a tap makes nothing');
+ok(Math.floor(C.rings(1)) === C.FEW && Math.floor(C.rings(60)) === C.MANY, 'a short one makes five rings, and no breath makes more than eleven');
+ok([1, 1.5, 2, 2.5, 3, 3.5].every((t) => C.rings(t + 0.5) >= C.rings(t)), 'the longer, the more');
+
+console.log('\n=== the bells ===\n');
+const g7 = C.garden(7, 5);
+ok([1, 2, 3, 4, 5, 6].every((r) => C.note(g7, r) < C.note(g7, r + 1)), 'the outer ring is the lowest, and each ring inside it is higher');
+ok([5, 8, 11].every((n) => C.TUNINGS.every((t) => { const g = { n, tuning: t }; return C.note(g, 1) > 100 && C.note(g, n) < 1100; })), 'and none is too low or too high for a phone');
+
+console.log('\n=== the sand ===\n');
+const g = C.garden(6, 77), W = 220, H = Math.round(W * C.TALL), sand = C.sand(g, W, H), at = (x, y) => (Math.round((g.top - y) / g.W * W) * W + Math.round((x - g.left) / g.W * W)) * 4;
+ok(sand.lab.length === W * H * 4 && sand.bare.length === W * H * 4, 'every dot has a slope, raked and bare');
+const along = [0.2, 0.5, 0.8].map((f) => { const p = g.path[Math.floor(f * (g.path.length - 1))], k = at(p[0], p[1]); return [f, (sand.lab[k + 2] * 256 + sand.lab[k + 3]) / 65535, sand.bare[k + 2]]; });
+ok(along.every(([f, when]) => Math.abs(f - when) < 0.02), 'and knows how far along the path it lies');
+ok(along.every(([, , wall]) => wall < 60), 'there is no wall in the middle of the path');
+ok(sand.bare[at(0, g.R) + 2] > 120, 'and there is one around the outside');
+
+const reach = (x, y) => sand.bare[at(x, y) + 3], steps = Array.from({ length: 60 }, (_, i) => reach(0, g.R + i * 0.02));
+ok(reach(...g.path[Math.floor(g.path.length / 2)]) === 255 && steps[59] === 0 && steps.every((v, i) => !i || Math.abs(v - steps[i - 1]) < 90), 'and around that it runs out softly into the bare sand, with no edge');
+const door = g.path[Math.round(0.35 / C.STEP)]; ok([-0.9, -0.6, 0.6, 0.9].every((x) => reach(door[0] + x, door[1]) < 90), 'at the door too');
+
+console.log('\n=== the one to draw on the ground ===\n');
+const ends = C.GROUND.seedEnds, used = C.GROUND.lines.slice(3).flatMap((l) => [l[0][0], l[0][l[0].length - 1]]);
+ok(C.GROUND.lines.length === 11 && C.GROUND.lines.slice(3).every((l) => l.length === 1), 'three marks and then eight lines');
+ok(ends.length === 16 && ends.every((e) => used.filter((u) => gap(u, e) < 0.01).length === 1), 'the eight lines join all sixteen ends, each once');
+const walls = C.GROUND.lines.flat(2), way = C.GROUND.path, room = way.filter((p, i) => i % 7 === 0 && p[1] > -3.9).map((p) => Math.min(...walls.map((w) => gap(w, p))));
+const DOT = 0.12; ok(Math.min(...room) > 0.99 - DOT && Math.max(...room) < 1.5, 'and leave one path of an even width (' + Math.min(...room).toFixed(2) + ' to ' + Math.max(...room).toFixed(2) + ' from the lines)');
+ok(Math.abs(C.GROUND.length - 156.6) < 0.3, 'which is 157 path widths long');
+const size = C.GROUND.size(0.5);
+ok(size.across === 8 && size.meters === 78 && size.minutes === 4, 'with a path half a meter wide it needs 8 meters, and it is 78 to the middle and 4 minutes there and back');
+
+console.log(`\n${passed} passed, ${failed} failed\n`);
+process.exit(failed ? 1 : 0);
