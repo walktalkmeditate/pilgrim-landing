@@ -16,7 +16,7 @@
 
   let g = null, s = 0, way = 1, state = 'press', rake = 0, back = 0, breath = -1, ring = -1, still = 0, idle = 0;
   let held = null, aim = null, key = 0, watching = false, press = null, pulse = null, shake = 0, drift = 0, clock = 0;
-  let today = true, given = false, whole = false, moon = 1, lean = [0, 0], want = [0, 0], paused = false, seen = true, awake = false, then = 0, night = false, inks = {}, asked = '', named = '', quietly = 0, veil = 1, ripple = 1.15;
+  let today = true, given = false, whole = false, moon = 1, lean = [0, 0], want = [0, 0], paused = false, seen = true, awake = false, then = 0, night = false, inks = {}, asked = '', named = '', quietly = 0, veil = 1, ripple = 1.15, gather = 0;
   const calm = () => reduced.matches || paused, many = (n) => n.toLocaleString('en-US');
 
   // ---- The roads, one at a time as they come up.
@@ -49,7 +49,7 @@
     if (!same) { canvas.classList.add('is-away'); await pass(calm() ? 0 : FADE); if (mine !== asking) return; }
     coming = null; owed = false; g = C.frame(next, canvas.width / canvas.height); if (gl) gl.lay(g, sand); canvas.classList.remove('is-away'); $('stage').classList.remove('is-away');
     if (!same) { leaves.lay(g); s = 0; way = 1; state = 'in'; ring = -1; breath = -1; still = 0; back = 0; held = aim = null; key = 0; rake = calm() ? 1 : 0; $('road').value = g.road; }
-    if (reduced.matches) for (let i = 0; i < 90; i++) { clock += 0.03; drum(0.03); }
+    gather = same ? 2 : 0; if (calm()) for (let i = 0; i < 90; i++) { clock += 0.03; drum(0.03); }
     wake();
   }
   function settle() { if (owed) lay(g, true); }
@@ -73,8 +73,10 @@
   const swell = () => 1 + 0.05 * sin(clock / BREATH * 2 * PI);
   function drum(dt) {
     if (!gl) return; const t = stayed(breath), i = floor(t), figure = C.middle(g, i, smooth(0.66, 1, t - i)), v = sung(), gust = ear ? ear.made.gust * 5 : 0;
+    // New grains, and those a voice has let go of, are given a moment to find their places.
+    gather = max(0, gather - dt);
     // Sand moves only while the skin sounds. When the voice stops it lies where it is, and where a breath has blown it.
-    gl.drum(v ? { figure: { figure: figure.figure, chord: C.voiced(v.exact, v.note), drawn: 0 }, voice: true, firm: v.level * (1 - v.gust), time: clock, dt, shake: shake + gust, swell: 1 } : { figure, firm: ear && ear.made.strewn ? 0 : 1, time: clock, dt, shake: shake + gust, swell: swell() });
+    gl.drum(v ? { figure: { figure: figure.figure, chord: C.voiced(v.exact, v.note), drawn: 0 }, voice: true, firm: v.strewn ? v.level * (1 - v.gust) : max(v.level, gather ? 1 : 0), time: clock, dt, shake: shake + gust, swell: 1 } : { figure, firm: ear && ear.made.strewn ? 0 : 1, time: clock, dt, shake: shake + gust, swell: swell() });
   }
 
   const px = (p) => [(p[0] - g.left) / g.W * over.width, (g.top - p[1]) / g.W * over.width];
@@ -122,16 +124,23 @@
   // hears is turned into a note here and forgotten, and it is let go as soon as the middle is left or the page is out of sight.
   const Air = window.AudioContext || window.webkitAudioContext, able = !!(Air && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); let ear = null, opening = 0, waits = false;
   async function listen() {
-    // Made while the tap still counts, or Safari would keep it silent.
-    const mine = ++opening, room = new Air(); waits = true; let stream = null;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); await room.resume(); } catch (e) { if (mine === opening) set('tell', 'It cannot hear you without the microphone. The settings your browser keeps for this page can allow it.'); }
-    if (mine === opening) waits = false;
-    if (!stream || mine !== opening || state !== 'middle') { if (stream) stream.getTracks().forEach((t) => t.stop()); room.close(); return; }
-    const reads = room.createAnalyser(); reads.fftSize = 2048; room.createMediaStreamSource(stream).connect(reads); stream.getTracks().forEach((t) => { t.onended = deafen; });
-    ear = { stream, room, reads, wave: new Float32Array(2048), due: 0, made: C.EAR }; set('tell', ''); wake();
+    const mine = ++opening; let room = null, stream = null; waits = true;
+    const drop = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); if (room) room.close().catch(() => {}); if (mine === opening) waits = false; };
+    try {
+      // Made while the tap still counts, or Safari would keep it silent.
+      room = new Air(); stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      if (mine !== opening || state !== 'middle' || !seen) { drop(); return; }
+      const reads = room.createAnalyser(); reads.fftSize = C.listens(room.sampleRate); room.createMediaStreamSource(stream).connect(reads); stream.getTracks().forEach((t) => { t.onended = deafen; }); room.resume().catch(() => {});
+      ear = { stream, room, reads, wave: new Float32Array(reads.fftSize), due: 0, made: C.EAR }; waits = false; set('tell', ''); wake();
+    } catch (e) { drop(); if (mine === opening) set('tell', e.name === 'NotAllowedError' ? 'It cannot hear you without the microphone. The settings your browser keeps for this page can allow it.' : 'No microphone could be opened here.'); }
   }
-  function deafen() { opening++; waits = false; if (!ear) return; ear.stream.getTracks().forEach((t) => t.stop()); ear.room.close(); ear = null; wake(); }
-  function hear(dt) { ear.due += dt; if (ear.due < 0.045) return; ear.reads.getFloatTimeDomainData(ear.wave); ear.made = C.attend(ear.made, C.pitch(ear.wave, ear.room.sampleRate), ear.due); ear.due = 0; }
+  function deafen() { opening++; waits = false; if (!ear) return; ear.stream.getTracks().forEach((t) => t.stop()); ear.room.close().catch(() => {}); ear = null; gather = 2.5; wake(); }
+  function hear(dt) {
+    ear.due += dt; if (ear.due < 0.045) return; let now = { hz: 0, loud: 0 };
+    // A call takes the sound away, and the last of it would be read again and again as if it were still being sung.
+    if (ear.room.state !== 'running') ear.room.resume().catch(() => {}); else { ear.reads.getFloatTimeDomainData(ear.wave); now = C.pitch(ear.wave, ear.room.sampleRate); }
+    ear.made = C.attend(ear.made, now, ear.due); ear.due = 0;
+  }
   const sung = () => ear && ear.made.note !== null ? ear.made : null;
 
   // ---- Words.
@@ -141,6 +150,8 @@
   function ask(text) { if (text === asked) return; asked = text; $('asks').classList.toggle('is-away', !text); if (text) $('asks').textContent = text; }
   const name = (stop) => stop[1].replace(/^(\d+) /, 'Temple $1, ');
   function tell() {
+    // Spoken aloud, a note's name would be heard as the next note.
+    if ($('place').getAttribute('aria-live') !== (ear ? 'off' : 'polite')) $('place').setAttribute('aria-live', ear ? 'off' : 'polite');
     const sing = able && state === 'middle'; $('voice').hidden = !sing; $('way').hidden = sing; set('hears', ear ? 'Only this page hears you' : 'It can hear you here'); set('hum', ear ? 'Stop listening' : waits ? 'One moment' : 'Hum to the sand');
     if (state === 'bare') { set('place', 'Bare sand'); set('far', 'Press anywhere and hold for a slow breath. The longer you hold, the more rings.'); ask('The next one will not be this one.'); return; }
     if (state === 'press') { if (!press) return; const enough = press.rings >= C.FEW; set('place', enough ? COUNT[floor(press.rings)] + ' rings' : 'Hold'); set('far', enough ? 'Let go whenever you like.' : 'Breathe in.'); ask(''); return; }
@@ -163,14 +174,16 @@
   function leave() { state = 'out'; way = -1; breath = -1; back = 0.001; }
   function arrive() { state = 'middle'; breath = 0; held = aim = null; key = 0; bell(C.LOW / 2, 0.16); bell(C.LOW, 0.09, 0.2); }
   function stay(dt) {
-    const was = breath; breath += dt; if (ear) hear(dt); drum(dt); const v = sung();
+    if (ear) hear(dt); const was = breath, v = sung(), rest = calm() && breath >= 8 && !watching;
+    // Held still, no figure follows another, and only a voice or a breath moves the sand.
+    if (rest) shake = 0; else breath += dt; if (!rest || v || gather || (ear && ear.made.gust)) drum(dt);
     // The ripples around the hat are as wide as the note is low.
     ripple += ((v ? max(0.5, 2.3 - v.exact * 0.038) : 1.15) - ripple) * (1 - exp(-dt * 3)); if (ear && ear.made.gust && !calm()) leaves.push(0, 0, g.R * 2, 20 * ear.made.gust * dt);
     // The tune of this labyrinth, once through on arrival, and then a note of it for every new figure.
     g.seq.forEach((r, i) => { const t = 3.2 + i * 0.42; if (was < t && breath >= t && !ear) { bell(C.note(g, r), 0.07); shake = 0.5; } });
     if (!v && turning(breath) > turning(was)) { if (!ear)  bell(C.note(g, g.seq[turning(breath) % g.n]), 0.08); shake = 1; }
     if (watching && breath > BREATH * 2.9 && !(ear && ear.made.quiet < 12)) leave();
-    return !calm() || breath < 8 || !!ear;
+    return !rest || !!ear || gather > 0;
   }
   function walk(dt) {
     const pace = g.base * (aim === null ? 0.18 : 1.5) * dt, was = s, go = aim !== null ? max(-pace, min(pace, aim - s)) : key ? key * way * pace : held || watching ? way * pace : 0;
@@ -260,7 +273,7 @@
   });
   const release = () => { key = 0; up(); }; over.addEventListener('keyup', release); over.addEventListener('blur', release);
 
-  $('hum').onclick = () => { if (ear || waits) deafen(); else { set('tell', ''); listen(); } };
+  $('hum').onclick = () => { if (ear || waits) deafen(); else { set('tell', ''); if (!seen) { over.scrollIntoView({ block: 'center' }); seen = true; wake(); } listen(); } };
   $('watch').onclick = () => { if (g) watch(true); };
   $('bells').onclick = () => { ringing = !ringing; $('bells').classList.toggle('is-on', ringing); if (!ringing) return; air = air || new (window.AudioContext || window.webkitAudioContext)(); air.resume().then(() => bell(ring > 0 ? C.note(g, ring) : C.LOW * 2, 0.085)).catch(() => {}); };
   $('pause').onclick = () => { paused = !paused; $('pause').classList.toggle('is-on', paused); html.classList.toggle('is-still', paused); wake(); };

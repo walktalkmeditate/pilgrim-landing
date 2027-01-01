@@ -311,8 +311,10 @@
 
   // A voice in the middle. First its note, as McLeod's method finds it: how well the sound fits itself a little later, for every
   // little later, and then the first of the best fits, since twice as late fits as well. `hz` is 0 when there is no note in it.
-  const HELD = 1024;
+  // A microphone that listens more finely than 48,000 times a second is asked for more, and its sound is thinned out first.
+  const HELD = 1024, finer = (rate) => rate > 130000 ? 4 : rate > 65000 ? 2 : 1, listens = (rate) => 2048 * finer(rate);
   function pitch(wave, rate) {
+    const by = finer(rate); if (by > 1) { wave = Float32Array.from({ length: floor(wave.length / by) }, (_, i) => { let s = 0; for (let j = 0; j < by; j++) s += wave[i * by + j]; return s / by; }); rate /= by; }
     let loud = 0; for (let i = 0; i < wave.length; i++) loud += wave[i] * wave[i]; loud = sqrt(loud / wave.length); if (loud < 0.002) return { hz: 0, loud };
     const last = min(wave.length - HELD - 1, ceil(rate / 68)), fit = new Float32Array(last + 1); let best = 0, crossed = 0;
     for (let k = 0; k <= last; k++) { let s = 0, m = 0; for (let i = 0; i < HELD; i++) { const a = wave[i], b = wave[i + k]; s += a * b; m += a * a + b * b; } fit[k] = m ? 2 * s / m : 0; if (!crossed && fit[k] < 0) crossed = k; if (crossed) best = max(best, fit[k]); }
@@ -331,10 +333,11 @@
     s.held = s.next !== null && abs(at - s.next) < SLACK ? s.held + dt : 0; s.next = at; if (s.held > 0.08) { s.note = round(at); s.exact = at; s.next = null; s.strewn = false; } return s;
   }
   // The figure of a note on the drum. All its waves are of one length, as they are when a skin sounds one note, and each of the twelve
-  // notes has its own symmetry, with twice the petals farther out. The higher it is sung, the finer it is.
+  // notes has its own, with twice the petals farther out: six symmetries, each with the middle rising or falling. Turning that one
+  // wave over and no other is what keeps the two apart. The higher it is sung, the finer it is.
   function voiced(exact, note) {
-    const k = ((note % 12) + 12) % 12, fold = 4 + floor(k / 2), turned = k % 2 ? PI : 0, fine = max(fold + 7, min(46, 13 + exact * 0.55)), most = fold * 4 < ORDERS ? fold * 4 : 0;
-    return [0, fine, k % 2 ? -0.9 : 0.9, 0, fold, fine, 1.3, 0, 2 * fold, fine, 1.3, turned, most, fine, most ? 2 : 0, 0];
+    const k = ((note % 12) + 12) % 12, fold = 4 + floor(k / 2), fine = max(fold + 7, min(46, 13 + exact * 0.55)), most = fold * 4 < ORDERS ? fold * 4 : 0;
+    return [0, fine, k % 2 ? -0.9 : 0.9, 0, fold, fine, 1.3, 0, 2 * fold, fine, 1.3, 0, most, fine, most ? 2 : 0, 0];
   }
   const noted = (note) => ['C', 'C sharp', 'D', 'E flat', 'E', 'F', 'F sharp', 'G', 'A flat', 'A', 'B flat', 'B'][((note % 12) + 12) % 12] + ', ' + round(LOWEST * 2 ** (note / 12)) + ' Hz';
 
@@ -426,6 +429,6 @@
     size: (w) => ({ across: ceil(w * 15), meters: round(length * w), minutes: max(1, round(2 * length * w / 0.6 / 60)) }),
   };
 
-  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, EDGE, SANDS, SHAPES, SHAPED, FIGURES, CALLED, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, edge, bend, unbend, frame, lane, figure, middle, EAR, pitch, attend, voiced, noted, rock, flow, season, litter, garden, name, named, moon, daily, anew, rings, note, bessel, chord, sand };
+  const api = { FEW, MANY, WAYS, CORE, STEP, TALL, EDGE, SANDS, SHAPES, SHAPED, FIGURES, CALLED, ROADS, TUNINGS, LOW, ORDERS, REACH, FINE, GROUND, smooth, hash, dice, windings, wind, reach, edge, bend, unbend, frame, lane, figure, middle, EAR, listens, pitch, attend, voiced, noted, rock, flow, season, litter, garden, name, named, moon, daily, anew, rings, note, bessel, chord, sand };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LabyrinthCore = api;
 })(typeof self !== 'undefined' ? self : this);

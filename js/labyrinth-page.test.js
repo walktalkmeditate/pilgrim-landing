@@ -52,7 +52,10 @@ const mic = (script.match(/async function listen\(\) \{[\s\S]*?\n  \}/) || [])[0
 ok((script.match(/getUserMedia\(/g) || []).length === 1 && /getUserMedia\(/.test(mic) && /\blisten\(\)/.test(does('hum')), 'the microphone is opened in one place, and only when someone asks');
 ok(!/MediaRecorder|createScriptProcessor|AudioWorklet|sendBeacon|XMLHttpRequest|WebSocket|RTCPeer/.test(all) && !/fetch\(/.test(mic), 'what it hears is not recorded, and there is nothing to send it with');
 ok(/getTracks\(\)\.forEach\(\(t\) => t\.stop\(\)\)/.test((script.match(/function deafen\(\) \{[^\n]*/) || [])[0] || '') && /ear && state !== 'middle'\) deafen\(\)/.test(script) && /document\.hidden\) deafen\(\)/.test(script) && /if \(!seen\) deafen\(\)/.test(script), 'it is let go on the way out of the middle, and whenever the page is out of sight');
-ok(/mine !== opening \|\| state !== 'middle'/.test(mic), 'even if leave to listen is given only after someone has walked on');
+ok(/mine !== opening \|\| state !== 'middle' \|\| !seen/.test(mic), 'even if leave to listen is given only after someone has walked on');
+ok((mic.match(/await /g) || []).length === 1 && /\} catch \(e\) \{ drop\(\);/.test(mic) && mic.indexOf('createMediaStreamSource') < mic.indexOf('} catch'), 'and if anything goes wrong once it is open');
+ok(/room\.state !== 'running'/.test((script.match(/function hear\(dt\) \{[\s\S]*?\n  \}/) || [])[0] || ''), 'a call that takes the sound away does not leave a note hanging');
+ok(/setAttribute\('aria-live', ear \? 'off' : 'polite'\)/.test(script), 'a screen reader does not speak the notes into the microphone');
 ok(/your voice never leaves this page/.test(page) && /Only this page hears you/.test(script) && /hum to the sand[^<]*nothing is recorded or sent/.test(read('privacy.html')), 'and the page and the policy both say so');
 
 console.log('\n=== for everyone ===\n');
